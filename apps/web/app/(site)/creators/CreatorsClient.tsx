@@ -19,6 +19,7 @@ type Creator = {
   profile: Profile | null;
   followerCount: number;
   postCount: number;
+  scholarshipCount?: number;
 };
 
 export function CreatorsClient() {
@@ -108,6 +109,11 @@ export function CreatorsClient() {
                <div className="flex flex-col items-center">
                   <span className="text-lg font-extrabold text-foreground">{c.postCount}</span>
                   <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Posts</span>
+               </div>
+               <div className="h-8 w-px bg-border/60" />
+               <div className="flex flex-col items-center">
+                  <span className="text-lg font-extrabold text-foreground">{c.scholarshipCount ?? 0}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted-foreground">Scholarships</span>
                </div>
             </div>
             

@@ -26,7 +26,7 @@ export class CreatorsController {
           include: {
             profile: true,
             roles: true,
-            _count: { select: { followers: true, blogs: true } },
+            _count: { select: { followers: true, blogs: true, authoredScholarships: true } },
           },
         },
       },
@@ -38,6 +38,7 @@ export class CreatorsController {
         profile: m.user.profile,
         followerCount: m.user._count.followers,
         postCount: m.user._count.blogs,
+        scholarshipCount: m.user._count.authoredScholarships,
       }))
       .sort((a, b) => b.followerCount - a.followerCount);
   }
