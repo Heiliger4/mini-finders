@@ -1,0 +1,662 @@
+generator client {
+  provider      = "prisma-client-js"
+  // "native" for your machine, rhel-openssl-3.0.x for Vercel's Node runtime.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AppRole {
+  super_admin
+  admin
+  user
+  manager
+
+  @@map("app_role")
+}
+
+model User {
+  id                   String               @id
+  name                 String
+  email                String
+  emailVerified        Boolean              @default(false)
+  image                String?
+  givenName            String?
+  familyName           String?
+  locale               String?
+  hostedDomain         String?
+  status               String               @default("active")
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  sessions             Session[]
+  accounts             Account[]
+  profile              Profile?
+  roles                UserRole[]
+  saved                SavedScholarship[]
+  tracker              ApplicationTracker[]
+  blogs                BlogPost[]
+  authoredScholarships Scholarship[]        @relation("ScholarshipAuthor")
+  following            ManagerFollow[]      @relation("Follower")
+  followers            ManagerFollow[]      @relation("Manager")
+  pageViews            PageView[]
+  scholarshipViews     ScholarshipView[]
+  adEvents             AdEvent[]
+  subscriptions        Subscription[]
+  payments             Payment[]
+  chatUsage            ChatUsage[]
+  professors           ProfessorContact[]
+  aiSetting            UserAiSetting?
+  linkedInConnection   LinkedInConnection?
+  customTrackers       CustomTrackerData[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id            String   @id
+  expiresAt     DateTime
+  token         String   @unique
+  previousToken String?  @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  ipAddress     String?
+  userAgent     String?
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model TokenBlacklist {
+  id        String   @id @default(uuid())
+  tokenHash String   @unique
+  userId    String?
+  reason    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([userId])
+  @@map("token_blacklist")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  issuer                String    @default("local:credential")
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([issuer, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Profile {
+  id                  String   @id
+  full_name           String?
+  given_name          String?
+  family_name         String?
+  country             String?
+  study_level         String?
+  field_of_study      String?
+  avatar_url          String?
+  locale              String?
+  hosted_domain       String?
+  bio                 String?
+  linkedin_url        String?
+  linkedin_headline   String?
+  linkedin_summary    String?
+  linkedin_experience String?  @db.Text
+  linkedin_education  String?  @db.Text
+  linkedin_skills     String?  @db.Text
+  linkedin_connected  Boolean  @default(false)
+  created_at          DateTime @default(now())
+  updated_at          DateTime @updatedAt
+  user                User     @relation(fields: [id], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model UserRole {
+  id      String  @id @default(uuid())
+  user_id String
+  role    AppRole
+  user    User    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, role])
+  @@map("user_roles")
+}
+
+model Scholarship {
+  id                       String               @id @default(uuid())
+  title                    String               @unique @db.VarChar(255)
+  provider                 String?              @db.VarChar(255)
+  sponsor                  String?              @db.VarChar(255)
+  description              String?
+  short_summary            String?              @db.VarChar(500)
+  amount                   String?              @db.VarChar(100)
+  currency                 String?              @db.VarChar(10)
+  benefits                 String?
+  deadline                 DateTime?            @db.Date
+  start_date               DateTime?            @db.Date
+  end_date                 DateTime?            @db.Date
+  eligibility              String?
+  required_documents       String?
+  number_of_awards         Int?
+  fields_of_study          String?              @db.VarChar(255)
+  study_level              String?              @db.VarChar(50)
+  duration                 String?              @db.VarChar(100)
+  country                  String?              @db.VarChar(100)
+  region                   String?              @db.VarChar(100)
+  fully_funded             Boolean?             @default(false)
+  application_link         String?
+  official_website         String?
+  contact_email            String?              @db.VarChar(255)
+  contact_phone            String?              @db.VarChar(50)
+  language_requirement     String?              @db.VarChar(100)
+  gpa_requirement          Decimal?             @db.Decimal(3, 2)
+  age_limit                Int?
+  nationality_restrictions String?              @db.VarChar(255)
+  selection_criteria       String?
+  application_procedure    String?
+  important_dates          String?
+  tags                     String?              @db.VarChar(255)
+  source_site              String?
+  created_at               DateTime             @default(now())
+  last_updated             DateTime             @default(now())
+  view_count               Int?                 @default(0)
+  category                 String?              @default("General")
+  featured                 Boolean              @default(false)
+  application_fee          String?
+  image_url                String?
+  generated_content        String?
+  author_id                String?
+  youtube_url              String?
+  // Consolidated facts filled from all sources. A null boolean means no source
+  // said either way (unknown), which is not the same as false.
+  application_opens        DateTime?            @db.Date
+  funding_type             String?              @db.VarChar(50)
+  monthly_stipend          String?              @db.VarChar(100)
+  needs_recommendation     Boolean?
+  needs_proficiency_test   String[]             @default([])
+  needs_cv                 Boolean?
+  needs_motivation_letter  Boolean?
+  needs_transcript         Boolean?
+  needs_passport           Boolean?
+  needs_portfolio          Boolean?
+  host_university          String?              @db.VarChar(255)
+  application_mode         String?              @db.VarChar(50)
+  country_eligibility      String[]             @default([])
+  language_of_instruction  String?              @db.VarChar(100)
+  work_experience_required Boolean?
+  acceptance_rate          Decimal?             @db.Decimal(5, 2)
+  scholarship_type         String?              @db.VarChar(50)
+  // Where each consolidated value came from: field -> { value, agreement, conflict, sources[] }.
+  field_evidence           Json?
+  // True when sources disagree on an important fact. Cleared from the review screen.
+  needs_review             Boolean              @default(false)
+  // False keeps a listing off the public catalogue (Browse, related, stats); it still
+  // shows on its author's page. Used for large creator directories.
+  in_catalogue             Boolean              @default(true)
+  author                  User?                @relation("ScholarshipAuthor", fields: [author_id], references: [id], onDelete: SetNull)
+  saved                    SavedScholarship[]
+  views                    ScholarshipView[]
+  tracker                  ApplicationTracker[]
+  sources                  ScholarshipSource[]
+
+  @@index([deadline])
+  @@index([study_level])
+  @@index([country])
+  @@index([fully_funded])
+  @@index([region])
+  @@index([created_at])
+  @@index([featured])
+  @@index([view_count])
+  @@map("scholarships")
+}
+
+// Every listing as one site published it, kept even when it duplicates another
+// site. The consolidated scholarship is rebuilt from these rows.
+model RawListing {
+  id           String             @id @default(uuid())
+  src          String // origin of the site it was scraped from
+  url          String // the listing page
+  title        String             @db.VarChar(255)
+  markdown     String             @db.Text
+  content_hash String             @db.VarChar(64)
+  facts        Json? // fields extracted from this page alone
+  embedding    Float[]            @default([])
+  // pending: not matched yet. linked: part of a scholarship. review: an admin decides.
+  status       String             @default("pending") @db.VarChar(20)
+  candidate_id String? // review: the scholarship it may duplicate
+  match_score  Float?
+  match_reason String?
+  scraped_at   DateTime           @default(now())
+  processed_at DateTime?
+  source       ScholarshipSource?
+
+  @@unique([src, url])
+  @@index([status])
+  @@map("raw_scraped_data")
+}
+
+// Links a consolidated scholarship to every raw listing it was built from.
+model ScholarshipSource {
+  id             String      @id @default(uuid())
+  scholarship_id String
+  raw_id         String      @unique
+  score          Float?
+  method         String      @db.VarChar(20) // new | link | title | similar | ai | admin
+  created_at     DateTime    @default(now())
+  scholarship    Scholarship @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
+  raw            RawListing  @relation(fields: [raw_id], references: [id], onDelete: Cascade)
+
+  @@index([scholarship_id])
+  @@map("scholarship_sources")
+}
+
+model SavedScholarship {
+  id             String      @id @default(uuid())
+  user_id        String
+  scholarship_id String
+  created_at     DateTime    @default(now())
+  user           User        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  scholarship    Scholarship @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, scholarship_id])
+  @@map("saved_scholarships")
+}
+
+model ApplicationTracker {
+  id                     String            @id @default(uuid())
+  user_id                String
+  scholarship_id         String?
+  scholarship_title      String
+  status                 String            @default("interested")
+  notes                  String?
+  deadline               DateTime?         @db.Date
+  applied_date           DateTime?         @db.Date
+  created_at             DateTime          @default(now())
+  updated_at             DateTime          @updatedAt
+  essay_status           String?           @default("not_started")
+  documents_status       String?           @default("not_started")
+  recommendation_letters String?           @default("not_started")
+  application_link       String?
+  portal_link            String?
+  interview_date         DateTime?         @db.Date
+  result_date            DateTime?         @db.Date
+  priority               String?           @default("medium")
+  amount                 String?
+  professor_id           String?
+  user                   User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  scholarship            Scholarship?      @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
+  professor              ProfessorContact? @relation(fields: [professor_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@map("application_tracker")
+}
+
+model BlogPost {
+  id              String   @id @default(uuid())
+  title           String
+  slug            String   @unique
+  content         String
+  excerpt         String?
+  cover_image_url String?
+  category        String   @default("guide")
+  youtube_url     String?
+  author_id       String
+  published       Boolean? @default(false)
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+  author          User     @relation(fields: [author_id], references: [id], onDelete: Cascade)
+
+  @@index([published, created_at])
+  @@map("blog_posts")
+}
+
+model Destination {
+  id                String   @id @default(uuid())
+  country           String   @unique
+  description       String?
+  image_url         String?
+  scholarship_count Int?     @default(0)
+  popular_fields    String?
+  avg_living_cost   String?
+  language          String?
+  created_at        DateTime @default(now())
+
+  @@map("destinations")
+}
+
+model Faq {
+  id         String   @id @default(uuid())
+  question   String
+  answer     String
+  sort_order Int?     @default(0)
+  created_at DateTime @default(now())
+
+  @@map("faqs")
+}
+
+model ManagerFollow {
+  id          String   @id @default(uuid())
+  follower_id String
+  manager_id  String
+  created_at  DateTime @default(now())
+  follower    User     @relation("Follower", fields: [follower_id], references: [id], onDelete: Cascade)
+  manager     User     @relation("Manager", fields: [manager_id], references: [id], onDelete: Cascade)
+
+  @@unique([follower_id, manager_id])
+  @@map("manager_follows")
+}
+
+model PageView {
+  id         String   @id @default(uuid())
+  path       String
+  referrer   String?
+  user_agent String?
+  country    String?
+  city       String?
+  device     String?
+  browser    String?
+  os         String?
+  user_id    String?
+  session_id String?
+  created_at DateTime @default(now())
+  user       User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([created_at])
+  @@index([path])
+  @@map("page_views")
+}
+
+model ScholarshipView {
+  id             String      @id @default(uuid())
+  scholarship_id String
+  user_id        String?
+  session_id     String?
+  created_at     DateTime    @default(now())
+  scholarship    Scholarship @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
+  user           User?       @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([scholarship_id])
+  @@index([created_at])
+  @@map("scholarship_views")
+}
+
+model AdBanner {
+  id          String    @id @default(uuid())
+  title       String
+  description String?
+  image_url   String?
+  link_url    String?
+  placement   String    @default("sidebar")
+  active      Boolean   @default(true)
+  phone       String?
+  email       String?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  events      AdEvent[]
+
+  @@index([placement, active])
+  @@map("ad_banners")
+}
+
+model AdEvent {
+  id         String   @id @default(uuid())
+  ad_id      String
+  event_type String   @default("impression")
+  session_id String?
+  user_id    String?
+  page_path  String?
+  created_at DateTime @default(now())
+  ad         AdBanner @relation(fields: [ad_id], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([ad_id])
+  @@index([event_type])
+  @@index([created_at])
+  @@map("ad_events")
+}
+
+model Subscription {
+  id                    String    @id @default(uuid())
+  user_id               String
+  plan                  String
+  provider              String
+  status                String    @default("active")
+  polar_checkout_id     String?
+  polar_subscription_id String?
+  chapa_tx_ref          String?   @unique
+  current_period_end    DateTime?
+  created_at            DateTime  @default(now())
+  updated_at            DateTime  @updatedAt
+  user                  User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, status])
+  @@map("subscriptions")
+}
+
+model Payment {
+  id         String   @id @default(uuid())
+  user_id    String
+  plan       String
+  provider   String
+  amount     Int
+  currency   String
+  status     String   @default("pending")
+  tx_ref     String   @unique
+  created_at DateTime @default(now())
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, status])
+  @@map("payments")
+}
+
+model ChatUsage {
+  id      String @id @default(uuid())
+  user_id String
+  day     String
+  count   Int    @default(0)
+  user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, day])
+  @@map("chat_usage")
+}
+
+model PlanEntitlement {
+  id               String   @id
+  name             String?
+  tagline          String?
+  usd              Int?
+  etb              Int?
+  polarProductId   String?
+  chat             Boolean  @default(true)
+  chatPerDay       Int      @default(15)
+  chatHistoryLimit Int      @default(4)
+  saves            Boolean  @default(true)
+  saveLimit        Int      @default(8)
+  applications     Boolean  @default(true)
+  trackerLimit     Int      @default(5)
+  professors       Boolean  @default(true)
+  professorLimit   Int      @default(8)
+  aiArticles       Boolean  @default(false)
+  aiImages         Boolean  @default(false)
+  resumeChat       Boolean  @default(false)
+  ownApiChat       Boolean  @default(false)
+  popular          Boolean  @default(false)
+  updated_at       DateTime @updatedAt
+
+  @@map("plan_entitlements")
+}
+
+model ProfessorContact {
+  id            String               @id @default(uuid())
+  user_id       String
+  name          String
+  title         String?
+  university    String?
+  department    String?
+  lab_name      String?
+  lab_link      String?
+  email         String?
+  phone         String?
+  country       String?
+  research_area String?
+  notes         String?
+  status        String               @default("to_contact")
+  created_at    DateTime             @default(now())
+  updated_at    DateTime             @updatedAt
+  user          User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  applications  ApplicationTracker[]
+
+  @@index([user_id])
+  @@map("professor_contacts")
+}
+
+model SystemSetting {
+  key        String   @id
+  value      String   @db.Text
+  updated_at DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model NewsletterSubscriber {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  created_at DateTime @default(now())
+
+  @@map("newsletter_subscribers")
+}
+
+model RolePermission {
+  id         String   @id @default(uuid())
+  role       AppRole
+  resource   String
+  can_view   Boolean  @default(true)
+  can_create Boolean  @default(false)
+  can_update Boolean  @default(false)
+  can_delete Boolean  @default(false)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@unique([role, resource])
+  @@map("role_permissions")
+}
+
+model UserAiSetting {
+  id                  String   @id @default(uuid())
+  user_id             String   @unique
+  custom_instructions String?  @db.Text
+  rules               String?  @db.Text
+  documents           String?  @db.Text
+  openrouter_key      String?  @db.Text
+  // Optional OpenRouter model id (e.g. anthropic/claude-sonnet-4.5) used with the user's own key.
+  openrouter_model    String?
+  updated_at          DateTime @updatedAt
+  user                User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_ai_settings")
+}
+
+model LinkedInConnection {
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  linkedinSubject String
+  accessToken     String    @db.Text
+  refreshToken    String?   @db.Text
+  expiresAt       DateTime?
+  scopes          String?
+  profileSnapshot Json?
+  connectedAt     DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("linkedin_connections")
+}
+
+model CustomTrackerDefinition {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  title           String
+  description     String?
+  icon            String?
+  is_system       Boolean  @default(false)
+  pipeline_stages Json?
+  created_at      DateTime @default(now())
+  updated_at      DateTime @updatedAt
+
+  @@map("custom_tracker_definitions")
+}
+
+model CustomTrackerSection {
+  id           String   @id @default(uuid())
+  tracker_slug String
+  stage_id     String?
+  sub_section  String?  @default("Basic & Funding")
+  name         String
+  description  String?
+  field_type   String
+  options      Json?
+  placeholder  String?
+  required     Boolean  @default(false)
+  is_group_by  Boolean  @default(false)
+  order        Int      @default(0)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@index([tracker_slug])
+  @@map("custom_tracker_sections")
+}
+
+model CustomTrackerData {
+  id                 String   @id @default(uuid())
+  user_id            String
+  tracker_slug       String
+  stage_id           String?
+  title              String
+  status             String   @default("active")
+  custom_fields_data Json?
+  links_json         Json?
+  files_json         Json?
+  essay_side_rules   String?  @db.Text
+  created_at         DateTime @default(now())
+  updated_at         DateTime @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, tracker_slug])
+  @@map("custom_tracker_data")
+}

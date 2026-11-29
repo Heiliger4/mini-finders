@@ -1,0 +1,47 @@
+import { getServerApiBase } from "@/lib/url";
+
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (init?.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  const baseUrl = typeof window === "undefined" ? getServerApiBase() : "/api";
+  try {
+    const res = await fetch(`${baseUrl}${path}`, {
+      ...init,
+      credentials: "include",
+      headers,
+    });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { message?: string | string[]; error?: string };
+      const message = Array.isArray(body.message) ? body.message.join(" ") : body.message;
+      throw new ApiError(res.status, message || body.error || res.statusText);
+    }
+    if (res.status === 204) return undefined as T;
+    return res.json() as Promise<T>;
+  } catch (err) {
+    if (typeof window !== "undefined" && (!navigator.onLine || err instanceof TypeError)) {
+      window.dispatchEvent(new Event("app:offline"));
+    }
+    throw err;
+  }
+}
+
+export function sessionId() {
+  if (typeof window === "undefined") return "";
+  const key = "sf_session";
+  const existing = sessionStorage.getItem(key);
+  if (existing) return existing;
+  const id = crypto.randomUUID();
+  sessionStorage.setItem(key, id);
+  return id;
+}

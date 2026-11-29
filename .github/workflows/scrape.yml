@@ -1,0 +1,115 @@
+# The scheduled scrape. Starts Ollama and the page fetcher (Crawl4AI) on a GitHub runner,
+# scrapes for up to about 5 hours, saves straight to the database, and shuts everything down.
+# Nothing runs between scrapes, so there is nothing to pay for or keep online.
+#
+# Set up once (repository Settings → Secrets and variables → Actions):
+#   Secrets:   DATABASE_URL, DIRECT_URL (the hosted database, with sslmode=require)
+#              R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT, R2_BUCKET, R2_PUBLIC_BASE_URL
+#              OPENROUTER_API_KEY (optional)
+#   Variables: OLLAMA_MODEL (optional, default qwen2.5:7b; use qwen2.5:3b if runs fail for memory)
+#
+# Run it by hand from the Actions tab: "Scheduled scrape" → Run workflow.
+
+name: Scheduled scrape
+
+on:
+  schedule:
+    # Mondays and Thursdays at 01:00 UTC. Each run takes the sites scraped longest ago.
+    - cron: "0 1 * * 1,4"
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: 'Which sites: "next" (longest ago first), "all", or names/ids separated by commas'
+        default: next
+      minutes:
+        description: Time budget in minutes (GitHub stops a run at 6 hours)
+        default: "300"
+      refresh:
+        description: Re-read listings already saved
+        type: boolean
+        default: false
+
+concurrency:
+  group: scheduled-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    env:
+      OLLAMA_MODEL: ${{ vars.OLLAMA_MODEL || 'qwen2.5:7b' }}
+      OLLAMA_EMBED_MODEL: nomic-embed-text
+      OLLAMA_JUDGE_MODEL: ""
+    steps:
+      - uses: actions/checkout@v4
+
+      # The Ollama and Crawl4AI images plus the model need about 20 GB; the runner's
+      # preinstalled toolchains take most of the disk, so drop the ones not used here.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af >/dev/null
+          df -h /
+
+      - name: Start Ollama and the page fetcher
+        run: |
+          CRAWL4AI_API_TOKEN=$(openssl rand -hex 32)
+          echo "::add-mask::$CRAWL4AI_API_TOKEN"
+          echo "CRAWL4AI_API_TOKEN=$CRAWL4AI_API_TOKEN" >> "$GITHUB_ENV"
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 -e OLLAMA_KEEP_ALIVE=24h ollama/ollama:0.40.16
+          docker run -d --name crawl4ai -p 127.0.0.1:11235:11235 --shm-size=1g --memory=2g \
+            -e CRAWL4AI_API_TOKEN="$CRAWL4AI_API_TOKEN" -e CRAWL4AI_NO_CLOUD_NOTICE=1 unclecode/crawl4ai:0.9.5
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Build the scraper
+        env:
+          DATABASE_URL: postgresql://build:build@localhost:5432/build
+          DIRECT_URL: postgresql://build:build@localhost:5432/build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:api
+
+      - name: Pull the models
+        run: |
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 2; done
+          docker exec ollama ollama pull "$OLLAMA_MODEL"
+          docker exec ollama ollama pull "$OLLAMA_EMBED_MODEL"
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:11235/health >/dev/null && break; sleep 3; done
+          curl -sf http://127.0.0.1:11235/health >/dev/null || { docker logs crawl4ai | tail -50; exit 1; }
+          free -h
+
+      - name: Scrape
+        working-directory: packages/api
+        env:
+          NODE_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          OLLAMA_BASE_URL: http://127.0.0.1:11434
+          OLLAMA_TIMEOUT_MS: "300000"
+          CRAWL4AI_URL: http://127.0.0.1:11235
+          SCRAPER_WRITE_ARTICLES: "true"
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          R2_REGION: auto
+          R2_FORCE_PATH_STYLE: "false"
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SCRAPE_SITES: ${{ inputs.sites || 'next' }}
+          SCRAPE_MINUTES: ${{ inputs.minutes || '300' }}
+          SCRAPE_REFRESH: ${{ inputs.refresh && 'true' || 'false' }}
+        run: node dist/services/scrape/scraper-once.js
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          free -h
+          docker logs --tail 80 ollama || true
+          docker logs --tail 80 crawl4ai || true

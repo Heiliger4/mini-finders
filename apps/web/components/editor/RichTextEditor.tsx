@@ -1,0 +1,343 @@
+"use client";
+
+import { useRef, useState, useEffect } from "react";
+import { api } from "@/lib/api";
+import { toast } from "sonner";
+import { cn } from "@/lib/cn";
+import {
+  Bold,
+  Italic,
+  Underline,
+  Strikethrough,
+  Code,
+  Heading1,
+  Heading2,
+  Heading3,
+  List,
+  ListOrdered,
+  Quote,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  Link as LinkIcon,
+  Image as ImageIcon,
+  Table as TableIcon,
+  Minus,
+  RotateCcw,
+  RotateCw,
+  RemoveFormatting,
+  Plus,
+  Trash2,
+  ExternalLink,
+  Sparkles,
+} from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+
+export function RichTextEditor({
+  value,
+  onChange,
+  className,
+  placeholder = "Write guide content, insert tables, images, and formatting...",
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  className?: string;
+  placeholder?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [linkModalOpen, setLinkModalOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkText, setLinkText] = useState("");
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [tableModalOpen, setTableModalOpen] = useState(false);
+  const [tableRows, setTableRows] = useState(3);
+  const [tableCols, setTableCols] = useState(3);
+
+  const [wordCount, setWordCount] = useState(0);
+  const [charCount, setCharCount] = useState(0);
+
+  // Sync value to innerHTML when not focused or initially
+  useEffect(() => {
+    if (ref.current && ref.current.innerHTML !== value) {
+      ref.current.innerHTML = value || "";
+      updateStats();
+    }
+  }, [value]);
+
+  function updateStats() {
+    if (!ref.current) return;
+    const text = ref.current.innerText || "";
+    setCharCount(text.length);
+    const words = text.trim().split(/\s+/).filter(Boolean);
+    setWordCount(text.trim() ? words.length : 0);
+  }
+
+  function handleInput() {
+    if (!ref.current) return;
+    const html = ref.current.innerHTML;
+    onChange(html);
+    updateStats();
+  }
+
+  function exec(command: string, value: string | undefined = undefined) {
+    document.execCommand(command, false, value);
+    handleInput();
+  }
+
+  // Upload image to server
+  async function handleImageUpload(file: File) {
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { url } = await api<{ url: string }>("/uploads/image?kind=content", {
+        method: "POST",
+        body: fd,
+      });
+      exec("insertImage", url);
+      toast.success("Image uploaded!");
+    } catch {
+      toast.error("Could not upload image");
+    }
+  }
+
+  function insertLinkSubmit() {
+    if (!linkUrl.trim()) return;
+    const url = /^https?:\/\//i.test(linkUrl) ? linkUrl : `https://${linkUrl}`;
+    if (linkText.trim()) {
+      exec("insertHTML", `<a href="${url}" target="_blank" rel="noreferrer" class="text-primary underline font-bold">${linkText}</a>`);
+    } else {
+      exec("createLink", url);
+    }
+    setLinkModalOpen(false);
+    setLinkUrl("");
+    setLinkText("");
+  }
+
+  function insertImageSubmit() {
+    if (!imageUrl.trim()) return;
+    const url = /^https?:\/\//i.test(imageUrl) ? imageUrl : `https://${imageUrl}`;
+    exec("insertImage", url);
+    setImageModalOpen(false);
+    setImageUrl("");
+  }
+
+  function insertTableSubmit() {
+    const rows = Math.max(1, Math.min(20, tableRows));
+    const cols = Math.max(1, Math.min(10, tableCols));
+
+    let html = `<div className="my-4 overflow-x-auto"><table class="w-full border-collapse border border-border my-2 text-sm"><thead><tr class="bg-muted/60 font-bold">`;
+    for (let c = 0; c < cols; c++) {
+      html += `<th class="border border-border/80 p-2 text-left">Header ${c + 1}</th>`;
+    }
+    html += `</tr></thead><tbody>`;
+    for (let r = 0; r < rows; r++) {
+      html += `<tr>`;
+      for (let c = 0; c < cols; c++) {
+        html += `<td class="border border-border/60 p-2">Data ${r + 1}-${c + 1}</td>`;
+      }
+      html += `</tr>`;
+    }
+    html += `</tbody></table></div><p><br></p>`;
+
+    exec("insertHTML", html);
+    setTableModalOpen(false);
+  }
+
+  return (
+    <div className={cn("rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm flex flex-col", className)}>
+      {/* RICH TOOLBAR HEADER */}
+      <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-muted/40 p-2 backdrop-blur-md">
+        {/* Formatting group */}
+        <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
+          <ToolBtn title="Bold (Ctrl+B)" onClick={() => exec("bold")} icon={<Bold className="size-3.5" />} />
+          <ToolBtn title="Italic (Ctrl+I)" onClick={() => exec("italic")} icon={<Italic className="size-3.5" />} />
+          <ToolBtn title="Underline (Ctrl+U)" onClick={() => exec("underline")} icon={<Underline className="size-3.5" />} />
+          <ToolBtn title="Strikethrough" onClick={() => exec("strikeThrough")} icon={<Strikethrough className="size-3.5" />} />
+          <ToolBtn title="Inline Code" onClick={() => exec("code")} icon={<Code className="size-3.5" />} />
+        </div>
+
+        {/* Headings group */}
+        <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
+          <ToolBtn title="Heading 1" onClick={() => exec("formatBlock", "<h1>")} icon={<Heading1 className="size-3.5" />} />
+          <ToolBtn title="Heading 2" onClick={() => exec("formatBlock", "<h2>")} icon={<Heading2 className="size-3.5" />} />
+          <ToolBtn title="Heading 3" onClick={() => exec("formatBlock", "<h3>")} icon={<Heading3 className="size-3.5" />} />
+          <ToolBtn title="Paragraph" onClick={() => exec("formatBlock", "<p>")} label="P" />
+        </div>
+
+        {/* Lists & Alignment */}
+        <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
+          <ToolBtn title="Bullet List" onClick={() => exec("insertUnorderedList")} icon={<List className="size-3.5" />} />
+          <ToolBtn title="Numbered List" onClick={() => exec("insertOrderedList")} icon={<ListOrdered className="size-3.5" />} />
+          <ToolBtn title="Blockquote" onClick={() => exec("formatBlock", "<blockquote>")} icon={<Quote className="size-3.5" />} />
+        </div>
+
+        {/* Alignment */}
+        <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
+          <ToolBtn title="Align Left" onClick={() => exec("justifyLeft")} icon={<AlignLeft className="size-3.5" />} />
+          <ToolBtn title="Align Center" onClick={() => exec("justifyCenter")} icon={<AlignCenter className="size-3.5" />} />
+          <ToolBtn title="Align Right" onClick={() => exec("justifyRight")} icon={<AlignRight className="size-3.5" />} />
+        </div>
+
+        {/* Inserts: Table, Image, Link */}
+        <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
+          <ToolBtn title="Insert Table" onClick={() => setTableModalOpen(true)} icon={<TableIcon className="size-3.5 text-primary" />} label="Table" />
+          <label className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer" title="Upload Image">
+            <ImageIcon className="size-3.5 text-primary" />
+            <span>Image</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                if (e.target.files?.[0]) void handleImageUpload(e.target.files[0]);
+              }}
+            />
+          </label>
+          <ToolBtn title="Insert Image via URL" onClick={() => setImageModalOpen(true)} icon={<ImageIcon className="size-3.5" />} />
+          <ToolBtn title="Insert Link" onClick={() => setLinkModalOpen(true)} icon={<LinkIcon className="size-3.5" />} />
+          <ToolBtn title="Horizontal Divider" onClick={() => exec("insertHorizontalRule")} icon={<Minus className="size-3.5" />} />
+        </div>
+
+        {/* Undo/Redo & Clear */}
+        <div className="flex items-center gap-0.5 ml-auto">
+          <ToolBtn title="Undo" onClick={() => exec("undo")} icon={<RotateCcw className="size-3.5" />} />
+          <ToolBtn title="Redo" onClick={() => exec("redo")} icon={<RotateCw className="size-3.5" />} />
+          <ToolBtn title="Clear Formatting" onClick={() => exec("removeFormat")} icon={<RemoveFormatting className="size-3.5 text-urgent" />} />
+        </div>
+      </div>
+
+      {/* EDITABLE CONTENT ZONE */}
+      <div
+        ref={ref}
+        contentEditable
+        onInput={handleInput}
+        className="prose prose-invert max-w-none min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
+      />
+
+      {/* FOOTER STATS BAR */}
+      <div className="flex items-center justify-between border-t border-border/40 bg-muted/20 px-3 py-1.5 text-[11px] font-semibold text-muted-foreground">
+        <div className="flex items-center gap-3">
+          <span>Words: <strong className="text-foreground">{wordCount}</strong></span>
+          <span>Characters: <strong className="text-foreground">{charCount}</strong></span>
+        </div>
+        <span className="text-[10px] text-primary/80 font-bold uppercase tracking-wider">Rich Text & Table Editor Ready</span>
+      </div>
+
+      {/* LINK MODAL */}
+      <Dialog open={linkModalOpen} onOpenChange={setLinkModalOpen}>
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-foreground">Insert Link</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <Label className="text-xs font-semibold mb-1 block">URL Address *</Label>
+              <Input
+                placeholder="https://example.com"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold mb-1 block">Link Text (Optional)</Label>
+              <Input
+                placeholder="Click here"
+                value={linkText}
+                onChange={(e) => setLinkText(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
+            <Button variant="muted" size="sm" onClick={() => setLinkModalOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={insertLinkSubmit} className="font-bold">Insert Link</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* IMAGE URL MODAL */}
+      <Dialog open={imageModalOpen} onOpenChange={setImageModalOpen}>
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-foreground">Insert Image URL</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <Label className="text-xs font-semibold mb-1 block">Image URL Address *</Label>
+              <Input
+                placeholder="https://images.unsplash.com/photo-..."
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
+            <Button variant="muted" size="sm" onClick={() => setImageModalOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={insertImageSubmit} className="font-bold">Insert Image</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* TABLE MODAL */}
+      <Dialog open={tableModalOpen} onOpenChange={setTableModalOpen}>
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-5">
+          <DialogHeader>
+            <DialogTitle className="text-base font-bold text-foreground">Insert Data Table</DialogTitle>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-4 py-2">
+            <div>
+              <Label className="text-xs font-semibold mb-1 block">Number of Rows</Label>
+              <Input
+                type="number"
+                min={1}
+                max={20}
+                value={tableRows}
+                onChange={(e) => setTableRows(parseInt(e.target.value) || 1)}
+              />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold mb-1 block">Number of Columns</Label>
+              <Input
+                type="number"
+                min={1}
+                max={10}
+                value={tableCols}
+                onChange={(e) => setTableCols(parseInt(e.target.value) || 1)}
+              />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
+            <Button variant="muted" size="sm" onClick={() => setTableModalOpen(false)}>Cancel</Button>
+            <Button size="sm" onClick={insertTableSubmit} className="font-bold">Insert Table</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function ToolBtn({
+  title,
+  onClick,
+  icon,
+  label,
+}: {
+  title: string;
+  onClick: () => void;
+  icon?: React.ReactNode;
+  label?: string;
+}) {
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={onClick}
+      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-muted-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer select-none"
+    >
+      {icon}
+      {label && <span>{label}</span>}
+    </button>
+  );
+}

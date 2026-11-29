@@ -1,0 +1,1691 @@
+{
+  "info": {
+    "_postman_id": "finders-api-test-suite-v5",
+    "name": "Finders API Test Suite",
+    "description": "Finders API: auth and roles, scholarships, tracker, shortlist, guides, FAQs, profile and billing, health and readiness, the super admin scrape dashboard, the scraper process, the JS page fetcher, Ollama, advisor chat with the personal OpenRouter key, and plan features.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/api",
+      "type": "string",
+      "description": "API base. http://localhost:4000/api for the cluster, http://127.0.0.1:4010/api for the local preview API."
+    },
+    {
+      "key": "studentEmail",
+      "value": "pauloskidus44@gmail.com",
+      "type": "string",
+      "description": "Student Role Email"
+    },
+    {
+      "key": "studentPassword",
+      "value": "Finders@2026",
+      "type": "string",
+      "description": "Student Password"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@finders.app",
+      "type": "string",
+      "description": "Admin Role Email"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Finders@2026",
+      "type": "string",
+      "description": "Admin Password"
+    },
+    {
+      "key": "advisorEmail",
+      "value": "www.kiduspaulos@gmail.com",
+      "type": "string",
+      "description": "Advisor / Manager Email"
+    },
+    {
+      "key": "advisorPassword",
+      "value": "Finders@2026",
+      "type": "string",
+      "description": "Advisor Password"
+    },
+    {
+      "key": "superadminEmail",
+      "value": "pauloskidus48@gmail.com",
+      "type": "string",
+      "description": "Super Admin Email"
+    },
+    {
+      "key": "superadminPassword",
+      "value": "Finders@2026",
+      "type": "string",
+      "description": "Super Admin Password"
+    },
+    {
+      "key": "authToken",
+      "value": "",
+      "type": "string",
+      "description": "Session token captured dynamically upon login"
+    },
+    {
+      "key": "scraperUrl",
+      "value": "http://127.0.0.1:4020/api",
+      "type": "string",
+      "description": "Scraper process (scrape machine only)"
+    },
+    {
+      "key": "pageUrl",
+      "value": "http://127.0.0.1:11235",
+      "type": "string",
+      "description": "JS page fetcher (scrape machine only)"
+    },
+    {
+      "key": "crawl4aiToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ollamaUrl",
+      "value": "http://127.0.0.1:11434",
+      "type": "string",
+      "description": "Ollama (scrape machine only)"
+    },
+    {
+      "key": "ollamaModel",
+      "value": "qwen2.5:3b",
+      "type": "string",
+      "description": "Model the scraper uses"
+    },
+    {
+      "key": "testPageUrl",
+      "value": "https://opportunitydesk.org/category/fellowships-and-scholarships/",
+      "type": "string",
+      "description": "Page used by the page fetcher request"
+    },
+    {
+      "key": "siteId",
+      "value": "",
+      "type": "string",
+      "description": "Scrape site id, saved by the list and add site requests"
+    },
+    {
+      "key": "openRouterKey",
+      "value": "",
+      "type": "string",
+      "description": "Your own OpenRouter key. Set it as a local value only. Never commit it."
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Authentication & Session",
+      "item": [
+        {
+          "name": "Sign In (Email & Password)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200 or 201', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('authToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  // ACTIVE ROLE: STUDENT\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n\n  // ROLE SWITCH OPTIONS (Uncomment to switch role):\n  // ADMIN ROLE:\n  // \"email\": \"{{adminEmail}}\",\n  // \"password\": \"{{adminPassword}}\"\n\n  // ADVISOR / MANAGER ROLE:\n  // \"email\": \"{{advisorEmail}}\",\n  // \"password\": \"{{advisorPassword}}\"\n\n  // SUPERADMIN ROLE:\n  // \"email\": \"{{superadminEmail}}\",\n  // \"password\": \"{{superadminPassword}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/sign-in/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sign-in",
+                "email"
+              ]
+            },
+            "description": "Sign in to the API. Toggle body comments to test Student, Admin, Advisor, or Superadmin roles."
+          }
+        },
+        {
+          "name": "Register New Student Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Student\",\n  \"email\": \"newstudent@finders.app\",\n  \"password\": \"Finders@2026\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/sign-up/email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sign-up",
+                "email"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Current Session & Roles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/get-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "get-session"
+              ]
+            },
+            "description": "Returns active user session, user metadata, and assigned roles."
+          }
+        },
+        {
+          "name": "Sign Out (Logout)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/sign-out",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "sign-out"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Scholarships & Catalogue",
+      "item": [
+        {
+          "name": "List & Search Scholarships",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/scholarships?search=Japan&degree=Master&page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scholarships"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Japan"
+                },
+                {
+                  "key": "degree",
+                  "value": "Master"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Scholarship Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/scholarships/mext-japanese-government-scholarship",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scholarships",
+                "mext-japanese-government-scholarship"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Catalogue Analytics & Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/scholarships/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scholarships",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Scholarship (Admin Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"DAAD Leadership for Africa Scholarship 2026\",\n  \"provider\": \"DAAD Germany\",\n  \"degree\": \"Master\",\n  \"funding_type\": \"Fully Funded\",\n  \"country\": \"Germany\",\n  \"amount\": \"€934 / month + travel allowance\",\n  \"deadline\": \"2026-11-30\",\n  \"description\": \"Fully funded master degree scholarship in Germany for outstanding applicants.\",\n  \"eligibility_criteria\": [\"Bachelor degree\", \"B2 English or German\"],\n  \"application_link\": \"https://www.daad.de\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/scholarships",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scholarships"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Application Tracker",
+      "item": [
+        {
+          "name": "List Tracked Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracker",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracker"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Track Application (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scholarship_title\": \"MEXT Japanese Government Scholarship\",\n  \"scholarship_id\": \"mext-2026-id\",\n  \"status\": \"interested\",\n  \"priority\": \"high\",\n  \"amount\": \"¥117,000 / month\",\n  \"deadline\": \"2026-12-15T00:00:00.000Z\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracker",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracker"
+              ]
+            },
+            "description": "Adds a scholarship to the user's application tracker. Guaranteed idempotent (no duplicates created on multiple calls)."
+          }
+        },
+        {
+          "name": "Update Tracker Entry Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"applied\",\n  \"essay_status\": \"completed\",\n  \"documents_status\": \"submitted\",\n  \"notes\": \"Submitted research proposal via portal.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/tracker/TARGET_TRACKER_ID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracker",
+                "TARGET_TRACKER_ID"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove Application from Tracker",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tracker/TARGET_TRACKER_ID",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "tracker",
+                "TARGET_TRACKER_ID"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Saved Shortlist",
+      "item": [
+        {
+          "name": "List Saved Shortlist",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "saved"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Scholarship",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scholarship_id\": \"mext-japanese-government-scholarship\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/saved",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "saved"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Remove Saved Scholarship",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/saved/mext-japanese-government-scholarship",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "saved",
+                "mext-japanese-government-scholarship"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Blog Posts & Articles",
+      "item": [
+        {
+          "name": "List Blog Articles",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blogs?limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Article Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/blogs/cold-emailing-professors-for-research-grants",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "blogs",
+                "cold-emailing-professors-for-research-grants"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. FAQs Knowledge Base",
+      "item": [
+        {
+          "name": "List FAQs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/faqs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "faqs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. User Profile & Billing Entitlements",
+      "item": [
+        {
+          "name": "Get Current User (/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Signed-in user is returned', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.have.property('features');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "Current user, roles, and plan features. features.ownApiChat says whether the personal OpenRouter key field is shown."
+          }
+        },
+        {
+          "name": "Get Plan & Entitlements (/billing/me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/billing/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "billing",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. System Health",
+      "item": [
+        {
+          "name": "System Health Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API is up', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Readiness (database)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Database is reachable', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().database).to.eql('connected');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            },
+            "description": "Runs SELECT 1. Returns 503 when the database is unreachable."
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Scrape Dashboard (Super Admin, via API)",
+      "description": "Super admin only. Sign in as the super admin first. The API forwards these to the scraper at SCRAPER_URL. When the scraper, Ollama, or the page fetcher is down, the API answers 503 with the name of the service to start.",
+      "item": [
+        {
+          "name": "List Scrape Sites",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});",
+                  "var body = pm.response.json();",
+                  "var sites = Array.isArray(body) ? body : [body];",
+                  "if (sites.length && sites[0].id) pm.collectionVariables.set('siteId', sites[sites.length - 1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add Scrape Site",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});",
+                  "var body = pm.response.json();",
+                  "var sites = Array.isArray(body) ? body : [body];",
+                  "if (sites.length && sites[0].id) pm.collectionVariables.set('siteId', sites[sites.length - 1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Opportunity Desk\",\n  \"baseUrl\": \"https://opportunitydesk.org/category/fellowships-and-scholarships/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Start Scrape For Site",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Job is running, or the missing worker is named', function () {",
+                  "    var body = pm.response.json();",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(body.message).to.match(/(Ollama|the page fetcher|The scraper).* not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "        pm.expect(body.status).to.be.oneOf(['running', 'done', 'error']);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites/{{siteId}}/run",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites",
+                "{{siteId}}",
+                "run"
+              ]
+            },
+            "description": "Starts a background job. Poll the progress request below. A real run opens many pages and uses Ollama for each, so do not run it against a live site unless you mean to."
+          }
+        },
+        {
+          "name": "Scrape Progress",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});",
+                  "pm.test('Progress has the job fields', function () {",
+                  "    if (pm.response.code !== 200) return;",
+                  "    pm.expect(pm.response.json()).to.include.keys('status', 'page', 'pages', 'extracted', 'inserted', 'message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites/{{siteId}}/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites",
+                "{{siteId}}",
+                "progress"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Scraped Catalogue",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/catalogue",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "catalogue"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fill Missing Articles & Covers",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/enrich",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "enrich"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Refill Thin Listings With Ollama",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/refill",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "refill"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Clear Scraped Rows",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ids\": [\n    \"SCHOLARSHIP_ID_TO_DELETE\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/catalogue/clear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "catalogue",
+                "clear"
+              ]
+            },
+            "description": "Deletes the listed scholarships. Replace the id before sending."
+          }
+        },
+        {
+          "name": "Remove Scrape Site",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper answered, or says which service to start', function () {",
+                  "    if (pm.response.code === 503) {",
+                  "        pm.expect(pm.response.json().message).to.match(/not running/);",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites/{{siteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites",
+                "{{siteId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Non Super Admin Is Blocked",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Only super admins can scrape (sign in as a student first)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/scrape/sites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites"
+              ]
+            },
+            "description": "Sign in as the student, then send this. It must be refused."
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Scraper Process (direct, scrape machine only)",
+      "description": "The scraper listens on 127.0.0.1:4020 on the scrape machine. These skip the API, so there is no sign-in. Use them to check the scraper itself.",
+      "item": [
+        {
+          "name": "Scraper Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Scraper is up', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().service).to.eql('finders-scraper');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{scraperUrl}}/health",
+              "host": [
+                "{{scraperUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Scraper Sites",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var body = pm.response.json();",
+                  "var sites = Array.isArray(body) ? body : [body];",
+                  "if (sites.length && sites[0].id) pm.collectionVariables.set('siteId', sites[sites.length - 1].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{scraperUrl}}/admin/scrape/sites",
+              "host": [
+                "{{scraperUrl}}"
+              ],
+              "path": [
+                "admin",
+                "scrape",
+                "sites"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Page Fetcher (Crawl4AI)",
+      "description": "Self-hosted Crawl4AI on 127.0.0.1:11235, the crawl4ai service in finders-infrastructure/docker/compose.yaml. Set crawl4aiToken to CRAWL4AI_API_TOKEN from finders-infrastructure/docker/.env.",
+      "item": [
+        {
+          "name": "Crawl4AI Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crawl4AI is up', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pageUrl}}/health",
+              "host": [
+                "{{pageUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Fetch A Page As Markdown",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns markdown for the page', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var result = pm.response.json().results[0];",
+                  "    pm.expect(result.success, result.error_message).to.be.true;",
+                  "    pm.expect(result.markdown.raw_markdown.length).to.be.above(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urls\": [\n    \"{{testPageUrl}}\"\n  ],\n  \"crawler_config\": {\n    \"type\": \"CrawlerRunConfig\",\n    \"params\": {\n      \"cache_mode\": \"bypass\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{pageUrl}}/crawl",
+              "host": [
+                "{{pageUrl}}"
+              ],
+              "path": [
+                "crawl"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{crawl4aiToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bad URL Is Rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 with a reason', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "    pm.expect(pm.response.json().detail).to.include('URL blocked');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"urls\": [\n    \"not-a-url\"\n  ],\n  \"crawler_config\": {\n    \"type\": \"CrawlerRunConfig\",\n    \"params\": {\n      \"cache_mode\": \"bypass\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{pageUrl}}/crawl",
+              "host": [
+                "{{pageUrl}}"
+              ],
+              "path": [
+                "crawl"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{crawl4aiToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Ollama (scrape machine only)",
+      "description": "Ollama is used only by the scraper, to fill missing fields and write the article. It is not used for chat or covers.",
+      "item": [
+        {
+          "name": "Installed Models",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('The scraper model is installed', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var names = pm.response.json().models.map(function (m) { return m.name; });",
+                  "    pm.expect(names).to.include(pm.collectionVariables.get('ollamaModel'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{ollamaUrl}}/api/tags",
+              "host": [
+                "{{ollamaUrl}}"
+              ],
+              "path": [
+                "api",
+                "tags"
+              ]
+            },
+            "description": "The scraper pings this before a scrape. If it fails, the scrape button reports that Ollama is not running."
+          }
+        },
+        {
+          "name": "Extract Facts As JSON",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ollama returns parseable JSON', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var facts = JSON.parse(pm.response.json().message.content);",
+                  "    pm.expect(facts).to.have.property('country');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"{{ollamaModel}}\",\n  \"stream\": false,\n  \"format\": \"json\",\n  \"options\": {\n    \"temperature\": 0,\n    \"num_ctx\": 2048,\n    \"num_predict\": 200\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You extract scholarship facts from page text. Return JSON only. Use null when the page does not state the fact.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Return JSON with keys provider, country, deadline, study_level.\\n\\nPage:\\nThe DAAD scholarship funds masters study in Germany. Deadline: 15 January 2027.\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{ollamaUrl}}/api/chat",
+              "host": [
+                "{{ollamaUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "description": "Runs on CPU. The first call loads the model and can take a minute."
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Advisor Chat & Personal OpenRouter Key",
+      "description": "Chat streams server-sent events. The first event is { source: 'own' | 'app' } and says whether the reply uses the user's OpenRouter key or Finders AI. Own key needs the ownApiChat plan feature and a stored key.",
+      "item": [
+        {
+          "name": "Get AI Settings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Key is never returned, only whether one exists', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property('hasOpenRouterKey');",
+                  "    pm.expect(pm.response.text()).to.not.include('sk-or-');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/ai-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "ai-settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Personal OpenRouter Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Key saved without echoing it', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().hasOpenRouterKey).to.eql(true);",
+                  "    pm.expect(pm.response.text()).to.not.include('sk-or-');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openRouterKey\": \"{{openRouterKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/ai-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "ai-settings"
+              ]
+            },
+            "description": "Set openRouterKey as a local (current) value in your Postman environment. Do not save a real key in the collection file."
+          }
+        },
+        {
+          "name": "Reject A Non OpenRouter Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 for a key that does not start with sk-or-', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openRouterKey\": \"sk-not-openrouter-000000000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/ai-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "ai-settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Clear Personal Key",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Key cleared', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().hasOpenRouterKey).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"openRouterKey\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/user/ai-settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "ai-settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Chat (SSE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Stream starts with the key source', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var first = pm.response.text().split('\\n\\n')[0].replace(/^data: /, '');",
+                  "    pm.expect(JSON.parse(first).source).to.be.oneOf(['own', 'app']);",
+                  "});",
+                  "pm.test('Stream ends with [DONE]', function () {",
+                  "    pm.expect(pm.response.text().trim().endsWith('data: [DONE]')).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Suggest one fully funded masters scholarship in Germany.\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat"
+              ]
+            },
+            "description": "Works signed out on the free plan. Signed in with a stored key and the ownApiChat feature, source is 'own' and the daily limit is not used."
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Plan Features (Admin)",
+      "description": "Admin and super admin. ownApiChat turns the personal OpenRouter key on or off for a plan.",
+      "item": [
+        {
+          "name": "List Plans",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Plans include the ownApiChat flag', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var plans = pm.response.json();",
+                  "    pm.expect(plans.length).to.be.above(0);",
+                  "    pm.expect(plans[0]).to.have.property('ownApiChat');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "plans"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Allow Own OpenRouter Key On Pro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Saved', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ownApiChat\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin/plans/pro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "plans",
+                "pro"
+              ]
+            },
+            "description": "Changes the live plan. Send { \"ownApiChat\": false } to turn it off again."
+          }
+        }
+      ]
+    }
+  ]
+}

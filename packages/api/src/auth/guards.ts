@@ -1,0 +1,164 @@
+import {
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import { PrismaClient } from "@prisma/client";
+import { fromNodeHeaders } from "better-auth/node";
+import type { IncomingHttpHeaders } from "node:http";
+import { IS_PUBLIC, OPTIONAL_AUTH, ROLES_KEY } from "../common/tokens";
+import { auth } from "./auth";
+import { readSessionToken, SessionSecurityService } from "./session-security.service";
+
+function headersWithoutSessionCache(nodeHeaders: IncomingHttpHeaders) {
+  const headers = fromNodeHeaders(nodeHeaders);
+  const cookie = headers.get("cookie");
+  if (!cookie) return headers;
+  const cleaned = cookie
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => {
+      const name = part.split("=")[0]?.trim().toLowerCase() ?? "";
+      return !name.includes("session_data");
+    })
+    .join("; ");
+  headers.set("cookie", cleaned);
+  return headers;
+}
+
+@Injectable()
+export class SessionGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly prisma: PrismaClient,
+    private readonly sessions: SessionSecurityService,
+  ) {}
+
+  async canActivate(ctx: ExecutionContext) {
+    const req = ctx.switchToHttp().getRequest();
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+    const optional = this.reflector.getAllAndOverride<boolean>(OPTIONAL_AUTH, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+
+    const presentedToken = readSessionToken(req.headers?.cookie);
+    if (presentedToken && (await this.sessions.isBlacklisted(presentedToken))) {
+      this.sessions.clearSessionCookie(ctx.switchToHttp().getResponse());
+      if (!isPublic && !optional) throw new UnauthorizedException("Session has been revoked.");
+      req.roles = [];
+      return true;
+    }
+
+    let session = null;
+    try {
+      session = await auth.api.getSession({
+        headers: headersWithoutSessionCache(req.headers),
+        query: { disableCookieCache: true },
+      });
+    } catch {
+      session = null;
+    }
+
+    if (!session && presentedToken) {
+      const row = await this.sessions.findSessionForToken(presentedToken);
+      if (row && row.expiresAt.getTime() > Date.now()) {
+        const user = await this.prisma.user.findUnique({
+          where: { id: row.userId },
+          select: { id: true, email: true, name: true, image: true, status: true },
+        });
+        if (user && user.status !== "disabled") {
+          session = { user, session: row };
+        }
+      }
+    }
+
+    if (session) {
+      const userId = session.user.id;
+      // Status and roles in one round trip instead of two.
+      const dbUser = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { status: true, roles: { select: { role: true } } },
+      });
+      if (!dbUser) {
+        req.roles = [];
+        if (!isPublic && !optional) throw new UnauthorizedException("Invalid session.");
+        return true;
+      }
+      if (dbUser.status === "disabled") {
+        await this.sessions.revokeUserSessions(userId, "disabled");
+        this.sessions.clearSessionCookie(ctx.switchToHttp().getResponse());
+        throw new UnauthorizedException("Your account has been disabled.");
+      }
+      let roles = dbUser.roles;
+      if (roles.length === 0) {
+        await this.prisma.userRole.upsert({
+          where: { user_id_role: { user_id: session.user.id, role: "user" } },
+          create: { user_id: session.user.id, role: "user" },
+          update: {},
+        }).catch(() => {});
+        const bootstrap = process.env.BOOTSTRAP_ADMIN_EMAIL;
+        if (bootstrap && session.user.email === bootstrap) {
+          await this.prisma.userRole.upsert({
+            where: { user_id_role: { user_id: session.user.id, role: "admin" } },
+            create: { user_id: session.user.id, role: "admin" },
+            update: {},
+          }).catch(() => {});
+        }
+        roles = await this.prisma.userRole.findMany({
+          where: { user_id: session.user.id },
+          select: { role: true },
+        });
+      }
+      req.authUser = session.user;
+      req.roles = roles.map((r) => r.role);
+
+      if (presentedToken) {
+        const res = ctx.switchToHttp().getResponse();
+        await this.sessions.rotateIfDue(presentedToken, res, {
+          path: req.originalUrl || req.url || "",
+        });
+      }
+    } else {
+      req.roles = [];
+    }
+
+    if (isPublic || optional) return true;
+    if (!session) throw new UnauthorizedException();
+    return true;
+  }
+}
+
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
+  canActivate(ctx: ExecutionContext) {
+    const required = this.reflector.getAllAndOverride<string[]>(ROLES_KEY, [
+      ctx.getHandler(),
+      ctx.getClass(),
+    ]);
+    if (!required?.length) return true;
+
+    const req = ctx.switchToHttp().getRequest();
+    const roles: string[] = req.roles ?? [];
+    const ok = required.some((role) => {
+      if (roles.includes("super_admin")) return true;
+      if (role === "manager") {
+        return roles.includes("manager") || roles.includes("admin") || roles.includes("super_admin");
+      }
+      if (role === "admin") {
+        return roles.includes("admin") || roles.includes("super_admin");
+      }
+      return roles.includes(role);
+    });
+    if (!ok) throw new ForbiddenException();
+    return true;
+  }
+}

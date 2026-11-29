@@ -1,0 +1,130 @@
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Post,
+  Req,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { PrismaClient } from "@prisma/client";
+import { Public } from "../common/decorators";
+import { isManager } from "../common/roles";
+import { stillOpen } from "../scholarships/scholarships.service";
+
+@Controller()
+export class CreatorsController {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  @Public()
+  @Get("creators")
+  async list() {
+    const managers = await this.prisma.userRole.findMany({
+      where: { role: "manager" },
+      include: {
+        user: {
+          include: {
+            profile: true,
+            roles: true,
+            _count: { select: { followers: true, blogs: true } },
+          },
+        },
+      },
+    });
+    return managers
+      .filter((m) => !m.user.roles.some((r) => r.role === "admin"))
+      .map((m) => ({
+        id: m.user.id,
+        profile: m.user.profile,
+        followerCount: m.user._count.followers,
+        postCount: m.user._count.blogs,
+      }))
+      .sort((a, b) => b.followerCount - a.followerCount);
+  }
+
+  @Public()
+  @Get("managers/:userId")
+  async profile(@Param("userId") userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { profile: true, roles: true, _count: { select: { followers: true, blogs: true } } },
+    });
+    const roles = user?.roles.map((r) => r.role) ?? [];
+    if (!user || !isManager(roles)) throw new NotFoundException("Manager not found");
+    const scholarships = await this.prisma.scholarship.count({ where: { author_id: userId } });
+    return {
+      id: user.id,
+      profile: user.profile,
+      roles,
+      followerCount: user._count.followers,
+      postCount: user._count.blogs,
+      scholarshipCount: scholarships,
+    };
+  }
+
+  @Public()
+  @Get("managers/:userId/posts")
+  posts(@Param("userId") userId: string) {
+    return this.prisma.blogPost.findMany({
+      where: { author_id: userId, published: true },
+      orderBy: { created_at: "desc" },
+    });
+  }
+
+  @Public()
+  @Get("managers/:userId/scholarships")
+  scholarships(@Param("userId") userId: string) {
+    return this.prisma.scholarship.findMany({
+      where: { author_id: userId, ...stillOpen() },
+      take: 20,
+      orderBy: { created_at: "desc" },
+    });
+  }
+
+  @Public()
+  @Get("managers/:userId/followers")
+  async followers(@Param("userId") userId: string) {
+    const rows = await this.prisma.managerFollow.findMany({
+      where: { manager_id: userId },
+      take: 20,
+      orderBy: { created_at: "desc" },
+      include: { follower: { include: { profile: true } } },
+    });
+    return rows.map((r) => r.follower.profile);
+  }
+
+  @Post("managers/:userId/follow")
+  async follow(
+    @Param("userId") userId: string,
+    @Req() req: { authUser?: { id: string } },
+  ) {
+    if (!req.authUser) throw new UnauthorizedException();
+    const existing = await this.prisma.managerFollow.findUnique({
+      where: {
+        follower_id_manager_id: { follower_id: req.authUser.id, manager_id: userId },
+      },
+    });
+    if (existing) {
+      await this.prisma.managerFollow.delete({ where: { id: existing.id } });
+      return { following: false };
+    }
+    await this.prisma.managerFollow.create({
+      data: { follower_id: req.authUser.id, manager_id: userId },
+    });
+    return { following: true };
+  }
+
+  @Get("me/following")
+  async following(@Req() req: { authUser: { id: string } }) {
+    const rows = await this.prisma.managerFollow.findMany({
+      where: { follower_id: req.authUser.id },
+      select: { manager_id: true },
+    });
+    return rows.map((r) => r.manager_id);
+  }
+
+  @Get("me/followers/count")
+  count(@Req() req: { authUser: { id: string } }) {
+    return this.prisma.managerFollow.count({ where: { manager_id: req.authUser.id } });
+  }
+}

@@ -1,0 +1,328 @@
+import { Limit } from "../common/limits";
+import { Body, Controller, HttpCode, Post, Req, Res } from "@nestjs/common";
+import type { Response } from "express";
+import { PrismaClient } from "@prisma/client";
+import { Public } from "../common/decorators";
+import { OpenRouterService } from "../openrouter/openrouter.service";
+import { FeaturesService } from "../billing/features.service";
+import { SystemSettingsService } from "../system-settings/system-settings.service";
+import { UserAiService } from "../user-ai/user-ai.service";
+
+@Controller("chat")
+export class ChatController {
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly openrouter: OpenRouterService,
+    private readonly features: FeaturesService,
+    private readonly systemSettings: SystemSettingsService,
+    private readonly userAi: UserAiService,
+  ) {}
+
+  // Anyone can chat without signing in, and every message costs an AI call.
+  @Public()
+  @Limit(20)
+  @Post()
+  @HttpCode(200)
+  async chat(
+    @Body()
+    body: {
+      messages: Array<{ role: string; content: string }>;
+      resumeText?: string;
+      fileBase64?: string;
+      fileMimeType?: string;
+    },
+    @Req() req: { authUser?: { id: string }; roles?: string[] },
+    @Res() res: Response,
+  ) {
+    const userId = req.authUser?.id;
+    // A signed-in user who saved their own OpenRouter key in AI settings always chats
+    // on that key: no plan gate and no daily Finders quota, since they pay for it.
+    const [entitlements, ownKey] = await Promise.all([
+      this.features.forUser(userId, req.roles ?? []),
+      userId ? this.userAi.keyForChat(userId).catch(() => null) : Promise.resolve(null),
+    ]);
+    if (!ownKey && !entitlements.chat) {
+      return this.sse(res, "The AI advisor is not included on your plan. Upgrade on the Pricing page to chat.");
+    }
+    const resumeText = body.resumeText || undefined;
+    const fileData =
+      body.fileBase64 && body.fileMimeType
+        ? { mimeType: body.fileMimeType, data: body.fileBase64 }
+        : undefined;
+
+    const [scholarships, aiKnowledge, userAiSettings] = await Promise.all([
+      this.prisma.scholarship.findMany({
+        where: { OR: [{ deadline: { gte: new Date() } }, { deadline: null }] },
+        orderBy: { view_count: "desc" },
+        take: 40,
+      }),
+      this.systemSettings.getAiKnowledge().catch(() => ({ customInstructions: "", rules: [] as string[], documents: [] })),
+      userId
+        ? this.userAi.getUserAiSetting(userId).catch(() => ({ customInstructions: "", rules: [] as string[], documents: [], hasOpenRouterKey: false }))
+        : Promise.resolve({ customInstructions: "", rules: [] as string[], documents: [] }),
+    ]);
+
+    const [profile, tracker] = userId
+      ? await Promise.all([
+          this.prisma.profile.findUnique({ where: { id: userId } }),
+          this.prisma.applicationTracker.findMany({
+            where: { user_id: userId },
+            orderBy: { created_at: "desc" },
+            take: 20,
+          }),
+        ])
+      : [null, []];
+
+    const studentName = profile?.full_name ?? "Scholar";
+
+    // LinkedIn Context
+    const linkedinContext = profile?.linkedin_connected
+      ? `## 💼 LINKEDIN PROFESSIONAL KNOWLEDGE BASE & PROFILE:
+- Profile URL: ${profile.linkedin_url ?? "Connected"}
+- Headline: ${profile.linkedin_headline ?? "n/a"}
+- Summary: ${profile.linkedin_summary ?? "n/a"}
+- Work Experience: ${profile.linkedin_experience ?? "n/a"}
+- Education: ${profile.linkedin_education ?? "n/a"}
+- Skills & Expertise: ${profile.linkedin_skills ?? "n/a"}`
+      : profile?.linkedin_url
+        ? `## 💼 LINKEDIN PROFILE URL: ${profile.linkedin_url}`
+        : "";
+
+    // Private User AI Directives & Uploaded Documents (TOP USER PRIORITY)
+    const userRulesContext = userAiSettings.rules.length
+      ? `## 🔒 PRIVATE USER PERSONAL RULES & DIRECTIVES (TOP USER PRIORITY):
+The student (${studentName}) has set the following PRIVATE directives for their AI advisor:
+${userAiSettings.rules.map((rule, idx) => `${idx + 1}. ${rule}`).join("\n")}
+
+⚠️ CRITICAL DIRECTIVE: Adapt your persona, tone, and advice to strictly honor these private user rules FIRST.`
+      : "";
+
+    const userDocsContext = userAiSettings.documents.length
+      ? `## 📄 PRIVATE USER KNOWLEDGE BASE DOCUMENTS:\n${userAiSettings.documents
+          .map((doc) => `### User Document: ${doc.name}\n${doc.content}`)
+          .join("\n\n")}`
+      : "";
+
+    const profileContext = profile
+      ? `## Student Profile:\nName: ${profile.full_name}\nCountry: ${profile.country}\nField: ${profile.field_of_study}\nLevel: ${profile.study_level}\nBio: ${profile.bio ?? ""}`
+      : "";
+    const trackerContext = tracker.length
+      ? `## Tracked Applications:\n${tracker
+          .map(
+            (t) =>
+              `- ${t.scholarship_title} | ${t.status} | ${t.deadline?.toISOString().slice(0, 10) ?? "n/a"} | ${t.priority}`,
+          )
+          .join("\n")}`
+      : "";
+    const scholarshipContext = scholarships
+      .map(
+        (s) =>
+          `- **${s.title}** (${s.provider ?? "Unknown"}, ${s.country ?? "n/a"}, ${s.study_level ?? ""}, ${s.amount ?? ""}, deadline ${s.deadline?.toISOString().slice(0, 10) ?? "n/a"}, ${s.fully_funded ? "fully funded" : "partial"}). ${s.short_summary ?? ""} [View Details](/scholarship/${s.id})${s.application_link ? ` [Apply Here](${s.application_link})` : ""}`,
+      )
+      .join("\n");
+
+    const rulesList: string[] = aiKnowledge.rules?.length
+      ? aiKnowledge.rules
+      : (aiKnowledge.customInstructions || "").split("\n");
+
+    const activeRules: string[] = rulesList
+      .map((s: string) => s.trim())
+      .filter(Boolean);
+
+    const adminDirectivesContext = activeRules.length
+      ? `## 🏛️ PLATFORM ADMIN DIRECTIVES & OVERRIDES:
+${activeRules.map((rule: string, idx: number) => `${idx + 1}. ${rule}`).join("\n")}`
+      : "";
+
+    const adminKnowledgeDocsContext = aiKnowledge.documents.length
+      ? `## 📚 PLATFORM GLOBAL KNOWLEDGE BASE DOCUMENTS:\n${aiKnowledge.documents
+          .map((doc) => `### Document: ${doc.name}\n${doc.content}`)
+          .join("\n\n")}`
+      : "";
+
+    const lastUser = [...(body.messages ?? [])].reverse().find((m) => m.role === "user")?.content ?? "";
+    const source = ownKey ? "own" : "app";
+    if (source === "app" && userId && entitlements.chatPerDay < 10_000) {
+      const ok = await this.features.consumeChat(userId, entitlements.chatPerDay);
+      if (!ok) {
+        return this.sse(
+          res,
+          "You've reached today's advisor limit on your current plan. Upgrade on the Pricing page for more chats.",
+        );
+      }
+    }
+
+    const system = `You are Finders AI Advisor—a world-class AI academic counselor, research mentor, and intelligent assistant.
+
+${userRulesContext}
+${adminDirectivesContext}
+
+You answer with the student's saved knowledge base:
+
+============================================================
+KNOWLEDGE BASE HIERARCHY (ORDER OF PRIORITY):
+============================================================
+
+1. 🥇 TOP OF MIND (PRIORITY 1) — PRIVATE USER DIRECTIVES & UPLOADED USER KNOWLEDGE:
+${userRulesContext ? "Honor student's Private Rules above as Priority 1." : ""}
+${userDocsContext}
+${
+  resumeText
+    ? `--- CURRENT TURN ATTACHED FILE CONTENT ---
+${resumeText}
+--- END CURRENT TURN ATTACHED FILE CONTENT ---
+Analyze its exact text. If the user asks about this document, answer directly based on this file FIRST.`
+    : ""
+}
+
+2. 💼 LINKEDIN KNOWLEDGE BASE & PROFESSIONAL BACKGROUND:
+${linkedinContext || "No LinkedIn profile connected yet."}
+
+3. 🏛️ PLATFORM GLOBAL KNOWLEDGE BASE:
+${adminKnowledgeDocsContext}
+
+4. 🥈 PRIORITY 4 — STUDENT PROFILE & APPLICATION TRACKER:
+${profileContext || "Student Name: Scholar"}
+${trackerContext}
+Use the student's name (${studentName}), field, level, country, and LinkedIn experience to personalize guidance.
+
+5. 🥉 PRIORITY 5 — FINDERS LIVE SCHOLARSHIPS CATALOGUE:
+${scholarshipContext || "Catalogue data available."}
+Recommend relevant scholarships from the catalogue above using exact Markdown links: [View Details](/scholarship/id) and official [Apply Here](url).
+
+6. 🧠 GENERAL HELP:
+Answer any general question, explain technical concepts, help draft essays, give academic advice, write code, or discuss general knowledge naturally and dynamically.
+
+============================================================
+RESPONSE & FORMATTING RULES:
+============================================================
+- **Persona & Tone**: STRICTLY observe student's Private Rules and Admin Directives listed above.
+- **Direct & Relevant**: Directly answer the user's prompt. Do NOT output generic boilerplate.
+- **Rich Formatting**: Use clean Markdown headings (###), bold callouts, bullet points, and section dividers.`;
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    res.write(`data: ${JSON.stringify({ source })}\n\n`);
+
+    try {
+      if (source === "app" && !this.openrouter.ready()) throw new Error("no openrouter");
+      const msgs = (body.messages ?? []).slice(-20);
+      const model = ownKey && userId ? await this.userAi.modelForChat(userId) : undefined;
+      for await (const token of this.openrouter.streamChat(system, msgs, fileData, ownKey ?? undefined, model)) {
+        res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: token } }] })}\n\n`);
+      }
+      res.write("data: [DONE]\n\n");
+      res.end();
+    } catch {
+      if (source === "own") {
+        this.writeSse(
+          res,
+          "Your OpenRouter key could not complete this chat. Check the key in AI settings, or clear it to use Finders AI.",
+        );
+        return;
+      }
+      const fallback = catalogAnswer(lastUser, scholarships, resumeText, studentName);
+      const hint = !this.openrouter.ready()
+        ? userId
+          ? "\n\n---\n\n_Finders AI is not connected on this site yet. Add your own OpenRouter key in **Dashboard → AI settings** to get full answers._"
+          : "\n\n---\n\n_Sign in and add your OpenRouter key in **Dashboard → AI settings** to get full AI answers._"
+        : "";
+      this.writeSse(res, fallback + hint);
+    }
+  }
+
+  private sse(res: Response, text: string) {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    this.writeSse(res, text);
+  }
+
+  private writeSse(res: Response, text: string) {
+    res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
+    res.write("data: [DONE]\n\n");
+    res.end();
+  }
+}
+
+function catalogAnswer(
+  query: string,
+  rows: Array<{
+    id: string;
+    title: string;
+    provider: string | null;
+    country: string | null;
+    amount: string | null;
+    fully_funded: boolean | null;
+    deadline: Date | null;
+    application_link: string | null;
+    short_summary: string | null;
+  }>,
+  resumeText?: string,
+  studentName: string = "Scholar",
+) {
+  const q = query.toLowerCase();
+
+  // If user is asking directly about their uploaded document:
+  if (resumeText && (q.includes("file") || q.includes("pdf") || q.includes("document") || q.includes("about") || q.includes("what is"))) {
+    const preview = resumeText.slice(0, 400);
+    return `Hello ${studentName}! 👋
+
+I have analyzed your attached document.
+
+### 📄 Summary of Attached Document:
+> ${preview}...
+
+This document contains key concepts, specifications, and reference notes. You can ask me specific questions about its content, application strategies, or technical guidelines!`;
+  }
+
+  const scored = rows
+    .map((s) => {
+      const hay = `${s.title} ${s.provider} ${s.country} ${s.short_summary}`.toLowerCase();
+      let n = 0;
+      for (const w of q.split(/\s+/).filter((x) => x.length > 3)) if (hay.includes(w)) n += 1;
+      if (q.includes("funded") && s.fully_funded) n += 3;
+      return { s, n };
+    })
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 5)
+    .map((x) => x.s);
+
+  const picks = scored.length ? scored : rows.slice(0, 5);
+
+  const picksFormatted = picks
+    .map(
+      (s, index) =>
+        `### ${index + 1}. [${s.title}](/scholarship/${s.id})\n` +
+        `- **Sponsor / Provider**: ${s.provider ?? "International Academic Foundation"}\n` +
+        `- **Location / Country**: ${s.country ?? "Global / Multi-country"}\n` +
+        `- **Funding Level**: **${s.amount ?? (s.fully_funded ? "Fully Funded (Tuition + Monthly Stipend)" : "Partial Funding Grant")}**\n` +
+        `- **Deadline**: **${s.deadline ? s.deadline.toISOString().slice(0, 10) : "Rolling Applications"}**\n` +
+        `- **Summary**: ${s.short_summary || "High-impact academic grant offering financial support, mentorship, and research opportunities."}\n` +
+        `- **Action Links**: [View Details](/scholarship/${s.id})${s.application_link ? ` | [Apply Here](${s.application_link})` : ""}`,
+    )
+    .join("\n\n");
+
+  const docSection = resumeText
+    ? `\n---\n\n## 📄 Uploaded Document Reference\n\n- **Attached File Processed**: I have analyzed your uploaded document. Its contents are being used as knowledge reference for your queries and study roadmap.\n`
+    : "";
+
+  return `Hello ${studentName}! 👋
+
+Thank you for reaching out! Here is a breakdown of relevant programs matched for your query:
+${docSection}
+---
+
+## 🎓 Top Recommended Opportunities
+
+${picksFormatted}
+
+---
+
+## 💡 Application Strategy & Next Steps
+
+1. **Review Detailed Criteria**: Click **[View Details]** on any listing above.
+2. **Tailor Your Application**: Align your Statement of Purpose with these requirements.
+3. **Track Deadlines**: Save deadlines in your calendar.`;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "finders",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "pnpm --filter @finders/shared build",
+    "build": "pnpm --filter @finders/shared build && pnpm --filter @finders/api build && pnpm --filter web build",
+    "build:api": "pnpm --filter @finders/shared build && pnpm --filter @finders/api build",
+    "dev": "pnpm build:api && dotenv -e .env -- concurrently -k -n api,web -c blue,green \"pnpm --filter @finders/api dev\" \"pnpm --filter web dev\"",
+    "start": "dotenv -e .env -- pnpm --filter web start",
+    "lint": "pnpm --filter web lint",
+    "db:generate": "dotenv -e .env -- pnpm --filter @finders/api exec prisma generate",
+    "db:push": "dotenv -e .env -- pnpm --filter @finders/api exec prisma db push",
+    "db:seed": "dotenv -e .env -- pnpm --filter @finders/api exec prisma db seed",
+    "db:studio": "dotenv -e .env -- pnpm --filter @finders/api exec prisma studio",
+    "scraper": "dotenv -e .env -- pnpm --filter @finders/api start:scraper"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "dotenv-cli": "^8.0.0",
+    "typescript": "^5.8.2"
+  }
+}

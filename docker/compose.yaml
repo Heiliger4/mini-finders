@@ -1,0 +1,78 @@
+# Optional local stand-ins for development (the deployed site uses Neon + R2):
+#   postgres  PostgreSQL, in place of Neon          localhost:5432
+#   minio     S3 storage, in place of Cloudflare R2 localhost:9000 (console 9001)
+#   crawl4ai  Self-hosted page crawler              localhost:11235
+# Application images are built from the other repositories. This file does not
+# embed secrets; copy .env.example to .env in this directory and fill it in.
+#   cp docker/.env.example docker/.env
+#   docker compose --env-file docker/.env -f docker/compose.yaml up -d
+
+name: finders-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finders}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-finders}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - finders-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-finders} -d ${POSTGRES_DB:-finders}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - finders-minio:/data
+    restart: unless-stopped
+
+  # Creates the bucket once and makes its objects publicly readable, the same
+  # way the R2 public bucket URL works. Exits when done.
+  minio-init:
+    image: pgsty/mc:RELEASE.2026-10-26T00-00-00Z
+    depends_on:
+      - minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET:-finders}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        until mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1; do sleep 1; done
+        mc mb --ignore-existing "local/$$MINIO_BUCKET"
+        mc anonymous set download "local/$$MINIO_BUCKET"
+    restart: "no"
+
+  # Crawl4AI only listens outside the container when a token is set; callers
+  # send it as "Authorization: Bearer <token>" (CRAWL4AI_API_TOKEN in the root .env).
+  crawl4ai:
+    image: unclecode/crawl4ai:0.9.5
+    environment:
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_API_TOKEN:?set CRAWL4AI_API_TOKEN}
+      CRAWL4AI_NO_CLOUD_NOTICE: "1"
+    ports:
+      - "127.0.0.1:11235:11235"
+    shm_size: 1g
+    mem_limit: 4g
+    restart: unless-stopped
+
+volumes:
+  finders-pg:
+  finders-minio:
