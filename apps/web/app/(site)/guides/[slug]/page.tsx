@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!guide) {
     return {
-      title: "Guide Not Found | Finders",
+      title: "Guide Not Found",
       description: "The requested scholarship guide could not be found.",
     };
   }

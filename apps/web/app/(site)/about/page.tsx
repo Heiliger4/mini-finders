@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, Search, CheckCircle2, MessageSquare, Shield, Layers } from "lucide-react";
 
 import type { Metadata } from "next";
+import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Us — Democratizing Global Scholarship Discovery",
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
     "Finders is an all-in-one catalogue, tracker, and AI advisor helping students discover fully funded scholarships, manage applications, and study abroad.",
   alternates: { canonical: "/about" },
   openGraph: {
+    ...DEFAULT_OG,
     title: "About Us — Democratizing Global Scholarship Discovery | Finders",
     description:
       "Finders is an all-in-one catalogue, tracker, and AI advisor helping students discover fully funded scholarships, manage applications, and study abroad.",

@@ -4,6 +4,22 @@ import type { BlogPost, Scholarship } from "@/lib/types";
 
 import { getAppUrl } from "@/lib/url";
 
+// Rebuilt at most once an hour, so new scholarships and guides show up without a deploy.
+export const revalidate = 3600;
+
+// The API returns at most 50 rows per page; walk every page.
+async function all<T>(path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; page <= 100; page++) {
+    const sep = path.includes("?") ? "&" : "?";
+    const res = await api<{ items: T[]; count?: number }>(`${path}${sep}limit=50&page=${page}`);
+    const items = res.items || [];
+    out.push(...items);
+    if (items.length < 50 || (res.count !== undefined && out.length >= res.count)) break;
+  }
+  return out;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const site = getAppUrl();
 
@@ -26,8 +42,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let scholarshipRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await api<{ items: Scholarship[] }>("/scholarships?limit=1000");
-    scholarshipRoutes = (res.items || []).map((s) => ({
+    const items = await all<Scholarship>("/scholarships?sort=created_at");
+    scholarshipRoutes = items.map((s) => ({
       url: `${site}/scholarship/${s.id}`,
       lastModified: s.created_at ? new Date(s.created_at) : new Date(),
       changeFrequency: "weekly" as const,
@@ -37,8 +53,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   let guideRoutes: MetadataRoute.Sitemap = [];
   try {
-    const res = await api<{ items: BlogPost[] }>("/blogs?limit=500");
-    guideRoutes = (res.items || []).map((b) => ({
+    const items = await all<BlogPost>("/blogs");
+    guideRoutes = items.map((b) => ({
       url: `${site}/guides/${b.slug}`,
       lastModified: b.created_at ? new Date(b.created_at) : new Date(),
       changeFrequency: "weekly" as const,

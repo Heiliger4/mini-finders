@@ -30,12 +30,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!s) {
     return {
-      title: "Scholarship Not Found | Finders",
+      title: "Scholarship Not Found",
       description: "The requested scholarship opportunity could not be found.",
     };
   }
 
-  const title = `${s.title} (${s.country || "Global"}) | Finders`;
+  // The root layout's title template adds " | Finders" to the page title; link previews
+  // have no template, so they get the suffix here.
+  const pageTitle = `${s.title} (${s.country || "Global"})`;
+  const title = `${pageTitle} | Finders`;
   const description =
     s.short_summary ||
     (s.provider ? `${s.provider} funding opportunity for ${s.study_level || "students"}.` : s.title);
@@ -43,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const imageUrl = scholarshipCover(s.id, s.image_url);
 
   return {
-    title,
+    title: pageTitle,
     description,
     alternates: {
       canonical: url,

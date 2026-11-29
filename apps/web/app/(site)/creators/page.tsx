@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CreatorsClient } from "./CreatorsClient";
+import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Content Creators & Scholarship Advisors",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
     canonical: "/creators",
   },
   openGraph: {
+    ...DEFAULT_OG,
     title: "Content Creators & Scholarship Advisors | Finders",
     description:
       "Discover community authors, scholarship managers, and education advisors publishing verified opportunities and guides on Finders.",

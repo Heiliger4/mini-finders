@@ -67,20 +67,10 @@ export const metadata: Metadata = {
       },
     ],
   },
+  // Only the card type and image: X falls back to each page's og:title/og:description.
   twitter: {
     card: "summary_large_image",
-    title: "Finders - Discover Fully Funded Scholarships & Fellowships",
-    description:
-      "Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance.",
     images: [`${site}/opengraph-image`],
-  },
-  other: {
-    "og:image": `${site}/opengraph-image`,
-    "og:image:secure_url": `${site}/opengraph-image`,
-    "og:image:type": "image/png",
-    "og:image:width": "1200",
-    "og:image:height": "630",
-    "og:image:alt": "Finders - Discover Fully Funded Scholarships & Fellowships",
   },
   robots: {
     index: true,
@@ -127,22 +117,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="preconnect" href="https://flagcdn.com" />
-        <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="Finders" />
-        <meta property="og:title" content="Finders - Discover Fully Funded Scholarships & Fellowships" />
-        <meta property="og:description" content="Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance." />
-        <meta property="og:url" content={site} />
-        <meta property="og:image" content={`${site}/opengraph-image`} />
-        <meta property="og:image:secure_url" content={`${site}/opengraph-image`} />
-        <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Finders - Discover Fully Funded Scholarships & Fellowships" />
-        <meta property="og:image" content={`${site}/og-image.png`} />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Finders - Discover Fully Funded Scholarships & Fellowships" />
-        <meta name="twitter:description" content="Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance." />
-        <meta name="twitter:image" content={`${site}/opengraph-image`} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
