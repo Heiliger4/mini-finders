@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { AppToaster } from "@/components/ui/toaster";
 
 import { OfflineGuard } from "./OfflineGuard";
+import { PlanLimitDialog } from "@/components/billing/PlanLimitDialog";
 
 const FloatingChatWidget = dynamic(
   () => import("@/components/chat/FloatingChatWidget").then((mod) => mod.FloatingChatWidget),
@@ -33,6 +34,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           </MotionProvider>
           <PageTracker />
           <OfflineGuard />
+          <PlanLimitDialog />
           <AppToaster />
         </AuthProvider>
       </QueryClientProvider>

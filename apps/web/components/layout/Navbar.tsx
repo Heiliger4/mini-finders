@@ -35,7 +35,6 @@ const LINKS = [
   { href: "/find", label: "Browse" },
   { href: "/guides", label: "Guides" },
   { href: "/creators", label: "Creators" },
-  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

@@ -1,3 +1,4 @@
+import { showPlanLimit } from "@/components/billing/PlanLimitDialog";
 import { getServerApiBase } from "@/lib/url";
 
 export class ApiError extends Error {
@@ -22,8 +23,15 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
       headers,
     });
     if (!res.ok) {
-      const body = (await res.json().catch(() => ({}))) as { message?: string | string[]; error?: string };
+      const body = (await res.json().catch(() => ({}))) as {
+        message?: string | string[];
+        error?: string;
+        code?: string;
+      };
       const message = Array.isArray(body.message) ? body.message.join(" ") : body.message;
+      if (body.code === "plan_limit" && typeof window !== "undefined") {
+        showPlanLimit(message || "You've reached the limit of your current plan.");
+      }
       throw new ApiError(res.status, message || body.error || res.statusText);
     }
     if (res.status === 204) return undefined as T;

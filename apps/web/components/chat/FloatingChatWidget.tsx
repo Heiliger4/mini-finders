@@ -33,6 +33,7 @@ import { sessionId } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
+import { showPlanLimit } from "@/components/billing/PlanLimitDialog";
 
 const AssistantMessageContent = dynamic(
   () => import("./AssistantMessageContent").then((mod) => mod.AssistantMessageContent),
@@ -377,7 +378,15 @@ export function FloatingChatWidget() {
           const data = line.slice(6).trim();
           if (data === "[DONE]") continue;
           try {
-            const json = JSON.parse(data) as { source?: "own" | "app"; choices?: Array<{ delta?: { content?: string } }> };
+            const json = JSON.parse(data) as {
+              source?: "own" | "app";
+              limit?: { message?: string };
+              choices?: Array<{ delta?: { content?: string } }>;
+            };
+            if (json.limit) {
+              showPlanLimit(json.limit.message || "You've reached the limit of your current plan.");
+              continue;
+            }
             if (json.source === "own" || json.source === "app") {
               setBillingSource(json.source);
               continue;
@@ -463,7 +472,15 @@ export function FloatingChatWidget() {
           const data = line.slice(6).trim();
           if (data === "[DONE]") continue;
           try {
-            const json = JSON.parse(data) as { source?: "own" | "app"; choices?: Array<{ delta?: { content?: string } }> };
+            const json = JSON.parse(data) as {
+              source?: "own" | "app";
+              limit?: { message?: string };
+              choices?: Array<{ delta?: { content?: string } }>;
+            };
+            if (json.limit) {
+              showPlanLimit(json.limit.message || "You've reached the limit of your current plan.");
+              continue;
+            }
             if (json.source === "own" || json.source === "app") {
               setBillingSource(json.source);
               continue;

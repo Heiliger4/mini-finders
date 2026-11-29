@@ -1,5 +1,10 @@
 import { TtlCache } from "../common/ttl-cache";
 import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+
+// The website shows an upgrade screen (link to /pricing) for errors with this code.
+export function planLimit(message: string) {
+  return new ForbiddenException({ statusCode: 403, error: "Forbidden", code: "plan_limit", message });
+}
 import { PlanEntitlement, PrismaClient } from "@prisma/client";
 import { FREE_PLAN, PLANS, PLAN_FEATURES, type PlanFeatures, type PlanId } from "./plans";
 import { isAdmin } from "../common/roles";
@@ -362,13 +367,11 @@ export class FeaturesService {
     if (isAdmin(roles)) return;
     const entitlements = await this.forUser(userId, roles);
     if (!entitlements.saves) {
-      throw new ForbiddenException("Saved scholarships are not included on your plan. Upgrade on Pricing.");
+      throw planLimit("Saved scholarships are not included on your plan. Upgrade to keep going.");
     }
     const count = await this.prisma.savedScholarship.count({ where: { user_id: userId } });
     if (count >= entitlements.saveLimit) {
-      throw new ForbiddenException(
-        `Your ${entitlements.plan} plan allows ${entitlements.saveLimit} saved scholarships. Upgrade on Pricing.`,
-      );
+      throw planLimit(`Your ${entitlements.plan} plan allows ${entitlements.saveLimit} saved scholarships. Upgrade to keep going.`);
     }
   }
 
@@ -376,13 +379,11 @@ export class FeaturesService {
     if (isAdmin(roles)) return;
     const entitlements = await this.forUser(userId, roles);
     if (!entitlements.applications) {
-      throw new ForbiddenException("Application tracker is not included on your plan. Upgrade on Pricing.");
+      throw planLimit("Application tracker is not included on your plan. Upgrade to keep going.");
     }
     const count = await this.prisma.applicationTracker.count({ where: { user_id: userId } });
     if (count >= entitlements.trackerLimit) {
-      throw new ForbiddenException(
-        `Your ${entitlements.plan} plan allows ${entitlements.trackerLimit} tracked applications. Upgrade on Pricing.`,
-      );
+      throw planLimit(`Your ${entitlements.plan} plan allows ${entitlements.trackerLimit} tracked applications. Upgrade to keep going.`);
     }
   }
 
@@ -390,13 +391,11 @@ export class FeaturesService {
     if (isAdmin(roles)) return;
     const entitlements = await this.forUser(userId, roles);
     if (!entitlements.professors) {
-      throw new ForbiddenException("Professor tracker is not included on your plan. Upgrade on Pricing.");
+      throw planLimit("Professor tracker is not included on your plan. Upgrade to keep going.");
     }
     const count = await this.prisma.professorContact.count({ where: { user_id: userId } });
     if (count >= entitlements.professorLimit) {
-      throw new ForbiddenException(
-        `Your ${entitlements.plan} plan allows ${entitlements.professorLimit} professor contacts. Upgrade on Pricing.`,
-      );
+      throw planLimit(`Your ${entitlements.plan} plan allows ${entitlements.professorLimit} professor contacts. Upgrade to keep going.`);
     }
   }
 }

@@ -41,8 +41,13 @@ export class ChatController {
       this.features.forUser(userId, req.roles ?? []),
       userId ? this.userAi.keyForChat(userId).catch(() => null) : Promise.resolve(null),
     ]);
+    // No AI key anywhere (no site key, none saved by this user): explain how to add one
+    // instead of answering.
+    if (!ownKey && !this.openrouter.ready()) {
+      return this.sse(res, aiKeyInstructions(Boolean(userId)));
+    }
     if (!ownKey && !entitlements.chat) {
-      return this.sse(res, "The AI advisor is not included on your plan. Upgrade on the Pricing page to chat.");
+      return this.limitSse(res, "The AI advisor is not included on your current plan.");
     }
     const resumeText = body.resumeText || undefined;
     const fileData =
@@ -145,10 +150,7 @@ ${activeRules.map((rule: string, idx: number) => `${idx + 1}. ${rule}`).join("\n
     if (source === "app" && userId && entitlements.chatPerDay < 10_000) {
       const ok = await this.features.consumeChat(userId, entitlements.chatPerDay);
       if (!ok) {
-        return this.sse(
-          res,
-          "You've reached today's advisor limit on your current plan. Upgrade on the Pricing page for more chats.",
-        );
+        return this.limitSse(res, "You've reached today's AI advisor limit on your current plan.");
       }
     }
 
@@ -224,12 +226,7 @@ RESPONSE & FORMATTING RULES:
         return;
       }
       const fallback = catalogAnswer(lastUser, scholarships, resumeText, studentName);
-      const hint = !this.openrouter.ready()
-        ? userId
-          ? "\n\n---\n\n_Finders AI is not connected on this site yet. Add your own OpenRouter key in **Dashboard → AI settings** to get full answers._"
-          : "\n\n---\n\n_Sign in and add your OpenRouter key in **Dashboard → AI settings** to get full AI answers._"
-        : "";
-      this.writeSse(res, fallback + hint);
+      this.writeSse(res, fallback);
     }
   }
 
@@ -239,11 +236,36 @@ RESPONSE & FORMATTING RULES:
     this.writeSse(res, text);
   }
 
+  // Plan limit reached: the chat widget opens the upgrade screen when it sees `limit`.
+  private limitSse(res: Response, text: string) {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.write(`data: ${JSON.stringify({ limit: { code: "plan_limit", message: text } })}\n\n`);
+    this.writeSse(res, `${text}\n\n[See plans](/pricing) · or add your own OpenRouter key in [Dashboard → Profile](/dashboard?tab=profile) to chat without limits.`);
+  }
+
   private writeSse(res: Response, text: string) {
     res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: text } }] })}\n\n`);
     res.write("data: [DONE]\n\n");
     res.end();
   }
+}
+
+function aiKeyInstructions(signedIn: boolean) {
+  const steps = [
+    ...(signedIn ? [] : ["**Sign in** (or create a free account) using the button at the top of the page."]),
+    "Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). It starts with `sk-or-`.",
+    "Open [Dashboard → Profile](/dashboard?tab=profile) and scroll to **Personal OpenRouter key**.",
+    "Paste the key and click **Save key**. You can also pick a model there (optional).",
+    "Come back here and ask your question again.",
+  ];
+  return `### 🔑 Add your AI key to use the advisor
+
+The advisor runs on your own OpenRouter key, so it needs one before it can answer.
+
+${steps.map((step, i) => `${i + 1}. ${step}`).join("\n")}
+
+Your key is stored encrypted and is never shown again. Usage is billed to your OpenRouter account.`;
 }
 
 function catalogAnswer(

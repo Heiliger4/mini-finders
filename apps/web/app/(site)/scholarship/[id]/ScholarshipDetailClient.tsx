@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
 import { Bookmark, Check, Share2, FolderPlus, FolderCheck } from "lucide-react";
 import { api, sessionId } from "@/lib/api";
@@ -138,7 +138,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
   const yt = youtubeId(s.youtube_url);
   const html =
     s.generated_content && /<(h2|p|ul|ol)\b/i.test(s.generated_content)
-      ? DOMPurify.sanitize(s.generated_content, { ADD_ATTR: ["target"] })
+      ? sanitizeContentHtml(s.generated_content)
       : "";
   // A page built from the extracted facts already has eligibility, documents and language
   // sections, so the fold-out boxes below it would only repeat them.

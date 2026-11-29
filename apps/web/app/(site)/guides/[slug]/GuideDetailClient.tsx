@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import DOMPurify from "isomorphic-dompurify";
+import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
 import { formatCategory } from "@finders/shared";
 import { api } from "@/lib/api";
@@ -34,7 +34,7 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
   }
   if (!q.data) return <ParticleLoader label="Opening this guide" />;
   const p = q.data;
-  const html = p.content.includes("<") ? DOMPurify.sanitize(p.content) : p.content.replace(/\n/g, "<br/>");
+  const html = p.content.includes("<") ? sanitizeContentHtml(p.content) : p.content.replace(/\n/g, "<br/>");
   const yt = youtubeId(p.youtube_url);
 
   return (
