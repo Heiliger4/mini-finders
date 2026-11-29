@@ -3,7 +3,10 @@ import { hashPassword } from "better-auth/crypto";
 import { PLAN_FEATURES, type PlanId } from "../src/billing/plans";
 
 const prisma = new PrismaClient();
+// Demo accounts share this password, which is public in the repo: only create them
+// locally (SEED_DEMO_ACCOUNTS=true), never on the live database.
 const SEED_PASSWORD = "Finders@2026";
+const DEMO_ACCOUNTS = process.env.SEED_DEMO_ACCOUNTS === "true";
 const photo = (id: string, sig: number) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80&sig=${sig}`;
 
@@ -11,8 +14,12 @@ async function upsertStaffUser(opts: {
   email: string;
   name: string;
   extraRole?: Exclude<AppRole, "user">;
+  extraRoles?: Array<Exclude<AppRole, "user">>;
+  // null = no password login: sign in with Google on this email, or use "forgot password".
+  password?: string | null;
 }) {
-  const password = await hashPassword(SEED_PASSWORD);
+  const plain = opts.password === undefined ? SEED_PASSWORD : opts.password;
+  const password = plain ? await hashPassword(plain) : null;
   let user = await prisma.user.findUnique({ where: { email: opts.email } });
   if (!user) {
     const id = crypto.randomUUID();
@@ -24,7 +31,7 @@ async function upsertStaffUser(opts: {
         emailVerified: true,
       },
     });
-    await prisma.account.create({
+    if (password) await prisma.account.create({
       data: {
         id: crypto.randomUUID(),
         accountId: id,
@@ -34,7 +41,7 @@ async function upsertStaffUser(opts: {
         password,
       },
     });
-  } else {
+  } else if (password) {
     const acc = await prisma.account.findFirst({
       where: { userId: user.id, providerId: "credential" },
     });
@@ -63,10 +70,11 @@ async function upsertStaffUser(opts: {
     create: { user_id: user.id, role: "user" },
     update: {},
   });
-  if (opts.extraRole) {
+  for (const role of [opts.extraRole, ...(opts.extraRoles ?? [])]) {
+    if (!role) continue;
     await prisma.userRole.upsert({
-      where: { user_id_role: { user_id: user.id, role: opts.extraRole } },
-      create: { user_id: user.id, role: opts.extraRole },
+      where: { user_id_role: { user_id: user.id, role } },
+      create: { user_id: user.id, role },
       update: {},
     });
   }
@@ -74,30 +82,21 @@ async function upsertStaffUser(opts: {
 }
 
 async function main() {
+  const ownerEmail = process.env.SEED_ADMIN_EMAIL || process.env.BOOTSTRAP_ADMIN_EMAIL || "pauloskidus48@gmail.com";
   await upsertStaffUser({
-    email: "pauloskidus48@gmail.com",
+    email: ownerEmail,
     name: "Finders Super Admin",
-    extraRole: "super_admin",
+    extraRoles: ["super_admin", "admin", "manager"],
+    password: process.env.SEED_ADMIN_PASSWORD || null,
   });
-  await upsertStaffUser({
-    email: "admin@finders.app",
-    name: "Finders Admin",
-    extraRole: "admin",
-  });
-  await upsertStaffUser({
-    email: "www.kiduspaulos@gmail.com",
-    name: "Finders Manager",
-    extraRole: "manager",
-  });
-  await upsertStaffUser({
-    email: "pauloskidus44@gmail.com",
-    name: "Finders Student",
-  });
-  console.log("Seeded demo accounts (password: Finders@2026)");
-  console.log("  super_admin  pauloskidus48@gmail.com");
-  console.log("  admin        admin@finders.app");
-  console.log("  manager      www.kiduspaulos@gmail.com");
-  console.log("  user         pauloskidus44@gmail.com");
+  console.log(`Super admin: ${ownerEmail} (sign in with Google, or use "forgot password" to set a password)`);
+
+  if (DEMO_ACCOUNTS) {
+    await upsertStaffUser({ email: "admin@finders.app", name: "Finders Admin", extraRole: "admin" });
+    await upsertStaffUser({ email: "www.kiduspaulos@gmail.com", name: "Finders Manager", extraRole: "manager" });
+    await upsertStaffUser({ email: "pauloskidus44@gmail.com", name: "Finders Student" });
+    console.log("Seeded demo accounts (password: Finders@2026): admin@finders.app, www.kiduspaulos@gmail.com, pauloskidus44@gmail.com");
+  }
 
   for (const [id, feats] of Object.entries(PLAN_FEATURES) as Array<[PlanId, (typeof PLAN_FEATURES)[PlanId]]>) {
     await prisma.planEntitlement.upsert({
