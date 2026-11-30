@@ -89,6 +89,12 @@ export function RichTextEditor({
 
   // Upload image to server
   async function handleImageUpload(file: File) {
+    // Remember where the cursor was, so the image lands there once the upload finishes.
+    const sel = window.getSelection();
+    const saved =
+      sel && sel.rangeCount && ref.current?.contains(sel.getRangeAt(0).commonAncestorContainer)
+        ? sel.getRangeAt(0).cloneRange()
+        : null;
     try {
       const fd = new FormData();
       fd.append("file", file);
@@ -96,7 +102,20 @@ export function RichTextEditor({
         method: "POST",
         body: fd,
       });
+      ref.current?.focus();
+      const now = window.getSelection();
+      if (now) {
+        now.removeAllRanges();
+        if (saved) now.addRange(saved);
+        else if (ref.current) {
+          const end = document.createRange();
+          end.selectNodeContents(ref.current);
+          end.collapse(false);
+          now.addRange(end);
+        }
+      }
       exec("insertImage", url);
+      handleInput();
       toast.success("Image uploaded!");
     } catch {
       toast.error("Could not upload image");
@@ -214,7 +233,22 @@ export function RichTextEditor({
         ref={ref}
         contentEditable
         onInput={handleInput}
-        className="prose prose-invert max-w-none min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
+        onPaste={(e) => {
+          const file = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+          if (file) {
+            e.preventDefault();
+            void handleImageUpload(file);
+          }
+        }}
+        onDrop={(e) => {
+          const file = Array.from(e.dataTransfer.files).find((f) => f.type.startsWith("image/"));
+          if (file) {
+            e.preventDefault();
+            ref.current?.focus();
+            void handleImageUpload(file);
+          }
+        }}
+        className="prose dark:prose-invert max-w-none [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
       />
 
       {/* FOOTER STATS BAR */}

@@ -43,21 +43,26 @@ export class NewsletterController {
   @Roles("admin")
   @Post("send")
   async send(
-    @Body() body: { subject?: string; body?: string; imageUrl?: string | null; test?: boolean },
+    @Body() body: { subject?: string; body?: string; imageUrl?: string | null; test?: boolean; to?: string },
     @Req() req: { authUser: { email?: string | null } },
   ) {
     const subject = body?.subject?.trim();
     const text = body?.body?.trim();
     if (!subject) throw new BadRequestException("Add a title for the email.");
-    if (!text) throw new BadRequestException("Write the email body.");
+    const visible = text?.replace(/<(?!img)[^>]*>/gi, "").replace(/&nbsp;/g, " ").trim();
+    if (!text || !visible) throw new BadRequestException("Write the email body.");
+    if (text.length > 500_000) throw new BadRequestException("The email is too long.");
     if (subject.length > 200) throw new BadRequestException("Keep the title under 200 characters.");
     const imageUrl = body.imageUrl?.trim() || null;
     if (imageUrl && !/^https:\/\//.test(imageUrl)) throw new BadRequestException("The image must be an https link.");
 
     let recipients: string[];
     if (body.test) {
-      if (!req.authUser.email) throw new BadRequestException("Your account has no email address.");
-      recipients = [req.authUser.email];
+      // A sample goes to the address typed in the dashboard, or to the admin by default.
+      const to = body.to?.trim().toLowerCase() || req.authUser.email;
+      if (!to) throw new BadRequestException("Enter an address to send the sample to.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) throw new BadRequestException("That sample address is not a valid email.");
+      recipients = [to];
     } else {
       const rows = await this.prisma.newsletterSubscriber.findMany({ select: { email: true } });
       recipients = rows.map((r) => r.email);
