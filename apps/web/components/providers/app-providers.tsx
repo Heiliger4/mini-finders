@@ -11,6 +11,7 @@ import { AppToaster } from "@/components/ui/toaster";
 
 import { OfflineGuard } from "./OfflineGuard";
 import { PlanLimitDialog } from "@/components/billing/PlanLimitDialog";
+import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
 
 const FloatingChatWidget = dynamic(
   () => import("@/components/chat/FloatingChatWidget").then((mod) => mod.FloatingChatWidget),
@@ -35,6 +36,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
           <PageTracker />
           <OfflineGuard />
           <PlanLimitDialog />
+          <NewsletterPopup />
           <AppToaster />
         </AuthProvider>
       </QueryClientProvider>

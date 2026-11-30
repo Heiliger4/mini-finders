@@ -1,6 +1,7 @@
 "use client";
 
 import { stockCover } from "@/lib/cover";
+import { markNewsletterSubscribed } from "@/components/newsletter/NewsletterPopup";
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -126,6 +127,7 @@ export function HomePageClient() {
       });
       if (res.ok) {
         setSubscribed(true);
+        markNewsletterSubscribed();
         toast.success(res.message || "Successfully subscribed to Finders scholarship updates!");
 
         // Fire stylized multi-burst confetti celebration
