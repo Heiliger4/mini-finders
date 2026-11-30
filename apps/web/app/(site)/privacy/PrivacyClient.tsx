@@ -242,7 +242,8 @@ export function PrivacyClient() {
                 {[
                   { name: "Neon Postgres", role: "Encrypted relational database hosting for user accounts and trackers." },
                   { name: "Cloudflare R2", role: "Secure object storage for uploaded avatars and media assets." },
-                  { name: "Google Gemini AI", role: "Model processing API for AI advisor responses (ephemeral query context)." },
+                  { name: "OpenRouter", role: "Model processing API for AI advisor responses (ephemeral query context)." },
+                  { name: "Google AdSense", role: "Shows ads on public pages. Google may use cookies to personalise them." },
                   { name: "Polar & Chapa", role: "PCI-compliant payment gateways for subscription processing." },
                 ].map((p, idx) => (
                   <div key={idx} className="flex items-center justify-between gap-4 rounded-xl border border-border/40 bg-background/50 px-4 py-3 text-xs">
@@ -251,6 +252,19 @@ export function PrivacyClient() {
                   </div>
                 ))}
               </div>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Advertising: third-party vendors, including Google, use cookies to serve ads based on your
+                previous visits to this and other websites. Google&apos;s advertising cookies let it and its
+                partners show you ads based on those visits. You can turn off personalised ads in{" "}
+                <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  Google Ads Settings
+                </a>{" "}
+                or opt out of many vendors at{" "}
+                <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-4 hover:underline">
+                  aboutads.info
+                </a>
+                .
+              </p>
             </section>
 
             {/* Section 5 */}

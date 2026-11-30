@@ -99,6 +99,9 @@ const jsonLd = {
   ],
 };
 
+// Google AdSense publisher id (ca-pub-…). Empty = no ad script, no ads.txt.
+const adsenseClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim();
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning className="h-full antialiased">
@@ -106,6 +109,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
         <link rel="preconnect" href="https://flagcdn.com" />
+        {adsenseClient && (
+          <>
+            {/* AdSense: site verification and Auto ads. A plain tag (not next/script), as Google asks. */}
+            <meta name="google-adsense-account" content={adsenseClient} />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
