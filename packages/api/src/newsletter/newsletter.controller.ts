@@ -118,6 +118,15 @@ export class NewsletterController {
     return { html: renderNewsletter({ subject: row.subject, body: row.body }, "subscriber@example.com").html };
   }
 
+  // Removes a record from the sent list (the emails themselves are already delivered).
+  @Roles("admin")
+  @Delete("campaigns/:id")
+  async removeCampaign(@Param("id") id: string) {
+    const { count } = await this.prisma.newsletterCampaign.deleteMany({ where: { id } });
+    if (!count) throw new NotFoundException("Email not found");
+    return { ok: true };
+  }
+
   // The link at the bottom of every newsletter. GET from the email, POST from mail apps'
   // own one-click unsubscribe button.
   @Public()

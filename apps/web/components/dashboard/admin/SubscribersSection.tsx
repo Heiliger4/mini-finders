@@ -156,7 +156,9 @@ type Campaign = {
 
 // Every email sent from here, samples included: open one to see it as sent, or reuse it.
 function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
+  const qc = useQueryClient();
   const [showSamples, setShowSamples] = useState(true);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const campaigns = useQuery({
@@ -164,6 +166,20 @@ function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
     queryFn: () => api<Campaign[]>("/newsletter/campaigns?limit=200"),
   });
   const rows = (campaigns.data ?? []).filter((c) => showSamples || !c.is_test);
+
+  async function remove(c: Campaign) {
+    if (!window.confirm(`Delete "${c.subject}" from the sent list? This only removes the record; emails already sent stay in people's inboxes.`)) return;
+    setDeletingId(c.id);
+    try {
+      await api(`/newsletter/campaigns/${c.id}`, { method: "DELETE" });
+      qc.setQueryData<Campaign[]>(["newsletter-campaigns"], (rows) => rows?.filter((r) => r.id !== c.id));
+      toast.success("Deleted from the sent list.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not delete it");
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   async function open(c: Campaign) {
     setLoadingId(c.id);
@@ -234,14 +250,24 @@ function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
                 >
                   Use as draft
                 </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={deletingId === c.id}
+                  onClick={() => remove(c)}
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                >
+                  <Trash2 className="mr-1.5 size-3.5" />
+                  {deletingId === c.id ? "Deleting…" : "Delete"}
+                </Button>
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      <Dialog open={preview !== null} onOpenChange={(o) => !o && setPreview(null)}>
-        <DialogContent className="max-w-3xl p-0">
+      <Dialog wide open={preview !== null} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className="overflow-hidden p-0">
           <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
             <p className="truncate pr-4 font-semibold">{preview?.subject}</p>
             <button
@@ -254,7 +280,7 @@ function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
             </button>
           </div>
           {/* Sandboxed: the email is shown as-is, with no scripts and no access to this page. */}
-          <iframe title="Sent email" sandbox="" srcDoc={preview?.html ?? ""} className="h-[70vh] w-full rounded-b-2xl bg-white" />
+          <iframe title="Sent email" sandbox="" srcDoc={preview?.html ?? ""} className="block h-[75vh] w-full bg-white" />
         </DialogContent>
       </Dialog>
     </div>
