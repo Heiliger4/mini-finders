@@ -1,5 +1,7 @@
 "use client";
 
+import { LazyImage } from "@/components/scholarship/LazyImage";
+import { stockCover } from "@/lib/cover";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { sanitizeContentHtml } from "@/lib/sanitize";
@@ -40,7 +42,17 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
   return (
     <div className="page-shell py-10">
       <Link href="/guides" className="text-sm text-primary">← Guides</Link>
-      {p.cover_image_url && <img src={p.cover_image_url} alt={p.title} className="mt-6 w-full rounded-2xl object-cover" />}
+      {/* Every guide gets a cover: its own, or a stock photo if it has none or the link is dead. */}
+      <div className="relative mt-6 aspect-[16/7] w-full overflow-hidden rounded-2xl bg-muted">
+        <LazyImage
+          src={p.cover_image_url || stockCover(p.id)}
+          alt={p.title}
+          fallbackId={p.id}
+          priority
+          sizes="(max-width: 1280px) 100vw, 1200px"
+          className="h-full w-full object-cover"
+        />
+      </div>
       <p className="mt-6 text-xs font-semibold text-primary">{formatCategory(p.category)}</p>
       <h1 className="mt-2 font-display text-3xl font-bold">{p.title}</h1>
       {p.author && (

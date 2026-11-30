@@ -280,7 +280,7 @@ async function main() {
       gpa_requirement: 3.7,
       tags: "Cambridge, PhD, research",
       view_count: 720,
-      image_url: photo("1541339905348-9b59e387d950", 7),
+      image_url: photo("1541339907198-e08756dedf3f", 7),
     },
     {
       title: "MEXT Japanese Government Scholarship",
@@ -352,7 +352,7 @@ async function main() {
       required_documents: "Video statement, recommendations. GRE not required.",
       tags: "Stanford, leadership, USA",
       view_count: 990,
-      image_url: photo("1498243691585-b6543e6f4072", 10),
+      image_url: photo("1523580494863-6f3031224c94", 10),
     },
     {
       title: "African Union Kwame Nkrumah Awards",

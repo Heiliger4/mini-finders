@@ -1,5 +1,7 @@
 "use client";
 
+import { stockCover } from "@/lib/cover";
+
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -539,7 +541,7 @@ export function HomePageClient() {
                 className="group flex flex-col overflow-hidden rounded-[2rem] border border-border/50 bg-card shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl"
               >
                 <div className="relative h-44 overflow-hidden">
-                  <LazyImage src={b.cover_image_url} alt={b.title} fallbackId={b.id} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <LazyImage src={b.cover_image_url || stockCover(b.id)} alt={b.title} fallbackId={b.id} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-primary">{b.category}</span>
