@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
-import { optimizeCoverUrl } from "@/lib/cover";
+import { optimizeCoverUrl, stockCover } from "@/lib/cover";
 
 function isOptimizable(src: string) {
   try {
@@ -23,7 +23,7 @@ export function LazyImage({
   src,
   alt,
   className,
-  fallbackId: _fallbackId,
+  fallbackId,
   sizes,
   priority = false,
 }: {
@@ -34,7 +34,6 @@ export function LazyImage({
   sizes?: string;
   priority?: boolean;
 }) {
-  void _fallbackId;
   const [current, setCurrent] = useState(src || null);
   const [failed, setFailed] = useState(false);
 
@@ -48,7 +47,13 @@ export function LazyImage({
   }
 
   const optimized = optimizeCoverUrl(current);
-  const handleError = () => setFailed(true);
+  // A dead link (for example a photo removed from Unsplash) first falls back to one of our
+  // stock covers, and only shows the plain gradient if that fails too.
+  const handleError = () => {
+    const backup = fallbackId ? stockCover(fallbackId) : null;
+    if (backup && current !== backup) setCurrent(backup);
+    else setFailed(true);
+  };
 
   if (isOptimizable(optimized)) {
     return (

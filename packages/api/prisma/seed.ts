@@ -133,7 +133,7 @@ async function main() {
       view_count: 1284,
       featured: true,
       application_fee: "None",
-      image_url: photo("1523050854058-8df90110c9f1", 1),
+      image_url: photo("1541339907198-e08756dedf3f", 1),
     },
     {
       title: "DAAD Study Scholarships",
@@ -232,7 +232,7 @@ async function main() {
       official_website: "https://www.dfat.gov.au",
       tags: "Australia, development",
       view_count: 640,
-      image_url: photo("1523050854058-8df90110c9f1", 5),
+      image_url: photo("1541339907198-e08756dedf3f", 5),
     },
     {
       title: "Mastercard Foundation Scholars Program",
