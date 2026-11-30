@@ -29,6 +29,11 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
         code?: string;
       };
       const message = Array.isArray(body.message) ? body.message.join(" ") : body.message;
+      // Any 401 means this browser is no longer signed in (expired, signed out in another
+      // tab, cookie removed). The auth provider re-checks and sends the person to sign in.
+      if (res.status === 401 && typeof window !== "undefined" && !path.startsWith("/me") && !path.startsWith("/auth")) {
+        window.dispatchEvent(new Event("app:unauthorized"));
+      }
       if (body.code === "plan_limit" && typeof window !== "undefined") {
         showPlanLimit(message || "You've reached the limit of your current plan.");
       }
