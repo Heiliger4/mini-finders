@@ -6,7 +6,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <NextThemes
       attribute="class"
-      defaultTheme="system"
+      // Light unless the visitor picks dark (or "system") with the theme toggle.
+      defaultTheme="light"
       enableSystem
       storageKey="finders-theme"
       disableTransitionOnChange
