@@ -1,7 +1,7 @@
 import { Limit } from "../common/limits";
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req, Res } from "@nestjs/common";
+import { BadRequestException, NotFoundException, Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req, Res } from "@nestjs/common";
 import type { Response } from "express";
-import { checkUnsubscribeToken, sendNewsletter } from "./newsletter-mail";
+import { checkUnsubscribeToken, renderNewsletter, sendNewsletter } from "./newsletter-mail";
 import { ConfigService } from "@nestjs/config";
 import { PrismaClient } from "@prisma/client";
 import { Public, Roles } from "../common/decorators";
@@ -44,7 +44,7 @@ export class NewsletterController {
   @Post("send")
   async send(
     @Body() body: { subject?: string; body?: string; imageUrl?: string | null; test?: boolean; to?: string },
-    @Req() req: { authUser: { email?: string | null } },
+    @Req() req: { authUser: { id: string; email?: string | null } },
   ) {
     const subject = body?.subject?.trim();
     const text = body?.body?.trim();
@@ -70,10 +70,52 @@ export class NewsletterController {
     }
 
     const result = await sendNewsletter({ subject, body: text, imageUrl }, recipients);
+
+    // Keep a record of every send, samples and failures included.
+    const campaign = await this.prisma.newsletterCampaign
+      .create({
+        data: {
+          subject,
+          body: imageUrl ? `<p><img src="${imageUrl.replace(/"/g, "&quot;")}"></p>${text}` : text,
+          is_test: Boolean(body.test),
+          sent_by_id: req.authUser.id,
+          sent_by_email: req.authUser.email ?? null,
+          audience: body.test ? recipients[0] : "All subscribers",
+          recipients: recipients.length,
+          sent: result.sent,
+          failed: result.failed,
+          error: result.error ?? null,
+        },
+        select: { id: true },
+      })
+      .catch((err) => {
+        console.error("[newsletter] could not save the sent email:", err);
+        return null;
+      });
+
     if (!result.sent && result.error) {
       throw new BadRequestException(`Nothing was sent: ${result.error}`);
     }
-    return { ...result, total: recipients.length, test: Boolean(body.test) };
+    return { ...result, total: recipients.length, test: Boolean(body.test), id: campaign?.id };
+  }
+
+  // History of sent newsletters, newest first.
+  @Roles("admin")
+  @Get("campaigns")
+  campaigns(@Query("limit") limit?: string) {
+    return this.prisma.newsletterCampaign.findMany({
+      orderBy: { created_at: "desc" },
+      take: Math.min(200, Math.max(1, Number(limit) || 100)),
+    });
+  }
+
+  // The email exactly as it was sent (with a placeholder unsubscribe link), for the preview.
+  @Roles("admin")
+  @Get("campaigns/:id/preview")
+  async preview(@Param("id") id: string) {
+    const row = await this.prisma.newsletterCampaign.findUnique({ where: { id } });
+    if (!row) throw new NotFoundException("Email not found");
+    return { html: renderNewsletter({ subject: row.subject, body: row.body }, "subscriber@example.com").html };
   }
 
   // The link at the bottom of every newsletter. GET from the email, POST from mail apps'

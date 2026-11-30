@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Mail, Search, Send, Trash2, UserPlus } from "lucide-react";
+import { Copy, Download, Mail, Search, Send, Trash2, UserPlus, X } from "lucide-react";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -26,9 +27,12 @@ function formatDate(value: string) {
 type SendResult = { sent: number; failed: number; total: number; error?: string; test: boolean };
 
 // Write an email (title, body, optional image) and send it to every subscriber.
-function ComposeNewsletter({ subscriberCount }: { subscriberCount: number }) {
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
+type Draft = { subject: string; body: string };
+
+function ComposeNewsletter({ subscriberCount, draft }: { subscriberCount: number; draft?: Draft }) {
+  const qc = useQueryClient();
+  const [subject, setSubject] = useState(draft?.subject ?? "");
+  const [body, setBody] = useState(draft?.body ?? "");
   const [sampleTo, setSampleTo] = useState("");
   const [sending, setSending] = useState<"test" | "all" | null>(null);
   const { me } = useAuth();
@@ -65,6 +69,7 @@ function ComposeNewsletter({ subscriberCount }: { subscriberCount: number }) {
       toast.error(err instanceof Error ? err.message : "Could not send the email");
     } finally {
       setSending(null);
+      void qc.invalidateQueries({ queryKey: ["newsletter-campaigns"] });
     }
   }
 
@@ -135,10 +140,132 @@ function ComposeNewsletter({ subscriberCount }: { subscriberCount: number }) {
   );
 }
 
+type Campaign = {
+  id: string;
+  subject: string;
+  body: string;
+  is_test: boolean;
+  sent_by_email: string | null;
+  audience: string;
+  recipients: number;
+  sent: number;
+  failed: number;
+  error: string | null;
+  created_at: string;
+};
+
+// Every email sent from here, samples included: open one to see it as sent, or reuse it.
+function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
+  const [showSamples, setShowSamples] = useState(true);
+  const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const campaigns = useQuery({
+    queryKey: ["newsletter-campaigns"],
+    queryFn: () => api<Campaign[]>("/newsletter/campaigns?limit=200"),
+  });
+  const rows = (campaigns.data ?? []).filter((c) => showSamples || !c.is_test);
+
+  async function open(c: Campaign) {
+    setLoadingId(c.id);
+    try {
+      const res = await api<{ html: string }>(`/newsletter/campaigns/${c.id}/preview`);
+      setPreview({ subject: c.subject, html: res.html });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not open the email");
+    } finally {
+      setLoadingId(null);
+    }
+  }
+
+  return (
+    <div className="dash-panel space-y-4 p-5">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h3 className="font-display text-lg font-bold">Sent emails</h3>
+          <p className="text-sm text-muted-foreground">Everything sent from this page, newest first.</p>
+        </div>
+        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+          <input type="checkbox" checked={showSamples} onChange={(e) => setShowSamples(e.target.checked)} />
+          Show samples
+        </label>
+      </div>
+
+      {campaigns.isLoading ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">Loading…</p>
+      ) : campaigns.isError ? (
+        <p className="py-6 text-center text-sm text-destructive">Could not load sent emails.</p>
+      ) : !rows.length ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">Nothing sent yet.</p>
+      ) : (
+        <ul className="divide-y divide-border/60 overflow-hidden rounded-xl border border-border/60">
+          {rows.map((c) => (
+            <li key={c.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="truncate font-semibold">{c.subject}</p>
+                  {c.is_test && (
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                      Sample
+                    </span>
+                  )}
+                  {c.failed > 0 && (
+                    <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                      {c.sent ? `${c.failed} failed` : "Failed"}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {formatDate(c.created_at)} · to {c.audience} · {c.sent} of {c.recipients} delivered to Resend
+                  {c.sent_by_email ? ` · by ${c.sent_by_email}` : ""}
+                </p>
+                {c.error && <p className="mt-1 text-xs text-destructive">{c.error}</p>}
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <Button variant="outline" size="sm" disabled={loadingId === c.id} onClick={() => open(c)}>
+                  {loadingId === c.id ? "Opening…" : "View"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    onReuse({ subject: c.subject, body: c.body });
+                    toast.success("Copied into the editor above.");
+                  }}
+                >
+                  Use as draft
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Dialog open={preview !== null} onOpenChange={(o) => !o && setPreview(null)}>
+        <DialogContent className="max-w-3xl p-0">
+          <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
+            <p className="truncate pr-4 font-semibold">{preview?.subject}</p>
+            <button
+              type="button"
+              onClick={() => setPreview(null)}
+              aria-label="Close"
+              className="rounded-full p-1.5 text-muted-foreground hover:bg-muted"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          {/* Sandboxed: the email is shown as-is, with no scripts and no access to this page. */}
+          <iframe title="Sent email" sandbox="" srcDoc={preview?.html ?? ""} className="h-[70vh] w-full rounded-b-2xl bg-white" />
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
 // Everyone who signed up for scholarship alerts (popup or home page form).
 export function SubscribersSection() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [draft, setDraft] = useState<{ value?: Draft; n: number }>({ n: 0 });
   const q = search.trim();
 
   const list = useQuery({
@@ -203,7 +330,15 @@ export function SubscribersSection() {
         </div>
       </div>
 
-      <ComposeNewsletter subscriberCount={list.data?.total ?? 0} />
+      <div id="newsletter-compose">
+        <ComposeNewsletter key={draft.n} draft={draft.value} subscriberCount={list.data?.total ?? 0} />
+      </div>
+      <SentEmails
+        onReuse={(value) => {
+          setDraft((d) => ({ value, n: d.n + 1 }));
+          document.getElementById("newsletter-compose")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
 
       <div className="dash-panel space-y-4 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -560,6 +560,26 @@ model NewsletterSubscriber {
   @@map("newsletter_subscribers")
 }
 
+// A record of every newsletter sent from the admin dashboard, samples included.
+model NewsletterCampaign {
+  id             String   @id @default(uuid())
+  subject        String
+  body           String
+  is_test        Boolean  @default(false)
+  sent_by_id     String?
+  sent_by_email  String?
+  // Who it went to: the sample address, or "all subscribers".
+  audience       String
+  recipients     Int      @default(0)
+  sent           Int      @default(0)
+  failed         Int      @default(0)
+  error          String?
+  created_at     DateTime @default(now())
+
+  @@index([created_at])
+  @@map("newsletter_campaigns")
+}
+
 model RolePermission {
   id         String   @id @default(uuid())
   role       AppRole
