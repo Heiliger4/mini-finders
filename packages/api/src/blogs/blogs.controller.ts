@@ -1,3 +1,4 @@
+import { PUBLIC_CACHE } from "../common/limits";
 import { PUBLIC_AUTHOR, withoutProtected } from "../common/public-shapes";
 import { isAdmin } from "../common/roles";
 import {
@@ -6,6 +7,7 @@ import {
   Delete,
   ForbiddenException,
   Get,
+  Header,
   NotFoundException,
   Param,
   Patch,
@@ -27,6 +29,7 @@ export class BlogsController {
 
   @Public()
   @Get("blogs")
+  @Header("Cache-Control", PUBLIC_CACHE)
   async list(
     @Query("q") q?: string,
     @Query("category") category?: string,
@@ -78,6 +81,7 @@ export class BlogsController {
 
   @Public()
   @Get("blogs/:slug/related")
+  @Header("Cache-Control", PUBLIC_CACHE)
   async related(@Param("slug") slug: string) {
     const row = await this.prisma.blogPost.findFirst({ where: { slug, published: true } });
     if (!row) return [];

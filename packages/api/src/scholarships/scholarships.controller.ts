@@ -28,6 +28,7 @@ export class ScholarshipsController {
 
   @Public()
   @Get()
+  @Header("Cache-Control", PUBLIC_CACHE)
   list(@Query() query: Record<string, string>) {
     return this.scholarships.list(query);
   }
@@ -55,6 +56,7 @@ export class ScholarshipsController {
 
   @Public()
   @Get(":id/related")
+  @Header("Cache-Control", PUBLIC_CACHE)
   async related(@Param("id") id: string) {
     const country = await this.scholarships.countryOf(id);
     if (country === undefined) throw new NotFoundException("Scholarship not found");

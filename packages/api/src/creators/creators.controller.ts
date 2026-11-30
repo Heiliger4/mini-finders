@@ -1,5 +1,7 @@
+import { PUBLIC_CACHE } from "../common/limits";
 import {
   Controller,
+  Header,
   Get,
   NotFoundException,
   Param,
@@ -18,6 +20,7 @@ export class CreatorsController {
 
   @Public()
   @Get("creators")
+  @Header("Cache-Control", PUBLIC_CACHE)
   async list() {
     const managers = await this.prisma.userRole.findMany({
       where: { role: "manager" },

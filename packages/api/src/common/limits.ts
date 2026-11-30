@@ -8,6 +8,8 @@ export function Limit(perMinute: number) {
   return applyDecorators(UseGuards(ThrottlerGuard), Throttle({ default: { limit: perMinute, ttl: 60_000 } }));
 }
 
-// For public responses that are the same for every visitor: browsers and CDNs
-// may reuse them for a minute, and serve a stale copy for five while refreshing.
-export const PUBLIC_CACHE = "public, max-age=60, stale-while-revalidate=300";
+// For public responses that are the same for every visitor. Vercel's CDN keeps them for a
+// minute (s-maxage) and serves a stale copy for up to ten while it refreshes in the
+// background, so most home-page and search requests never start the API function or touch
+// the database. Browsers always re-ask (max-age=0), so an edit shows up within a minute.
+export const PUBLIC_CACHE = "public, max-age=0, s-maxage=60, stale-while-revalidate=600";

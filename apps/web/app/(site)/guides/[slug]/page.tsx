@@ -6,7 +6,15 @@ import { api, ApiError } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
 import { GuideDetailClient } from "./GuideDetailClient";
 
-export const dynamic = "force-dynamic";
+// Rendered on the first visit, then served from Vercel's cache and rebuilt in the
+// background at most every 5 minutes. The server fetch sends no cookies, so the page is
+// the same for everyone; views are counted by the browser (POST), not by this fetch.
+export const revalidate = 300;
+
+// Nothing is built ahead of time; each page is built on its first visit and then cached.
+export async function generateStaticParams() {
+  return [];
+}
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -15,10 +23,12 @@ interface Props {
 // cache() shares one API call between generateMetadata and the page for the same request.
 const fetchGuide = cache(async (slug: string): Promise<BlogPost | null | undefined> => {
   try {
-    return await api<BlogPost>(`/blogs/${slug}`, { cache: "no-store" });
+    return await api<BlogPost>(`/blogs/${slug}`, { next: { revalidate: 300 } });
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) return null;
-    return undefined;
+    // Anything else (database waking up, timeout): throw so Next keeps serving the last good
+    // copy instead of caching a page without content for 5 minutes.
+    throw err;
   }
 });
 

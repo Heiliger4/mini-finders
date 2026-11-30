@@ -1,4 +1,5 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { PUBLIC_CACHE } from "../common/limits";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Header } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client";
 import { Public, Roles } from "../common/decorators";
 
@@ -8,6 +9,7 @@ export class DestinationsController {
 
   @Public()
   @Get()
+  @Header("Cache-Control", PUBLIC_CACHE)
   list(@Query("limit") limit?: string) {
     return this.prisma.destination.findMany({
       take: Math.min(50, Number(limit) || 8),
