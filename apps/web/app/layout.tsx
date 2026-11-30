@@ -1,22 +1,11 @@
 import { jsonLdText } from "@/lib/json-ld";
 import type { Metadata } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+// Fonts ship with the app (npm @fontsource) instead of next/font/google, which fetches them
+// from Google during the build and broke builds on Vercel.
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "600", "700"],
-  display: "swap",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-plus-jakarta",
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
 
 import { getAppUrl } from "@/lib/url";
 
@@ -112,7 +101,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${jakarta.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <head>
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
