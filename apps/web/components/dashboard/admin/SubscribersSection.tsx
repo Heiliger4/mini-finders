@@ -1,0 +1,163 @@
+"use client";
+
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Copy, Download, Mail, Search, Trash2, UserPlus } from "lucide-react";
+import { toast } from "sonner";
+import { api } from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+type Subscriber = { id: string; email: string; created_at: string };
+type SubscriberList = { items: Subscriber[]; total: number; lastWeek: number };
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+// Everyone who signed up for scholarship alerts (popup or home page form).
+export function SubscribersSection() {
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const q = search.trim();
+
+  const list = useQuery({
+    queryKey: ["newsletter-subscribers", q],
+    queryFn: () =>
+      api<SubscriberList>(`/newsletter/subscribers?limit=1000${q ? `&q=${encodeURIComponent(q)}` : ""}`),
+  });
+
+  const items = list.data?.items ?? [];
+
+  async function copyAll() {
+    try {
+      await navigator.clipboard.writeText(items.map((s) => s.email).join(", "));
+      toast.success(`Copied ${items.length} email${items.length === 1 ? "" : "s"}`);
+    } catch {
+      toast.error("Could not copy. Use Download CSV instead.");
+    }
+  }
+
+  function downloadCsv() {
+    const rows = [["email", "subscribed_at"], ...items.map((s) => [s.email, s.created_at])];
+    const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `finders-subscribers-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function remove(s: Subscriber) {
+    if (!window.confirm(`Remove ${s.email} from the list? This cannot be undone.`)) return;
+    try {
+      await api(`/newsletter/subscribers/${s.id}`, { method: "DELETE" });
+      toast.success(`Removed ${s.email}`);
+      await qc.invalidateQueries({ queryKey: ["newsletter-subscribers"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove subscriber");
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="dash-panel flex items-center gap-4 p-5">
+          <div className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <Mail className="size-5" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total subscribers</p>
+            <p className="font-display text-2xl font-extrabold">{list.data?.total ?? "–"}</p>
+          </div>
+        </div>
+        <div className="dash-panel flex items-center gap-4 p-5">
+          <div className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+            <UserPlus className="size-5" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">New in the last 7 days</p>
+            <p className="font-display text-2xl font-extrabold">{list.data?.lastWeek ?? "–"}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="dash-panel space-y-4 p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative w-full sm:max-w-xs">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search emails"
+              className="pl-9"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={copyAll} disabled={!items.length}>
+              <Copy className="mr-2 size-4" /> Copy emails
+            </Button>
+            <Button variant="outline" onClick={downloadCsv} disabled={!items.length}>
+              <Download className="mr-2 size-4" /> Download CSV
+            </Button>
+          </div>
+        </div>
+
+        {list.isLoading ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">Loading subscribers…</p>
+        ) : list.isError ? (
+          <p className="py-10 text-center text-sm text-destructive">
+            {list.error instanceof Error ? list.error.message : "Could not load subscribers."}
+          </p>
+        ) : !items.length ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">
+            {q ? "No subscriber matches that search." : "No one has subscribed yet."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border/60">
+            <table className="w-full text-sm">
+              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">#</th>
+                  <th className="px-4 py-3 font-semibold">Email</th>
+                  <th className="px-4 py-3 font-semibold">Subscribed</th>
+                  <th className="px-4 py-3" />
+                </tr>
+              </thead>
+              <tbody>
+                {items.map((s, i) => (
+                  <tr key={s.id} className="border-t border-border/60">
+                    <td className="px-4 py-3 text-muted-foreground">{i + 1}</td>
+                    <td className="px-4 py-3 font-medium">
+                      <a href={`mailto:${s.email}`} className="hover:text-primary">
+                        {s.email}
+                      </a>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{formatDate(s.created_at)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => remove(s)}
+                        aria-label={`Remove ${s.email}`}
+                        className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

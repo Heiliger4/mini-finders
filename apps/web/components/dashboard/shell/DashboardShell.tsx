@@ -23,6 +23,7 @@ import {
   UserRound,
   Users,
   X,
+  Mail,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -43,7 +44,8 @@ export type DashTab =
   | "plans"
   | "ads"
   | "traffic"
-  | "system-settings";
+  | "system-settings"
+  | "subscribers";
 
 type Item = { id: DashTab; label: string };
 type Group = { id: string; label: string; items: Item[] };
@@ -66,6 +68,7 @@ const ICONS = {
   ads: Megaphone,
   traffic: BarChart3,
   "system-settings": SlidersHorizontal,
+  subscribers: Mail,
 };
 
 export function DashboardShell({

@@ -1,8 +1,8 @@
 import { Limit } from "../common/limits";
-import { BadRequestException, Body, Controller, Post } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PrismaClient } from "@prisma/client";
-import { Public } from "../common/decorators";
+import { Public, Roles } from "../common/decorators";
 
 @Controller("newsletter")
 export class NewsletterController {
@@ -10,6 +10,32 @@ export class NewsletterController {
     private readonly config: ConfigService,
     private readonly prisma: PrismaClient,
   ) {}
+
+  // Admin list of everyone who signed up (popup, home page form). Newest first, with an
+  // optional search; `limit` up to 1000 so the dashboard can export the whole list.
+  @Roles("admin")
+  @Get("subscribers")
+  async subscribers(@Query("q") q?: string, @Query("limit") limit?: string) {
+    const where = q?.trim() ? { email: { contains: q.trim(), mode: "insensitive" as const } } : {};
+    const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const [items, total, lastWeek] = await this.prisma.$transaction([
+      this.prisma.newsletterSubscriber.findMany({
+        where,
+        orderBy: { created_at: "desc" },
+        take: Math.min(1000, Math.max(1, Number(limit) || 500)),
+      }),
+      this.prisma.newsletterSubscriber.count(),
+      this.prisma.newsletterSubscriber.count({ where: { created_at: { gte: since } } }),
+    ]);
+    return { items, total, lastWeek };
+  }
+
+  @Roles("admin")
+  @Delete("subscribers/:id")
+  async removeSubscriber(@Param("id") id: string) {
+    await this.prisma.newsletterSubscriber.delete({ where: { id } });
+    return { ok: true };
+  }
 
   @Public()
   @Limit(5)

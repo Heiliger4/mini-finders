@@ -48,6 +48,7 @@ const ALL_TABS: DashTab[] = [
   "ads",
   "traffic",
   "system-settings",
+  "subscribers",
 ];
 
 const TITLES: Record<string, { eyebrow: string; title: string; subtitle: string }> = {
@@ -67,10 +68,11 @@ const TITLES: Record<string, { eyebrow: string; title: string; subtitle: string 
   plans: { eyebrow: "Monetization", title: "Plan features", subtitle: "Turn features on, set caps, or make them unlimited." },
   ads: { eyebrow: "Monetization", title: "Ads", subtitle: "Placements, creatives, and performance." },
   traffic: { eyebrow: "Insights", title: "Traffic", subtitle: "Devices, countries, and the pages people open." },
+  subscribers: { eyebrow: "Audience", title: "Newsletter subscribers", subtitle: "Everyone who signed up for scholarship alerts from the popup or the home page." },
   "system-settings": { eyebrow: "Catalogue", title: "System settings", subtitle: "Configure dropdown options for countries, fields of study, categories, and levels." },
 };
 
-const ADMIN_TABS: DashTab[] = ["users", "roles", "auth", "scholarships", "plans", "ads", "traffic", "system-settings"];
+const ADMIN_TABS: DashTab[] = ["users", "roles", "auth", "scholarships", "plans", "ads", "traffic", "system-settings", "subscribers"];
 const MANAGER_TABS: DashTab[] = ["manager"];
 
 function AccessDenied() {
@@ -231,6 +233,7 @@ export default function DashboardPage() {
               { id: "plans" as const, label: "Plan features" },
               { id: "ads" as const, label: "Ads manager" },
               { id: "traffic" as const, label: "Traffic analytics" },
+              { id: "subscribers" as const, label: "Newsletter subscribers" },
             ],
           },
         ]

@@ -11,46 +11,47 @@ import { api } from "@/lib/api";
 import { usePathname } from "@/lib/navigation";
 
 const STORAGE_KEY = "finders-newsletter";
-const SNOOZE_DAYS = 7;
-const DELAY_MS = 25_000;
+const DISMISS_KEY = "finders-newsletter-dismissed";
+const DELAY_MS = 15_000;
 const SCROLL_SHARE = 0.5;
 // Pages where a popup would get in the way of what the visitor came to do.
 const SKIP_PREFIXES = ["/dashboard", "/auth", "/pricing"];
 
-type Saved = { state: "subscribed" } | { state: "dismissed"; at: number };
-
-function read(): Saved | null {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as Saved) : null;
-  } catch {
-    return null;
-  }
-}
-
-function write(value: Saved) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
-  } catch {
-    /* private mode: the popup may show again, which is fine */
-  }
-}
-
 /** Remembers a subscription made anywhere on the site, so the popup stops asking. */
 export function markNewsletterSubscribed() {
-  write({ state: "subscribed" });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ state: "subscribed" }));
+  } catch {
+    /* private mode */
+  }
+}
+
+function isSubscribed() {
+  try {
+    return localStorage.getItem(STORAGE_KEY)?.includes('"subscribed"') ?? false;
+  } catch {
+    return false;
+  }
+}
+
+// Closing the popup hides it for the rest of this visit (this browser tab session).
+// The next visit asks again.
+function dismissedThisVisit() {
+  try {
+    return sessionStorage.getItem(DISMISS_KEY) === "1";
+  } catch {
+    return false;
+  }
 }
 
 function shouldAsk() {
-  const saved = read();
-  if (!saved) return true;
-  if (saved.state === "subscribed") return false;
-  return Date.now() - saved.at > SNOOZE_DAYS * 24 * 60 * 60 * 1000;
+  return !isSubscribed() && !dismissedThisVisit();
 }
 
-// Asks visitors for their email once they have shown interest: after 25 seconds on the
-// site or after scrolling halfway down a page. Closing it snoozes it for a week;
-// subscribing stops it for good. Signed-in users are never asked.
+// Asks visitors for their email once they have shown interest: after 15 seconds on the
+// site or after scrolling halfway down a page. It comes back on every new visit until
+// they subscribe; closing it only hides it for the current visit. Signed-in users are
+// never asked.
 export function NewsletterPopup() {
   const { me } = useAuth();
   const pathname = usePathname();
@@ -85,7 +86,11 @@ export function NewsletterPopup() {
   }, [open]);
 
   function dismiss() {
-    write({ state: "dismissed", at: Date.now() });
+    try {
+      sessionStorage.setItem(DISMISS_KEY, "1");
+    } catch {
+      /* private mode */
+    }
     setOpen(false);
   }
 

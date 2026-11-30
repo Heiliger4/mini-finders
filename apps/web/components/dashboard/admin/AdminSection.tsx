@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { SubscribersSection } from "./SubscribersSection";
 import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
 import {
   Bot,
@@ -63,7 +64,7 @@ const COLORS = [
   "hsl(200,70%,50%)",
 ];
 
-export type AdminView = "users" | "auth" | "scholarships" | "plans" | "ads" | "traffic" | "system-settings";
+export type AdminView = "users" | "auth" | "scholarships" | "plans" | "ads" | "traffic" | "system-settings" | "subscribers";
 
 export function AdminWorkspace({ view }: { view: AdminView }) {
   return (
@@ -75,6 +76,7 @@ export function AdminWorkspace({ view }: { view: AdminView }) {
       {view === "plans" && <PlanFeatures />}
       {view === "ads" && <AdsSection />}
       {view === "system-settings" && <SystemSettingsAdmin />}
+      {view === "subscribers" && <SubscribersSection />}
     </>
   );
 }

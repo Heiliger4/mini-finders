@@ -23,9 +23,11 @@ const TAB_RESOURCE: Record<string, string> = {
   ads: "ads",
   traffic: "traffic",
   "system-settings": "system-settings",
+  subscribers: "subscribers",
 };
 
 const ADMIN_RESOURCES = new Set([
+  "subscribers",
   "users",
   "roles",
   "plans",
