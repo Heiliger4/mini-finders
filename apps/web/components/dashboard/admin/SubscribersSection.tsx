@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Download, Mail, Search, Trash2, UserPlus } from "lucide-react";
+import { Copy, Download, ImagePlus, Mail, Search, Send, Trash2, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Input, Textarea } from "@/components/ui/input";
 
 type Subscriber = { id: string; email: string; created_at: string };
 type SubscriberList = { items: Subscriber[]; total: number; lastWeek: number };
@@ -19,6 +19,150 @@ function formatDate(value: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+type SendResult = { sent: number; failed: number; total: number; error?: string; test: boolean };
+
+// Write an email (title, body, optional image) and send it to every subscriber.
+function ComposeNewsletter({ subscriberCount }: { subscriberCount: number }) {
+  const [subject, setSubject] = useState("");
+  const [body, setBody] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [sending, setSending] = useState<"test" | "all" | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function uploadImage(file: File) {
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await api<{ url: string }>("/uploads/image?kind=content", { method: "POST", body: fd });
+      setImageUrl(res.url);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not upload the image");
+    } finally {
+      setUploading(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
+
+  async function send(test: boolean) {
+    if (!subject.trim() || !body.trim()) {
+      toast.error("Add a title and a body first.");
+      return;
+    }
+    if (
+      !test &&
+      !window.confirm(
+        `Send "${subject.trim()}" to all ${subscriberCount} subscriber${subscriberCount === 1 ? "" : "s"}? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+    setSending(test ? "test" : "all");
+    try {
+      const res = await api<SendResult>("/newsletter/send", {
+        method: "POST",
+        body: JSON.stringify({ subject, body, imageUrl, test }),
+      });
+      if (res.failed) {
+        toast.warning(`Sent ${res.sent} of ${res.total}. ${res.error ?? ""}`.trim());
+      } else {
+        toast.success(test ? "Test email sent to you." : `Sent to ${res.sent} subscriber${res.sent === 1 ? "" : "s"}.`);
+        if (!test) {
+          setSubject("");
+          setBody("");
+          setImageUrl(null);
+        }
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send the email");
+    } finally {
+      setSending(null);
+    }
+  }
+
+  return (
+    <div className="dash-panel space-y-4 p-5">
+      <div>
+        <h3 className="font-display text-lg font-bold">Write an email</h3>
+        <p className="text-sm text-muted-foreground">
+          Every subscriber gets their own copy with an unsubscribe link. Send yourself a test first.
+        </p>
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="nl-subject" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Title
+        </label>
+        <Input
+          id="nl-subject"
+          value={subject}
+          maxLength={200}
+          onChange={(e) => setSubject(e.target.value)}
+          placeholder="5 fully funded scholarships closing this month"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="nl-body" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Body
+        </label>
+        <Textarea
+          id="nl-body"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          rows={10}
+          placeholder={"Hi there,\n\nHere are this week's best opportunities...\n\nLinks you paste become clickable."}
+        />
+        <p className="text-xs text-muted-foreground">Leave an empty line between paragraphs. Links you paste become clickable.</p>
+      </div>
+
+      <div className="space-y-1.5">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Image (optional)</span>
+        {imageUrl ? (
+          <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-border/60">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imageUrl} alt="Email image" className="block h-auto w-full" />
+            <button
+              type="button"
+              onClick={() => setImageUrl(null)}
+              aria-label="Remove image"
+              className="absolute right-2 top-2 rounded-full bg-background/90 p-1.5 shadow hover:bg-background"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        ) : (
+          <Button type="button" variant="outline" disabled={uploading} onClick={() => fileInput.current?.click()}>
+            <ImagePlus className="mr-2 size-4" /> {uploading ? "Uploading…" : "Add image"}
+          </Button>
+        )}
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void uploadImage(file);
+          }}
+        />
+        <p className="text-xs text-muted-foreground">Shown full width above the title. Up to 4MB.</p>
+      </div>
+
+      <div className="flex flex-col-reverse gap-2 border-t border-border/60 pt-4 sm:flex-row sm:justify-end">
+        <Button variant="outline" disabled={sending !== null || uploading} onClick={() => send(true)}>
+          {sending === "test" ? "Sending…" : "Send test to me"}
+        </Button>
+        <Button disabled={sending !== null || uploading || !subscriberCount} onClick={() => send(false)}>
+          <Send className="mr-2 size-4" />
+          {sending === "all" ? "Sending…" : `Send to ${subscriberCount} subscriber${subscriberCount === 1 ? "" : "s"}`}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 // Everyone who signed up for scholarship alerts (popup or home page form).
@@ -88,6 +232,8 @@ export function SubscribersSection() {
           </div>
         </div>
       </div>
+
+      <ComposeNewsletter subscriberCount={list.data?.total ?? 0} />
 
       <div className="dash-panel space-y-4 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

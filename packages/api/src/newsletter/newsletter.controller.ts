@@ -1,5 +1,7 @@
 import { Limit } from "../common/limits";
-import { BadRequestException, Body, Controller, Delete, Get, Param, Post, Query } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req, Res } from "@nestjs/common";
+import type { Response } from "express";
+import { checkUnsubscribeToken, sendNewsletter } from "./newsletter-mail";
 import { ConfigService } from "@nestjs/config";
 import { PrismaClient } from "@prisma/client";
 import { Public, Roles } from "../common/decorators";
@@ -35,6 +37,71 @@ export class NewsletterController {
   async removeSubscriber(@Param("id") id: string) {
     await this.prisma.newsletterSubscriber.delete({ where: { id } });
     return { ok: true };
+  }
+
+  // Sends an email to every subscriber, or with `test: true` only to the admin sending it.
+  @Roles("admin")
+  @Post("send")
+  async send(
+    @Body() body: { subject?: string; body?: string; imageUrl?: string | null; test?: boolean },
+    @Req() req: { authUser: { email?: string | null } },
+  ) {
+    const subject = body?.subject?.trim();
+    const text = body?.body?.trim();
+    if (!subject) throw new BadRequestException("Add a title for the email.");
+    if (!text) throw new BadRequestException("Write the email body.");
+    if (subject.length > 200) throw new BadRequestException("Keep the title under 200 characters.");
+    const imageUrl = body.imageUrl?.trim() || null;
+    if (imageUrl && !/^https:\/\//.test(imageUrl)) throw new BadRequestException("The image must be an https link.");
+
+    let recipients: string[];
+    if (body.test) {
+      if (!req.authUser.email) throw new BadRequestException("Your account has no email address.");
+      recipients = [req.authUser.email];
+    } else {
+      const rows = await this.prisma.newsletterSubscriber.findMany({ select: { email: true } });
+      recipients = rows.map((r) => r.email);
+      if (!recipients.length) throw new BadRequestException("There are no subscribers yet.");
+    }
+
+    const result = await sendNewsletter({ subject, body: text, imageUrl }, recipients);
+    if (!result.sent && result.error) {
+      throw new BadRequestException(`Nothing was sent: ${result.error}`);
+    }
+    return { ...result, total: recipients.length, test: Boolean(body.test) };
+  }
+
+  // The link at the bottom of every newsletter. GET from the email, POST from mail apps'
+  // own one-click unsubscribe button.
+  @Public()
+  @Get("unsubscribe")
+  async unsubscribePage(@Query("email") email: string, @Query("token") token: string, @Res() res: Response) {
+    const ok = await this.unsubscribe(email, token);
+    const site = (process.env.APP_URL || "").replace(/\/$/, "") || "/";
+    res
+      .status(ok ? 200 : 400)
+      .type("html")
+      .send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Finders</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+<div style="max-width:420px;margin:24px;padding:32px;background:#fff;border-radius:20px;border:1px solid #e2e8f0;text-align:center;">
+<h1 style="font-size:22px;margin:0 0 12px;">${ok ? "You're unsubscribed" : "This link doesn't work"}</h1>
+<p style="color:#475569;line-height:1.6;margin:0 0 20px;">${ok ? "You won't get any more scholarship alert emails from Finders." : "The unsubscribe link is incomplete or has changed. Reply to any of our emails and we'll remove you."}</p>
+<a href="${site}" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:12px;">Back to Finders</a>
+</div></body></html>`);
+  }
+
+  @Public()
+  @Post("unsubscribe")
+  @HttpCode(200)
+  async unsubscribeOneClick(@Query("email") email: string, @Query("token") token: string) {
+    return { ok: await this.unsubscribe(email, token) };
+  }
+
+  private async unsubscribe(rawEmail: string, token: string) {
+    const email = rawEmail?.trim().toLowerCase();
+    if (!email || !checkUnsubscribeToken(email, token)) return false;
+    await this.prisma.newsletterSubscriber.deleteMany({ where: { email } });
+    return true;
   }
 
   @Public()

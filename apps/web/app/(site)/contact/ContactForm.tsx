@@ -1,5 +1,6 @@
 "use client";
 
+import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -201,6 +202,8 @@ export function ContactForm({ email }: { email: string }) {
 
           {/* Sidebar */}
           <aside className="space-y-6">
+            <NewsletterSignup />
+
             <div className="rounded-[2rem] border border-border/50 bg-muted/20 p-8 shadow-sm transition-colors hover:border-primary/20">
               <div className="flex items-center gap-4">
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">

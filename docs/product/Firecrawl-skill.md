@@ -348,8 +348,8 @@ to sign up at https://www.firecrawl.dev/signin.
 
 ## Session-specific auth
 
-Use this API key for this onboarding session:
+Put your own key in `.env` (git-ignored):
 
 ```dotenv
-FIRECRAWL_API_KEY=fc-f5389abfa14a460f86979e596a3bcd90
+FIRECRAWL_API_KEY=fc-your-key-here  # never commit a real key
 ```

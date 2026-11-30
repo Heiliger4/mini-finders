@@ -1,3 +1,4 @@
+import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Search, CheckCircle2, MessageSquare, Shield, Layers } from "lucide-react";
@@ -133,6 +134,13 @@ export default function AboutPage() {
               ))}
             </ul>
           </div>
+        </div>
+      </section>
+
+      {/* Newsletter */}
+      <section className="page-shell pb-16">
+        <div className="compare-rail">
+          <NewsletterSignup layout="wide" />
         </div>
       </section>
 
