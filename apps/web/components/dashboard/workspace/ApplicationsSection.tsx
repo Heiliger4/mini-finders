@@ -40,6 +40,7 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { cn } from "@/lib/cn";
+import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
 
 const STATUS_CONFIG: Record<
   (typeof TRACKER_STATUSES)[number],
@@ -47,15 +48,15 @@ const STATUS_CONFIG: Record<
 > = {
   interested: {
     label: "Interested",
-    headerColor: "bg-slate-500/10 text-slate-300",
-    badgeColor: "bg-slate-500/20 text-slate-200 border-slate-500/30",
-    border: "border-slate-500/30",
+    headerColor: "bg-slate-100 text-slate-700 dark:bg-slate-500/10 dark:text-slate-300",
+    badgeColor: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-500/20 dark:text-slate-200 dark:border-slate-500/30",
+    border: "border-slate-300 dark:border-slate-500/30",
   },
   preparing: {
     label: "Preparing",
-    headerColor: "bg-blue-500/10 text-blue-400",
-    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-    border: "border-blue-500/30",
+    headerColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400",
+    badgeColor: "bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30",
+    border: "border-blue-300 dark:border-blue-500/30",
   },
   applied: {
     label: "Applied",
@@ -65,21 +66,21 @@ const STATUS_CONFIG: Record<
   },
   interview: {
     label: "Interview",
-    headerColor: "bg-amber-500/15 text-amber-400",
-    badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
-    border: "border-amber-500/30",
+    headerColor: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400",
+    badgeColor: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30",
+    border: "border-amber-300 dark:border-amber-500/30",
   },
   accepted: {
     label: "Accepted",
-    headerColor: "bg-primary/15 text-primary",
-    badgeColor: "bg-primary/20 text-primary border-primary/30",
-    border: "border-primary/30",
+    headerColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
+    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30",
+    border: "border-emerald-300 dark:border-emerald-500/30",
   },
   rejected: {
     label: "Rejected",
-    headerColor: "bg-rose-500/10 text-rose-400",
-    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
-    border: "border-rose-500/30",
+    headerColor: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400",
+    badgeColor: "bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30",
+    border: "border-rose-300 dark:border-rose-500/30",
   },
 };
 
@@ -760,8 +761,8 @@ export function ApplicationsSection() {
           </p>
         </div>
       ) : view === "board" ? (
-        /* STUNNING KANBAN BOARD VIEW (3 STATUS COLUMNS PER ROW) */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        /* Kanban board: all status columns on one row that scrolls sideways */
+        <div className={BOARD_ROW_CLASS}>
           {availableStatusOptions.map((opt: { id: string; label: string }) => {
             const status = opt.id;
             const items = grouped[status] ?? [];
@@ -772,7 +773,7 @@ export function ApplicationsSection() {
               border: "border-primary/30",
             };
             return (
-              <div key={status} className={cn("rounded-3xl border bg-card/60 p-3.5 backdrop-blur-xl flex flex-col min-h-[140px] sm:min-h-[380px]", cfg.border)}>
+              <div key={status} className={cn(BOARD_COLUMN_CLASS, cfg.border)}>
                 <div className={cn("mb-3.5 flex items-center justify-between rounded-2xl px-3 py-2 border", cfg.badgeColor)}>
                   <p className="text-xs font-extrabold uppercase tracking-wider">{cfg.label}</p>
                   <span className="rounded-full bg-background/80 px-2 py-0.5 text-xs font-extrabold shadow-xs">
@@ -780,7 +781,7 @@ export function ApplicationsSection() {
                   </span>
                 </div>
 
-                <div className="space-y-3 flex-1">
+                <div className={BOARD_CARDS_CLASS}>
                   {items.map((row) => {
                     const ext = parseNotes(row.notes);
                     const checklistCount = ext.checklist ? Object.values(ext.checklist).filter(Boolean).length : 0;

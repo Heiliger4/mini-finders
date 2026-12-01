@@ -15,6 +15,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { cn } from "@/lib/cn";
+import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
 
 export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab?: string }) {
   const { me } = useAuth();
@@ -281,13 +282,13 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             </div>
           ) : viewMode === "board" ? (
             /* Board / Kanban View */
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 items-start overflow-x-auto pb-4 no-scrollbar">
+            <div className={BOARD_ROW_CLASS}>
               {pipelineStages.map((stage) => {
                 const stageEntries = userEntries.filter((e) => (e.stage_id || pipelineStages[0].id) === stage.id);
                 if (activeStageFilter !== "all" && activeStageFilter !== stage.id) return null;
 
                 return (
-                  <div key={stage.id} className="flex flex-col rounded-2xl border border-border/80 bg-card/40 p-4 space-y-3 min-w-[260px]">
+                  <div key={stage.id} className={cn(BOARD_COLUMN_CLASS, "space-y-3 border-border/80")}>
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
                       <span className="font-display text-xs font-extrabold uppercase tracking-wider text-foreground">
                         {stage.name}
@@ -297,7 +298,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                       </span>
                     </div>
 
-                    <div className="space-y-3 min-h-[100px]">
+                    <div className={cn(BOARD_CARDS_CLASS, "min-h-[100px]")}>
                       {stageEntries.length === 0 ? (
                         <div className="p-4 text-center text-[11px] text-muted-foreground border border-dashed border-border/40 rounded-xl">
                           No items in {stage.name}

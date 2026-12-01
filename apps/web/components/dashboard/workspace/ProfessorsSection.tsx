@@ -34,6 +34,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { cn } from "@/lib/cn";
+import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
 
 const STATUS_META: Record<
   (typeof PROFESSOR_STATUSES)[number],
@@ -468,7 +469,7 @@ export function ProfessorsSection() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className={BOARD_ROW_CLASS}>
           {bucketKeys.map((bucketKey: string) => {
             const items = grouped[bucketKey] ?? [];
             const isStatusMode = groupBy === "status";
@@ -486,7 +487,7 @@ export function ProfessorsSection() {
               <div
                 key={bucketKey}
                 className={cn(
-                  "rounded-3xl border bg-card/60 p-3.5 backdrop-blur-xl flex flex-col min-h-[380px]",
+                  BOARD_COLUMN_CLASS,
                   isStatusMode && meta ? meta.bg : "border-border/60"
                 )}
               >
@@ -533,7 +534,7 @@ export function ProfessorsSection() {
                 </div>
 
                 {/* Column content */}
-                <div className="space-y-3 flex-1">
+                <div className={BOARD_CARDS_CLASS}>
                   {items.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-border/40 py-10 text-center">
                       <p className="text-xs text-muted-foreground">No professors in this stage</p>
