@@ -8,7 +8,7 @@ const STAGES = ["Preparing", "Applied", "Interview"];
 /** The closing invitation, beside a picture of the tracker filled with listings from the catalogue. */
 export function SignupBand({ signedIn, examples }: { signedIn: boolean; examples: Scholarship[] }) {
   return (
-    <section className="overflow-hidden bg-[linear-gradient(120deg,#0f3fb4,#1b5ce6_55%,#3b8bff)] text-white">
+    <section className="overflow-hidden bg-[linear-gradient(120deg,#0f3fb4,#1b5ce6_55%,#3b8bff)] text-white dark:border-y dark:border-white/10 dark:bg-[radial-gradient(900px_circle_at_85%_15%,rgba(59,139,255,0.3),transparent_60%),linear-gradient(120deg,#091126,#0c1c47_60%,#0f2760)]">
       <div className="page-shell grid items-center gap-12 py-16 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-16">
         <div>
           <h2 className="text-balance font-serif text-[2.25rem] font-medium leading-[1.1] tracking-[-0.02em] sm:text-5xl">Your place abroad starts with one saved scholarship</h2>
@@ -32,9 +32,9 @@ export function SignupBand({ signedIn, examples }: { signedIn: boolean; examples
               <div key={stage} className="rounded-xl bg-white/12 p-2.5">
                 <p className="px-1 pb-2.5 text-[13px] font-semibold">{stage}</p>
                 {examples.filter((_, n) => n % 3 === i).slice(0, 2).map((s) => (
-                  <div key={s.id} className="mb-2.5 rounded-lg bg-white p-3 text-[#101b33] shadow-lg">
+                  <div key={s.id} className="mb-2.5 rounded-lg bg-white p-3 text-[#101b33] shadow-lg dark:bg-[#17213a] dark:text-white dark:ring-1 dark:ring-white/10">
                     <p className="line-clamp-2 text-[13px] font-semibold leading-snug">{cleanTitle(s.title)}</p>
-                    <p className="mt-1.5 truncate text-xs text-[#55637f]">{s.provider}</p>
+                    <p className="mt-1.5 truncate text-xs text-[#55637f] dark:text-white/60">{s.provider}</p>
                   </div>
                 ))}
               </div>

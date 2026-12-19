@@ -3,8 +3,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertCircle, Calendar, CheckCircle2, DollarSign, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Sparkles, Trash2, X, MessageSquare } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertCircle, Calendar, CheckCircle2, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Sparkles, Trash2, X, MessageSquare } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import {
@@ -21,111 +21,14 @@ import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { cn } from "@/lib/cn";
+import { ExtendedNotesData, PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "./application-helpers";
 import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
-
-const STATUS_CONFIG: Record<
-  (typeof TRACKER_STATUSES)[number],
-  { label: string; headerColor: string; badgeColor: string; border: string }
-> = {
-  interested: {
-    label: "Interested",
-    headerColor: "bg-slate-100 text-slate-700 dark:bg-slate-500/10 dark:text-slate-300",
-    badgeColor: "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-500/20 dark:text-slate-200 dark:border-slate-500/30",
-    border: "border-slate-300 dark:border-slate-500/30",
-  },
-  preparing: {
-    label: "Preparing",
-    headerColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400",
-    badgeColor: "bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30",
-    border: "border-blue-300 dark:border-blue-500/30",
-  },
-  applied: {
-    label: "Applied",
-    headerColor: "bg-primary-soft text-primary",
-    badgeColor: "bg-primary-muted text-primary border-primary-border",
-    border: "border-primary-border",
-  },
-  interview: {
-    label: "Interview",
-    headerColor: "bg-amber-50 text-amber-800 dark:bg-amber/10 dark:text-amber-400",
-    badgeColor: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30",
-    border: "border-amber-300 dark:border-amber-500/30",
-  },
-  accepted: {
-    label: "Accepted",
-    headerColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald/10 dark:text-emerald-400",
-    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald/25",
-    border: "border-emerald-300 dark:border-emerald/25",
-  },
-  rejected: {
-    label: "Rejected",
-    headerColor: "bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-400",
-    badgeColor: "bg-rose-50 text-rose-700 border-rose-300 dark:bg-rose-500/20 dark:text-rose-300 dark:border-rose-500/30",
-    border: "border-rose-300 dark:border-rose-500/30",
-  },
-};
-
-const PRIORITY_TONE: Record<string, "muted" | "primary" | "amber" | "urgent"> = {
-  low: "muted",
-  medium: "primary",
-  high: "amber",
-  urgent: "urgent",
-};
-
-interface ExtendedNotesData {
-  essay_url?: string;
-  essay_prompt?: string;
-  target_term?: string;
-  application_fee?: string;
-  fee_waived?: boolean;
-  user_notes?: string;
-  checklist?: {
-    transcript?: boolean;
-    resume?: boolean;
-    test_scores?: boolean;
-    recs?: boolean;
-  };
-}
-
-function parseNotes(rawNotes?: string | null): ExtendedNotesData {
-  if (!rawNotes) return {};
-  try {
-    if (rawNotes.trim().startsWith("{")) {
-      return JSON.parse(rawNotes) as ExtendedNotesData;
-    }
-  } catch {
-    // Return text fallback
-  }
-  return { user_notes: rawNotes };
-}
 
 function serializeNotes(data: ExtendedNotesData): string {
   if (!data.essay_url && !data.essay_prompt && !data.target_term && !data.application_fee && !data.fee_waived && !data.checklist && data.user_notes) {
     return data.user_notes;
   }
   return JSON.stringify(data);
-}
-
-function normalizeUrl(url: string): string {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed}`;
-}
-
-// Strict URL Validator - Rejects single-word gibberish like WDEQWDEQWEDCW or DSFSDFEWWEFE
-function isValidUrl(rawUrl: string): boolean {
-  const url = rawUrl.trim();
-  if (!url) return false;
-  const domainPattern = /^(https?:\/\/)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/.*)?$/;
-  if (!domainPattern.test(url)) return false;
-  try {
-    const full = url.startsWith("http") ? url : `https://${url}`;
-    const parsed = new URL(full);
-    return Boolean(parsed.hostname && parsed.hostname.includes("."));
-  } catch {
-    return false;
-  }
 }
 
 // Strict Numeric / Amount Validator - Rejects text gibberish like sfgdfsgdf
@@ -193,7 +96,8 @@ export function ApplicationsSection() {
   const [view, setView] = useState<"board" | "list">("board");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const [viewingRow, setViewingRow] = useState<TrackerRow | null>(null);
+  const router = useRouter();
+  const openDetail = (row: TrackerRow) => router.push(`/dashboard/applications/${row.id}`);
   const [activeTab, setActiveTab] = useState<string>("Basic & Funding");
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -772,7 +676,7 @@ export function ApplicationsSection() {
                     return (
                       <div
                         key={row.id}
-                        onClick={() => setViewingRow(row)}
+                        onClick={() => openDetail(row)}
                         className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-colors hover:border-primary/50 cursor-pointer space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -937,7 +841,7 @@ export function ApplicationsSection() {
                   return (
                     <tr
                       key={row.id}
-                      onClick={() => setViewingRow(row)}
+                      onClick={() => openDetail(row)}
                       className="transition-colors hover:bg-primary-soft cursor-pointer"
                     >
                       <td className="px-6 py-4">
@@ -1027,224 +931,6 @@ export function ApplicationsSection() {
           </div>
         </div>
       )}
-
-      {/* VIEW-ONLY APPLICATION DETAIL MODAL */}
-      <Dialog open={Boolean(viewingRow)} onOpenChange={() => setViewingRow(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border-border bg-card p-6 ">
-          {viewingRow && (() => {
-            const ext = parseNotes(viewingRow.notes);
-            const statusOpt = availableStatusOptions.find((o: { id: string; label: string }) => o.id === viewingRow.status);
-            const statusLabel = statusOpt?.label || STATUS_CONFIG[viewingRow.status as keyof typeof STATUS_CONFIG]?.label || viewingRow.status;
-            const checklistItems = ext.checklist ? Object.entries(ext.checklist) : [];
-
-            return (
-              <>
-                <DialogHeader className="shrink-0 border-b border-border/40 pb-4 flex flex-row items-start justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="rounded-full bg-primary-soft border border-primary-border px-3 py-0.5 text-xs font-bold text-primary">
-                        {statusLabel}
-                      </span>
-                      <Badge tone={PRIORITY_TONE[viewingRow.priority ?? "medium"]}>
-                        {viewingRow.priority ?? "medium"} Priority
-                      </Badge>
-                    </div>
-                    <DialogTitle className="font-display text-xl font-bold text-foreground">
-                      {viewingRow.scholarship_title}
-                    </DialogTitle>
-                    {ext.target_term && (
-                      <p className="text-xs text-muted-foreground mt-0.5 font-medium">
-                        Target Term: {ext.target_term}
-                      </p>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setViewingRow(null)}
-                    className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer shrink-0"
-                    title="Close Modal"
-                  >
-                    <X className="size-4" />
-                  </button>
-                </DialogHeader>
-
-                <div className="flex-1 overflow-y-auto space-y-5 py-4 text-xs">
-                  {/* Timeline & Key Dates */}
-                  <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                    <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
-                      <Calendar className="size-3.5 text-primary" />
-                      <span>Timeline & Key Dates</span>
-                    </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Deadline</span>
-                        <span className="font-bold text-foreground">{viewingRow.deadline ? new Date(viewingRow.deadline).toLocaleDateString() : "Not set"}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Applied Date</span>
-                        <span className="font-bold text-foreground">{viewingRow.applied_date ? new Date(viewingRow.applied_date).toLocaleDateString() : "—"}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Interview Date</span>
-                        <span className="font-bold text-foreground">{viewingRow.interview_date ? new Date(viewingRow.interview_date).toLocaleDateString() : "—"}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Decision Date</span>
-                        <span className="font-bold text-foreground">{viewingRow.result_date ? new Date(viewingRow.result_date).toLocaleDateString() : "—"}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Financial & Funding Details */}
-                  <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                    <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
-                      <DollarSign className="size-3.5 text-primary" />
-                      <span>Funding & Financial Details</span>
-                    </h4>
-                    <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Award Amount</span>
-                        <span className="font-bold text-primary">{viewingRow.amount || "—"}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Application Fee</span>
-                        <span className="font-bold text-foreground">{ext.application_fee ? `$${ext.application_fee}` : "—"}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground block text-[11px] font-semibold">Fee Waived</span>
-                        <span className="font-bold text-foreground">{ext.fee_waived ? "Yes (Waived)" : "No"}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Application Statuses & Linked Contact */}
-                  {(viewingRow.essay_status || viewingRow.documents_status || viewingRow.recommendation_letters || viewingRow.professor_id) && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
-                        <GraduationCap className="size-3.5 text-primary" />
-                        <span>Statuses & Advisor Link</span>
-                      </h4>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                        {viewingRow.professor_id && (
-                          <div className="col-span-2 sm:col-span-3 pb-1 border-b border-border/30">
-                            <span className="text-muted-foreground block text-[11px] font-semibold">Linked Professor / Advisor</span>
-                            <span className="font-bold text-primary">
-                              {professors.data?.find((p) => p.id === viewingRow.professor_id)?.name || "Linked Contact"}
-                              {professors.data?.find((p) => p.id === viewingRow.professor_id)?.university
-                                ? ` (${professors.data?.find((p) => p.id === viewingRow.professor_id)?.university})`
-                                : ""}
-                            </span>
-                          </div>
-                        )}
-                        <div>
-                          <span className="text-muted-foreground block text-[11px] font-semibold">Essay Draft</span>
-                          <span className="font-bold text-foreground capitalize">
-                            {viewingRow.essay_status?.replaceAll("_", " ") || "Not started"}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground block text-[11px] font-semibold">Documents</span>
-                          <span className="font-bold text-foreground capitalize">
-                            {viewingRow.documents_status?.replaceAll("_", " ") || "Not started"}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground block text-[11px] font-semibold">Recommendation Letters</span>
-                          <span className="font-bold text-foreground capitalize">
-                            {viewingRow.recommendation_letters?.replaceAll("_", " ") || "Not started"}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Essay & Links */}
-                  {(ext.essay_url || ext.essay_prompt || viewingRow.application_link || viewingRow.portal_link) && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
-                        <FileText className="size-3.5 text-primary" />
-                        <span>Essay Drafts & Portal Links</span>
-                      </h4>
-                      {ext.essay_prompt && (
-                        <div>
-                          <span className="text-muted-foreground block text-[11px] font-semibold mb-0.5">Essay Prompt / Topic</span>
-                          <p className="p-2.5 rounded-xl bg-background border border-border/40 font-medium text-foreground text-xs leading-relaxed">
-                            {ext.essay_prompt}
-                          </p>
-                        </div>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
-                        {ext.essay_url && isValidUrl(ext.essay_url) && (
-                          <a
-                            href={normalizeUrl(ext.essay_url)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 font-bold text-primary hover:bg-primary-muted transition-colors"
-                          >
-                            <FileText className="size-3.5" /> Google Doc Draft ↗
-                          </a>
-                        )}
-                        {viewingRow.application_link && isValidUrl(viewingRow.application_link) && (
-                          <a
-                            href={normalizeUrl(viewingRow.application_link)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-3 py-1.5 font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                          >
-                            <Link2 className="size-3.5" /> Application Link ↗
-                          </a>
-                        )}
-                        {viewingRow.portal_link && isValidUrl(viewingRow.portal_link) && (
-                          <a
-                            href={normalizeUrl(viewingRow.portal_link)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-3 py-1.5 font-semibold text-muted-foreground hover:text-foreground transition-colors"
-                          >
-                            <Link2 className="size-3.5" /> Portal Link ↗
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Requirements Checklist */}
-                  {checklistItems.length > 0 && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
-                        <CheckCircle2 className="size-3.5 text-primary" />
-                        <span>Requirements Checklist</span>
-                      </h4>
-                      <div className="grid grid-cols-2 gap-2">
-                        {checklistItems.map(([key, isDone]) => (
-                          <div key={key} className="flex items-center gap-2 p-2 rounded-xl bg-background/50 border border-border/40">
-                            <span className={cn("size-2 rounded-full", isDone ? "bg-primary" : "bg-muted-foreground/40")} />
-                            <span className="font-semibold capitalize text-foreground">{key.replace(/_/g, " ")}</span>
-                            <span className={cn("ml-auto text-[11px] font-bold", isDone ? "text-primary" : "text-muted-foreground")}>
-                              {isDone ? "Ready" : "Pending"}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* User Notes */}
-                  {ext.user_notes && (
-                    <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-1.5">
-                      <h4 className="font-bold text-foreground text-[11px]">Notes & Reminders</h4>
-                      <p className="font-medium text-muted-foreground whitespace-pre-wrap text-xs leading-relaxed">
-                        {ext.user_notes}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </>
-            );
-          })()}
-        </DialogContent>
-      </Dialog>
 
       {/* CONFIRM DELETE DIALOG */}
       <ConfirmDialog
