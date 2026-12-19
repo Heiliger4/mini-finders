@@ -350,6 +350,7 @@ export default function HeroPlane() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
 
+    const globeEl = canvas.closest("section")?.querySelector<HTMLElement>("[data-hero-globe]") ?? null;
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -399,13 +400,24 @@ export default function HeroPlane() {
       const t = (((now - start) / 1000) % FLIGHT_SECONDS) / FLIGHT_SECONDS;
       const th = Math.PI * t;
 
-      // The half circle, in pixels from the middle of the hero.
-      const rx = w * 0.58;
-      const ry = Math.min(h * 0.5, w * 0.4);
-      const px = rx * Math.cos(th);
-      const py = -0.3 * h + ry * Math.sin(th); // up from the middle of the hero
+      // The half circle, in pixels from the middle of this canvas (y up). On a wide screen it spans
+      // the hero. On a narrow one the hero is tall, so the arc is anchored to the globe instead.
       const worldH = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
       const wpp = worldH / h;
+      let px: number, py: number, rx: number, ry: number;
+      const globe = globeEl && w < 1000 ? globeEl.getBoundingClientRect() : null;
+      if (globe) {
+        const me = canvas.getBoundingClientRect();
+        rx = w * 0.62;
+        ry = globe.height * 0.58;
+        px = globe.left + globe.width / 2 - (me.left + w / 2) + rx * Math.cos(th);
+        py = me.top + h / 2 - (globe.top + globe.height * 0.78) + ry * Math.sin(th);
+      } else {
+        rx = w * 0.58;
+        ry = Math.min(h * 0.5, w * 0.4);
+        px = rx * Math.cos(th);
+        py = -0.3 * h + ry * Math.sin(th); // up from the middle of the hero
+      }
       mover.position.set(px * wpp, py * wpp, 0);
 
       // Heading follows the path, eased so the nose never points straight up or down.
@@ -413,7 +425,7 @@ export default function HeroPlane() {
       mover.rotation.z = phi * 0.62;
 
       // Size: about a fifth of the hero width, between 170 and 330 px, a little larger at the top.
-      const lengthPx = Math.min(330, Math.max(170, w * 0.21)) * (0.92 + 0.14 * Math.sin(th));
+      const lengthPx = (globe ? Math.min(260, Math.max(130, w * 0.36)) : Math.min(330, Math.max(170, w * 0.21))) * (0.92 + 0.14 * Math.sin(th));
       mover.scale.setScalar((lengthPx * wpp) / LENGTH);
 
       // A view from above and in front, with a gentle bank and bob.

@@ -532,7 +532,7 @@ export function HeroGlobe({ className }: { className?: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className={cn("aspect-square w-full touch-pan-y select-none", className)} />;
+  return <canvas ref={ref} data-hero-globe aria-hidden className={cn("aspect-square w-full touch-pan-y select-none", className)} />;
 }
 
 /** A small airliner seen from above, pointing right. */
