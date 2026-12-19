@@ -215,9 +215,9 @@ function NavbarInner() {
           <Wordmark className="text-2xl" />
         </Link>
 
-        <NavLinks path={path} className={cn("hidden lg:flex", dash ? "ml-4" : "ml-3 xl:ml-6")} />
+        <NavLinks path={path} className="ml-auto hidden lg:flex" />
 
-        <div className="ml-auto flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 max-lg:ml-auto lg:border-l lg:border-border lg:pl-3">
           {showSearch && (
             <form
               role="search"

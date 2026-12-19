@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
-import { ArrowRight, Award, BookOpen, CalendarClock, ChevronDown, Compass, GraduationCap, Mail, Microscope, Plane, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Award, BookOpen, CalendarClock, ChevronDown, GraduationCap, Microscope, Plane, type LucideIcon } from "lucide-react";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,27 +31,21 @@ const SCHOLARSHIP_MENU: Entry[] = [
   { label: "Closing soon", note: "Due in the next 3 months", href: "/find?deadlineMonths=3&sort=deadline", icon: CalendarClock },
 ];
 
-const COMMUNITY_MENU: Entry[] = [
-  { label: "Creators", note: "Advisors and organisations who publish here", href: "/creators", icon: Users },
-  { label: "About Finders", note: "How it works and what we promise", href: "/about", icon: Compass },
-  { label: "Contact", note: "Ask a question or report a listing", href: "/contact", icon: Mail },
-];
-
-type MenuId = "scholarships" | "community";
-
-const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: MenuId }[] = [
-  { id: "find", label: "Scholarships", href: "/find", match: ["/find", "/scholarship"], menu: "scholarships" },
+const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: boolean }[] = [
+  { id: "find", label: "Scholarships", href: "/find", match: ["/find", "/scholarship"], menu: true },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
-  { id: "community", label: "Community", href: "/creators", match: ["/creators", "/manager", "/about", "/contact"], menu: "community" },
+  { id: "creators", label: "Creators", href: "/creators", match: ["/creators", "/manager"] },
+  { id: "about", label: "About", href: "/about", match: ["/about"] },
+  { id: "contact", label: "Contact", href: "/contact", match: ["/contact"] },
 ];
 
 /**
  * Desktop links. A soft highlight slides to whatever is hovered, and back to the current
- * page. Menus open on hover; the arrow beside a link opens the same menu by keyboard or tap.
+ * page. The Scholarships menu opens on hover, or from its arrow by keyboard or tap.
  */
 export function NavLinks({ path, className }: { path: string; className?: string }) {
   const [hovered, setHovered] = useState<string | null>(null);
-  const [menu, setMenu] = useState<MenuId | null>(null);
+  const [menu, setMenu] = useState(false);
   const root = useRef<HTMLElement>(null);
   const closing = useRef<number | undefined>(undefined);
 
@@ -63,20 +57,20 @@ export function NavLinks({ path, className }: { path: string; className?: string
   const closeSoon = () => {
     window.clearTimeout(closing.current);
     closing.current = window.setTimeout(() => {
-      setMenu(null);
+      setMenu(false);
       setHovered(null);
     }, 140);
   };
 
   useEffect(() => {
-    setMenu(null);
+    setMenu(false);
     setHovered(null);
   }, [path]);
 
   useEffect(() => {
     if (!menu) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
-    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setMenu(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setMenu(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onDown);
     return () => {
@@ -94,18 +88,18 @@ export function NavLinks({ path, className }: { path: string; className?: string
       className={cn("items-center", className)}
       onMouseEnter={keepOpen}
       onMouseLeave={closeSoon}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setMenu(null)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setMenu(false)}
     >
       {ITEMS.map((item) => {
         const active = activeId === item.id;
-        const open = Boolean(item.menu) && menu === item.menu;
+        const open = Boolean(item.menu) && menu;
         return (
           <div
             key={item.id}
             className="relative"
             onMouseEnter={() => {
               setHovered(item.id);
-              setMenu(item.menu ?? null);
+              setMenu(Boolean(item.menu));
             }}
           >
             {highlight === item.id && (
@@ -119,10 +113,10 @@ export function NavLinks({ path, className }: { path: string; className?: string
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={() => setMenu(null)}
+                onClick={() => setMenu(false)}
                 className={cn(
-                  "flex h-10 items-center rounded-xl text-[15px] font-medium transition-colors",
-                  item.menu ? "pl-4 pr-1" : "px-4",
+                  "flex h-11 items-center rounded-xl text-[15px] font-medium transition-colors xl:text-base",
+                  item.menu ? "pl-3 pr-1 xl:pl-4" : "px-3 xl:px-4",
                   active ? "text-primary" : hovered === item.id ? "text-foreground" : "text-foreground/75",
                 )}
               >
@@ -133,8 +127,8 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   type="button"
                   aria-label={`${item.label} menu`}
                   aria-expanded={open}
-                  onClick={() => setMenu(open ? null : item.menu!)}
-                  className={cn("grid h-10 w-7 cursor-pointer place-items-center rounded-lg", active ? "text-primary" : "text-muted-foreground")}
+                  onClick={() => setMenu(!open)}
+                  className={cn("grid h-11 w-7 cursor-pointer place-items-center rounded-lg", active ? "text-primary" : "text-muted-foreground")}
                 >
                   <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
                 </button>
@@ -148,10 +142,10 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute left-0 top-full z-10 pt-3.5"
+                  className="absolute -left-60 top-full z-10 pt-3.5"
                 >
                   <div className="overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl">
-                    {item.menu === "scholarships" ? <ScholarshipsPanel onPick={() => setMenu(null)} /> : <CommunityPanel onPick={() => setMenu(null)} />}
+                    <ScholarshipsPanel onPick={() => setMenu(false)} />
                   </div>
                 </motion.div>
               )}
@@ -225,16 +219,6 @@ function ScholarshipsPanel({ onPick }: { onPick: () => void }) {
           <p className="p-2 text-sm text-band-muted">Nothing closing in the next three months.</p>
         )}
       </div>
-    </div>
-  );
-}
-
-function CommunityPanel({ onPick }: { onPick: () => void }) {
-  return (
-    <div className="w-[360px] p-3">
-      {COMMUNITY_MENU.map((entry) => (
-        <EntryLink key={entry.href} entry={entry} onPick={onPick} />
-      ))}
     </div>
   );
 }

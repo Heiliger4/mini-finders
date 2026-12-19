@@ -1,5 +1,5 @@
 import { jsonLdText } from "@/lib/json-ld";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 // Fonts ship with the app (npm @fontsource) instead of next/font/google, which fetches them
 // from Google during the build and broke builds on Vercel.
 import "@fontsource-variable/inter";
@@ -14,11 +14,11 @@ const site = getAppUrl();
 export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: {
-    default: "Finders - Discover Fully Funded Scholarships & Fellowships",
+    default: "Finders: Fully Funded Scholarships, Fellowships and Grants",
     template: "%s | Finders",
   },
   description:
-    "Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance.",
+    "Search fully funded scholarships for undergraduate, master’s, and PhD study. See the award, eligibility, and deadline, then apply on the official site.",
   keywords: [
     "scholarships",
     "fully funded scholarships",
@@ -31,7 +31,8 @@ export const metadata: Metadata = {
     "scholarship finder",
     "finders",
   ],
-  authors: [{ name: "Finders Editorial Team" }],
+  applicationName: "Finders",
+  authors: [{ name: "Finders" }],
   creator: "Finders",
   publisher: "Finders",
   alternates: {
@@ -43,16 +44,16 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: site,
     siteName: "Finders",
-    title: "Finders - Discover Fully Funded Scholarships & Fellowships",
+    title: "Finders: Fully Funded Scholarships, Fellowships and Grants",
     description:
-      "Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance.",
+      "Search fully funded scholarships for undergraduate, master’s, and PhD study. See the award, eligibility, and deadline, then apply on the official site.",
     images: [
       {
         url: `${site}/opengraph-image`,
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Finders - Discover Fully Funded Scholarships & Fellowships",
+        alt: "Finders: Fully Funded Scholarships, Fellowships and Grants",
       },
     ],
   },
@@ -74,6 +75,10 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: "#e9f2fc",
+};
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -82,7 +87,7 @@ const jsonLd = {
       "@id": `${site}/#website`,
       "url": site,
       "name": "Finders",
-      "description": "Scholarship Discovery & Global Higher Education Funding Platform",
+      "description": "A catalogue of scholarships, a tracker for applications, and guides for applicants.",
       "potentialAction": {
         "@type": "SearchAction",
         "target": `${site}/find?q={search_term_string}`,

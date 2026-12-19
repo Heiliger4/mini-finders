@@ -34,7 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
   ].map((route) => ({
     url: `${site}${route}`,
-    lastModified: new Date(),
     changeFrequency: (route === "" || route === "/find" || route === "/guides" ? "daily" : "weekly") as "daily" | "weekly",
     priority: route === "" ? 1.0 : route === "/find" || route === "/guides" ? 0.9 : 0.7,
   }));

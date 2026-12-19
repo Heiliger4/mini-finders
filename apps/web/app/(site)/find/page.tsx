@@ -6,17 +6,17 @@ import { ParticleLoader } from "@/components/ui/particle-loader";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Browse Fully Funded Scholarships & Fellowships (2025/2026)",
+  title: "Scholarships: Search by Country, Level and Funding",
   description:
-    "Search thousands of verified undergraduate, master's, and PhD scholarships worldwide. Filter by host country, field of study, degree level, and funding allowance.",
+    "Filter open scholarships by country, study level, funding, and deadline. Every listing shows who can apply, what you need, and the official link.",
   alternates: {
     canonical: "/find",
   },
   openGraph: {
     ...DEFAULT_OG,
-    title: "Browse Fully Funded Scholarships & Fellowships (2025/2026) | Finders",
+    title: "Scholarships: Search by Country, Level and Funding | Finders",
     description:
-      "Search thousands of verified undergraduate, master's, and PhD scholarships worldwide. Filter by host country, field of study, degree level, and funding allowance.",
+      "Filter open scholarships by country, study level, funding, and deadline. Every listing shows who can apply, what you need, and the official link.",
     url: "/find",
   },
 };

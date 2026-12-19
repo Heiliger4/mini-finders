@@ -10,7 +10,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/dashboard", "/manager/", "/auth", "/api/"],
+        // Sign-in and pricing carry a noindex tag, which search engines can only see if they may fetch the page.
+        disallow: ["/dashboard", "/manager/", "/api/"],
       },
     ],
     sitemap: `${site}/sitemap.xml`,

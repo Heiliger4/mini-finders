@@ -4,6 +4,7 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
+import { metaDescription } from "@/lib/seo";
 import { GuideDetailClient } from "./GuideDetailClient";
 
 // Rendered on the first visit, then served from Vercel's cache and rebuilt in the
@@ -44,31 +45,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const title = `${guide.title} | Scholarship Guide`;
-  const description = guide.excerpt || guide.title;
+  const title = `${guide.title} | Finders`;
+  const description = metaDescription(guide.excerpt || guide.title);
   const url = `${site}/guides/${slug}`;
-  const images = guide.cover_image_url ? [guide.cover_image_url] : [`${site}/og-image.png`];
+  // The preview image is drawn by opengraph-image.tsx in this folder.
 
   return {
-    title,
+    title: guide.title,
     description,
     alternates: {
       canonical: url,
     },
     openGraph: {
       type: "article",
+      siteName: "Finders",
+      locale: "en_US",
       url,
       title,
       description,
       publishedTime: guide.created_at ? new Date(guide.created_at).toISOString() : undefined,
-      authors: guide.author?.profile?.full_name ? [guide.author.profile.full_name] : ["Finders Editorial"],
-      images,
+      authors: guide.author?.profile?.full_name ? [guide.author.profile.full_name] : ["Finders"],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images,
     },
   };
 }
@@ -90,15 +91,15 @@ export default async function GuidePage({ params }: Props) {
         "datePublished": guide.created_at ? new Date(guide.created_at).toISOString() : undefined,
         "image": guide.cover_image_url || undefined,
         "author": {
-          "@type": "Person",
-          "name": guide.author?.profile?.full_name || "Finders Editorial Team",
+          "@type": guide.author?.profile?.full_name ? "Person" : "Organization",
+          "name": guide.author?.profile?.full_name || "Finders",
         },
         "publisher": {
           "@type": "Organization",
           "name": "Finders",
           "logo": {
             "@type": "ImageObject",
-            "url": `${site}/icon.svg`,
+            "url": `${site}/logo.png`,
           },
         },
         "mainEntityOfPage": {

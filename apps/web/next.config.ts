@@ -25,6 +25,8 @@ const nextConfig: NextConfig = {
   // Node modules instead of being bundled into the route.
   serverExternalPackages: ["@finders/api", "@prisma/client", ".prisma/client", "@nestjs/core", "@nestjs/common", "@nestjs/platform-express"],
   outputFileTracingIncludes: {
+    // Fonts for the link-preview cards (lib/og-card.tsx), read from disk when a card is drawn.
+    "/**/opengraph-image*": ["./assets/og/*"],
     "/api/[...path]": [
       "../../packages/api/dist/**/*",
       "../../node_modules/.pnpm/@prisma+client*/node_modules/.prisma/client/**/*",

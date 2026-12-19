@@ -6,15 +6,15 @@ import type { Metadata } from "next";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "About Us — Democratizing Global Scholarship Discovery",
+  title: "About: How Finders Works",
   description:
-    "Finders is an all-in-one catalogue, tracker, and AI advisor helping students discover fully funded scholarships, manage applications, and study abroad.",
+    "Finders brings scholarships into one catalogue, keeps official apply links free, and helps students track each application. See how it works.",
   alternates: { canonical: "/about" },
   openGraph: {
     ...DEFAULT_OG,
-    title: "About Us — Democratizing Global Scholarship Discovery | Finders",
+    title: "About: How Finders Works | Finders",
     description:
-      "Finders is an all-in-one catalogue, tracker, and AI advisor helping students discover fully funded scholarships, manage applications, and study abroad.",
+      "Finders brings scholarships into one catalogue, keeps official apply links free, and helps students track each application. See how it works.",
     url: "/about",
   },
 };

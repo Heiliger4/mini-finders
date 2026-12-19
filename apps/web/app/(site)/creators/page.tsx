@@ -3,17 +3,17 @@ import { CreatorsClient } from "./CreatorsClient";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Content Creators & Scholarship Advisors",
+  title: "Scholarship Creators and Advisors",
   description:
-    "Discover community authors, scholarship managers, and education advisors publishing verified opportunities and guides on Finders.",
+    "Follow the advisors, alumni, and organisations who publish scholarships and application guides on Finders.",
   alternates: {
     canonical: "/creators",
   },
   openGraph: {
     ...DEFAULT_OG,
-    title: "Content Creators & Scholarship Advisors | Finders",
+    title: "Scholarship Creators and Advisors | Finders",
     description:
-      "Discover community authors, scholarship managers, and education advisors publishing verified opportunities and guides on Finders.",
+      "Follow the advisors, alumni, and organisations who publish scholarships and application guides on Finders.",
     url: "/creators",
   },
 };

@@ -4,13 +4,13 @@ import type { Metadata } from "next";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact Us & Support",
-  description: "Get in touch with the Finders support team for inquiries, platform help, or partnership opportunities.",
+  title: "Contact",
+  description: "Ask about a listing, manager access, or billing, or report a problem. We aim to reply within two working days.",
   alternates: { canonical: "/contact" },
   openGraph: {
     ...DEFAULT_OG,
-    title: "Contact Us & Support | Finders",
-    description: "Get in touch with the Finders support team for inquiries, platform help, or partnership opportunities.",
+    title: "Contact | Finders",
+    description: "Ask about a listing, manager access, or billing, or report a problem. We aim to reply within two working days.",
     url: "/contact",
   },
 };

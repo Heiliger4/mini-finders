@@ -3,17 +3,17 @@ import { GuidesClient } from "./GuidesClient";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Scholarship Guides & Application Masterclasses",
+  title: "Scholarship Guides: Essays, Interviews and Documents",
   description:
-    "Explore in-depth scholarship guides covering motivation letters, budgeting for international study, fellowship interviews, document checklists, and emailing professors.",
+    "Practical guides for scholarship applicants: motivation letters, interviews, document checklists, emailing professors, and budgeting for study abroad.",
   alternates: {
     canonical: "/guides",
   },
   openGraph: {
     ...DEFAULT_OG,
-    title: "Scholarship Guides & Application Masterclasses | Finders",
+    title: "Scholarship Guides: Essays, Interviews and Documents | Finders",
     description:
-      "Explore in-depth scholarship guides covering motivation letters, budgeting for international study, fellowship interviews, document checklists, and emailing professors.",
+      "Practical guides for scholarship applicants: motivation letters, interviews, document checklists, emailing professors, and budgeting for study abroad.",
     url: "/guides",
   },
 };

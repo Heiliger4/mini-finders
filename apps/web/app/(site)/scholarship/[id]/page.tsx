@@ -4,7 +4,8 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { Scholarship } from "@/lib/types";
-import { scholarshipCover } from "@/lib/cover";
+import { cleanCountry, cleanTitle, formatDeadline } from "@/lib/scholarship";
+import { metaDescription } from "@/lib/seo";
 import { ScholarshipDetailClient } from "./ScholarshipDetailClient";
 
 // Rendered on the first visit, then served from Vercel's cache and rebuilt in the
@@ -42,45 +43,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return {
       title: "Scholarship Not Found",
       description: "The requested scholarship opportunity could not be found.",
+      robots: { index: false },
     };
   }
 
   // The root layout's title template adds " | Finders" to the page title; link previews
   // have no template, so they get the suffix here.
-  const pageTitle = `${s.title} (${s.country || "Global"})`;
+  const name = cleanTitle(s.title);
+  const country = cleanCountry(s.country);
+  const pageTitle = country && !name.includes(country) ? `${name} (${country})` : name;
   const title = `${pageTitle} | Finders`;
-  const description =
-    s.short_summary ||
-    (s.provider ? `${s.provider} funding opportunity for ${s.study_level || "students"}.` : s.title);
+  const deadline = formatDeadline(s.deadline);
+  const summary = (s.short_summary ?? "").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+  const description = metaDescription(
+    summary || `${name}${s.provider ? ` from ${s.provider}` : ""}. See eligibility, documents, and the official apply link.`,
+    deadline ? `Deadline: ${deadline}.` : "",
+  );
   const url = `${site}/scholarship/${id}`;
-  const imageUrl = scholarshipCover(s.id, s.image_url);
 
+  // The preview image is drawn by opengraph-image.tsx in this folder.
   return {
     title: pageTitle,
     description,
     alternates: {
       canonical: url,
     },
-    openGraph: {
-      type: "website",
-      url,
-      title,
-      description,
-      images: [
-        {
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-          alt: s.title,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [imageUrl],
-    },
+    openGraph: { type: "website", siteName: "Finders", locale: "en_US", url, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -108,7 +97,7 @@ export default async function ScholarshipPage({ params }: Props) {
               {
                 "@type": "ListItem",
                 "position": 2,
-                "name": "Find Scholarships",
+                "name": "Scholarships",
                 "item": `${site}/find`,
               },
               {
@@ -120,13 +109,12 @@ export default async function ScholarshipPage({ params }: Props) {
             ],
           },
           {
-            "@type": "FinancialProduct",
-            "name": s.title,
+            "@type": "MonetaryGrant",
+            "name": cleanTitle(s.title),
             "description": s.short_summary || s.description || s.title,
-            "provider": s.provider ? { "@type": "Organization", "name": s.provider } : undefined,
-            "category": s.category || "Scholarship",
-            "amount": s.amount ? { "@type": "MonetaryAmount", "description": s.amount } : undefined,
+            "funder": s.provider ? { "@type": "Organization", "name": s.provider } : undefined,
             "url": `${site}/scholarship/${id}`,
+            "sameAs": s.application_link || s.official_website || undefined,
           },
         ],
       }

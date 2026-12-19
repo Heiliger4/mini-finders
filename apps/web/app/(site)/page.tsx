@@ -3,17 +3,17 @@ import { HomePageClient } from "./HomePageClient";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: "Finders - Discover Fully Funded Scholarships & Fellowships" },
+  title: { absolute: "Finders: Fully Funded Scholarships, Fellowships and Grants" },
   description:
-    "Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance.",
+    "Search fully funded scholarships for undergraduate, master’s, and PhD study. See the award, eligibility, and deadline, then apply on the official site.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     ...DEFAULT_OG,
-    title: "Finders - Discover Fully Funded Scholarships & Fellowships",
+    title: "Finders: Fully Funded Scholarships, Fellowships and Grants",
     description:
-      "Search thousands of verified international scholarships, master's grants, PhD fellowships, and study abroad funding opportunities with AI application assistance.",
+      "Search fully funded scholarships for undergraduate, master’s, and PhD study. See the award, eligibility, and deadline, then apply on the official site.",
     url: "/",
   },
 };
