@@ -138,8 +138,8 @@
 
 @layer components {
   .advisor-orb {
-    background: radial-gradient(circle at 30% 25%, hsl(190 95% 70%), hsl(var(--primary)) 55%, hsl(265 80% 55%));
-    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.45), inset 0 -4px 8px hsl(265 80% 30% / 0.35);
+    background: radial-gradient(circle at 30% 22%, hsl(208 100% 70%), hsl(var(--primary)) 58%, hsl(226 80% 36%));
+    box-shadow: 0 0 0 0 hsl(var(--primary) / 0.45), inset 0 -4px 8px hsl(226 80% 25% / 0.4);
     animation: orb-breathe 3.6s ease-in-out infinite;
   }
   .advisor-orb-busy { animation: orb-breathe 1s ease-in-out infinite, orb-spin 3s linear infinite; }
@@ -152,6 +152,7 @@
     content: ""; position: absolute; inset: 0; border-radius: 9999px; pointer-events: none;
     box-shadow: 0 0 0 0 hsl(var(--primary) / 0.5); animation: launcher-ping 2.8s ease-out infinite;
   }
+  .boarding-stamp { animation: stamp-in 5.2s ease-out both; }
   .rot-word { display: inline-block; animation: word-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .hero-spot {
     background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), hsl(var(--primary) / 0.16), transparent 62%);
@@ -181,11 +182,12 @@
   .footer-name i:hover { color: hsl(var(--primary)); transition-duration: 0.1s; }
   .dark .footer-name i { -webkit-text-stroke-color: hsl(var(--primary) / 0.55); }
   @media (prefers-reduced-motion: reduce) {
-    .hero-float, .ticker-track, .aurora-blob, .advisor-orb, .advisor-shimmer, .advisor-launcher::after, .rot-word { animation: none !important; }
+    .hero-float, .ticker-track, .aurora-blob, .advisor-orb, .advisor-shimmer, .advisor-launcher::after, .rot-word, .boarding-stamp { animation: none !important; }
     .ticker { overflow-x: auto; }
   }
 }
 
+@keyframes stamp-in { 0%, 55% { opacity: 0; transform: scale(2.4) rotate(-22deg); } 70% { opacity: 1; transform: scale(0.94) rotate(-12deg); } 80%, 100% { opacity: 1; transform: scale(1) rotate(-12deg); } }
 @keyframes orb-breathe { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 hsl(var(--primary) / 0.35); } 50% { transform: scale(1.06); box-shadow: 0 0 18px 4px hsl(var(--primary) / 0.3); } }
 @keyframes orb-spin { to { filter: hue-rotate(360deg); } }
 @keyframes shimmer { to { background-position: -220% 0; } }

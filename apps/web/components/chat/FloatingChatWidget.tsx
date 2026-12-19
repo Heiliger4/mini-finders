@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CalendarClock, Download, FileText, Globe2, GraduationCap, Sparkles, Wallet, History, Maximize2, Minimize2, Paperclip, Pencil, Plus, Send, Trash2, X } from "lucide-react";
+import { ArrowRight, CalendarClock, Download, FileText, Globe2, GraduationCap, Lightbulb, Wallet, History, Maximize2, Minimize2, Paperclip, Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import dynamic from "next/dynamic";
 import { usePathname } from "@/lib/navigation";
@@ -38,16 +38,27 @@ const QUICK: Array<{ q: string; note: string; icon: React.ElementType }> = [
   { q: "Which deadlines close this month?", note: "Don't miss the next one", icon: CalendarClock },
   { q: "Best scholarships for studying in Europe", note: "Compare countries and awards", icon: Globe2 },
   { q: "Help me plan my motivation letter", note: "Structure, tone and what to avoid", icon: FileText },
-  { q: "Tips for scholarship applications", note: "What winning applications do", icon: Sparkles },
+  { q: "Tips for scholarship applications", note: "What winning applications do", icon: Lightbulb },
 ];
 
 const THINKING = ["Searching the catalogue", "Checking deadlines", "Matching eligibility", "Writing your answer"];
+
+/** The Finders mark: a magnifier with an F in it. */
+function Glyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <circle cx="21" cy="21" r="13.2" strokeWidth="4.6" />
+      <path d="M31.2 31.2l9 9" strokeWidth="6" />
+      <path d="M16.6 27.2V14.8h9.2M16.6 21h7" strokeWidth="3.6" />
+    </svg>
+  );
+}
 
 /** A softly breathing orb: the advisor's face. */
 function Orb({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn("advisor-orb relative inline-grid shrink-0 place-items-center rounded-full", className)}>
-      <Sparkles className="relative size-[46%] text-white drop-shadow" />
+      <Glyph className="relative size-[62%] text-white drop-shadow" />
     </span>
   );
 }
@@ -856,7 +867,7 @@ export function FloatingChatWidget() {
             pathname.startsWith("/scholarship/") ? "bottom-[5.75rem] lg:bottom-6" : "bottom-4",
           )}
         >
-          {open ? <X className="size-5" /> : <Sparkles className="size-5" />}
+          {open ? <X className="size-5" /> : <Glyph className="size-6" />}
           <span className={cn("hidden", (atTop || open) && "sm:inline")}>{open ? "Close" : "Ask the advisor"}</span>
         </button>
       )}

@@ -14,6 +14,7 @@ import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { GuideCard } from "@/components/guides/GuideCard";
+import { BoardingPass } from "@/components/home/BoardingPass";
 import { HeroGlobe } from "@/components/home/HeroGlobe";
 import { SignupBand } from "@/components/home/SignupBand";
 import { VideoSection } from "@/components/home/VideoSection";
@@ -249,13 +250,14 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
 
           <div className="relative mx-auto mt-6 w-full max-w-[440px] lg:mt-0 lg:max-w-none">
             <HeroGlobe className="lg:-ml-[2%] lg:w-[112%] lg:max-w-none" />
-            {closing.data?.items.slice(0, 3).map((s, i) => (
+            <BoardingPass className="absolute -bottom-2 left-0 z-10 max-sm:scale-90 max-sm:origin-bottom-left lg:bottom-[2%] lg:left-auto lg:right-[0%]" />
+            {closing.data?.items.slice(0, 2).map((s, i) => (
               <Link
                 key={s.id}
                 href={`/scholarship/${s.id}`}
                 className={cn(
                   "hero-float absolute flex w-56 flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5 shadow-xl transition-colors hover:border-primary sm:w-60",
-                  ["left-0 top-[14%] lg:-left-[6%]", "right-0 top-[44%] max-sm:hidden lg:-right-[2%]", "bottom-[8%] left-[4%] lg:left-[8%]"][i],
+                  ["left-0 top-[8%] lg:-left-[6%]", "right-0 top-[44%] max-sm:hidden lg:-right-[2%]"][i],
                 )}
                 style={{ animationDelay: `${i * -2.1}s` }}
               >
