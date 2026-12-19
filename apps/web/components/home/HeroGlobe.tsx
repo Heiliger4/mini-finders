@@ -115,7 +115,7 @@ export function HeroGlobe({ className }: { className?: string }) {
 
     let size = 0;
     let colors = { primary: "", dot: "", lit: "", sea: "", rim: "", card: "", warm: "", star: "", ink: "" };
-    // Every continent glows emerald, with a hair of difference in hue between them.
+    // Every continent glows violet, with a hair of difference in hue between them.
     let fills: string[] = [];
     // A soft orange halo per continent, drawn behind every dot so the land glows.
     let glows: HTMLCanvasElement[] = [];
@@ -136,17 +136,16 @@ export function HeroGlobe({ className }: { className?: string }) {
         star: dark ? "210, 100%, 90%" : "218, 70%, 55%",
         ink: dark ? "210, 40%, 96%" : "222, 47%, 14%",
       };
-      const dk = dark;
       isDark = dark;
-      fills = Array.from({ length: REGIONS }, (_, r) => `hsla(${(dark ? 156 : 152) + (r % 3) * 7}, ${dark ? 95 : 90}%, ${dark ? 52 : 36}%, `);
+      fills = Array.from({ length: REGIONS }, (_, r) => `hsla(${272 + (r % 3) * 12}, ${dark ? 95 : 80}%, ${dark ? 68 : 46}%, `);
       glows = Array.from({ length: REGIONS }, (_, r) => {
         const sprite = document.createElement("canvas");
         sprite.width = sprite.height = 64;
         const g = sprite.getContext("2d")!;
-        const h = (dark ? 156 : 152) + (r % 3) * 7;
+        const h = 272 + (r % 3) * 12;
         const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-        grad.addColorStop(0, `hsla(${h}, 95%, ${dark ? 50 : 40}%, 1)`);
-        grad.addColorStop(0.35, `hsla(${h}, 95%, ${dark ? 46 : 40}%, 0.5)`);
+        grad.addColorStop(0, `hsla(${h}, 95%, ${dark ? 62 : 48}%, 1)`);
+        grad.addColorStop(0.35, `hsla(${h}, 95%, ${dark ? 58 : 48}%, 0.5)`);
         grad.addColorStop(1, `hsla(${h}, 100%, 50%, 0)`);
         g.fillStyle = grad;
         g.fillRect(0, 0, 64, 64);
@@ -296,7 +295,7 @@ export function HeroGlobe({ className }: { className?: string }) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
 
-      // Pass 2, the dots themselves: solid emerald with a lit core.
+      // Pass 2, the dots themselves: solid violet with a lit core.
       for (let n = 0; n < DOTS.length; n++) {
         const z = proj[n * 3 + 2];
         if (z <= 0.02) continue;
@@ -310,7 +309,7 @@ export function HeroGlobe({ className }: { className?: string }) {
         ctx.fill();
         if (w > 0.55) {
           // At the top of the pulse each dot gets a pale hot centre.
-          ctx.fillStyle = `hsla(150, 100%, ${isDark ? 80 : 72}%, ${(0.7 * (w - 0.55) / 0.45).toFixed(2)})`;
+          ctx.fillStyle = `hsla(300, 100%, ${isDark ? 88 : 78}%, ${(0.7 * (w - 0.55) / 0.45).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(proj[n * 3], proj[n * 3 + 1], radius * 0.45, 0, Math.PI * 2);
           ctx.fill();

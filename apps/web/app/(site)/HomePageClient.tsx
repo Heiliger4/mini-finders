@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { FaqAccordion, type FaqItem } from "@/components/ui/faq-accordion";
 
+const HeroPlane = dynamic(() => import("@/components/home/HeroPlane"), { ssr: false });
 const AdSlider = dynamic(() => import("@/components/ads/Ads").then((mod) => mod.AdSlider), { ssr: false });
 const RichAdBanner = dynamic(() => import("@/components/ads/Ads").then((mod) => mod.RichAdBanner), { ssr: false });
 
@@ -193,86 +194,12 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
           <span className="aurora-blob -left-[6%] bottom-[-30%] size-[28rem] bg-[hsl(190_90%_55%/0.2)] [animation-delay:-6s]" />
           <span className="aurora-blob right-[-8%] top-[30%] size-[24rem] bg-[hsl(280_80%_65%/0.16)] [animation-delay:-11s]" />
         </div>
-        {/* A white and blue airliner that crosses the hero right to left, leaves on the left and comes back in on the right. */}
-        <div aria-hidden className="hero-flyer pointer-events-none absolute left-0 top-[7%] z-[1] motion-reduce:hidden">
-          <svg viewBox="0 0 480 360" className="hero-flyer-body w-44 drop-shadow-[0_22px_14px_hsl(var(--foreground)/0.22)] sm:w-60">
-            <defs>
-              <linearGradient id="fl-body" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="0.6" stopColor="#f1f5fb" />
-                <stop offset="1" stopColor="#c4d0e2" />
-              </linearGradient>
-              <linearGradient id="fl-wing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="1" stopColor="#c9d4e6" />
-              </linearGradient>
-              <linearGradient id="fl-blue" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#3b8bff" />
-                <stop offset="1" stopColor="#1442be" />
-              </linearGradient>
-              <linearGradient id="fl-eng" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset="1" stopColor="#b9c6da" />
-              </linearGradient>
-            </defs>
-
-            {/* Far side: stabiliser, wing, winglet and its two engines. */}
-            <path d="M346 126L298 112L318 104L362 118Z" fill="#dbe4f1" stroke="#9fb0c8" strokeWidth="0.8" strokeLinejoin="round" />
-            <path d="M172 186L146 82L178 74L254 160Z" fill="url(#fl-wing)" stroke="#9fb0c8" strokeWidth="0.9" strokeLinejoin="round" />
-            <path d="M146 82L158 48L178 74Z" fill="url(#fl-blue)" />
-            <g transform="translate(150 168) rotate(-18)">
-              <rect x="-24" y="-10" width="50" height="20" rx="10" fill="url(#fl-eng)" stroke="#9fb0c8" strokeWidth="0.9" />
-              <ellipse cx="-22" cy="0" rx="4.5" ry="9" fill="#26324a" />
-            </g>
-            <g transform="translate(192 150) rotate(-18)">
-              <rect x="-22" y="-9" width="46" height="18" rx="9" fill="url(#fl-eng)" stroke="#9fb0c8" strokeWidth="0.9" />
-              <ellipse cx="-20" cy="0" rx="4" ry="8" fill="#26324a" />
-            </g>
-
-            {/* Tail fin with the Finders mark. */}
-            <path d="M318 138L330 50L364 62L388 128Z" fill="url(#fl-blue)" />
-            <path d="M345 70L364 62L372 90L350 96Z" fill="#ffffff" opacity="0.18" />
-            <circle cx="352" cy="100" r="9" fill="none" stroke="#fff" strokeWidth="2.6" />
-            <path d="M358.5 106.5L365 113" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" />
-
-            {/* Fuselage, nose on the left. */}
-            <path
-              d="M14 232C30 205 70 190 120 176L330 128C352 121 372 118 384 120C392 122 394 130 386 136C370 142 345 150 320 158L130 226C90 240 50 252 30 250C18 248 12 240 14 232Z"
-              fill="url(#fl-body)"
-              stroke="#9fb0c8"
-              strokeWidth="1"
-              strokeLinejoin="round"
-            />
-            <path d="M24 240L326 143L322 152L32 249Z" fill="url(#fl-blue)" />
-            <path d="M30 218C40 208 52 202 64 198L66 204C54 208 44 214 36 224Z" fill="#22304a" />
-            <g fill="#26324a">
-              {Array.from({ length: 18 }, (_, i) => (
-                <ellipse key={i} cx={74 + i * 14} cy={214 - i * 4.6} rx="2.7" ry="3.3" transform={`rotate(-18 ${74 + i * 14} ${214 - i * 4.6})`} />
-              ))}
-            </g>
-            <text transform="translate(86 200) rotate(-18)" fontFamily="Inter, Arial, sans-serif" fontSize="25" fontWeight="900" fontStyle="italic" letterSpacing="1" fill="#0f1c3a">
-              FINDERS
-            </text>
-
-            {/* Near side: horizontal stabiliser, wing, wing tip and two engines. */}
-            <path d="M332 152L442 170L432 181L348 162Z" fill="url(#fl-blue)" stroke="#1442be" strokeWidth="0.6" strokeLinejoin="round" />
-            <path d="M150 226L466 324L438 336L300 206Z" fill="url(#fl-wing)" stroke="#9fb0c8" strokeWidth="1" strokeLinejoin="round" />
-            <path d="M300 206L438 336L424 336L292 214Z" fill="url(#fl-blue)" opacity="0.9" />
-            <path d="M440 318L472 322L464 332L440 336Z" fill="url(#fl-blue)" />
-            <g transform="translate(212 268) rotate(16)">
-              <rect x="-28" y="-13" width="58" height="26" rx="13" fill="url(#fl-eng)" stroke="#9fb0c8" strokeWidth="1" />
-              <ellipse cx="-26" cy="0" rx="5.5" ry="12" fill="#26324a" />
-            </g>
-            <g transform="translate(296 300) rotate(16)">
-              <rect x="-26" y="-12" width="54" height="24" rx="12" fill="url(#fl-eng)" stroke="#9fb0c8" strokeWidth="1" />
-              <ellipse cx="-24" cy="0" rx="5" ry="11" fill="#26324a" />
-            </g>
-          </svg>
-        </div>
+        <HeroPlane />
         <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
           <div className="relative z-10 min-w-0">
             <h1 className="heading-hero">
-              Find the scholarship that pays for your{" "}
+              <span className="block">Find the scholarship</span>
+              that pays for your{" "}
               <span key={word} className="rot-word italic text-primary">
                 {WORDS[word]}
               </span>
