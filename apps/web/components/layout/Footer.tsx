@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { YOUTUBE } from "@/lib/youtube";
 import { BrandMark, Wordmark } from "@/components/brand/Wordmark";
 
 const COLUMNS = [
@@ -31,8 +32,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-band text-band-foreground">
-      <div className="page-shell py-14 md:py-20">
+    <footer className="overflow-hidden bg-band text-band-foreground">
+      <div className="page-shell pt-14 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]">
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Finders home">
@@ -42,6 +43,18 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-band-muted">
               A catalogue of scholarships, a tracker for your applications, and an advisor that answers from real listings.
             </p>
+            <a
+              href={YOUTUBE.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2.5 rounded-lg border border-band-border px-3.5 py-2.5 text-sm font-medium transition-colors hover:bg-card"
+            >
+              <svg viewBox="0 0 48 34" className="h-4" aria-hidden>
+                <rect width="48" height="34" rx="9" fill="#FF0033" />
+                <path d="M19.5 10v14L32 17z" fill="#fff" />
+              </svg>
+              {YOUTUBE.name} on YouTube
+            </a>
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3">
@@ -84,6 +97,13 @@ export function Footer() {
               </a>
             </span>
           </div>
+        </div>
+        <div className="footer-name pb-[1.5%] pt-12 md:pt-16" aria-hidden>
+          <span>
+            {[..."FINDERS"].map((letter, i) => (
+              <i key={i}>{letter}</i>
+            ))}
+          </span>
         </div>
       </div>
     </footer>

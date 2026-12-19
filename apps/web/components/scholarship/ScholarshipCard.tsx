@@ -113,6 +113,11 @@ export function ScholarshipCard({
     e.preventDefault();
     e.stopPropagation();
     const url = `${window.location.origin}/scholarship/${item.id}`;
+    // Phones open their own share sheet (WhatsApp, Telegram, and so on).
+    if (navigator.share && window.matchMedia("(pointer: coarse)").matches) {
+      await navigator.share({ title, url }).catch(() => {});
+      return;
+    }
     await navigator.clipboard.writeText(url);
     toast.success("Link copied");
   }
@@ -192,8 +197,8 @@ export function ScholarshipCard({
             <button
               type="button"
               onClick={share}
-              aria-label={`Copy link to ${title}`}
-              title="Copy link"
+              aria-label={`Share ${title}`}
+              title="Share"
               className="grid size-9 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <Share2 className="size-4" />

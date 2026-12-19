@@ -14,6 +14,11 @@ import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { GuideCard } from "@/components/guides/GuideCard";
+import { HeroGlobe } from "@/components/home/HeroGlobe";
+import { SignupBand } from "@/components/home/SignupBand";
+import { VideoSection } from "@/components/home/VideoSection";
+import type { Video } from "@/lib/youtube";
+import { cn } from "@/lib/cn";
 import { SectionHeading } from "@/components/layout/PageHeader";
 import { useNewsletterSubscribe } from "@/components/newsletter/NewsletterSignup";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -93,7 +98,7 @@ function stillOpen(items: Scholarship[] | undefined, take: number) {
   return (items ?? []).filter((s) => (daysUntil(s.deadline) ?? 0) >= 0).slice(0, take);
 }
 
-export function HomePageClient() {
+export function HomePageClient({ videos }: { videos: Video[] }) {
   const router = useRouter();
   const { me } = useAuth();
   const [q, setQ] = useState("");
@@ -104,8 +109,8 @@ export function HomePageClient() {
     queryFn: () => api<{ total: number; fullyFunded: number; countries: number; views: number }>("/scholarships/stats"),
   });
   const closing = useQuery({
-    queryKey: ["closing-soon"],
-    queryFn: () => api<{ items: Scholarship[] }>("/scholarships?deadlineMonths=3&funding=full&sort=deadline&limit=5"),
+    queryKey: ["closing-soon", 10],
+    queryFn: () => api<{ items: Scholarship[] }>("/scholarships?deadlineMonths=3&funding=full&sort=deadline&limit=10"),
   });
   const featured = useQuery({
     queryKey: ["featured"],
@@ -157,9 +162,9 @@ export function HomePageClient() {
 
   return (
     <div>
-      <section className="border-b border-border bg-canvas">
-        <div className="page-shell grid gap-12 py-14 md:py-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-16 lg:py-24">
-          <div className="min-w-0">
+      <section className="relative overflow-hidden border-b border-border bg-canvas">
+        <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
+          <div className="relative z-10 min-w-0">
             <h1 className="heading-hero">Find the scholarship that pays for your degree</h1>
             <p className="lede mt-6 max-w-xl">
               Search funded programmes around the world, see exactly what each one covers, and apply on the sponsor&apos;s own site.
@@ -208,41 +213,59 @@ export function HomePageClient() {
             </div>
           </div>
 
-          {!closing.isError && (closing.isLoading || closing.data?.items.length) ? (
-            <div className="min-w-0 rounded-xl border border-border bg-card shadow-lg">
-              <div className="flex items-baseline justify-between gap-4 px-5 py-4 sm:px-6">
-                <h2 className="text-base font-semibold">Fully funded, closing soon</h2>
-                <Link href="/find?deadlineMonths=3&sort=deadline&funding=full" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
-                  See all
-                </Link>
-              </div>
-              <ul>
-                {closing.isLoading
-                  ? Array.from({ length: 5 }).map((_, i) => (
-                      <li key={i} className="border-t border-border px-5 py-4 sm:px-6">
-                        <Skeleton className="h-4 w-4/5" />
-                        <Skeleton className="mt-2 h-3 w-1/3" />
-                      </li>
-                    ))
-                  : closing.data?.items.map((s) => (
-                      <li key={s.id} className="border-t border-border last:rounded-b-xl">
-                        <Link href={`/scholarship/${s.id}`} className="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-muted sm:px-6">
-                          <span className="min-w-0">
-                            <span className="block truncate text-[15px] font-medium text-foreground">{cleanTitle(s.title)}</span>
-                            <span className="mt-1 flex items-center gap-2 text-[13px] text-muted-foreground">
-                              <CountryFlag country={s.country} className="h-3 w-4 shrink-0 rounded-[2px] object-cover" />
-                              <span className="truncate">{cleanCountry(s.country) || "Global"}</span>
-                            </span>
-                          </span>
-                          <DeadlineBadge deadline={s.deadline} />
-                        </Link>
-                      </li>
-                    ))}
-              </ul>
-            </div>
-          ) : null}
+          <div className="relative mx-auto mt-6 w-full max-w-[440px] lg:mt-0 lg:max-w-none">
+            <HeroGlobe className="lg:-ml-[2%] lg:w-[112%] lg:max-w-none" />
+            {closing.data?.items.slice(0, 3).map((s, i) => (
+              <Link
+                key={s.id}
+                href={`/scholarship/${s.id}`}
+                className={cn(
+                  "hero-float absolute flex w-56 flex-col gap-1.5 rounded-xl border border-border bg-card p-3.5 shadow-xl transition-colors hover:border-primary sm:w-60",
+                  ["left-0 top-[14%] lg:-left-[6%]", "right-0 top-[44%] max-sm:hidden lg:-right-[2%]", "bottom-[8%] left-[4%] lg:left-[8%]"][i],
+                )}
+                style={{ animationDelay: `${i * -2.1}s` }}
+              >
+                <span className="flex items-center justify-between gap-2 text-[13px] text-muted-foreground">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <CountryFlag country={s.country} className="h-3 w-4 shrink-0 rounded-[2px] object-cover" />
+                    <span className="truncate">{cleanCountry(s.country) || "Global"}</span>
+                  </span>
+                  <DeadlineBadge deadline={s.deadline} />
+                </span>
+                <span className="line-clamp-2 text-sm font-semibold leading-snug">{cleanTitle(s.title)}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
+
+      {closing.data && closing.data.items.length > 5 && (
+        <section aria-label="Fully funded, closing soon" className="flex items-stretch border-b border-border bg-background">
+          <Link
+            href="/find?deadlineMonths=3&sort=deadline&funding=full"
+            className="relative z-10 flex shrink-0 items-center bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary-hover sm:px-6"
+          >
+            Closing soon
+          </Link>
+          <div className="ticker min-w-0 flex-1 overflow-hidden">
+            <div className="ticker-track flex w-max">
+              {[0, 1].map((copy) => (
+                <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0">
+                  {closing.data.items.map((s) => (
+                    <li key={s.id} className="border-r border-border">
+                      <Link href={`/scholarship/${s.id}`} tabIndex={copy === 1 ? -1 : undefined} className="flex h-14 items-center gap-3 px-5 text-sm font-medium transition-colors hover:bg-muted">
+                        <CountryFlag country={s.country} className="h-3 w-4 shrink-0 rounded-[2px] object-cover" />
+                        <span className="max-w-72 truncate">{cleanTitle(s.title)}</span>
+                        <DeadlineBadge deadline={s.deadline} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {unreachable && (
         <section className="page-shell pt-8">
@@ -401,6 +424,8 @@ export function HomePageClient() {
         </section>
       ) : null}
 
+      <VideoSection videos={videos} />
+
       <section className="border-t border-border">
         <div className="page-shell py-16 md:py-24">
           <FaqAccordion
@@ -419,12 +444,13 @@ export function HomePageClient() {
         </div>
       </section>
 
-      <NewsletterBand signedIn={Boolean(me)} />
+      <SignupBand signedIn={Boolean(me)} examples={featuredItems} />
+      <NewsletterBand />
     </div>
   );
 }
 
-function NewsletterBand({ signedIn }: { signedIn: boolean }) {
+function NewsletterBand() {
   const { email, setEmail, busy, done, subscribe } = useNewsletterSubscribe();
   return (
     <section className="border-t border-border bg-canvas">
@@ -456,15 +482,6 @@ function NewsletterBand({ signedIn }: { signedIn: boolean }) {
                 {busy ? "Subscribing…" : "Subscribe"}
               </Button>
             </form>
-            {!signedIn && (
-              <p className="mt-4 text-sm text-muted-foreground">
-                Want to track applications too?{" "}
-                <Link href="/auth?mode=signup" className="font-medium text-primary underline-offset-4 hover:underline">
-                  Create a free account
-                </Link>
-                .
-              </p>
-            )}
           </div>
         )}
       </div>

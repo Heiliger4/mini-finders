@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowUpRight, Bookmark, Check, FolderCheck, FolderPlus, Plus, Share2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bookmark, Check, FolderCheck, FolderPlus, Link2, MessageCircle, Plus, Send, ShieldCheck } from "lucide-react";
 import { api, sessionId } from "@/lib/api";
 import type { Scholarship } from "@/lib/types";
 import { cleanCountry, cleanTitle, daysUntil, formatDeadline, isAggregateTitle, youtubeId } from "@/lib/scholarship";
@@ -21,6 +21,7 @@ import { CardAd, RichAdBanner } from "@/components/ads/Ads";
 import { scholarshipCover } from "@/lib/cover";
 import { LazyImage } from "@/components/scholarship/LazyImage";
 import { DetailSkeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/cn";
 import { useAuth } from "@/components/providers/auth-provider";
 
 export function ScholarshipDetailClient({ id, initialData }: { id: string; initialData?: Scholarship | null }) {
@@ -192,6 +193,9 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
     // Skip what the written page above already covers under its own heading.
     .filter(([k, v]) => v && !new RegExp(`<h2[^>]*>[^<]*${k}`, "i").test(html));
 
+  const shareUrl = encodeURIComponent(`${(process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/+$/, "")}/scholarship/${id}`);
+  const shareText = encodeURIComponent(`${title}${s.fully_funded ? " (fully funded)" : ""}${closes && !closed ? `, apply by ${closes}` : ""}`);
+
   function toggleSaved() {
     if (!me) return router.push("/auth");
     const currentlySaved = !!s.isSaved;
@@ -334,15 +338,28 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
                     {isTracked ? "Tracking" : "Track"}
                   </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(window.location.href);
-                    toast.success("Link copied");
-                  }}
-                >
-                  <Share2 className="size-4" /> Copy link
-                </Button>
+                <div className="mt-2 border-t border-border pt-4">
+                  <p className="text-[13px] text-muted-foreground">Know someone who should apply?</p>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "px-2")}>
+                      <MessageCircle className="size-4 text-[#1fa855]" /> WhatsApp
+                    </a>
+                    <a href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "px-2")}>
+                      <Send className="size-4 text-[#229ed9]" /> Telegram
+                    </a>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="px-2"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(window.location.href);
+                        toast.success("Link copied");
+                      }}
+                    >
+                      <Link2 className="size-4" /> Copy
+                    </Button>
+                  </div>
+                </div>
               </div>
               {!me && (
                 <p className="mt-4 border-t border-border pt-4 text-[13px] text-muted-foreground">
