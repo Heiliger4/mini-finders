@@ -12,7 +12,7 @@ Related short refs: [10-DESIGN.md](./10-DESIGN.md) (tokens only), [14-NEST-MODUL
 > the older values below are kept for history.
 >
 > - White pages, ink-navy text, one cobalt (`--primary`) taken from the logo. Light blue `band` for the
->   footer and feature sections. Dark mode is a soft slate, not black.
+>   footer and feature sections. Dark mode is glossy black with a blue sheen; visitors choose light or dark only.
 > - Page and section headings on the public site: Source Serif 4 (`heading-hero`, `heading-page`,
 >   `heading-section`). Everything else: Inter.
 > - Hairline borders and small radii (8 to 12px). No glows, blurs, gradients, or bouncing hovers.

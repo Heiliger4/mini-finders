@@ -4,14 +4,14 @@ import { Toaster } from "sonner";
 import { useTheme } from "next-themes";
 
 export function AppToaster() {
-  const { resolvedTheme } = useTheme();
+  const { theme } = useTheme();
   return (
     <Toaster
       position="top-right"
       richColors
       closeButton
       expand
-      theme={resolvedTheme === "dark" ? "dark" : "light"}
+      theme={theme === "dark" ? "dark" : "light"}
       toastOptions={{
         classNames: {
           toast:

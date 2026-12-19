@@ -60,46 +60,75 @@
   --nav-h: 4.25rem;
 }
 
-/* A soft slate rather than near-black, so long reading stays easy on the eyes. */
+/* Glossy black: deep neutral surfaces with a cool sheen, and a bright blue that reads on them.
+   The shine itself is in "Dark gloss" below. */
 .dark {
-  --background: 219 17% 16%;
-  --foreground: 214 24% 93%;
-  --card: 219 16% 20%;
-  --card-foreground: 214 24% 93%;
-  --popover: 219 16% 22%;
-  --popover-foreground: 214 24% 93%;
-  --primary: 215 90% 74%;
-  --primary-hover: 215 92% 80%;
-  --primary-active: 215 84% 68%;
-  --primary-foreground: 220 50% 13%;
-  --primary-soft: 217 32% 27%;
-  --primary-muted: 217 32% 32%;
-  --primary-border: 216 34% 42%;
-  --secondary: 219 14% 26%;
-  --secondary-foreground: 214 24% 93%;
-  --muted: 219 14% 25%;
-  --muted-foreground: 216 15% 74%;
-  --accent: 219 14% 26%;
-  --accent-foreground: 214 24% 93%;
-  --destructive: 358 60% 50%;
+  --background: 224 28% 4.5%;
+  --foreground: 214 32% 96%;
+  --card: 223 24% 8.5%;
+  --card-foreground: 214 32% 96%;
+  --popover: 223 24% 11%;
+  --popover-foreground: 214 32% 96%;
+  --primary: 212 100% 68%;
+  --primary-hover: 212 100% 75%;
+  --primary-active: 213 92% 62%;
+  --primary-foreground: 222 60% 8%;
+  --primary-soft: 216 58% 16%;
+  --primary-muted: 216 54% 21%;
+  --primary-border: 215 48% 30%;
+  --secondary: 221 22% 14%;
+  --secondary-foreground: 214 32% 96%;
+  --muted: 221 22% 13%;
+  --muted-foreground: 216 16% 70%;
+  --accent: 221 22% 14%;
+  --accent-foreground: 214 32% 96%;
+  --destructive: 358 66% 50%;
   --destructive-foreground: 0 0% 100%;
-  --border: 218 13% 30%;
-  --input: 218 13% 38%;
-  --ring: 215 90% 74%;
-  --gold: 40 66% 70%;
-  --gold-light: 40 76% 80%;
-  --gold-dark: 40 56% 62%;
-  --navy: 214 24% 93%;
-  --emerald: 154 48% 68%;
-  --amber: 38 84% 70%;
-  --urgent: 4 88% 78%;
-  --shadow: 220 40% 6%;
-  --canvas: 219 17% 14%;
-  --band: 218 20% 22%;
-  --band-foreground: 214 24% 94%;
-  --band-muted: 216 16% 76%;
-  --band-border: 217 15% 33%;
-  --scrim: 220 30% 6%;
+  --border: 220 20% 17%;
+  --input: 219 18% 26%;
+  --ring: 212 100% 68%;
+  --gold: 42 80% 68%;
+  --gold-light: 42 86% 78%;
+  --gold-dark: 42 66% 58%;
+  --navy: 214 32% 96%;
+  --emerald: 156 60% 60%;
+  --amber: 38 92% 66%;
+  --urgent: 2 90% 74%;
+  --shadow: 224 60% 1%;
+  --canvas: 224 30% 3.5%;
+  --band: 221 38% 9%;
+  --band-foreground: 214 32% 96%;
+  --band-muted: 216 18% 72%;
+  --band-border: 218 26% 21%;
+  --scrim: 224 40% 2%;
+}
+
+/* Dark gloss: a lit top edge and a soft fall of light on raised surfaces. Background
+   images only, so every colour and shadow utility keeps working. */
+@layer components {
+  .dark :is(.bg-card, .bg-popover, .dash-panel) {
+    background-image:
+      linear-gradient(hsl(212 70% 88% / 0.13), hsl(212 70% 88% / 0.13)),
+      linear-gradient(180deg, hsl(214 60% 82% / 0.065), hsl(214 60% 82% / 0) 55%);
+    background-size: 100% 1px, 100% 100%;
+    background-repeat: no-repeat;
+  }
+  .dark :is(input, select, textarea).bg-card {
+    background-image: none;
+  }
+  .dark .bg-band {
+    background-image:
+      radial-gradient(70rem 26rem at 18% -8rem, hsl(212 90% 62% / 0.2), transparent 70%),
+      linear-gradient(180deg, hsl(214 60% 82% / 0.06), transparent 45%);
+  }
+  .dark .bg-canvas,
+  .dark .dash-canvas {
+    background-image: radial-gradient(60rem 24rem at 75% -8rem, hsl(212 90% 60% / 0.13), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  .dark :is(button, a).bg-primary {
+    background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.3), hsl(0 0% 100% / 0) 60%);
+  }
 }
 
 @theme inline {

@@ -288,7 +288,7 @@ function NavbarInner() {
           <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
             <span className="px-3 text-[15px] text-muted-foreground">Appearance</span>
             <div className="flex items-center gap-1">
-              <ThemeSwitcher align="left" />
+              <ThemeSwitcher />
               {me ? <NotificationBell align="left" /> : null}
             </div>
           </div>
