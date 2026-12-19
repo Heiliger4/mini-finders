@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client";
 import {
   COUNTRIES,
@@ -83,9 +83,85 @@ export type AiKnowledgeSetting = {
   documents: AiKnowledgeDoc[];
 };
 
+export type HomeVideo = { id: string; title: string };
+export type HomeVideosSetting = { mode: "auto" | "custom"; videos: HomeVideo[] };
+
+const MAX_HOME_VIDEOS = 6;
+
+/** Accepts a bare 11-character id or any common YouTube link, and returns the id. */
+export function parseYoutubeId(input: string): string | null {
+  const text = String(input ?? "").trim();
+  if (/^[\w-]{11}$/.test(text)) return text;
+  try {
+    const url = new URL(text.startsWith("http") ? text : `https://${text}`);
+    const host = url.hostname.replace(/^www\.|^m\./, "");
+    let id: string | null | undefined = null;
+    if (host === "youtu.be") id = url.pathname.split("/")[1];
+    else if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
+      id = url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/)?.[1];
+    }
+    return id && /^[\w-]{11}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 @Injectable()
 export class SystemSettingsService {
   constructor(private readonly prisma: PrismaClient) {}
+
+  async getHomeVideos(): Promise<HomeVideosSetting> {
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: "home_videos" } });
+    try {
+      const parsed = row?.value ? JSON.parse(row.value) : null;
+      const videos: HomeVideo[] = Array.isArray(parsed?.videos)
+        ? parsed.videos
+            .filter((v: any) => v && typeof v.id === "string" && /^[\w-]{11}$/.test(v.id))
+            .map((v: any) => ({ id: v.id, title: String(v.title ?? "").slice(0, 200) }))
+        : [];
+      return { mode: parsed?.mode === "custom" ? "custom" : "auto", videos };
+    } catch {
+      return { mode: "auto", videos: [] };
+    }
+  }
+
+  async updateHomeVideos(data: { mode?: string; videos?: Array<{ id?: string; url?: string; title?: string }> }): Promise<HomeVideosSetting> {
+    const seen = new Set<string>();
+    const videos: HomeVideo[] = [];
+    for (const raw of data.videos ?? []) {
+      const id = parseYoutubeId(raw.id || raw.url || "");
+      if (!id) throw new BadRequestException(`"${raw.id || raw.url}" is not a YouTube link or video id.`);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      let title = String(raw.title ?? "").trim().slice(0, 200);
+      if (!title) title = (await this.youtubeTitle(id)) ?? "Watch on YouTube";
+      videos.push({ id, title });
+    }
+    if (videos.length > MAX_HOME_VIDEOS) throw new BadRequestException(`Pick at most ${MAX_HOME_VIDEOS} videos.`);
+    const mode = data.mode === "custom" ? "custom" : "auto";
+    if (mode === "custom" && !videos.length) throw new BadRequestException("Add at least one video, or switch back to the latest from the channel.");
+    const value = JSON.stringify({ mode, videos });
+    await this.prisma.systemSetting.upsert({
+      where: { key: "home_videos" },
+      create: { key: "home_videos", value },
+      update: { value },
+    });
+    return { mode, videos };
+  }
+
+  /** The video's real title from YouTube's public oEmbed endpoint; null if it cannot be reached. */
+  private async youtubeTitle(id: string): Promise<string | null> {
+    try {
+      const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`, {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) return null;
+      const body = (await res.json()) as { title?: string };
+      return body.title?.slice(0, 200) ?? null;
+    } catch {
+      return null;
+    }
+  }
 
   async getAiKnowledge(): Promise<AiKnowledgeSetting> {
     const [instRow, rulesRow, docsRow] = await Promise.all([

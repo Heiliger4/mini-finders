@@ -19,6 +19,18 @@ export class SystemSettingsController {
   }
 
   @Public()
+  @Get("system-settings/home-videos")
+  async getHomeVideos() {
+    return this.service.getHomeVideos();
+  }
+
+  @Roles("admin")
+  @Patch("admin/system-settings/home-videos")
+  async updateHomeVideos(@Body() body: { mode?: string; videos?: Array<{ id?: string; url?: string; title?: string }> }) {
+    return this.service.updateHomeVideos(body ?? {});
+  }
+
+  @Public()
   @Get("system-settings")
   async getAll() {
     return this.service.getAll();

@@ -1,3 +1,5 @@
+import { getServerApiBase } from "@/lib/url";
+
 export const YOUTUBE = {
   name: "Grant Quest",
   url: "https://www.youtube.com/@Grant_Quest",
@@ -15,6 +17,28 @@ const KNOWN: Video[] = [
 
 const decode = (s: string) =>
   s.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+/**
+ * The videos for the home page: the ones an admin picked in the portal (System settings,
+ * Videos), or else the channel's newest uploads. Checked every minute.
+ */
+export async function homeVideos(limit = 3): Promise<Video[]> {
+  try {
+    const res = await fetch(`${getServerApiBase()}/system-settings/home-videos`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (res.ok) {
+      const setting = (await res.json()) as { mode?: string; videos?: Array<{ id: string; title: string }> };
+      if (setting.mode === "custom" && setting.videos?.length) {
+        return setting.videos.slice(0, 6).map((v) => ({ id: v.id, title: v.title, published: "" }));
+      }
+    }
+  } catch {
+    /* the API is not reachable (for example during a build): use the channel feed */
+  }
+  return latestVideos(limit);
+}
 
 /** Newest uploads from the channel's public feed, checked once an hour. Falls back to the known list. */
 export async function latestVideos(limit = 3): Promise<Video[]> {

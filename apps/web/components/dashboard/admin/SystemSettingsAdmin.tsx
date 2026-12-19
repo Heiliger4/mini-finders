@@ -6,7 +6,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Plus, Search, Trash2, Save, Globe, BookOpen, Briefcase, Tag, GraduationCap, MapPin, SlidersHorizontal, BrainCircuit, FileText, Upload, FilePlus, X, Bot, MessageCircle, Layers, Pencil, ShieldCheck, ChevronUp, ChevronDown, Server } from "lucide-react";
+import { Plus, Search, Trash2, Save, Globe, BookOpen, Briefcase, Tag, GraduationCap, MapPin, SlidersHorizontal, BrainCircuit, FileText, Upload, FilePlus, X, Bot, MessageCircle, Layers, Pencil, ShieldCheck, ChevronUp, ChevronDown, Server, Video } from "lucide-react";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ScraperConnectionEditor } from "./ScraperConnectionEditor";
+import { HomeVideosEditor } from "./HomeVideosEditor";
 
 export type SettingKey =
   | "tracker_config"
@@ -24,6 +25,7 @@ export type SettingKey =
   | "countries"
   | "fields_of_study"
   | "ai_knowledge"
+  | "home_videos"
   | "scraper";
 
 const SETTING_CONFIG: Array<{
@@ -67,6 +69,12 @@ const SETTING_CONFIG: Array<{
     label: "AI",
     icon: BrainCircuit,
     description: "Upload platform guides, knowledge base files, and system directives for AI.",
+  },
+  {
+    id: "home_videos",
+    label: "Videos",
+    icon: Video,
+    description: "Choose which YouTube videos appear in the home page's \"Watch before you apply\" section.",
   },
   {
     id: "scraper",
@@ -209,7 +217,7 @@ export function SystemSettingsAdmin() {
               count = 2; // 2 Major Academic Cards (Fields of Study, Degree Levels)
             } else if (tab.id === "ai_knowledge") {
               count = 2; // 2 Major AI System Cards (System Directives & Knowledge Documents)
-            } else if (tab.id === "scraper") {
+            } else if (tab.id === "scraper" || tab.id === "home_videos") {
               count = 1;
             }
             const tabDirty =
@@ -264,6 +272,8 @@ export function SystemSettingsAdmin() {
         <GroupedAcademicsAdminEditor />
       ) : activeKey === "ai_knowledge" ? (
         <AiKnowledgeBaseEditor />
+      ) : activeKey === "home_videos" ? (
+        <HomeVideosEditor />
       ) : activeKey === "scraper" ? (
         <ScraperConnectionEditor />
       ) : null}

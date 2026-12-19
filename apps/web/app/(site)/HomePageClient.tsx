@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import { STUDY_LEVELS } from "@finders/shared";
@@ -98,11 +98,27 @@ function stillOpen(items: Scholarship[] | undefined, take: number) {
   return (items ?? []).filter((s) => (daysUntil(s.deadline) ?? 0) >= 0).slice(0, take);
 }
 
+const WORDS = ["degree", "master's", "PhD", "future"];
+const IDEAS = ["Germany", "Computer science", "Chevening", "Fully funded PhD", "Medicine in Canada", "Erasmus Mundus"];
+
+/** Cycles through a list on a timer; stays on the first item for people who prefer less motion. */
+function useCycle(length: number, ms: number) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((n) => (n + 1) % length), ms);
+    return () => clearInterval(id);
+  }, [length, ms]);
+  return i;
+}
+
 export function HomePageClient({ videos }: { videos: Video[] }) {
   const router = useRouter();
   const { me } = useAuth();
   const [q, setQ] = useState("");
   const [level, setLevel] = useState("");
+  const word = useCycle(WORDS.length, 2600);
+  const idea = useCycle(IDEAS.length, 3200);
 
   const stats = useQuery({
     queryKey: ["stats"],
@@ -162,7 +178,15 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
 
   return (
     <div>
-      <section className="relative isolate overflow-hidden border-b border-border bg-canvas">
+      <section
+        className="relative isolate overflow-hidden border-b border-border bg-canvas"
+        onPointerMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--mx", `${e.clientX - box.left}px`);
+          e.currentTarget.style.setProperty("--my", `${e.clientY - box.top}px`);
+        }}
+      >
+        <div aria-hidden className="hero-spot pointer-events-none absolute inset-0 -z-10 transition-[background-position] duration-300" />
         <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0 -z-10">
           <span className="aurora-blob left-[52%] top-[-18%] size-[34rem] bg-primary/25" />
           <span className="aurora-blob -left-[6%] bottom-[-30%] size-[28rem] bg-[hsl(190_90%_55%/0.2)] [animation-delay:-6s]" />
@@ -170,7 +194,12 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
         </div>
         <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
           <div className="relative z-10 min-w-0">
-            <h1 className="heading-hero">Find the scholarship that pays for your degree</h1>
+            <h1 className="heading-hero">
+              Find the scholarship that pays for your{" "}
+              <span key={word} className="rot-word italic text-primary">
+                {WORDS[word]}
+              </span>
+            </h1>
             <p className="lede mt-6 max-w-xl">
               Search funded programmes around the world, see exactly what each one covers, and apply on the sponsor&apos;s own site.
             </p>
@@ -187,7 +216,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   aria-label="Search scholarships"
-                  placeholder="Country, field, or scholarship name"
+                  placeholder={`Try "${IDEAS[idea]}"`}
                   className="h-12 w-full bg-transparent pl-11 pr-3 text-base outline-none placeholder:text-muted-foreground/80"
                 />
               </div>

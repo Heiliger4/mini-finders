@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomePageClient } from "./HomePageClient";
-import { latestVideos } from "@/lib/youtube";
+import { homeVideos } from "@/lib/youtube";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -20,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  return <HomePageClient videos={await latestVideos()} />;
+  return <HomePageClient videos={await homeVideos()} />;
 }
