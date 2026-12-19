@@ -130,7 +130,7 @@ export function BoardingPass({ className }: { className?: string }) {
           <span
             key={i}
             aria-hidden
-            className="boarding-stamp pointer-events-none absolute right-4 top-3 rounded-md border-[3px] border-emerald-600 bg-card/70 px-2 py-0.5 text-sm font-black uppercase tracking-[0.18em] text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
+            className="boarding-stamp pointer-events-none absolute right-4 top-3 rounded-md sm:right-[11.5rem] border-[3px] border-emerald-600 bg-card/70 px-2 py-0.5 text-sm font-black uppercase tracking-[0.18em] text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
           >
             Awarded
           </span>

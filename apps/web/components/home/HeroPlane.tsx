@@ -15,7 +15,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const BLUE = 0x1f5fe6;
 const LENGTH = 10; // model units, nose at -x, tail at +x
 const R = 0.55; // fuselage radius
-const FLIGHT_SECONDS = 24;
+const FLIGHT_SECONDS = 18;
 
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -400,8 +400,8 @@ export default function HeroPlane() {
       const th = Math.PI * t;
 
       // The half circle, in pixels from the middle of the hero.
-      const rx = w * 0.62;
-      const ry = Math.min(h * 0.66, w * 0.5);
+      const rx = w * 0.58;
+      const ry = Math.min(h * 0.5, w * 0.4);
       const px = rx * Math.cos(th);
       const py = -0.3 * h + ry * Math.sin(th); // up from the middle of the hero
       const worldH = 2 * DIST * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
