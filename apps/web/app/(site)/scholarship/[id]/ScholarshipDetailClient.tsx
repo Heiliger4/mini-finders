@@ -341,22 +341,22 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
                 <div className="mt-2 border-t border-border pt-4">
                   <p className="text-[13px] text-muted-foreground">Know someone who should apply?</p>
                   <div className="mt-2.5 grid grid-cols-3 gap-2">
-                    <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "px-2")}>
-                      <MessageCircle className="size-4 text-[#1fa855]" /> WhatsApp
+                    <a href={`https://wa.me/?text=${shareText}%20${shareUrl}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "h-16 flex-col gap-1.5 px-1")}>
+                      <MessageCircle className="size-5 shrink-0 text-[#1fa855]" /> WhatsApp
                     </a>
-                    <a href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "px-2")}>
-                      <Send className="size-4 text-[#229ed9]" /> Telegram
+                    <a href={`https://t.me/share/url?url=${shareUrl}&text=${shareText}`} target="_blank" rel="noopener noreferrer" className={cn(buttonStyles({ variant: "outline", size: "sm" }), "h-16 flex-col gap-1.5 px-1")}>
+                      <Send className="size-5 shrink-0 text-[#229ed9]" /> Telegram
                     </a>
                     <Button
                       variant="outline"
                       size="sm"
-                      className="px-2"
+                      className="h-16 flex-col gap-1.5 px-1"
                       onClick={async () => {
                         await navigator.clipboard.writeText(window.location.href);
                         toast.success("Link copied");
                       }}
                     >
-                      <Link2 className="size-4" /> Copy
+                      <Link2 className="size-5 shrink-0" /> Copy
                     </Button>
                   </div>
                 </div>
