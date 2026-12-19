@@ -115,8 +115,12 @@ export function HeroGlobe({ className }: { className?: string }) {
 
     let size = 0;
     let colors = { primary: "", dot: "", lit: "", sea: "", rim: "", card: "", warm: "", star: "", ink: "" };
-    // Every continent is orange, with a hair of difference in warmth between them.
+    // Every continent glows emerald, with a hair of difference in hue between them.
     let fills: string[] = [];
+    // A soft orange halo per continent, drawn behind every dot so the land glows.
+    let glows: HTMLCanvasElement[] = [];
+    let isDark = false;
+    const proj = new Float32Array(DOTS.length * 3);
     const readColors = () => {
       const css = getComputedStyle(document.documentElement);
       const v = (name: string) => css.getPropertyValue(name).trim().split(/\s+/).join(", ");
@@ -133,7 +137,21 @@ export function HeroGlobe({ className }: { className?: string }) {
         ink: dark ? "210, 40%, 96%" : "222, 47%, 14%",
       };
       const dk = dark;
-      fills = Array.from({ length: REGIONS }, (_, r) => `hsla(${(dark ? 30 : 26) + (r % 3) * 4}, ${dark ? 100 : 96}%, ${dark ? 62 : 50}%, `);
+      isDark = dark;
+      fills = Array.from({ length: REGIONS }, (_, r) => `hsla(${(dark ? 156 : 152) + (r % 3) * 7}, ${dark ? 95 : 90}%, ${dark ? 52 : 36}%, `);
+      glows = Array.from({ length: REGIONS }, (_, r) => {
+        const sprite = document.createElement("canvas");
+        sprite.width = sprite.height = 64;
+        const g = sprite.getContext("2d")!;
+        const h = (dark ? 156 : 152) + (r % 3) * 7;
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, `hsla(${h}, 95%, ${dark ? 50 : 40}%, 1)`);
+        grad.addColorStop(0.35, `hsla(${h}, 95%, ${dark ? 46 : 40}%, 0.5)`);
+        grad.addColorStop(1, `hsla(${h}, 100%, 50%, 0)`);
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        return sprite;
+      });
     };
 
     const resize = () => {
@@ -257,17 +275,46 @@ export function HeroGlobe({ className }: { className?: string }) {
         still ? 0.75 : 0.5 + 0.5 * Math.sin(time * (1.1 + r * 0.23) + r * 2.1),
       );
       for (let n = 0; n < DOTS.length; n++) {
-        const d = DOTS[n];
-        const [x, y, z] = project(d.v);
+        const [x, y, z] = project(DOTS[n].v);
+        proj[n * 3] = x;
+        proj[n * 3 + 1] = y;
+        proj[n * 3 + 2] = z;
+      }
+
+      // Pass 1, the glow: bigger and brighter as a continent swells. Added together in the dark,
+      // so neighbouring dots bloom into one lit-up landmass.
+      ctx.globalCompositeOperation = isDark ? "lighter" : "source-over";
+      for (let n = 0; n < DOTS.length; n++) {
+        const z = proj[n * 3 + 2];
         if (z <= 0.02) continue;
-        const w = waves[d.region];
-        // Solid orange: bright face-on, a little softer toward the edge of the globe.
-        const alpha = Math.min(1, (0.68 + 0.4 * z) * (0.72 + 0.28 * w));
-        const radius = dot * (0.8 + z * 0.55) * (0.78 + 0.6 * w);
-        ctx.fillStyle = `${fills[d.region]}${alpha.toFixed(2)})`;
+        const region = DOTS[n].region;
+        const w = waves[region];
+        const reach = dot * (0.8 + z * 0.55) * (4.2 + 3.8 * w);
+        ctx.globalAlpha = Math.min(1, (0.28 + 0.62 * w) * (0.45 + 0.55 * z)) * (isDark ? 0.42 : 0.6);
+        ctx.drawImage(glows[region], proj[n * 3] - reach, proj[n * 3 + 1] - reach, reach * 2, reach * 2);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+
+      // Pass 2, the dots themselves: solid emerald with a lit core.
+      for (let n = 0; n < DOTS.length; n++) {
+        const z = proj[n * 3 + 2];
+        if (z <= 0.02) continue;
+        const region = DOTS[n].region;
+        const w = waves[region];
+        const alpha = Math.min(1, (0.78 + 0.3 * z) * (0.8 + 0.2 * w));
+        const radius = dot * (0.85 + z * 0.55) * (0.8 + 0.6 * w);
+        ctx.fillStyle = `${fills[region]}${alpha.toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.arc(proj[n * 3], proj[n * 3 + 1], radius, 0, Math.PI * 2);
         ctx.fill();
+        if (w > 0.55) {
+          // At the top of the pulse each dot gets a pale hot centre.
+          ctx.fillStyle = `hsla(150, 100%, ${isDark ? 80 : 72}%, ${(0.7 * (w - 0.55) / 0.45).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(proj[n * 3], proj[n * 3 + 1], radius * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // City lights glow where it is night.
