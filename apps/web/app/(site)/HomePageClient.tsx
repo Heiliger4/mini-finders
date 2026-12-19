@@ -162,7 +162,12 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-border bg-canvas">
+      <section className="relative isolate overflow-hidden border-b border-border bg-canvas">
+        <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0 -z-10">
+          <span className="aurora-blob left-[52%] top-[-18%] size-[34rem] bg-primary/25" />
+          <span className="aurora-blob -left-[6%] bottom-[-30%] size-[28rem] bg-[hsl(190_90%_55%/0.2)] [animation-delay:-6s]" />
+          <span className="aurora-blob right-[-8%] top-[30%] size-[24rem] bg-[hsl(280_80%_65%/0.16)] [animation-delay:-11s]" />
+        </div>
         <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
           <div className="relative z-10 min-w-0">
             <h1 className="heading-hero">Find the scholarship that pays for your degree</h1>

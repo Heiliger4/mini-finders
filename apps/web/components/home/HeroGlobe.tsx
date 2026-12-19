@@ -39,15 +39,36 @@ const ARCS = ROUTES.map(([from, to], i) => {
     const lift = 1 + Math.sin(Math.PI * t) * (0.06 + angle * 0.13);
     return [(a[0] * p + b[0] * q) * lift, (a[1] * p + b[1] * q) * lift, (a[2] * p + b[2] * q) * lift];
   });
-  return { a, b, points, speed: 0.1 + (i % 4) * 0.018, offset: (i * 0.37) % 1 };
+  return { a, b, to, points, speed: 0.1 + (i % 4) * 0.018, offset: (i * 0.37) % 1 };
 });
+
+const NAMES: Partial<Record<keyof typeof CITY, string>> = {
+  london: "London", beijing: "Beijing", toronto: "Toronto", berlin: "Berlin", paris: "Paris", sydney: "Sydney", tokyo: "Tokyo",
+  seoul: "Seoul", newyork: "New York", boston: "Boston", zurich: "Zurich",
+};
+const CITY_POINTS = (Object.keys(CITY) as (keyof typeof CITY)[]).map((k) => toVec(...(CITY[k] as [number, number])));
+// Fixed twinkling stars around the globe, as fractions of the canvas.
+const STARS = Array.from({ length: 90 }, (_, i) => {
+  const r1 = Math.abs(Math.sin(i * 91.7 + 3.1));
+  const r2 = Math.abs(Math.sin(i * 47.3 + 1.7));
+  const r3 = Math.abs(Math.sin(i * 12.9 + 5.3));
+  return { x: r1, y: r2, size: 0.5 + r3 * 1.3, speed: 0.6 + r3 * 1.8, phase: r1 * 40 };
+});
+const SUN: Vec = (() => {
+  const v: Vec = [-0.55, 0.4, 0.75];
+  const l = Math.hypot(...v);
+  return [v[0] / l, v[1] / l, v[2] / l];
+})();
 
 const TILT = 0.36;
 
 /**
- * A slowly turning globe with planes flying from students' home cities to places they
- * study. Drawn on a canvas: sharp at any size and a few kilobytes, where a video would be
- * megabytes. It stops when off screen, and holds still for people who prefer less motion.
+ * A turning globe with planes flying from students' home cities to places they study.
+ * Drag to spin it (it keeps its momentum), and it leans toward the pointer. The sun side is
+ * lit and city lights glow on the night side. A satellite circles it, stars twinkle, and
+ * each landing sends out a ripple with the city's name. Drawn on a canvas: sharp at any size
+ * and a few kilobytes, where a video would be megabytes. It stops when off screen, and
+ * holds still for people who prefer less motion.
  */
 export function HeroGlobe({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -59,7 +80,7 @@ export function HeroGlobe({ className }: { className?: string }) {
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let size = 0;
-    let colors = { primary: "", dot: "", lit: "", sea: "", rim: "", card: "" };
+    let colors = { primary: "", dot: "", lit: "", sea: "", rim: "", card: "", warm: "", star: "", ink: "" };
     const readColors = () => {
       const css = getComputedStyle(document.documentElement);
       const v = (name: string) => css.getPropertyValue(name).trim().split(/\s+/).join(", ");
@@ -71,6 +92,9 @@ export function HeroGlobe({ className }: { className?: string }) {
         sea: dark ? "221, 52%, 8%" : "213, 72%, 89%",
         rim: dark ? "212, 90%, 62%" : "214, 62%, 78%",
         card: dark ? "222, 40%, 8%" : "0, 0%, 100%",
+        warm: dark ? "42, 100%, 68%" : "32, 96%, 52%",
+        star: dark ? "210, 100%, 90%" : "218, 70%, 55%",
+        ink: dark ? "210, 40%, 96%" : "222, 47%, 14%",
       };
     };
 
@@ -82,14 +106,17 @@ export function HeroGlobe({ className }: { className?: string }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const ct = Math.cos(TILT);
-    const st = Math.sin(TILT);
+    // Pointer and drag state: yaw is extra spin from dragging, lean follows the pointer.
+    const motion = { yaw: 0, vel: 0, dragging: false, lastX: 0, leanX: 0, leanY: 0, tx: 0, ty: 0 };
 
     const draw = (time: number) => {
       const c = size / 2;
-      const r = size * 0.405;
+      const r = size * 0.38;
       // Starts over Africa and Europe, where the routes are densest.
-      const spin = -0.42 - time * 0.07;
+      const spin = -0.42 - time * 0.07 + motion.yaw + motion.leanX * 0.22;
+      const tilt = TILT + motion.leanY * 0.16;
+      const ct = Math.cos(tilt);
+      const st = Math.sin(tilt);
       const cs = Math.cos(spin);
       const ss = Math.sin(spin);
       const project = (p: Vec): Vec => {
@@ -97,13 +124,78 @@ export function HeroGlobe({ className }: { className?: string }) {
         const z = -p[0] * ss + p[2] * cs;
         return [c + x * r, c - (p[1] * ct - z * st) * r, p[1] * st + z * ct];
       };
+      const light = (x: number, y: number, z: number) => ((x - c) / r) * SUN[0] + (-(y - c) / r) * SUN[1] + z * SUN[2];
 
       ctx.clearRect(0, 0, size, size);
+
+      // Stars.
+      for (const star of STARS) {
+        const x = star.x * size;
+        const y = star.y * size;
+        if (Math.hypot(x - c, y - c) < r * 1.12) continue;
+        const a = still ? 0.5 : 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(time * star.speed + star.phase));
+        ctx.fillStyle = `hsla(${colors.star}, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, star.size * Math.max(0.8, size / 640), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       const halo = ctx.createRadialGradient(c, c, r * 0.9, c, c, size * 0.5);
       halo.addColorStop(0, `hsla(${colors.rim}, 0.4)`);
       halo.addColorStop(1, `hsla(${colors.rim}, 0)`);
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, size, size);
+
+      // Orbit ring and a satellite. The far half is drawn behind the globe, the near half after it.
+      const ringTilt = -0.42;
+      const ringPoint = (a: number): Vec => {
+        const x = Math.cos(a) * r * 1.2;
+        const y = Math.sin(a) * r * 0.27;
+        return [c + x * Math.cos(ringTilt) - y * Math.sin(ringTilt), c + x * Math.sin(ringTilt) + y * Math.cos(ringTilt), Math.sin(a)];
+      };
+      const orbit = (front: boolean) => {
+        ctx.lineWidth = Math.max(1, size / 560);
+        ctx.setLineDash([2, 7]);
+        ctx.strokeStyle = `hsla(${colors.primary}, ${front ? 0.5 : 0.22})`;
+        ctx.beginPath();
+        let pen = false;
+        for (let k = 0; k <= 120; k++) {
+          const q = ringPoint((k / 120) * Math.PI * 2);
+          if (q[2] > 0 !== front) {
+            pen = false;
+            continue;
+          }
+          if (!pen) ctx.moveTo(q[0], q[1]);
+          else ctx.lineTo(q[0], q[1]);
+          pen = true;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const sa = (still ? 2.2 : time * 0.42) % (Math.PI * 2);
+        const sat = ringPoint(sa);
+        if (sat[2] > 0 !== front) return;
+        for (let k = 1; k <= 10; k++) {
+          const q = ringPoint(sa - k * 0.05);
+          ctx.fillStyle = `hsla(${colors.primary}, ${(0.5 * (1 - k / 10)).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(q[0], q[1], Math.max(0.7, size / 400) * (1 - k / 14), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const glow = ctx.createRadialGradient(sat[0], sat[1], 0, sat[0], sat[1], size / 38);
+        glow.addColorStop(0, `hsla(${colors.warm}, 0.9)`);
+        glow.addColorStop(1, `hsla(${colors.warm}, 0)`);
+        ctx.fillStyle = glow;
+        ctx.fillRect(sat[0] - size / 38, sat[1] - size / 38, size / 19, size / 19);
+        ctx.fillStyle = `hsl(${colors.card})`;
+        ctx.beginPath();
+        ctx.arc(sat[0], sat[1], Math.max(1.8, size / 210), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = `hsl(${colors.warm})`;
+        ctx.beginPath();
+        ctx.arc(sat[0], sat[1], Math.max(1.2, size / 300), 0, Math.PI * 2);
+        ctx.fill();
+      };
+      orbit(false);
 
       const sea = ctx.createRadialGradient(c - r * 0.35, c - r * 0.45, r * 0.1, c, c, r);
       sea.addColorStop(0, `hsl(${colors.lit})`);
@@ -113,15 +205,46 @@ export function HeroGlobe({ className }: { className?: string }) {
       ctx.fillStyle = sea;
       ctx.fill();
 
+      // Night side: shade the disc away from the sun.
+      const night = ctx.createLinearGradient(c + SUN[0] * r, c - SUN[1] * r, c - SUN[0] * r, c + SUN[1] * r);
+      night.addColorStop(0.45, "hsla(222, 70%, 30%, 0)");
+      night.addColorStop(1, "hsla(222, 70%, 30%, 0.14)");
+      ctx.fillStyle = night;
+      ctx.fill();
+
       const dot = Math.max(0.8, size / 520);
       for (const p of DOTS) {
         const [x, y, z] = project(p);
         if (z <= 0.02) continue;
-        ctx.fillStyle = `hsla(${colors.dot}, ${(0.18 + z * 0.62).toFixed(2)})`;
+        const l = Math.max(0, light(x, y, z));
+        ctx.fillStyle = `hsla(${colors.dot}, ${(0.2 + z * 0.46 + l * 0.28).toFixed(2)})`;
         ctx.beginPath();
         ctx.arc(x, y, dot * (0.65 + z * 0.5), 0, Math.PI * 2);
         ctx.fill();
       }
+
+      // City lights glow where it is night.
+      for (const p of CITY_POINTS) {
+        const [x, y, z] = project(p);
+        if (z <= 0.05) continue;
+        const dark = Math.max(0, Math.min(1, 0.35 - light(x, y, z)) / 0.55);
+        if (dark <= 0) continue;
+        const flicker = still ? 1 : 0.8 + 0.2 * Math.sin(time * 2.3 + p[0] * 31);
+        const g = ctx.createRadialGradient(x, y, 0, x, y, dot * 9);
+        g.addColorStop(0, `hsla(${colors.warm}, ${(0.85 * dark * flicker).toFixed(2)})`);
+        g.addColorStop(1, `hsla(${colors.warm}, 0)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(x - dot * 9, y - dot * 9, dot * 18, dot * 18);
+      }
+
+      // Atmosphere.
+      const air = ctx.createRadialGradient(c, c, r * 0.96, c, c, r * 1.1);
+      air.addColorStop(0, `hsla(${colors.rim}, 0.55)`);
+      air.addColorStop(1, `hsla(${colors.rim}, 0)`);
+      ctx.fillStyle = air;
+      ctx.beginPath();
+      ctx.arc(c, c, r * 1.1, 0, Math.PI * 2);
+      ctx.fill();
 
       for (const arc of ARCS) {
         const pts = arc.points.map(project);
@@ -165,6 +288,44 @@ export function HeroGlobe({ className }: { className?: string }) {
           ctx.fill();
         }
 
+        if (t > 1 && !still) {
+          const p = (t - 1) / 0.25;
+          const [x, y, z] = project(arc.b);
+          if (z > 0.04) {
+            for (const delay of [0, 0.22]) {
+              const q = p - delay;
+              if (q <= 0 || q >= 1) continue;
+              ctx.lineWidth = Math.max(1, size / 360);
+              ctx.strokeStyle = `hsla(${colors.primary}, ${(0.7 * (1 - q)).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.ellipse(x, y, dot * (3 + q * 24), dot * (3 + q * 24) * Math.max(0.35, z), 0, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            const name = NAMES[arc.to];
+            if (name && p < 0.95) {
+              const alpha = Math.min(1, p * 6) * Math.min(1, (0.95 - p) * 5);
+              const fs = Math.max(10, size / 46);
+              ctx.font = `600 ${fs}px var(--font-sans), system-ui, sans-serif`;
+              const w = ctx.measureText(name).width + fs * 1.1;
+              const h = fs * 1.7;
+              const lx = x + dot * 7;
+              const ly = y - dot * 7 - h - p * fs * 0.6;
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = `hsl(${colors.card})`;
+              ctx.strokeStyle = `hsla(${colors.primary}, 0.55)`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(lx, ly, w, h, h / 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = `hsl(${colors.ink})`;
+              ctx.textBaseline = "middle";
+              ctx.fillText(name, lx + fs * 0.55, ly + h / 2 + 0.5);
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+
         if (t <= 1 && head >= 1) {
           const i = Math.min(Math.floor(head), STEPS - 1);
           const f = head - i;
@@ -179,6 +340,7 @@ export function HeroGlobe({ className }: { className?: string }) {
           }
         }
       }
+      orbit(true);
     };
 
     let frame = 0;
@@ -186,8 +348,15 @@ export function HeroGlobe({ className }: { className?: string }) {
     let clock = 0;
     let last = 0;
     const loop = (now: number) => {
-      clock += Math.min(0.05, (now - (last || now)) / 1000);
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      clock += dt;
       last = now;
+      if (!motion.dragging) {
+        motion.yaw += motion.vel * dt * 60;
+        motion.vel *= Math.pow(0.94, dt * 60);
+      }
+      motion.leanX += (motion.tx - motion.leanX) * Math.min(1, dt * 4);
+      motion.leanY += (motion.ty - motion.leanY) * Math.min(1, dt * 4);
       draw(clock);
       frame = requestAnimationFrame(loop);
     };
@@ -218,7 +387,45 @@ export function HeroGlobe({ className }: { className?: string }) {
     });
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     document.addEventListener("visibilitychange", start);
+
+    const down = (e: PointerEvent) => {
+      motion.dragging = true;
+      motion.lastX = e.clientX;
+      motion.vel = 0;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      motion.tx = ((e.clientX - box.left) / box.width - 0.5) * 2;
+      motion.ty = ((e.clientY - box.top) / box.height - 0.5) * 2;
+      if (!motion.dragging) return;
+      const turn = (e.clientX - motion.lastX) / (size * 0.38);
+      motion.yaw += turn;
+      motion.vel = turn / 2;
+      motion.lastX = e.clientX;
+      if (still) draw(clock);
+    };
+    const up = () => {
+      motion.dragging = false;
+      canvas.style.cursor = "grab";
+    };
+    const leave = () => {
+      motion.tx = 0;
+      motion.ty = 0;
+    };
+    canvas.style.cursor = "grab";
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    canvas.addEventListener("pointerup", up);
+    canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("pointerleave", leave);
     return () => {
+      canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerup", up);
+      canvas.removeEventListener("pointercancel", up);
+      canvas.removeEventListener("pointerleave", leave);
       cancelAnimationFrame(frame);
       sizes.disconnect();
       view.disconnect();
@@ -227,7 +434,7 @@ export function HeroGlobe({ className }: { className?: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className={cn("aspect-square w-full", className)} />;
+  return <canvas ref={ref} aria-hidden className={cn("aspect-square w-full touch-pan-y select-none", className)} />;
 }
 
 /** A small airliner seen from above, pointing right. */

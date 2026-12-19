@@ -138,6 +138,7 @@
 
 @layer components {
   .hero-float { animation: hero-float 7s ease-in-out infinite; }
+  .aurora-blob { position: absolute; border-radius: 9999px; filter: blur(80px); animation: aurora-drift 22s ease-in-out infinite; will-change: transform; }
   .ticker-track { animation: ticker 70s linear infinite; }
   .ticker:is(:hover, :focus-within) .ticker-track { animation-play-state: paused; }
   /* Giant outlined name at the foot of every page. Each letter fills in under the pointer. */
@@ -145,7 +146,9 @@
   .footer-name > span {
     display: flex;
     justify-content: space-between;
-    font: 800 23.4cqw/0.8 var(--font-sans);
+    width: 56%;
+    margin-inline: auto;
+    font: 800 13.1cqw/0.8 var(--font-sans);
     letter-spacing: -0.05em;
     user-select: none;
   }
@@ -159,11 +162,16 @@
   .footer-name i:hover { color: hsl(var(--primary)); transition-duration: 0.1s; }
   .dark .footer-name i { -webkit-text-stroke-color: hsl(var(--primary) / 0.55); }
   @media (prefers-reduced-motion: reduce) {
-    .hero-float, .ticker-track { animation: none !important; }
+    .hero-float, .ticker-track, .aurora-blob { animation: none !important; }
     .ticker { overflow-x: auto; }
   }
 }
 
+@keyframes aurora-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(7%, 9%, 0) scale(1.12); }
+  66% { transform: translate3d(-8%, 4%, 0) scale(0.94); }
+}
 @keyframes hero-float {
   50% { transform: translateY(-12px); }
 }
