@@ -3,26 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import {
-  AlertCircle,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  DollarSign,
-  Edit3,
-  ExternalLink,
-  FileCheck,
-  FileText,
-  GraduationCap,
-  Kanban,
-  LayoutList,
-  Link2,
-  Plus,
-  Pencil,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, DollarSign, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Sparkles, Trash2, X, MessageSquare } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -60,21 +41,21 @@ const STATUS_CONFIG: Record<
   },
   applied: {
     label: "Applied",
-    headerColor: "bg-primary/15 text-primary",
-    badgeColor: "bg-primary/20 text-primary border-primary/40",
-    border: "border-primary/30",
+    headerColor: "bg-primary-soft text-primary",
+    badgeColor: "bg-primary-muted text-primary border-primary-border",
+    border: "border-primary-border",
   },
   interview: {
     label: "Interview",
-    headerColor: "bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-400",
+    headerColor: "bg-amber-50 text-amber-800 dark:bg-amber/10 dark:text-amber-400",
     badgeColor: "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30",
     border: "border-amber-300 dark:border-amber-500/30",
   },
   accepted: {
     label: "Accepted",
-    headerColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400",
-    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30",
-    border: "border-emerald-300 dark:border-emerald-500/30",
+    headerColor: "bg-emerald-50 text-emerald-700 dark:bg-emerald/10 dark:text-emerald-400",
+    badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald/25",
+    border: "border-emerald-300 dark:border-emerald/25",
   },
   rejected: {
     label: "Rejected",
@@ -213,7 +194,7 @@ export function ApplicationsSection() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [viewingRow, setViewingRow] = useState<TrackerRow | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("📌 Basic & Funding");
+  const [activeTab, setActiveTab] = useState<string>("Basic & Funding");
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -280,7 +261,7 @@ export function ApplicationsSection() {
     setEditing(null);
     setForm(EMPTY_FORM);
     setErrors({});
-    setActiveTab(configuredTabs[0] || "📌 Basic & Funding");
+    setActiveTab(configuredTabs[0] || "Basic & Funding");
     setOpen(true);
   }
 
@@ -288,7 +269,7 @@ export function ApplicationsSection() {
     const ext = parseNotes(row.notes);
     setEditing(row.id);
     setErrors({});
-    setActiveTab(configuredTabs[0] || "📌 Basic & Funding");
+    setActiveTab(configuredTabs[0] || "Basic & Funding");
     setForm({
       scholarship_title: row.scholarship_title,
       status: row.status,
@@ -421,17 +402,17 @@ export function ApplicationsSection() {
       {/* Clean Toolbar Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
         <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary shrink-0">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shrink-0">
             <Sparkles className="size-3.5" />
             <span>Tracked: <strong>{list.data?.length ?? 0}</strong></span>
           </span>
 
-          <div className="flex rounded-2xl border border-border/60 bg-card/80 p-1 shadow-sm backdrop-blur-md">
+          <div className="flex rounded-2xl border border-border/60 bg-card p-1 shadow-sm">
             <button
               onClick={() => setView("board")}
               className={cn(
-                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-all cursor-pointer",
-                view === "board" ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20" : "text-muted-foreground hover:text-foreground",
+                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                view === "board" ? "bg-primary text-primary-foreground shadow-sm " : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Kanban className="size-3.5" /> Board
@@ -439,8 +420,8 @@ export function ApplicationsSection() {
             <button
               onClick={() => setView("list")}
               className={cn(
-                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-all cursor-pointer",
-                view === "list" ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20" : "text-muted-foreground hover:text-foreground",
+                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
+                view === "list" ? "bg-primary text-primary-foreground shadow-sm " : "text-muted-foreground hover:text-foreground",
               )}
             >
               <LayoutList className="size-3.5" /> List
@@ -448,17 +429,17 @@ export function ApplicationsSection() {
           </div>
         </div>
 
-        <Button size="sm" onClick={startCreate} className="h-10 w-full sm:w-auto rounded-xl px-5 font-bold shadow-md shadow-primary/20 transition-all active:scale-95">
+        <Button size="sm" onClick={startCreate} className="h-10 w-full sm:w-auto px-5">
           <Plus className="size-4" /> Add Application
         </Button>
       </div>
 
       {/* IN-PAGE TRACKER FORM CONTAINER (NO MODAL OVERLAY) */}
       {open && (
-        <div className="rounded-3xl border border-primary/30 bg-card p-6 shadow-xl space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
                 <Sparkles className="size-4" />
               </span>
               <div>
@@ -491,9 +472,9 @@ export function ApplicationsSection() {
                   type="button"
                   onClick={() => setActiveTab(tabLabel)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer select-none",
+                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer select-none",
                     activeTab === tabLabel
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                      ? "bg-primary text-primary-foreground shadow-md "
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/40",
                   )}
                 >
@@ -631,7 +612,7 @@ export function ApplicationsSection() {
                         href={normalizeUrl(form.essay_url)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 shrink-0 cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary-muted shrink-0 cursor-pointer shadow-xs"
                       >
                         <ExternalLink className="size-3.5" /> Open Doc
                       </a>
@@ -653,7 +634,7 @@ export function ApplicationsSection() {
             {(activeTab.includes("Checklist") || activeTab === "checklist") && (
               <div className="space-y-4">
                 <div>
-                  <Label className="mb-2 block text-xs font-bold uppercase tracking-wider text-muted-foreground">Application Requirements Checklist</Label>
+                  <Label className="mb-2 block text-xs font-bold text-muted-foreground">Application Requirements Checklist</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       { key: "transcript", label: "Official Transcript" },
@@ -666,8 +647,8 @@ export function ApplicationsSection() {
                         <label
                           key={item.key}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-xl border p-3 text-xs font-semibold cursor-pointer transition-all select-none",
-                            checked ? "border-primary/40 bg-primary/10 text-primary" : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground",
+                            "flex items-center gap-2.5 rounded-xl border p-3 text-xs font-semibold cursor-pointer transition-colors select-none",
+                            checked ? "border-primary-border bg-primary-soft text-primary" : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground",
                           )}
                         >
                           <input
@@ -742,7 +723,7 @@ export function ApplicationsSection() {
           </div>
 
           <div className="flex items-center justify-end border-t border-border/40 pt-4">
-            <Button onClick={() => void save()} className="rounded-xl px-6 text-xs font-bold shadow-md shadow-primary/20 bg-primary text-primary-foreground">
+            <Button onClick={() => void save()} className="rounded-xl px-6 text-xs font-bold shadow-md bg-primary text-primary-foreground">
               Save
             </Button>
           </div>
@@ -768,15 +749,15 @@ export function ApplicationsSection() {
             const items = grouped[status] ?? [];
             const cfg = STATUS_CONFIG[status as keyof typeof STATUS_CONFIG] || {
               label: opt.label,
-              headerColor: "bg-primary/10 text-primary",
-              badgeColor: "bg-primary/20 text-primary border-primary/30",
-              border: "border-primary/30",
+              headerColor: "bg-primary-soft text-primary",
+              badgeColor: "bg-primary-muted text-primary border-primary-border",
+              border: "border-primary-border",
             };
             return (
-              <div key={status} className={cn(BOARD_COLUMN_CLASS, cfg.border)}>
+              <div key={status} className={BOARD_COLUMN_CLASS}>
                 <div className={cn("mb-3.5 flex items-center justify-between rounded-2xl px-3 py-2 border", cfg.badgeColor)}>
-                  <p className="text-xs font-extrabold uppercase tracking-wider">{cfg.label}</p>
-                  <span className="rounded-full bg-background/80 px-2 py-0.5 text-xs font-extrabold shadow-xs">
+                  <p className="text-xs font-extrabold">{cfg.label}</p>
+                  <span className="rounded-full bg-background px-2 py-0.5 text-xs font-extrabold shadow-xs">
                     {items.length}
                   </span>
                 </div>
@@ -792,7 +773,7 @@ export function ApplicationsSection() {
                       <div
                         key={row.id}
                         onClick={() => setViewingRow(row)}
-                        className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-all hover:border-primary/50 hover:shadow-md cursor-pointer space-y-3"
+                        className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-colors hover:border-primary/50 cursor-pointer space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -813,7 +794,7 @@ export function ApplicationsSection() {
                                 e.stopPropagation();
                                 startEdit(row);
                               }}
-                              className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-all cursor-pointer"
+                              className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer"
                               title="Edit Application"
                             >
                               <Pencil className="size-3.5" />
@@ -824,7 +805,7 @@ export function ApplicationsSection() {
                                 e.stopPropagation();
                                 setDeleteConfirmRow(row);
                               }}
-                              className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-urgent/10 hover:text-urgent transition-all cursor-pointer"
+                              className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-urgent/10 hover:text-urgent transition-colors cursor-pointer"
                               title="Delete Application"
                             >
                               <Trash2 className="size-3.5" />
@@ -834,7 +815,7 @@ export function ApplicationsSection() {
 
                         {/* Linked Professor / Advisor pill */}
                         {linkedProf && (
-                          <div className="flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/5 px-2.5 py-1 text-[11px] font-bold text-primary">
+                          <div className="flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-2.5 py-1 text-[11px] font-bold text-primary">
                             <GraduationCap className="size-3.5 shrink-0" />
                             <span className="truncate">{linkedProf.name} {linkedProf.university ? `· ${linkedProf.university}` : ""}</span>
                           </div>
@@ -844,16 +825,16 @@ export function ApplicationsSection() {
                         <div className="flex flex-wrap items-center gap-1.5 text-xs">
                           <Badge tone={PRIORITY_TONE[row.priority ?? "medium"]}>{row.priority ?? "medium"}</Badge>
                           {row.amount && (
-                            <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
                               {row.amount}
                             </span>
                           )}
                           {ext.fee_waived ? (
-                            <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-400 border border-emerald-500/30">
-                              Fee Waived ✓
+                            <span className="rounded-md bg-emerald/10 px-2 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald/25">
+                              Fee Waived 
                             </span>
                           ) : ext.application_fee ? (
-                            <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-bold text-muted-foreground border border-border/40">
+                            <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground border border-border/40">
                               Fee: ${ext.application_fee}
                             </span>
                           ) : null}
@@ -862,7 +843,7 @@ export function ApplicationsSection() {
 
                         {/* Essay & Document Statuses */}
                         {(row.essay_status || row.documents_status) && (
-                          <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted-foreground font-semibold">
+                          <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground font-semibold">
                             {row.essay_status && (
                               <span className="rounded-md bg-muted/60 px-2 py-0.5">
                                 Essay: {row.essay_status.replaceAll("_", " ")}
@@ -884,7 +865,7 @@ export function ApplicationsSection() {
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 rounded-md bg-primary/15 px-2 py-0.5 font-bold text-primary hover:bg-primary/25 cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 font-bold text-primary hover:bg-primary-muted cursor-pointer"
                             >
                               <FileText className="size-3" /> Essay Doc ↗
                             </a>
@@ -912,7 +893,7 @@ export function ApplicationsSection() {
                             </a>
                           )}
                           {checklistCount > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-bold text-primary">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft border border-primary-border px-2 py-0.5 text-[11px] font-bold text-primary">
                               <CheckCircle2 className="size-3" /> {checklistCount}/4 Ready
                             </span>
                           )}
@@ -920,8 +901,9 @@ export function ApplicationsSection() {
 
                         {/* Notes preview if present */}
                         {ext.user_notes && (
-                          <p className="text-[10px] text-muted-foreground bg-muted/30 p-2 rounded-xl line-clamp-2 italic font-medium">
-                            💬 {ext.user_notes}
+                          <p className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded-lg flex gap-1.5 font-medium">
+                            <MessageSquare className="mt-0.5 size-3 shrink-0" />
+                            <span className="line-clamp-2">{ext.user_notes}</span>
                           </p>
                         )}
                       </div>
@@ -934,11 +916,11 @@ export function ApplicationsSection() {
         </div>
       ) : (
         /* DETAILED LIST TABLE VIEW */
-        <div className="rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl">
+        <div className="rounded-3xl border border-border/60 bg-card ">
           <div className="overflow-x-auto min-h-[340px] pb-12">
             <table className="w-full text-left text-sm border-collapse">
               <thead>
-                <tr className="border-b border-border/60 bg-muted/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <tr className="border-b border-border/60 bg-muted/60 text-xs font-bold text-muted-foreground">
                   <th className="px-6 py-4">Application Title</th>
                   <th className="px-4 py-4">Status & Priority</th>
                   <th className="px-4 py-4">Deadline</th>
@@ -956,7 +938,7 @@ export function ApplicationsSection() {
                     <tr
                       key={row.id}
                       onClick={() => setViewingRow(row)}
-                      className="transition-colors hover:bg-primary/5 cursor-pointer"
+                      className="transition-colors hover:bg-primary-soft cursor-pointer"
                     >
                       <td className="px-6 py-4">
                         <span className="font-bold text-foreground hover:text-primary text-left text-sm">
@@ -1004,7 +986,7 @@ export function ApplicationsSection() {
                               <FileText className="size-3.5" /> Google Doc ↗
                             </a>
                           ) : (
-                            <span className="text-muted-foreground text-[11px] uppercase font-bold">
+                            <span className="text-muted-foreground text-[11px] font-bold">
                               Essay: {row.essay_status?.replaceAll("_", " ") || "None"}
                             </span>
                           )}
@@ -1019,7 +1001,7 @@ export function ApplicationsSection() {
                               e.stopPropagation();
                               startEdit(row);
                             }}
-                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-primary/40 hover:text-primary transition-all cursor-pointer"
+                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-primary-border hover:text-primary transition-colors cursor-pointer"
                             title="Edit Application"
                           >
                             <Pencil className="size-4" />
@@ -1030,7 +1012,7 @@ export function ApplicationsSection() {
                               e.stopPropagation();
                               setDeleteConfirmRow(row);
                             }}
-                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-urgent/40 hover:text-urgent transition-all cursor-pointer"
+                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-urgent/40 hover:text-urgent transition-colors cursor-pointer"
                             title="Delete Application"
                           >
                             <Trash2 className="size-4" />
@@ -1048,7 +1030,7 @@ export function ApplicationsSection() {
 
       {/* VIEW-ONLY APPLICATION DETAIL MODAL */}
       <Dialog open={Boolean(viewingRow)} onOpenChange={() => setViewingRow(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border-border bg-card p-6 shadow-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border-border bg-card p-6 ">
           {viewingRow && (() => {
             const ext = parseNotes(viewingRow.notes);
             const statusOpt = availableStatusOptions.find((o: { id: string; label: string }) => o.id === viewingRow.status);
@@ -1060,7 +1042,7 @@ export function ApplicationsSection() {
                 <DialogHeader className="shrink-0 border-b border-border/40 pb-4 flex flex-row items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="rounded-full bg-primary/10 border border-primary/20 px-3 py-0.5 text-xs font-bold text-primary">
+                      <span className="rounded-full bg-primary-soft border border-primary-border px-3 py-0.5 text-xs font-bold text-primary">
                         {statusLabel}
                       </span>
                       <Badge tone={PRIORITY_TONE[viewingRow.priority ?? "medium"]}>
@@ -1090,25 +1072,25 @@ export function ApplicationsSection() {
                 <div className="flex-1 overflow-y-auto space-y-5 py-4 text-xs">
                   {/* Timeline & Key Dates */}
                   <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                    <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                    <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
                       <Calendar className="size-3.5 text-primary" />
                       <span>Timeline & Key Dates</span>
                     </h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Deadline</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Deadline</span>
                         <span className="font-bold text-foreground">{viewingRow.deadline ? new Date(viewingRow.deadline).toLocaleDateString() : "Not set"}</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Applied Date</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Applied Date</span>
                         <span className="font-bold text-foreground">{viewingRow.applied_date ? new Date(viewingRow.applied_date).toLocaleDateString() : "—"}</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Interview Date</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Interview Date</span>
                         <span className="font-bold text-foreground">{viewingRow.interview_date ? new Date(viewingRow.interview_date).toLocaleDateString() : "—"}</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Decision Date</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Decision Date</span>
                         <span className="font-bold text-foreground">{viewingRow.result_date ? new Date(viewingRow.result_date).toLocaleDateString() : "—"}</span>
                       </div>
                     </div>
@@ -1116,21 +1098,21 @@ export function ApplicationsSection() {
 
                   {/* Financial & Funding Details */}
                   <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                    <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                    <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
                       <DollarSign className="size-3.5 text-primary" />
                       <span>Funding & Financial Details</span>
                     </h4>
                     <div className="grid grid-cols-3 gap-3 text-xs">
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Award Amount</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Award Amount</span>
                         <span className="font-bold text-primary">{viewingRow.amount || "—"}</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Application Fee</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Application Fee</span>
                         <span className="font-bold text-foreground">{ext.application_fee ? `$${ext.application_fee}` : "—"}</span>
                       </div>
                       <div>
-                        <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Fee Waived</span>
+                        <span className="text-muted-foreground block text-[11px] font-semibold">Fee Waived</span>
                         <span className="font-bold text-foreground">{ext.fee_waived ? "Yes (Waived)" : "No"}</span>
                       </div>
                     </div>
@@ -1139,14 +1121,14 @@ export function ApplicationsSection() {
                   {/* Application Statuses & Linked Contact */}
                   {(viewingRow.essay_status || viewingRow.documents_status || viewingRow.recommendation_letters || viewingRow.professor_id) && (
                     <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
                         <GraduationCap className="size-3.5 text-primary" />
                         <span>Statuses & Advisor Link</span>
                       </h4>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                         {viewingRow.professor_id && (
                           <div className="col-span-2 sm:col-span-3 pb-1 border-b border-border/30">
-                            <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Linked Professor / Advisor</span>
+                            <span className="text-muted-foreground block text-[11px] font-semibold">Linked Professor / Advisor</span>
                             <span className="font-bold text-primary">
                               {professors.data?.find((p) => p.id === viewingRow.professor_id)?.name || "Linked Contact"}
                               {professors.data?.find((p) => p.id === viewingRow.professor_id)?.university
@@ -1156,19 +1138,19 @@ export function ApplicationsSection() {
                           </div>
                         )}
                         <div>
-                          <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Essay Draft</span>
+                          <span className="text-muted-foreground block text-[11px] font-semibold">Essay Draft</span>
                           <span className="font-bold text-foreground capitalize">
                             {viewingRow.essay_status?.replaceAll("_", " ") || "Not started"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Documents</span>
+                          <span className="text-muted-foreground block text-[11px] font-semibold">Documents</span>
                           <span className="font-bold text-foreground capitalize">
                             {viewingRow.documents_status?.replaceAll("_", " ") || "Not started"}
                           </span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground block text-[10px] uppercase font-semibold">Recommendation Letters</span>
+                          <span className="text-muted-foreground block text-[11px] font-semibold">Recommendation Letters</span>
                           <span className="font-bold text-foreground capitalize">
                             {viewingRow.recommendation_letters?.replaceAll("_", " ") || "Not started"}
                           </span>
@@ -1180,14 +1162,14 @@ export function ApplicationsSection() {
                   {/* Essay & Links */}
                   {(ext.essay_url || ext.essay_prompt || viewingRow.application_link || viewingRow.portal_link) && (
                     <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
                         <FileText className="size-3.5 text-primary" />
                         <span>Essay Drafts & Portal Links</span>
                       </h4>
                       {ext.essay_prompt && (
                         <div>
-                          <span className="text-muted-foreground block text-[10px] uppercase font-semibold mb-0.5">Essay Prompt / Topic</span>
-                          <p className="p-2.5 rounded-xl bg-background/60 border border-border/40 font-medium text-foreground text-xs leading-relaxed">
+                          <span className="text-muted-foreground block text-[11px] font-semibold mb-0.5">Essay Prompt / Topic</span>
+                          <p className="p-2.5 rounded-xl bg-background border border-border/40 font-medium text-foreground text-xs leading-relaxed">
                             {ext.essay_prompt}
                           </p>
                         </div>
@@ -1198,7 +1180,7 @@ export function ApplicationsSection() {
                             href={normalizeUrl(ext.essay_url)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-primary/15 px-3 py-1.5 font-bold text-primary hover:bg-primary/25 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 font-bold text-primary hover:bg-primary-muted transition-colors"
                           >
                             <FileText className="size-3.5" /> Google Doc Draft ↗
                           </a>
@@ -1230,7 +1212,7 @@ export function ApplicationsSection() {
                   {/* Requirements Checklist */}
                   {checklistItems.length > 0 && (
                     <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                      <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                      <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
                         <CheckCircle2 className="size-3.5 text-primary" />
                         <span>Requirements Checklist</span>
                       </h4>
@@ -1239,7 +1221,7 @@ export function ApplicationsSection() {
                           <div key={key} className="flex items-center gap-2 p-2 rounded-xl bg-background/50 border border-border/40">
                             <span className={cn("size-2 rounded-full", isDone ? "bg-primary" : "bg-muted-foreground/40")} />
                             <span className="font-semibold capitalize text-foreground">{key.replace(/_/g, " ")}</span>
-                            <span className={cn("ml-auto text-[10px] font-bold", isDone ? "text-primary" : "text-muted-foreground")}>
+                            <span className={cn("ml-auto text-[11px] font-bold", isDone ? "text-primary" : "text-muted-foreground")}>
                               {isDone ? "Ready" : "Pending"}
                             </span>
                           </div>
@@ -1251,7 +1233,7 @@ export function ApplicationsSection() {
                   {/* User Notes */}
                   {ext.user_notes && (
                     <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-1.5">
-                      <h4 className="font-bold text-foreground uppercase tracking-wider text-[11px]">Notes & Reminders</h4>
+                      <h4 className="font-bold text-foreground text-[11px]">Notes & Reminders</h4>
                       <p className="font-medium text-muted-foreground whitespace-pre-wrap text-xs leading-relaxed">
                         {ext.user_notes}
                       </p>

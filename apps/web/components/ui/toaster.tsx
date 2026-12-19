@@ -15,7 +15,7 @@ export function AppToaster() {
       toastOptions={{
         classNames: {
           toast:
-            "rounded-2xl border border-border bg-card text-foreground shadow-xl shadow-primary/10 font-sans",
+            "rounded-2xl border border-border bg-card text-foreground shadow-xl font-sans",
           title: "font-display font-semibold",
           description: "text-muted-foreground",
           actionButton: "bg-primary text-primary-foreground",

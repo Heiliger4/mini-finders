@@ -84,10 +84,10 @@ export function ReviewQueue() {
   const total = listings.length + conflicts.length;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border/60 bg-card/60 p-5">
+    <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
       <div>
         <h3 className="font-display text-lg font-bold">
-          Review queue {total > 0 && <span className="ml-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-sm text-amber-700 dark:text-amber-300">{total}</span>}
+          Review queue {total > 0 && <span className="ml-1 rounded-full bg-amber/10 px-2 py-0.5 text-sm text-amber-700 dark:text-amber-300">{total}</span>}
         </h3>
         <p className="text-sm text-muted-foreground">Possible duplicates the matcher was not sure about, and scholarships whose sources disagree.</p>
       </div>
@@ -125,7 +125,6 @@ export function ReviewQueue() {
               <div className="flex flex-wrap gap-2 md:col-span-2">
                 <Button
                   size="sm"
-                  className="rounded-xl"
                   disabled={busy !== null || !item.candidate}
                   onClick={() => void act(item.id, `/admin/scrape/review/listings/${item.id}`, { action: "same" }, "Added as another source")}
                 >
@@ -134,7 +133,6 @@ export function ReviewQueue() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="rounded-xl"
                   disabled={busy !== null}
                   onClick={() => void act(item.id, `/admin/scrape/review/listings/${item.id}`, { action: "new" }, "Saved as a new scholarship")}
                 >
@@ -166,7 +164,6 @@ export function ReviewQueue() {
               <Button
                 size="sm"
                 variant="outline"
-                className="rounded-xl"
                 disabled={busy !== null}
                 onClick={() => void act(item.id, `/admin/scrape/review/conflicts/${item.id}/resolve`, undefined, "Marked as checked")}
               >

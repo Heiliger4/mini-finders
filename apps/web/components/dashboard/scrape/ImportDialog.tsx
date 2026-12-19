@@ -130,7 +130,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         </div>
         <div className="mt-4">{tab === "file" ? <FileImport onDone={() => undefined} /> : <ConnectSharkcrawl />}</div>
         <div className="mt-5 flex justify-end">
-          <Button variant="outline" className="rounded-xl" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
         </div>
@@ -224,7 +224,7 @@ function FileImport({ onDone }: { onDone: () => void }) {
       {error && <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
 
       {records.length > 0 && (
-        <div className="space-y-3 rounded-2xl border border-border/60 bg-card/60 p-4">
+        <div className="space-y-3 rounded-2xl border border-border/60 bg-card p-4">
           <p className="text-sm">
             <b>{records.length.toLocaleString()}</b> rows · <b>{fields.length}</b> fields
           </p>
@@ -246,7 +246,7 @@ function FileImport({ onDone }: { onDone: () => void }) {
           <p className="text-xs text-muted-foreground">
             Field names should match the scholarship columns (title, provider, country, deadline, amount, study_level, eligibility, application_link…). Others are kept with the raw listing.
           </p>
-          <Button className="h-11 w-full rounded-xl" disabled={busy} onClick={() => void run()}>
+          <Button className="h-11 w-full" disabled={busy} onClick={() => void run()}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
             {busy ? `Importing ${progress?.done} of ${progress?.total}…` : `Import ${records.length.toLocaleString()} rows`}
           </Button>
@@ -255,7 +255,7 @@ function FileImport({ onDone }: { onDone: () => void }) {
 
       {progress && (
         <div className="h-2 overflow-hidden rounded-full bg-muted">
-          <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+          <div className="h-full rounded-full bg-primary transition-colors" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
         </div>
       )}
 
@@ -270,7 +270,7 @@ function FileImport({ onDone }: { onDone: () => void }) {
                 ["Skipped", report.skipped + report.failed],
               ] as const
             ).map(([label, value]) => (
-              <div key={label} className="rounded-xl border border-border/60 bg-card/60 px-3 py-2">
+              <div key={label} className="rounded-xl border border-border/60 bg-card px-3 py-2">
                 <p className="font-display text-xl font-bold">{value}</p>
                 <p className="text-xs text-muted-foreground">{label}</p>
               </div>
@@ -347,7 +347,7 @@ function ConnectSharkcrawl() {
         <p className="text-xs font-semibold text-muted-foreground">Address</p>
         <div className="flex gap-2">
           <code className="flex-1 truncate rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 font-mono text-xs">{endpoint}</code>
-          <Button variant="outline" size="icon" className="rounded-xl" aria-label="Copy address" onClick={() => void copy(endpoint, "endpoint")}>
+          <Button variant="outline" size="icon" aria-label="Copy address" onClick={() => void copy(endpoint, "endpoint")}>
             {copied === "endpoint" ? <Check className="size-4" /> : <Copy className="size-4" />}
           </Button>
         </div>
@@ -355,11 +355,11 @@ function ConnectSharkcrawl() {
       <div className="space-y-2">
         <p className="text-xs font-semibold text-muted-foreground">Key</p>
         {fresh ? (
-          <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3">
+          <div className="space-y-2 rounded-xl border border-emerald/25 bg-emerald/10 p-3">
             <p className="text-xs text-emerald-700 dark:text-emerald-300">Copy it now: it is shown only once.</p>
             <div className="flex gap-2">
               <code className="flex-1 break-all rounded-lg bg-card px-3 py-2 font-mono text-xs">{fresh}</code>
-              <Button variant="outline" size="icon" className="rounded-xl" aria-label="Copy key" onClick={() => void copy(fresh, "key")}>
+              <Button variant="outline" size="icon" aria-label="Copy key" onClick={() => void copy(fresh, "key")}>
                 {copied === "key" ? <Check className="size-4" /> : <Copy className="size-4" />}
               </Button>
             </div>
@@ -372,11 +372,11 @@ function ConnectSharkcrawl() {
           <p className="rounded-xl border border-dashed border-border/60 px-3 py-2.5 text-xs text-muted-foreground">No key yet. Make one to connect Sharkcrawl.</p>
         )}
         <div className="flex gap-2">
-          <Button className="rounded-xl" disabled={busy || !info} onClick={() => void make()}>
+          <Button disabled={busy || !info} onClick={() => void make()}>
             <KeyRound className="size-4" /> {info?.hasKey ? "Make a new key" : "Make a key"}
           </Button>
           {info?.hasKey && (
-            <Button variant="outline" className="rounded-xl text-destructive" disabled={busy} onClick={() => void remove()}>
+            <Button variant="outline" className="text-destructive" disabled={busy} onClick={() => void remove()}>
               <Trash2 className="size-4" /> Remove
             </Button>
           )}

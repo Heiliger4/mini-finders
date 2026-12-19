@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Sparkles, SlidersHorizontal, Loader2, Check, Copy, Wand2, RefreshCw } from "lucide-react";
+import { Sparkles, SlidersHorizontal, Loader2, Check, Copy, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -119,7 +119,7 @@ export function EssayWritingBoard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
         <div className="flex items-center gap-2">
           {hasAiAssistant ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
               <Sparkles className="size-3.5" />
               Essay + AI Assistant
             </span>
@@ -151,13 +151,13 @@ export function EssayWritingBoard({
 
       {/* Side Rules Drawer / Configuration */}
       {hasAiAssistant && showRules && (
-        <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 space-y-2.5">
+        <div className="rounded-xl border border-primary-border bg-primary-soft p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
             <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <SlidersHorizontal className="size-3.5 text-primary" />
               Side Rules & Essay Guidelines for AI
             </Label>
-            <Button type="button" size="sm" variant="ghost" onClick={handleRulesSave} className="h-7 text-xs text-primary font-semibold">
+            <Button type="button" size="sm" variant="ghost" onClick={handleRulesSave} className="h-7 text-xs text-primary">
               Save Rules
             </Button>
           </div>
@@ -166,7 +166,7 @@ export function EssayWritingBoard({
             value={localRules}
             onChange={(e) => setLocalRules(e.target.value)}
             placeholder="e.g. Keep under 500 words. Highlight leadership in STEM. Tone: Professional & compelling."
-            className="text-xs border-primary/20 bg-background"
+            className="text-xs border-primary-border bg-background"
           />
           <p className="text-[11px] text-muted-foreground">
             The AI writing assistant will strictly incorporate these side rules whenever refining your text.

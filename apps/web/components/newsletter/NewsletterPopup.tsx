@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -14,8 +13,8 @@ const STORAGE_KEY = "finders-newsletter";
 const DISMISS_KEY = "finders-newsletter-dismissed";
 const DELAY_MS = 15_000;
 const SCROLL_SHARE = 0.5;
-// Pages where a popup would get in the way of what the visitor came to do.
-const SKIP_PREFIXES = ["/dashboard", "/auth", "/pricing"];
+// Pages where it would get in the way, cover the apply bar, or repeat a form already there.
+const SKIP_PREFIXES = ["/dashboard", "/auth", "/pricing", "/contact", "/about", "/scholarship/"];
 
 /** Remembers a subscription made anywhere on the site, so the popup stops asking. */
 export function markNewsletterSubscribed() {
@@ -109,7 +108,7 @@ export function NewsletterPopup() {
       });
       markNewsletterSubscribed();
       setOpen(false);
-      toast.success(res.message || "You're in! Scholarship alerts are on their way.");
+      toast.success(res.message || "You're subscribed. Watch your inbox.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       if (/already subscribed/i.test(message)) {
@@ -124,45 +123,42 @@ export function NewsletterPopup() {
     }
   }
 
+  if (!open) return null;
+
+  // A corner card, not a modal: it never covers what the visitor is reading, takes no
+  // focus, and leaves the page usable while it is up.
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && dismiss()}>
-      <DialogContent className="mx-auto max-w-md p-7 sm:p-8">
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label="Close"
-          className="absolute right-4 top-4 rounded-full p-1.5 text-muted-foreground transition hover:bg-muted hover:text-foreground"
-        >
-          <X className="size-4" />
-        </button>
-        <div className="flex items-center gap-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-192.png" alt="" width={36} height={36} className="size-9 rounded-xl" />
-          <span className="font-display text-lg font-extrabold">Finders</span>
-        </div>
-        <h2 className="mt-5 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
-          Never miss a scholarship deadline!
-        </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          Get fully funded scholarships, fellowships and opportunities delivered to your inbox, free.
-        </p>
-        <form onSubmit={subscribe} className="mt-5 space-y-3">
-          <Input
-            type="email"
-            required
-            autoFocus
-            autoComplete="email"
-            placeholder="Enter your email address"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-11"
-          />
-          <Button type="submit" disabled={busy} className="h-11 w-full">
-            {busy ? "Subscribing…" : "Get Free Scholarship Alerts"}
-          </Button>
-        </form>
-        <p className="mt-3 text-center text-xs text-muted-foreground">No spam. Unsubscribe anytime.</p>
-      </DialogContent>
-    </Dialog>
+    <aside
+      aria-label="Newsletter"
+      className="fixed inset-x-3 bottom-3 z-40 rounded-xl border border-border bg-card p-5 shadow-2xl sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[380px] sm:p-6"
+    >
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Close"
+        className="absolute right-2.5 top-2.5 grid size-9 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+      >
+        <X className="size-4" />
+      </button>
+      <h2 className="pr-8 font-serif text-xl font-medium leading-snug tracking-tight">New scholarships, once a week</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+        New awards and upcoming deadlines by email. Free, and easy to leave.
+      </p>
+      <form onSubmit={subscribe} className="mt-4 flex gap-2">
+        <Input
+          type="email"
+          required
+          autoComplete="email"
+          aria-label="Email address"
+          placeholder="you@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="h-10 min-w-0 flex-1"
+        />
+        <Button type="submit" disabled={busy}>
+          {busy ? "Sending…" : "Subscribe"}
+        </Button>
+      </form>
+    </aside>
   );
 }

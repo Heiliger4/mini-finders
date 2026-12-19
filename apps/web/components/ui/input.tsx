@@ -4,10 +4,10 @@ import { cn } from "@/lib/cn";
 import { SelectField } from "@/components/ui/custom-select";
 
 const field =
-  "w-full rounded-[10px] border border-border bg-card px-3.5 text-sm text-foreground outline-none transition duration-150 placeholder:text-muted-foreground focus:border-primary focus:shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]";
+  "w-full rounded-lg border border-input bg-card px-3.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 hover:border-foreground/30 focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:opacity-60";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={cn("h-[38px]", field, className)} {...props} />;
+  return <input className={cn("h-10", field, className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {

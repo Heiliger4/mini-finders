@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { COUNTRIES, FIELDS_OF_STUDY, STUDY_LEVELS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
-import { Camera, CheckCircle2, Crown, Trash2, KeyRound, User, Globe, GraduationCap, ShieldCheck, Sparkles, Mail } from "lucide-react";
+import { Camera, CheckCircle2, Crown, Trash2, KeyRound, User, Globe, ShieldCheck, Sparkles, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
@@ -51,7 +51,7 @@ export function ProfileSection() {
     try {
       await api("/me/profile", { method: "PATCH", body: JSON.stringify(form) });
       refresh();
-      toast.success("Profile & LinkedIn settings updated successfully ✓");
+      toast.success("Profile & LinkedIn settings updated successfully");
     } finally {
       setSaving(false);
     }
@@ -71,7 +71,7 @@ export function ProfileSection() {
       setLocalBlob(null);
       window.dispatchEvent(new StorageEvent("storage", { key: CB_KEY, newValue: newCb }));
       await refresh();
-      toast.success("Profile photo updated ✓");
+      toast.success("Profile photo updated");
     } catch (err) {
       setLocalBlob(null);
       toast.error(err instanceof Error ? err.message : "Upload failed");
@@ -119,11 +119,11 @@ export function ProfileSection() {
       {/* ── LEFT COLUMN: 3 Master Slates ── */}
       <div className="grid gap-6">
 
-        {/* SLATE 1: Personal Details & Avatar Master Slate */}
-        <div className="dash-panel rounded-3xl border border-border bg-card/70 backdrop-blur-md p-6 shadow-xl space-y-6">
+        {/* SLATE 1: Personal details & Avatar Master Slate */}
+        <div className="dash-panel rounded-3xl border border-border bg-card p-6 space-y-6">
           {/* Top Avatar Hero Header */}
           <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-            <label className="group relative size-28 shrink-0 cursor-pointer overflow-hidden rounded-2xl border-2 border-primary/30 bg-primary/5 ring-4 ring-primary/10 transition-all duration-300 active:scale-95 hover:border-primary hover:ring-primary/20 shadow-md">
+            <label className="group relative size-28 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border bg-muted">
               {photo && !heroImgErr ? (
                 <img
                   key={photo}
@@ -134,14 +134,11 @@ export function ProfileSection() {
                   className="size-full object-cover"
                 />
               ) : (
-                <div className="relative grid size-full place-items-center overflow-hidden bg-gradient-to-tr from-emerald-700 via-teal-600 to-cyan-500 shadow-inner">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.25),transparent_70%)]" />
-                  <span className="font-display text-3xl font-black text-white drop-shadow-md tracking-wider relative z-10">
-                    {initials}
-                  </span>
+                <div className="grid size-full place-items-center bg-primary-soft">
+                  <span className="text-3xl font-semibold text-primary">{initials}</span>
                 </div>
               )}
-              <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:opacity-100">
+              <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/60 opacity-0 transition-colors duration-200 group-hover:opacity-100">
                 <Camera className="size-6 text-white" />
                 <span className="text-xs font-bold text-white">Change</span>
               </span>
@@ -156,34 +153,23 @@ export function ProfileSection() {
             <div className="flex-1 text-center sm:text-left">
               <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <h2 className="font-display text-2xl font-extrabold tracking-tight text-foreground">{displayName}</h2>
-                {me?.isSuperAdmin ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/40 bg-purple-500/10 px-3 py-1 text-xs font-black tracking-wide text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40 shadow-xs backdrop-blur-xs">
-                    <Sparkles className="size-3.5 fill-purple-500/30 text-purple-600 dark:text-purple-300" />
-                    SUPER ADMIN
+                {(me?.isSuperAdmin || me?.isAdmin || me?.isManager) && (
+                  <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
+                    {me.isSuperAdmin ? "Super admin" : me.isAdmin ? "Admin" : "Manager"}
                   </span>
-                ) : me?.isAdmin ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 text-xs font-bold tracking-wide text-amber-800 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/40 shadow-xs">
-                    <Crown className="size-3.5 text-amber-600 dark:text-amber-400" />
-                    ADMIN
-                  </span>
-                ) : me?.isManager ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold tracking-wide text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/40 shadow-xs">
-                    <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-                    MANAGER
-                  </span>
-                ) : null}
+                )}
               </div>
               <p className="mt-1 text-sm font-medium text-muted-foreground">{me?.user.email}</p>
 
               {/* Progress bar */}
               <div className="mt-4 max-w-md">
                 <div className="mb-1.5 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Profile completion</span>
+                  <span className="text-xs font-bold text-muted-foreground">Profile completion</span>
                   <span className="text-xs font-extrabold text-primary">{pct}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-primary transition-all duration-700"
+                    className="h-full rounded-full bg-primary transition-colors duration-200"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -193,15 +179,15 @@ export function ProfileSection() {
 
           <div className="border-t border-border/40" />
 
-          {/* Bottom Personal Details Form */}
+          {/* Bottom Personal details Form */}
           <div className="space-y-5">
             <div className="flex items-center gap-2">
-              <span className="grid size-8 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <span className="grid size-8 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
                 <User className="size-4" />
               </span>
               <div>
-                <h3 className="font-display text-base font-extrabold text-foreground">Personal Details</h3>
-                <p className="text-xs text-muted-foreground">Manage your personal information and application preferences</p>
+                <h3 className="font-display text-base font-extrabold text-foreground">Personal details</h3>
+                <p className="text-xs text-muted-foreground">Used to suggest scholarships and prepare your applications</p>
               </div>
             </div>
 
@@ -215,28 +201,28 @@ export function ProfileSection() {
                 />
               </Field>
 
-              <Field label="Country of Residence">
+              <Field label="Country of residence">
                 <Select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="h-11 rounded-xl">
                   <option value="">Select country</option>
                   {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
                 </Select>
               </Field>
 
-              <Field label="Target Study Level">
+              <Field label="Study level">
                 <Select value={form.study_level} onChange={(e) => setForm({ ...form, study_level: e.target.value })} className="h-11 rounded-xl">
                   <option value="">Select level</option>
                   {STUDY_LEVELS.map((c) => <option key={c}>{c}</option>)}
                 </Select>
               </Field>
 
-              <Field label="Primary Field of Study" className="sm:col-span-2">
+              <Field label="Field of study" className="sm:col-span-2">
                 <Select value={form.field_of_study} onChange={(e) => setForm({ ...form, field_of_study: e.target.value })} className="h-11 rounded-xl">
                   <option value="">Select field of study</option>
                   {FIELDS_OF_STUDY.map((c) => <option key={c}>{c}</option>)}
                 </Select>
               </Field>
 
-              <Field label="Bio / Executive Summary" className="sm:col-span-2">
+              <Field label="Short bio" className="sm:col-span-2">
                 <Textarea
                   value={form.bio}
                   onChange={(e) => setForm({ ...form, bio: e.target.value })}
@@ -250,9 +236,9 @@ export function ProfileSection() {
               <Button
                 onClick={() => void save()}
                 disabled={saving}
-                className="h-11 px-8 rounded-xl font-bold shadow-md shadow-primary/20 transition-all active:scale-[0.98]"
+                className="h-11 px-8 rounded-xl font-bold shadow-md transition-colors"
               >
-                {saving ? "Saving…" : "Save Profile Details"}
+                {saving ? "Saving…" : "Save changes"}
               </Button>
             </div>
           </div>
@@ -271,14 +257,14 @@ export function ProfileSection() {
 
       </div>
 
-      {/* ── RIGHT COLUMN: Account Details ── */}
+      {/* ── RIGHT COLUMN: Account ── */}
       <div className="grid gap-6">
         <div className="dash-panel overflow-hidden border border-border bg-card p-0 shadow-sm text-sm">
           <div className="flex items-center gap-2 border-b border-border/50 px-5 py-4">
-            <span className="grid size-8 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+            <span className="grid size-8 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
               <ShieldCheck className="size-4" />
             </span>
-            <p className="font-display text-sm font-extrabold text-foreground">Account Details</p>
+            <p className="font-display text-sm font-extrabold text-foreground">Account</p>
           </div>
 
           <dl className="divide-y divide-border/40">
@@ -286,7 +272,7 @@ export function ProfileSection() {
             <AccountRow
               icon={CheckCircle2}
               k="Verified"
-              v={me?.user.emailVerified ? "✓ Verified" : "Not verified"}
+              v={me?.user.emailVerified ? "Verified" : "Not verified"}
               highlight={me?.user.emailVerified}
             />
             <AccountRow icon={User} k="Given name" v={p?.given_name || me?.user.givenName} />
@@ -300,7 +286,7 @@ export function ProfileSection() {
             <Button
               size="sm"
               variant="outline"
-              className="h-10 w-full justify-start gap-2 rounded-xl border-border bg-background text-foreground transition-all hover:border-primary/40 hover:bg-primary/5 active:scale-95"
+              className="h-10 w-full justify-start gap-2 border-border bg-background text-foreground hover:border-primary-border hover:bg-primary-soft"
               disabled={resettingPw}
               onClick={async () => {
                 setResettingPw(true);
@@ -325,7 +311,7 @@ export function ProfileSection() {
               }}
             >
               {resettingPw ? (
-                <span className="size-3.5 animate-spin rounded-full border-2 border-primary/30 border-t-primary" />
+                <span className="size-3.5 animate-spin rounded-full border-2 border-primary-border border-t-primary" />
               ) : (
                 <KeyRound className="size-3.5 text-primary" />
               )}
@@ -337,7 +323,7 @@ export function ProfileSection() {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-10 w-full justify-start gap-2 rounded-xl border-destructive/30 bg-destructive/10 text-destructive transition-all hover:bg-destructive hover:text-white active:scale-95"
+                className="h-10 w-full justify-start gap-2 border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive hover:text-white"
                 onClick={() => setConfirmDelete(true)}
               >
                 <Trash2 className="size-3.5" />
@@ -350,13 +336,13 @@ export function ProfileSection() {
                   <button
                     onClick={() => void deleteAccount()}
                     disabled={deleting}
-                    className="flex-1 rounded-lg bg-destructive px-3 py-2 font-bold text-white transition-all active:scale-95 hover:bg-destructive/80 disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-destructive px-3 py-2 font-bold text-white transition-colors hover:bg-destructive/80 disabled:opacity-50"
                   >
                     {deleting ? "Deleting…" : "Confirm Delete"}
                   </button>
                   <button
                     onClick={() => setConfirmDelete(false)}
-                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 font-bold transition-all active:scale-95 hover:bg-muted"
+                    className="flex-1 rounded-lg border border-border bg-background px-3 py-2 font-bold transition-colors hover:bg-muted"
                   >
                     Cancel
                   </button>
@@ -373,7 +359,7 @@ export function ProfileSection() {
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</Label>
+      <Label className="text-xs font-bold text-muted-foreground">{label}</Label>
       {children}
     </div>
   );
@@ -388,7 +374,7 @@ function AccountRow({ icon: Icon, k, v, highlight }: { icon?: typeof Mail; k: st
       </dt>
       <dd className="truncate text-right font-medium">
         {highlight ? (
-          <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full border border-primary-border bg-primary-soft px-2 py-0.5 text-xs font-bold text-primary">
             {v}
           </span>
         ) : (
@@ -450,7 +436,7 @@ function LinkedInConnectCard({
     const error = url.searchParams.get("linkedin_error");
 
     if (success === "success") {
-      toast.success("LinkedIn account connected and profile synchronized! ✓");
+      toast.success("LinkedIn account connected and profile updated.");
       url.searchParams.delete("linkedin");
       window.history.replaceState({}, "", url.pathname + (url.search ? url.search : ""));
       void refresh();
@@ -480,7 +466,7 @@ function LinkedInConnectCard({
       await api("/linkedin/import", { method: "POST" });
       await refresh();
       await fetchStatus();
-      toast.success("LinkedIn profile claims re-synchronized successfully! ✓");
+      toast.success("LinkedIn profile claims updated.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Re-sync failed");
     } finally {
@@ -531,31 +517,31 @@ function LinkedInConnectCard({
   }, [avatar]);
 
   return (
-    <div className="dash-panel border border-[#0A66C2]/30 bg-card/60 backdrop-blur-md p-6 shadow-xl shadow-[#0A66C2]/5 space-y-6 rounded-3xl">
+    <div className="dash-panel border border-[#0A66C2]/30 bg-card p-6 shadow-[#0A66C2]/5 space-y-6 rounded-3xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#0A66C2] to-[#004182] text-white font-black text-xl shadow-lg shadow-[#0A66C2]/25 ring-2 ring-[#0A66C2]/30">
+          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#0A66C2] text-white font-black text-xl shadow-lg shadow-[#0A66C2]/25 ring-2 ring-[#0A66C2]/30">
             in
           </div>
           <div>
             <div className="flex items-center gap-2.5">
-              <h3 className="font-display text-base font-extrabold tracking-tight text-foreground">LinkedIn OAuth 2.0 Integration</h3>
+              <h3 className="font-display text-base font-extrabold tracking-tight text-foreground">LinkedIn</h3>
               {isConnected ? (
-                <span className="rounded-full bg-primary/15 border border-primary/40 px-3 py-0.5 text-[10px] font-extrabold text-primary flex items-center gap-1.5 shadow-xs">
+                <span className="rounded-full bg-primary-soft border border-primary-border px-3 py-0.5 text-[11px] font-extrabold text-primary flex items-center gap-1.5 shadow-xs">
                   <span className="size-1.5 rounded-full bg-primary animate-pulse" />
                   Connected & Authorized
                 </span>
               ) : (
-                <span className="rounded-full bg-muted border border-border px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                <span className="rounded-full bg-muted border border-border px-2.5 py-0.5 text-[11px] font-bold text-muted-foreground">
                   Not Connected
                 </span>
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1">
               {isConnected
-                ? "Official OpenID Connect profile claims are active and integrated into Gemini AI Advisor."
+                ? "Connected. The advisor can use your LinkedIn profile."
                 : oauthReady
-                  ? "Connect your official LinkedIn account via OpenID Connect to verify your identity and power AI applications."
+                  ? "Connect your account so the advisor can use your professional background."
                   : "LinkedIn OAuth is not configured on the API. Set LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET on the server."}
             </p>
           </div>
@@ -566,9 +552,9 @@ function LinkedInConnectCard({
             type="button"
             onClick={handleConnect}
             disabled={!oauthReady}
-            className="h-11 px-6 rounded-2xl font-bold bg-gradient-to-r from-[#0A66C2] to-[#0052a3] hover:from-[#084e96] hover:to-[#004182] text-white shadow-lg shadow-[#0A66C2]/25 transition-all active:scale-95 text-xs flex items-center gap-2 disabled:opacity-60"
+            className="h-11 px-6 bg-[#0A66C2] hover:bg-[#084e96] text-white text-xs flex items-center gap-2 disabled:opacity-60"
           >
-            <span>Connect LinkedIn Account</span>
+            <span>Connect LinkedIn</span>
             <Globe className="size-4" />
           </Button>
         ) : (
@@ -600,7 +586,7 @@ function LinkedInConnectCard({
       {/* Connected View */}
       {isConnected ? (
         <div className="space-y-5">
-          <div className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
+          <div className="rounded-2xl border border-primary-border bg-canvas p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
             <div className="flex items-center gap-4">
               <div className="relative size-14 shrink-0 rounded-2xl border-2 border-[#0A66C2] bg-[#0A66C2]/10 overflow-hidden grid place-items-center font-extrabold text-[#0A66C2] text-lg shadow-md ring-4 ring-[#0A66C2]/15">
                 {avatar && !imgError ? (
@@ -612,19 +598,19 @@ function LinkedInConnectCard({
                     className="size-full object-cover"
                   />
                 ) : (
-                  <span className="grid size-full place-items-center bg-gradient-to-br from-[#0A66C2] to-[#004182] text-white font-display text-base font-black tracking-wider shadow-inner">
+                  <span className="grid size-full place-items-center bg-[#0A66C2] text-white font-display text-base font-black shadow-inner">
                     {initials}
                   </span>
                 )}
-                <span className="absolute -bottom-1 -right-1 grid size-5.5 place-items-center rounded-full bg-[#0A66C2] text-white text-[10px] font-black border-2 border-background shadow-xs">
+                <span className="absolute -bottom-1 -right-1 grid size-5.5 place-items-center rounded-full bg-[#0A66C2] text-white text-[11px] font-black border-2 border-background shadow-xs">
                   in
                 </span>
               </div>
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h4 className="font-extrabold text-base tracking-tight text-foreground">{displayName}</h4>
-                  <span className="rounded-full bg-primary/20 border border-primary/40 px-2 py-0.5 text-[10px] font-extrabold text-primary">
-                    ✓ OpenID Verified
+                  <span className="rounded-full bg-primary-muted border border-primary-border px-2 py-0.5 text-[11px] font-extrabold text-primary">
+                    Verified
                   </span>
                 </div>
                 {email && (
@@ -634,7 +620,7 @@ function LinkedInConnectCard({
                   </p>
                 )}
                 {sub && (
-                  <div className="inline-flex items-center gap-1 rounded-md bg-muted/60 px-2 py-0.5 text-[10px] font-mono text-muted-foreground border border-border/50">
+                  <div className="inline-flex items-center gap-1 rounded-md bg-muted/60 px-2 py-0.5 text-[11px] font-mono text-muted-foreground border border-border/50">
                     <span>Subject ID:</span>
                     <span className="font-bold text-foreground">{sub}</span>
                   </div>
@@ -643,10 +629,10 @@ function LinkedInConnectCard({
             </div>
 
             <div className="text-left sm:text-right border-t sm:border-t-0 border-border/40 pt-4 sm:pt-0">
-              <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block">
+              <span className="text-[11px] font-black text-muted-foreground block">
                 AI Knowledge Status
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary mt-1 bg-primary/10 border border-primary/30 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary mt-1 bg-primary-soft border border-primary-border px-3 py-1 rounded-full">
                 <span className="size-2 rounded-full bg-primary animate-pulse" />
                 Synced to Gemini AI (Priority 2)
               </span>
@@ -658,10 +644,10 @@ function LinkedInConnectCard({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border/60 bg-card/40 p-4 space-y-2 text-xs backdrop-blur-xs">
-            <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground block flex items-center gap-1.5">
+          <div className="rounded-2xl border border-border/60 bg-card/40 p-4 space-y-2 text-xs">
+            <span className="text-[11px] font-black text-muted-foreground block flex items-center gap-1.5">
               <ShieldCheck className="size-3.5 text-primary" />
-              <span>OpenID Permitted Claims & Scope Note</span>
+              <span>What LinkedIn shares</span>
             </span>
             <p className="text-muted-foreground leading-relaxed">
               Finders authenticates via LinkedIn&apos;s standard OpenID Connect scope permissions (<code>openid</code>, <code>profile</code>, <code>email</code>). Your identity claims are verified and integrated into Gemini AI Advisor. Note: Extended LinkedIn fields (such as complete work history or external recommendations) require specialized LinkedIn Enterprise product approval.
@@ -671,18 +657,18 @@ function LinkedInConnectCard({
       ) : (
         <div className="rounded-2xl border border-border/60 bg-muted/20 p-6 flex flex-col sm:flex-row items-center justify-between gap-5">
           <div>
-            <h4 className="text-xs font-black uppercase tracking-wider text-foreground">Authenticate via LinkedIn OAuth 2.0</h4>
+            <h4 className="text-xs font-black text-foreground">Sign in with LinkedIn</h4>
             <p className="text-xs text-muted-foreground mt-1 max-w-xl leading-relaxed">
-              Sign in with your official LinkedIn account to grant Finders access to your OpenID profile claims. The authorization flow securely connects your account on the server without exposing secrets.
+              You will be sent to LinkedIn to approve access to your name, photo, and email. Finders never sees your password.
             </p>
           </div>
           <Button
             type="button"
             onClick={handleConnect}
             disabled={!oauthReady}
-            className="h-11 px-6 rounded-2xl font-bold bg-gradient-to-r from-[#0A66C2] to-[#0052a3] hover:from-[#084e96] hover:to-[#004182] text-white shrink-0 text-xs shadow-lg shadow-[#0A66C2]/25 flex items-center gap-2 disabled:opacity-60"
+            className="h-11 px-6 bg-[#0A66C2] hover:bg-[#084e96] text-white shrink-0 text-xs flex items-center gap-2 disabled:opacity-60"
           >
-            <span>Authorize & Connect</span>
+            <span>Continue to LinkedIn</span>
             <Globe className="size-4" />
           </Button>
         </div>

@@ -5,32 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import {
-  ShieldCheck,
-  RotateCcw,
-  Save,
-  Check,
-  Crown,
-  Briefcase,
-  UserCheck,
-  Search,
-  SlidersHorizontal,
-  LayoutDashboard,
-  UserRound,
-  BookOpen,
-  GraduationCap,
-  PenLine,
-  Users,
-  Shield,
-  Sparkles,
-  Megaphone,
-  BarChart3,
-  Lock,
-  ChevronDown,
-  FileText,
-  CreditCard,
-  Settings as SettingsIcon,
-} from "lucide-react";
+import { RotateCcw, Save, Check, Crown, Briefcase, UserCheck, SlidersHorizontal, LayoutDashboard, UserRound, BookOpen, GraduationCap, PenLine, Users, Shield, Sparkles, Megaphone, BarChart3, Lock, FileText, CreditCard, Settings as SettingsIcon, Eye, Plus, Pencil, Trash2 } from "lucide-react";
 import { TableSkeleton } from "@/components/ui/skeleton";
 
 export type RoleType = "super_admin" | "admin" | "manager" | "user";
@@ -186,16 +161,16 @@ export function RoleManagementAdmin() {
             <button
               key={role.id}
               onClick={() => setSelectedRole(role.id)}
-              className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-all border cursor-pointer ${
+              className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors border cursor-pointer ${
                 isSelected
-                  ? "border-primary/50 bg-primary/15 text-primary shadow-sm"
-                  : "border-border/40 bg-card/60 text-muted-foreground hover:bg-muted"
+                  ? "border-primary/50 bg-primary-soft text-primary shadow-sm"
+                  : "border-border/40 bg-card text-muted-foreground hover:bg-muted"
               }`}
             >
               <Icon className="size-4 text-primary" />
               <span>{role.label}</span>
               {role.tag && (
-                <span className="rounded bg-primary/20 px-1 py-0.2 text-[8px] font-black text-primary">
+                <span className="rounded bg-primary-muted px-1 py-0.2 text-[11px] font-black text-primary">
                   {role.tag}
                 </span>
               )}
@@ -207,7 +182,7 @@ export function RoleManagementAdmin() {
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         {/* Left Side: Roles Selector Card Container (Visible on lg screens) */}
         <div className="hidden lg:block">
-          <div className="rounded-2xl border border-primary/20 bg-card p-5 backdrop-blur-xl shadow-xl space-y-4">
+          <div className="rounded-2xl border border-primary-border bg-card p-5 space-y-4">
             <div>
               <h3 className="text-sm font-bold text-foreground">Roles</h3>
               <p className="text-xs text-muted-foreground mt-0.5">Select a role to manage its permissions.</p>
@@ -221,17 +196,17 @@ export function RoleManagementAdmin() {
                   <button
                     key={role.id}
                     onClick={() => setSelectedRole(role.id)}
-                    className={`group w-full text-left rounded-xl p-3.5 transition-all duration-200 cursor-pointer border ${
+                    className={`group w-full text-left rounded-xl p-3.5 transition-colors duration-200 cursor-pointer border ${
                       isSelected
-                        ? "border-primary/50 bg-primary/10 shadow-lg shadow-primary/10 ring-1 ring-primary/30"
-                        : "border-border/30 bg-background/30 hover:border-border/60 hover:bg-background/60"
+                        ? "border-primary/50 bg-primary-soft shadow-lg ring-1 ring-primary/30"
+                        : "border-border/30 bg-background/30 hover:border-border/60 hover:bg-background"
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <div
                         className={`grid size-10 shrink-0 place-items-center rounded-xl border transition-colors ${
                           isSelected
-                            ? "border-primary/50 bg-primary/20 text-primary"
+                            ? "border-primary/50 bg-primary-muted text-primary"
                             : "border-border/50 bg-muted/40 text-muted-foreground group-hover:text-foreground"
                         }`}
                       >
@@ -241,7 +216,7 @@ export function RoleManagementAdmin() {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-sm text-foreground">{role.label}</span>
                           {role.tag && (
-                            <span className="rounded bg-primary/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-primary tracking-wider">
+                            <span className="rounded bg-primary-muted px-1.5 py-0.5 text-[11px] font-black text-primary">
                               {role.tag}
                             </span>
                           )}
@@ -256,23 +231,23 @@ export function RoleManagementAdmin() {
           </div>
         </div>
 
-        {/* Right Side: Edit Role Permissions Matrix Card */}
-        <div className="rounded-2xl border border-primary/20 bg-card p-3.5 sm:p-6 backdrop-blur-xl shadow-xl space-y-4 sm:space-y-5 min-w-0 max-w-full overflow-hidden">
+        {/* Right Side: Edit role permissions Matrix Card */}
+        <div className="rounded-2xl border border-primary-border bg-card p-3.5 sm:p-6 space-y-4 sm:space-y-5 min-w-0 max-w-full overflow-hidden">
           {/* Header Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-border/40 pb-4 sm:pb-5">
             <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary border border-primary/20 mt-0.5 sm:mt-0">
+              <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border mt-0.5 sm:mt-0">
                 <Shield className="size-4.5 sm:size-5.5" />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-foreground truncate">Edit Role Permissions</h3>
+                  <h3 className="text-sm sm:text-base font-bold text-foreground truncate">Edit role permissions</h3>
                   {/* Role Dropdown Selector Pill */}
                   <CustomSelect
                     value={selectedRole}
                     onChange={(val) => setSelectedRole(val as RoleType)}
                     options={ROLES.map((r) => ({ value: r.id, label: r.label }))}
-                    className="border-primary/40 bg-primary/10 text-primary hover:bg-primary/20 text-xs h-7 px-2.5"
+                    className="border-primary-border bg-primary-soft text-primary hover:bg-primary-muted text-xs h-7 px-2.5"
                   />
                 </div>
                 <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-1 sm:line-clamp-none">
@@ -287,7 +262,7 @@ export function RoleManagementAdmin() {
                 variant="outline"
                 onClick={() => void handleReset()}
                 disabled={saving}
-                className="h-8.5 sm:h-9 w-full sm:w-auto rounded-xl border-border/50 bg-background/40 text-xs font-medium text-muted-foreground hover:border-primary/40 hover:text-foreground transition-all justify-center px-2 sm:px-3"
+                className="h-8.5 sm:h-9 w-full sm:w-auto rounded-xl border-border/50 bg-background/40 text-xs font-medium text-muted-foreground hover:border-primary-border hover:text-foreground transition-colors justify-center px-2 sm:px-3"
               >
                 <RotateCcw className="size-3.5 mr-1 sm:mr-1.5" />
                 Reset
@@ -296,13 +271,13 @@ export function RoleManagementAdmin() {
                 size="sm"
                 onClick={() => void handleSave()}
                 disabled={saving || !isDirty}
-                className={`h-8.5 sm:h-9 w-full sm:w-auto rounded-xl px-3 sm:px-5 text-xs font-semibold transition-all shadow-md active:scale-95 justify-center ${
+                className={`h-8.5 sm:h-9 w-full sm:w-auto rounded-xl px-3 sm:px-5 text-xs font-semibold transition-colors shadow-md  justify-center ${
                   isDirty
-                    ? "bg-primary text-primary-foreground font-bold hover:bg-primary/90 shadow-primary/20"
-                    : "bg-primary/30 text-primary-foreground/60 opacity-60"
+                    ? "bg-primary text-primary-foreground font-bold hover:bg-primary/90 "
+                    : "bg-primary-muted text-primary-foreground/60 opacity-60"
                 }`}
               >
-                {saving ? "Saving…" : "Save Changes"}
+                {saving ? "Saving…" : "Save changes"}
               </Button>
             </div>
           </div>
@@ -313,7 +288,7 @@ export function RoleManagementAdmin() {
               Modules & actions for <strong className="text-foreground capitalize">{activeRoleConfig.label}</strong>
             </div>
 
-            {/* Allowed / Not Allowed Legend */}
+            {/* Allowed / Not allowed Legend */}
             <div className="flex items-center gap-3 sm:gap-4 text-[11px]">
               <div className="flex items-center gap-1.5">
                 <span className="grid size-4 place-items-center rounded bg-primary text-primary-foreground">
@@ -323,7 +298,7 @@ export function RoleManagementAdmin() {
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="size-4 rounded border border-border/60 bg-background/50" />
-                <span className="text-muted-foreground">Not Allowed</span>
+                <span className="text-muted-foreground">Not allowed</span>
               </div>
             </div>
           </div>
@@ -332,23 +307,31 @@ export function RoleManagementAdmin() {
           <div className="overflow-x-auto rounded-xl border border-border/40 bg-background/40 w-full min-w-0 touch-pan-x no-scrollbar pb-16 sm:pb-0">
             <table className="w-full text-left text-xs min-w-[340px] sm:min-w-[520px]">
               <thead>
-                <tr className="border-b border-border/40 bg-muted/20 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">
-                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">MODULE</th>
+                <tr className="border-b border-border/40 bg-muted/20 text-[11px] sm:text-[11px] font-bold text-muted-foreground/80">
+                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Module</th>
                   <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="hidden sm:inline">👁️ VIEW</span>
-                    <span className="sm:hidden">VIEW</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Eye className="size-3.5 text-primary" aria-hidden />
+                      <span className="max-sm:sr-only">View</span>
+                    </span>
                   </th>
                   <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="hidden sm:inline">➕ CREATE</span>
-                    <span className="sm:hidden">ADD</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Plus className="size-3.5 text-primary" aria-hidden />
+                      <span className="max-sm:sr-only">Create</span>
+                    </span>
                   </th>
                   <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="hidden sm:inline">✏️ UPDATE</span>
-                    <span className="sm:hidden">EDIT</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Pencil className="size-3.5 text-primary" aria-hidden />
+                      <span className="max-sm:sr-only">Update</span>
+                    </span>
                   </th>
                   <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="hidden sm:inline">🗑️ DELETE</span>
-                    <span className="sm:hidden">DEL</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Trash2 className="size-3.5 text-primary" aria-hidden />
+                      <span className="max-sm:sr-only">Delete</span>
+                    </span>
                   </th>
                 </tr>
               </thead>
@@ -356,10 +339,10 @@ export function RoleManagementAdmin() {
                 {localPerms.map((perm) => {
                   const Icon = MODULE_ICONS[perm.resource] || SlidersHorizontal;
                   return (
-                    <tr key={perm.resource} className="hover:bg-primary/5 transition-colors">
+                    <tr key={perm.resource} className="hover:bg-primary-soft transition-colors">
                       <td className="py-2 sm:py-2.5 px-2 sm:px-4 min-w-0">
                         <div className="flex items-center gap-2 sm:gap-3">
-                          <span className="grid size-6 sm:size-7 place-items-center rounded-lg bg-primary/10 text-primary border border-primary/20 shrink-0">
+                          <span className="grid size-6 sm:size-7 place-items-center rounded-lg bg-primary-soft text-primary border border-primary-border shrink-0">
                             <Icon className="size-3 sm:size-3.5" />
                           </span>
                           <span className="font-semibold text-foreground text-[11px] sm:text-sm truncate max-w-[110px] sm:max-w-none">{perm.label}</span>
@@ -371,9 +354,9 @@ export function RoleManagementAdmin() {
                         <button
                           type="button"
                           onClick={() => togglePerm(perm.resource, "canView")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-all cursor-pointer ${
+                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
                             perm.canView
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
                               : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
                           }`}
                         >
@@ -386,9 +369,9 @@ export function RoleManagementAdmin() {
                         <button
                           type="button"
                           onClick={() => togglePerm(perm.resource, "canCreate")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-all cursor-pointer ${
+                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
                             perm.canCreate
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
                               : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
                           }`}
                         >
@@ -401,9 +384,9 @@ export function RoleManagementAdmin() {
                         <button
                           type="button"
                           onClick={() => togglePerm(perm.resource, "canUpdate")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-all cursor-pointer ${
+                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
                             perm.canUpdate
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
                               : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
                           }`}
                         >
@@ -416,9 +399,9 @@ export function RoleManagementAdmin() {
                         <button
                           type="button"
                           onClick={() => togglePerm(perm.resource, "canDelete")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-all cursor-pointer ${
+                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
                             perm.canDelete
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
                               : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
                           }`}
                         >

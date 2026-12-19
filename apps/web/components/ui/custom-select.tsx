@@ -151,9 +151,9 @@ export function SelectField({
         aria-haspopup="listbox"
         aria-expanded={open}
         className={cn(
-          "flex h-[38px] w-full items-center justify-between rounded-[10px] border border-border bg-card px-2 sm:px-3.5 text-xs sm:text-sm text-foreground outline-none transition-all duration-200 cursor-pointer",
-          "hover:border-primary/40 focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]",
-          open && "border-primary shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]",
+          "flex h-10 w-full items-center justify-between rounded-lg border border-input bg-card px-3.5 text-sm text-foreground outline-none transition-colors duration-200 cursor-pointer",
+          "hover:border-primary-border focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_hsl(var(--primary)/0.12)]",
+          open && "border-primary ring-3 ring-primary/15",
           disabled && "cursor-not-allowed opacity-50",
           className,
         )}
@@ -163,7 +163,7 @@ export function SelectField({
         </span>
         <ChevronDown
           className={cn(
-            "size-3 sm:size-4 shrink-0 text-muted-foreground transition-transform duration-300 ml-0.5",
+            "size-3 sm:size-4 shrink-0 text-muted-foreground transition-transform duration-200 ml-0.5",
             open && "rotate-180",
           )}
         />
@@ -179,8 +179,8 @@ export function SelectField({
             style={dropdownStyle}
             className={cn(
               "max-h-60 overflow-y-auto overscroll-contain",
-              "rounded-[14px] border border-border/70 bg-card p-1 shadow-[0_12px_40px_rgba(0,0,0,0.3)]",
-              "backdrop-blur-2xl backdrop-saturate-150 dropdown-enter",
+              "rounded-lg border border-border/70 bg-popover p-1 shadow-xl",
+              "dropdown-enter",
             )}
           >
             {options.map((opt, i) => {
@@ -198,10 +198,10 @@ export function SelectField({
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-xs sm:text-sm font-medium cursor-pointer",
-                    "transition-all duration-150 active:scale-[0.98]",
+                    "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs sm:text-sm font-medium cursor-pointer",
+                    "transition-colors duration-150 ",
                     isSelected
-                      ? "bg-primary text-primary-foreground font-semibold"
+                      ? "bg-primary-soft text-primary font-semibold"
                       : isHighlit
                         ? "bg-foreground/5 text-foreground"
                         : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground",
@@ -319,13 +319,16 @@ export function CustomSelect({ value, onChange, options, placeholder, className,
       <button
         type="button"
         onClick={toggleOpen}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         className={cn(
-          "flex h-8 items-center justify-between gap-2 rounded-full px-4 font-display text-xs font-bold outline-none transition-all duration-200 active:scale-95 focus-visible:ring-2 focus-visible:ring-primary cursor-pointer",
+          "flex h-10 items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-primary/20 cursor-pointer",
           className,
         )}
       >
         <span className="truncate">{selected?.label || placeholder}</span>
-        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform duration-300", open && "rotate-180")} />
+        <ChevronDown className={cn("size-3.5 shrink-0 transition-transform duration-200", open && "rotate-180")} />
       </button>
 
       {open &&
@@ -335,7 +338,7 @@ export function CustomSelect({ value, onChange, options, placeholder, className,
             ref={dropdownRef}
             style={dropdownStyle}
             className={cn(
-              "overflow-hidden rounded-2xl border border-border/80 bg-card p-1.5 shadow-2xl backdrop-blur-xl dropdown-enter",
+              "max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 shadow-2xl dropdown-enter",
             )}
           >
             {options.map((opt) => (
@@ -347,8 +350,8 @@ export function CustomSelect({ value, onChange, options, placeholder, className,
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all duration-150 active:scale-[0.98] hover:bg-muted focus:bg-muted focus:outline-none cursor-pointer",
-                  value == opt.value && "bg-primary text-primary-foreground hover:bg-primary focus:bg-primary",
+                  "flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors duration-150 hover:bg-muted focus:bg-muted focus:outline-none cursor-pointer",
+                  value == opt.value && "bg-primary-soft text-primary hover:bg-primary-soft focus:bg-primary-soft",
                 )}
               >
                 <span className="truncate">{opt.label}</span>

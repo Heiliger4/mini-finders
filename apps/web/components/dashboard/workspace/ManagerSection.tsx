@@ -20,31 +20,7 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { CompactPagination } from "@/components/scholarship/CompactPagination";
-import {
-  FileText,
-  GraduationCap,
-  PlusCircle,
-  Eye,
-  Globe,
-  Building2,
-  Sparkles,
-  Image as ImageIcon,
-  FileEdit,
-  Rocket,
-  Search,
-  Trash2,
-  CheckCircle2,
-  Clock,
-  Star,
-  BookOpen,
-  ShieldCheck,
-  UploadCloud,
-  X,
-  Tag,
-  Pencil,
-  Award,
-  Plus,
-} from "lucide-react";
+import { FileText, GraduationCap, Eye, Globe, Sparkles, FileEdit, Search, Trash2, CheckCircle2, Clock, Star, BookOpen, ShieldCheck, UploadCloud, X, Tag, Pencil, Award, Plus } from "lucide-react";
 
 function FormField({
   label,
@@ -59,7 +35,7 @@ function FormField({
 }) {
   return (
     <div className={className}>
-      <Label className="mb-2 flex items-center gap-1.5 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+      <Label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         {label}
         {required && <span className="text-primary font-bold">*</span>}
       </Label>
@@ -83,46 +59,35 @@ export function ManagerSection() {
   return (
     <div className="space-y-8">
       {/* Sub-navigation Header Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-6">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-2">
-            <ShieldCheck className="size-3.5" />
-            <span>STAFF CONTROL CENTER</span>
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Manager tools</h2>
-          <p className="text-sm text-muted-foreground">
-            Publish articles, refine guides, and manage the opportunities you have posted.
-          </p>
-        </div>
-
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center ">
         {/* 2 Main Tabs: Blogs & Opportunities */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card/60 p-1.5 backdrop-blur-md shadow-sm">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm">
           <button
             onClick={() => setTab("blogs")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-all duration-200 cursor-pointer ${
+            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
               tab === "blogs"
-                ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
-                : "text-muted-foreground hover:bg-primary/10 hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-md"
+                : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
             }`}
           >
             <FileText className="size-4" />
             <span>Blogs & Guides</span>
-            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[10px] font-extrabold">
+            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[11px] font-extrabold">
               {postCount}
             </span>
           </button>
 
           <button
             onClick={() => setTab("opportunities")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-all duration-200 cursor-pointer ${
+            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
               tab === "opportunities"
-                ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
-                : "text-muted-foreground hover:bg-primary/10 hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-md"
+                : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
             }`}
           >
             <GraduationCap className="size-4" />
             <span>Opportunities</span>
-            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[10px] font-extrabold">
+            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[11px] font-extrabold">
               {schCount}
             </span>
           </button>
@@ -268,13 +233,13 @@ function BlogsManagerTab() {
             placeholder="Search blogs by title or excerpt..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 h-10 rounded-xl border-border/60 bg-card/60"
+            className="pl-10 h-10 rounded-xl border-border/60 bg-card"
           />
         </div>
 
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 text-xs font-semibold mr-2">
-            <span className="inline-flex items-center gap-1 rounded-xl bg-primary/10 border border-primary/20 px-3 py-1.5 font-bold text-primary">
+            <span className="inline-flex items-center gap-1 rounded-xl bg-primary-soft border border-primary-border px-3 py-1.5 font-bold text-primary">
               Published: {publishedCount}
             </span>
             <span className="inline-flex items-center gap-1 rounded-xl bg-muted px-3 py-1.5 font-bold text-muted-foreground">
@@ -282,7 +247,7 @@ function BlogsManagerTab() {
             </span>
           </div>
 
-          <Button onClick={startCreate} className="h-10 rounded-xl font-bold gap-1.5 shadow-md shadow-primary/20">
+          <Button onClick={startCreate} className="h-10 gap-1.5">
             <Plus className="size-4" />
             <span>Add Blog</span>
           </Button>
@@ -291,10 +256,10 @@ function BlogsManagerTab() {
 
       {/* IN-PAGE ADD / EDIT PLATE FOR BLOGS */}
       {plateOpen && (
-        <div className="rounded-3xl border border-primary/30 bg-card p-6 shadow-2xl space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
                 <Sparkles className="size-4" />
               </span>
               <div>
@@ -356,10 +321,10 @@ function BlogsManagerTab() {
 
             {/* Cover Asset Upload */}
             <div className="space-y-2">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Cover Image Asset</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Cover Image Asset</Label>
               <div className="flex items-center gap-4 rounded-2xl border border-dashed border-border p-3.5 bg-muted/20">
                 {cover ? (
-                  <div className="relative size-20 rounded-xl overflow-hidden border border-primary/30 shrink-0">
+                  <div className="relative size-20 rounded-xl overflow-hidden border border-primary-border shrink-0">
                     <img loading="lazy" decoding="async" src={cover} alt="Cover" className="size-full object-cover" />
                     <button
                       type="button"
@@ -370,12 +335,12 @@ function BlogsManagerTab() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid size-12 place-items-center rounded-xl bg-primary/10 text-primary shrink-0">
+                  <div className="grid size-12 place-items-center rounded-xl bg-primary-soft text-primary shrink-0">
                     <UploadCloud className="size-6" />
                   </div>
                 )}
                 <div className="space-y-1">
-                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary/20 transition cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary-muted transition cursor-pointer">
                     <UploadCloud className="size-3.5" />
                     <span>{cover ? "Change Cover" : "Upload Cover Image"}</span>
                     <input
@@ -408,7 +373,7 @@ function BlogsManagerTab() {
             {/* Rich Editor + Polish by AI Button */}
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
+                <Label className="text-xs font-bold text-primary flex items-center gap-1.5">
                   <FileEdit className="size-3.5" />
                   <span>Article Content & Guide Draft</span>
                 </Label>
@@ -420,7 +385,7 @@ function BlogsManagerTab() {
                   variant="outline"
                   onClick={() => void handlePolishWithAi()}
                   disabled={isPolishing}
-                  className="flex items-center gap-1.5 rounded-xl border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition cursor-pointer shadow-xs"
+                  className="flex items-center gap-1.5 rounded-xl border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition cursor-pointer shadow-xs"
                 >
                   <Sparkles className={`size-3.5 ${isPolishing ? "animate-spin" : ""}`} />
                   <span>{isPolishing ? "Polishing..." : "Polish by AI"}</span>
@@ -449,7 +414,7 @@ function BlogsManagerTab() {
             <Button
               onClick={() => void submitForm()}
               disabled={isSubmitting}
-              className="rounded-xl px-8 text-xs font-bold shadow-md shadow-primary/20 bg-primary text-primary-foreground active:scale-95 transition-all"
+              className="rounded-xl px-8 text-xs font-bold shadow-md bg-primary text-primary-foreground transition-colors"
             >
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
@@ -473,10 +438,10 @@ function BlogsManagerTab() {
           {filtered.map((p) => (
             <div
               key={p.id}
-              className="group relative flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/40 sm:flex-row sm:items-center sm:justify-between"
+              className="group relative flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-primary-border sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-start gap-4">
-                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 overflow-hidden">
+                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border overflow-hidden">
                   {p.cover_image_url ? (
                     <img loading="lazy" decoding="async" src={p.cover_image_url} alt="" className="size-full object-cover" />
                   ) : (
@@ -489,9 +454,9 @@ function BlogsManagerTab() {
                       {p.title}
                     </h4>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold   ${
                         p.published
-                          ? "bg-primary/15 text-primary border border-primary/30"
+                          ? "bg-primary-soft text-primary border border-primary-border"
                           : "bg-muted text-muted-foreground border border-border/50"
                       }`}
                     >
@@ -523,7 +488,7 @@ function BlogsManagerTab() {
                 <button
                   type="button"
                   onClick={() => startEdit(p)}
-                  className="grid size-9 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-primary transition cursor-pointer"
+                  className="grid size-9 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:border-primary-border hover:text-primary transition cursor-pointer"
                   title="Edit Article"
                 >
                   <Pencil className="size-4" />
@@ -534,7 +499,7 @@ function BlogsManagerTab() {
                   variant={p.published ? "outline" : "primary"}
                   className={`h-9 rounded-xl text-xs font-semibold cursor-pointer ${
                     !p.published
-                      ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                      ? "bg-primary text-primary-foreground shadow-sm "
                       : "border-border/60 hover:text-primary"
                   }`}
                   onClick={async () => {
@@ -725,16 +690,16 @@ function OpportunitiesManagerTab() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            className="pl-10 h-10 rounded-xl border-border/60 bg-card/60"
+            className="pl-10 h-10 rounded-xl border-border/60 bg-card"
           />
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary mr-2">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary mr-2">
             <GraduationCap className="size-3.5" /> Total: {total}
           </span>
 
-          <Button onClick={startCreate} className="h-10 rounded-xl font-bold gap-1.5 shadow-md shadow-primary/20">
+          <Button onClick={startCreate} className="h-10 gap-1.5">
             <Plus className="size-4" />
             <span>Add Opportunity</span>
           </Button>
@@ -743,10 +708,10 @@ function OpportunitiesManagerTab() {
 
       {/* IN-PAGE ADD / EDIT PLATE FOR OPPORTUNITIES */}
       {plateOpen && (
-        <div className="rounded-3xl border border-primary/30 bg-card p-6 shadow-2xl space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
+              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
                 <Award className="size-4" />
               </span>
               <div>
@@ -919,7 +884,7 @@ function OpportunitiesManagerTab() {
             <div className="grid gap-4 sm:grid-cols-2 pt-2">
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition select-none ${
-                  form.fully_funded ? "border-primary/40 bg-primary/10 text-primary" : "border-border/60 bg-muted/20 text-muted-foreground"
+                  form.fully_funded ? "border-primary-border bg-primary-soft text-primary" : "border-border/60 bg-muted/20 text-muted-foreground"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -939,7 +904,7 @@ function OpportunitiesManagerTab() {
 
               <label
                 className={`flex cursor-pointer items-center justify-between rounded-2xl border p-4 transition select-none ${
-                  form.featured ? "border-primary/40 bg-primary/10 text-primary" : "border-border/60 bg-muted/20 text-muted-foreground"
+                  form.featured ? "border-primary-border bg-primary-soft text-primary" : "border-border/60 bg-muted/20 text-muted-foreground"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -964,7 +929,7 @@ function OpportunitiesManagerTab() {
             <Button
               onClick={() => void submitForm()}
               disabled={isSubmitting}
-              className="rounded-xl px-8 text-xs font-bold shadow-md shadow-primary/20 bg-primary text-primary-foreground active:scale-95 transition-all"
+              className="rounded-xl px-8 text-xs font-bold shadow-md bg-primary text-primary-foreground transition-colors"
             >
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
@@ -984,10 +949,10 @@ function OpportunitiesManagerTab() {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/60 bg-card backdrop-blur-md shadow-xl">
+        <div className="overflow-hidden rounded-2xl border border-border/60 bg-card ">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
-              <thead className="border-b border-border/60 bg-muted/60 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <thead className="border-b border-border/60 bg-muted/60 text-xs font-bold text-muted-foreground">
                 <tr>
                   <th className="px-6 py-4">Title & Opportunity</th>
                   <th className="px-6 py-4">Country & Region</th>
@@ -998,10 +963,10 @@ function OpportunitiesManagerTab() {
               </thead>
               <tbody className="divide-y divide-border/40">
                 {filtered.map((s) => (
-                  <tr key={s.id} className="transition-colors hover:bg-primary/5 group">
+                  <tr key={s.id} className="transition-colors hover:bg-primary-soft group">
                     <td className="px-6 py-4 font-semibold text-foreground">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border">
                           <Award className="size-4" />
                         </div>
                         <div>
@@ -1020,7 +985,7 @@ function OpportunitiesManagerTab() {
                       {s.region && <span className="text-[11px] text-muted-foreground">{s.region}</span>}
                     </td>
                     <td className="px-6 py-4 text-xs">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary border border-primary/20">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary border border-primary-border">
                         {s.category || "General"}
                       </span>
                     </td>
@@ -1036,7 +1001,7 @@ function OpportunitiesManagerTab() {
                         <button
                           type="button"
                           onClick={() => startEdit(s)}
-                          className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:border-primary/40 hover:text-primary transition cursor-pointer"
+                          className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground hover:border-primary-border hover:text-primary transition cursor-pointer"
                           title="Edit Opportunity"
                         >
                           <Pencil className="size-4" />

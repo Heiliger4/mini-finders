@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowRight } from "lucide-react";
 import { api, sessionId } from "@/lib/api";
 import type { Ad } from "@/lib/types";
 import { usePathname } from "@/lib/navigation";
@@ -33,34 +34,48 @@ export function AdSlider({ placement }: { placement: string }) {
 
   useEffect(() => {
     if (data.length < 2) return;
-    const t = setInterval(() => setI((n) => (n + 1) % data.length), 4000);
+    const t = setInterval(() => setI((n) => (n + 1) % data.length), 7000);
     return () => clearInterval(t);
   }, [data.length]);
 
   if (!ad) return null;
   return (
+    <AdStrip ad={ad} onClick={() => track(ad.id, "click", path)}>
+      {data.length > 1 && (
+        <span className="mt-4 flex gap-1.5" aria-hidden>
+          {data.map((_, idx) => (
+            <span key={idx} className={`h-0.5 w-5 ${idx === i ? "bg-foreground" : "bg-border"}`} />
+          ))}
+        </span>
+      )}
+    </AdStrip>
+  );
+}
+
+/** One quiet horizontal placement, shared by every wide ad slot. */
+function AdStrip({ ad, onClick, children }: { ad: Ad; onClick: () => void; children?: React.ReactNode }) {
+  return (
     <a
       href={ad.link_url || "#"}
-      onClick={() => track(ad.id, "click", path)}
-      className="relative block overflow-hidden rounded-2xl border border-border bg-muted"
+      onClick={onClick}
+      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/25 sm:flex-row sm:items-stretch"
     >
       {ad.image_url && (
-        <img loading="lazy" decoding="async" src={ad.image_url} alt={ad.title} className="aspect-[16/7] w-full object-cover" />
+        // eslint-disable-next-line @next/next/no-img-element
+        <img loading="lazy" decoding="async" src={ad.image_url} alt="" className="h-40 w-full shrink-0 object-cover sm:h-auto sm:min-h-32 sm:w-56" />
       )}
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 p-4 text-white">
-        <p className="font-display font-bold">{ad.title}</p>
-        {ad.description && <p className="text-sm opacity-90">{ad.description}</p>}
-      </div>
-      {data.length > 1 && (
-        <div className="absolute bottom-3 right-3 flex gap-1">
-          {data.map((_, idx) => (
-            <span
-              key={idx}
-              className={`size-1.5 rounded-full ${idx === i ? "bg-white" : "bg-white/40"}`}
-            />
-          ))}
-        </div>
-      )}
+      <span className="flex flex-1 items-center gap-6 p-5 sm:px-7">
+        <span className="block flex-1">
+          <span className="block text-xs text-muted-foreground">Promoted</span>
+          <span className="mt-1 block text-lg font-semibold tracking-[-0.01em] text-foreground">{ad.title}</span>
+          {ad.description && <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{ad.description}</span>}
+          {(ad.phone || ad.email) && (
+            <span className="mt-2 block text-xs text-muted-foreground">{[ad.phone, ad.email].filter(Boolean).join(" · ")}</span>
+          )}
+          {children}
+        </span>
+        <ArrowRight className="hidden size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-foreground sm:block" />
+      </span>
     </a>
   );
 }
@@ -73,39 +88,7 @@ export function RichAdBanner({ placement }: { placement: string }) {
     if (ad) track(ad.id, "impression", path);
   }, [ad, path]);
   if (!ad) return null;
-  return (
-    <a
-      href={ad.link_url || "#"}
-      onClick={() => track(ad.id, "click", path)}
-      className="group relative flex flex-col overflow-hidden rounded-[2.5rem] border border-border/40 bg-card/40 p-3 shadow-sm backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:bg-card hover:shadow-xl hover:shadow-primary/5 md:flex-row md:items-center md:gap-6"
-    >
-      {ad.image_url && (
-        <div className="relative h-48 w-full shrink-0 overflow-hidden rounded-[2rem] md:h-40 md:w-64">
-          <img loading="lazy" decoding="async" src={ad.image_url} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        </div>
-      )}
-      <div className="flex-1 px-4 py-4 md:px-0 md:py-2">
-        <div className="mb-2.5 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-primary ring-1 ring-primary/20">
-          Featured
-        </div>
-        <p className="font-display text-xl font-bold transition-colors group-hover:text-primary md:text-2xl">{ad.title}</p>
-        {ad.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground md:text-base">{ad.description}</p>}
-        {(ad.phone || ad.email) && (
-          <p className="mt-4 text-xs font-medium text-muted-foreground">
-            {[ad.phone, ad.email].filter(Boolean).join(" · ")}
-          </p>
-        )}
-      </div>
-      <div className="hidden pr-6 md:block">
-        <div className="flex size-14 items-center justify-center rounded-full bg-primary/5 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary group-hover:text-primary-foreground group-active:scale-95">
-          <svg className="size-6 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </div>
-      </div>
-    </a>
-  );
+  return <AdStrip ad={ad} onClick={() => track(ad.id, "click", path)} />;
 }
 
 export function CardAd({ placement }: { placement: string }) {
@@ -120,26 +103,17 @@ export function CardAd({ placement }: { placement: string }) {
     <a
       href={ad.link_url || "#"}
       onClick={() => track(ad.id, "click", path)}
-      className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-primary/30 bg-card ring-1 ring-primary/15"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-canvas transition-colors hover:border-foreground/25"
     >
-      <div className="relative h-[232px] overflow-hidden bg-primary/10 sm:h-[248px]">
-        {ad.image_url ? (
-          <img loading="lazy" decoding="async" src={ad.image_url} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
-        ) : (
-          <div className="h-full w-full bg-gradient-to-br from-primary/30 to-gold/20" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-        <span className="absolute left-3 top-3 rounded-full bg-primary px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-primary-foreground">
-          Sponsored
-        </span>
-      </div>
+      {ad.image_url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img loading="lazy" decoding="async" src={ad.image_url} alt="" className="aspect-[16/8] w-full object-cover" />
+      )}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Partner placement</p>
-        <p className="mt-1.5 font-display text-[17px] font-bold leading-snug">{ad.title}</p>
-        {ad.description && <p className="mt-2 line-clamp-3 text-sm leading-5 text-muted-foreground">{ad.description}</p>}
-        <div className="mt-auto pt-4 flex items-center text-sm font-semibold text-primary transition-colors duration-300 group-hover:text-primary-hover">
-          Learn more <span className="ml-1 inline-block transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-        </div>
+        <p className="text-xs text-muted-foreground">Promoted</p>
+        <p className="mt-2 text-[17px] font-semibold leading-snug tracking-[-0.01em]">{ad.title}</p>
+        {ad.description && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{ad.description}</p>}
+        <p className="mt-auto pt-5 text-sm font-semibold text-primary underline-offset-4 group-hover:underline">Learn more</p>
       </div>
     </a>
   );
@@ -157,10 +131,10 @@ export function AdBanner({ placement = "sidebar" }: { placement?: string }) {
     <a
       href={ad.link_url || "#"}
       onClick={() => track(ad.id, "click", path)}
-      className="block overflow-hidden rounded-2xl border border-border"
+      className="block overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/25"
     >
       {ad.image_url && <img loading="lazy" decoding="async" src={ad.image_url} alt={ad.title} className="max-h-52 md:max-h-60 w-full object-cover" />}
-      <div className="p-3 text-sm font-semibold">{ad.title}</div>
+      <div className="p-4"><p className="text-xs text-muted-foreground">Promoted</p><p className="mt-1 text-sm font-semibold">{ad.title}</p></div>
     </a>
   );
 }

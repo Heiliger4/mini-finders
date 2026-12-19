@@ -66,7 +66,7 @@ export function BillingSection() {
       <div className="rounded-2xl border border-border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Current plan</p>
+            <p className="text-sm text-muted-foreground">Current plan</p>
             <p className="font-display text-2xl font-bold capitalize">{plan}</p>
             {sub?.current_period_end && (
               <p className="text-sm text-muted-foreground">
@@ -77,15 +77,15 @@ export function BillingSection() {
           <Badge tone="primary">{me?.features?.chatPerDay ?? 15} chats / day</Badge>
         </div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-          <div className="rounded-xl bg-muted/60 p-3">
-            <dt className="text-muted-foreground">Saved cap</dt>
+          <div className="rounded-lg bg-muted p-4">
+            <dt className="text-muted-foreground">Saved scholarships</dt>
             <dd className="font-semibold">{me?.features?.saveLimit ?? PLAN_FEATURES.free.saveLimit}</dd>
           </div>
-          <div className="rounded-xl bg-muted/60 p-3">
-            <dt className="text-muted-foreground">Tracker cap</dt>
+          <div className="rounded-lg bg-muted p-4">
+            <dt className="text-muted-foreground">Tracked applications</dt>
             <dd className="font-semibold">{me?.features?.trackerLimit ?? PLAN_FEATURES.free.trackerLimit}</dd>
           </div>
-          <div className="rounded-xl bg-muted/60 p-3">
+          <div className="rounded-lg bg-muted p-4">
             <dt className="text-muted-foreground">AI extras</dt>
             <dd className="font-semibold">
               {me?.features?.aiArticles ? "Articles" : "No"}
@@ -98,7 +98,7 @@ export function BillingSection() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-        <div className={`relative overflow-hidden rounded-[1.75rem] border p-6 shadow-sm ${plan === "free" ? "border-primary bg-gradient-to-b from-primary/10 via-card to-card ring-1 ring-primary/20" : "border-border bg-card"}`}>
+        <div className={`relative overflow-hidden rounded-2xl border p-6 shadow-sm ${plan === "free" ? "border-primary bg-card ring-1 ring-primary" : "border-border bg-card"}`}>
           <p className="font-display text-lg font-bold">{freePlanMeta.name}</p>
           <p className="text-sm text-muted-foreground">{freePlanMeta.tagline}</p>
           <p className="mt-3 font-display text-2xl font-extrabold">
@@ -125,7 +125,7 @@ export function BillingSection() {
         {paidPlans.map((p) => (
           <div
             key={p.id}
-            className={`relative overflow-hidden rounded-[1.75rem] border p-6 shadow-sm ${plan === p.id ? "border-primary bg-gradient-to-b from-primary/10 via-card to-card ring-1 ring-primary/20" : "border-border bg-card"}`}
+            className={`relative overflow-hidden rounded-2xl border p-6 shadow-sm ${plan === p.id ? "border-primary bg-card ring-1 ring-primary" : "border-border bg-card"}`}
           >
             <p className="font-display text-lg font-bold">{p.name}</p>
             <p className="text-sm text-muted-foreground">{p.tagline}</p>
@@ -146,11 +146,11 @@ export function BillingSection() {
               <div className="mt-5 grid gap-2">
                 <Button disabled={Boolean(busy)} onClick={() => void checkout(p.id, "polar")}>
                   {busy === `polar-${p.id}` ? <Loader2 className="size-4 animate-spin" /> : <CreditCard className="size-4" />}
-                  Card · Polar
+                  Pay by card
                 </Button>
                 <Button variant="outline" disabled={Boolean(busy)} onClick={() => void checkout(p.id, "chapa")}>
                   {busy === `chapa-${p.id}` ? <Loader2 className="size-4 animate-spin" /> : <Wallet className="size-4" />}
-                  Chapa · ETB
+                  Pay in ETB with Chapa
                 </Button>
               </div>
             )}
@@ -163,7 +163,7 @@ export function BillingSection() {
         <Link href="/pricing" className="font-semibold text-primary">
           pricing page
         </Link>
-        . <Sparkles className="inline size-3.5" /> Staff roles keep full access.
+        .
       </p>
     </div>
   );

@@ -6,36 +6,7 @@ import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import {
-  Plus,
-  Search,
-  Trash2,
-  RotateCcw,
-  Save,
-  Check,
-  Globe,
-  BookOpen,
-  Briefcase,
-  Tag,
-  GraduationCap,
-  MapPin,
-  SlidersHorizontal,
-  Sparkles,
-  BrainCircuit,
-  FileText,
-  Upload,
-  FilePlus,
-  X,
-  Bot,
-  MessageCircle,
-  Layers,
-  Pencil,
-  MoreVertical,
-  ShieldCheck,
-  ChevronUp,
-  ChevronDown,
-  Server,
-} from "lucide-react";
+import { Plus, Search, Trash2, Save, Globe, BookOpen, Briefcase, Tag, GraduationCap, MapPin, SlidersHorizontal, BrainCircuit, FileText, Upload, FilePlus, X, Bot, MessageCircle, Layers, Pencil, ShieldCheck, ChevronUp, ChevronDown, Server } from "lucide-react";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -216,22 +187,9 @@ export function SystemSettingsAdmin() {
   return (
     <div className="space-y-6">
       {/* ── Sub-navigation Header Bar ── */}
-      <div className="flex flex-col gap-5 border-b border-border/40 pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-2">
-              <SlidersHorizontal className="size-3.5" />
-              <span>CATALOGUE CONFIGURATION</span>
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">System settings</h2>
-            <p className="text-sm text-muted-foreground">
-              Configure global dropdown options, AI knowledge base, and dynamic tracker section builder.
-            </p>
-          </div>
-        </div>
-
+      <div className="flex flex-col gap-5">
         {/* Tab Navigation Pills Bar */}
-        <div className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-border/60 bg-card/60 p-2 backdrop-blur-md shadow-sm no-scrollbar">
+        <div className="flex items-center gap-2 overflow-x-auto rounded-2xl border border-border/60 bg-card p-2 shadow-sm no-scrollbar">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = tab.id === activeKey;
@@ -267,19 +225,19 @@ export function SystemSettingsAdmin() {
                   setSearch("");
                   setNewItem("");
                 }}
-                className={`relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-all duration-200 cursor-pointer active:scale-95 ${
+                className={`relative flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors duration-200 cursor-pointer  ${
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
-                    : "text-muted-foreground hover:bg-primary/10 hover:text-foreground"
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
                 }`}
               >
                 <Icon className={`size-4 ${isActive ? "text-primary-foreground" : "text-primary/70"}`} />
                 <span>{tab.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                     isActive
                       ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-primary/10 text-primary"
+                      : "bg-primary-soft text-primary"
                   }`}
                 >
                   {count}
@@ -446,7 +404,7 @@ function AiKnowledgeBaseEditor() {
       <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-4">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary/30 bg-primary/10 text-primary">
+            <div className="grid size-11 shrink-0 place-items-center rounded-2xl border border-primary-border bg-primary-soft text-primary">
               <BrainCircuit className="size-5" />
             </div>
             <div>
@@ -457,7 +415,7 @@ function AiKnowledgeBaseEditor() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3.5 py-2 text-xs font-bold text-primary shrink-0">
+          <div className="flex items-center gap-2 rounded-xl border border-primary-border bg-primary-soft px-3.5 py-2 text-xs font-bold text-primary shrink-0">
             <span className="relative flex size-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
               <span className="relative inline-flex size-2 rounded-full bg-primary" />
@@ -492,7 +450,7 @@ function AiKnowledgeBaseEditor() {
               type="submit"
               size="sm"
               disabled={!newRule.trim()}
-              className="h-11 rounded-xl px-5 text-xs font-bold gap-1 shrink-0 cursor-pointer"
+              className="h-11 px-5 text-xs gap-1 shrink-0"
             >
               <Plus className="size-4" />
               <span>Add Rule Card</span>
@@ -506,10 +464,10 @@ function AiKnowledgeBaseEditor() {
               {rules.map((rule, idx) => (
                 <div
                   key={idx}
-                  className="group flex items-start justify-between gap-2 rounded-2xl border border-border/70 bg-background/60 p-3.5 text-xs font-semibold transition-all hover:border-primary/40 hover:bg-card shadow-xs"
+                  className="group flex items-start justify-between gap-2 rounded-2xl border border-border/70 bg-background p-3.5 text-xs font-semibold transition-colors hover:border-primary-border hover:bg-card shadow-xs"
                 >
                   <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 text-primary text-[10px] font-black">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-primary text-[11px] font-black">
                       {idx + 1}
                     </span>
                     <p className="text-foreground leading-relaxed flex-1 break-words">{rule}</p>
@@ -518,7 +476,7 @@ function AiKnowledgeBaseEditor() {
                     type="button"
                     onClick={() => removeRule(idx)}
                     title="Delete directive"
-                    className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-all cursor-pointer rounded-lg hover:bg-destructive/10 shrink-0"
+                    className="opacity-0 group-hover:opacity-100 p-1 text-muted-foreground hover:text-destructive transition-colors cursor-pointer rounded-lg hover:bg-destructive/10 shrink-0"
                   >
                     <Trash2 className="size-3.5" />
                   </button>
@@ -577,16 +535,16 @@ function AiKnowledgeBaseEditor() {
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col justify-between rounded-2xl border border-border/70 bg-background p-4 text-xs space-y-3 shadow-xs hover:border-primary/40 transition-colors"
+                className="flex flex-col justify-between rounded-2xl border border-border/70 bg-background p-4 text-xs space-y-3 shadow-xs hover:border-primary-border transition-colors"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                    <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
                       <FileText className="size-4" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <span className="font-bold text-foreground truncate block">{doc.name}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">
+                      <span className="text-[11px] text-muted-foreground font-medium">
                         {doc.content.length.toLocaleString()} characters
                       </span>
                     </div>
@@ -604,7 +562,7 @@ function AiKnowledgeBaseEditor() {
                   {doc.content}
                 </p>
 
-                <div className="text-[10px] text-muted-foreground font-medium border-t border-border/40 pt-2 flex items-center justify-between">
+                <div className="text-[11px] text-muted-foreground font-medium border-t border-border/40 pt-2 flex items-center justify-between">
                   <span>Added {new Date(doc.createdAt).toLocaleDateString()}</span>
                   <span className="text-primary font-bold">Knowledge Card Active</span>
                 </div>
@@ -616,8 +574,8 @@ function AiKnowledgeBaseEditor() {
 
       {/* Manual Document Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <h4 className="font-display text-base font-bold text-foreground flex items-center gap-2">
                 <FilePlus className="size-4 text-primary" />
@@ -655,7 +613,7 @@ function AiKnowledgeBaseEditor() {
               <Button variant="outline" size="sm" onClick={() => setModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button size="sm" onClick={addManualDoc} className="rounded-xl px-5 font-bold">
+              <Button size="sm" onClick={addManualDoc} className="px-5">
                 Add Document Card
               </Button>
             </div>
@@ -1067,7 +1025,7 @@ function TrackerConfigAdminEditor() {
             {/* Tracker Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-4">
               <div className="flex items-center gap-3">
-                <div className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary border border-primary-border shrink-0">
                   {tracker.slug === "applications" ? (
                     <Briefcase className="size-5" />
                   ) : tracker.slug === "professors" ? (
@@ -1085,11 +1043,11 @@ function TrackerConfigAdminEditor() {
                   </p>
                   {tracker.pipeline_stages && Array.isArray(tracker.pipeline_stages) && tracker.pipeline_stages.length > 0 && (
                     <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mr-1">Status Options:</span>
+                      <span className="text-[11px] font-bold text-muted-foreground mr-1">Status Options:</span>
                       {tracker.pipeline_stages.map((st: any, idx: number) => {
                         const name = typeof st === "string" ? st : st.name || st.id;
                         return (
-                          <span key={idx} className="rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                          <span key={idx} className="rounded-full bg-primary-soft border border-primary-border px-2.5 py-0.5 text-[11px] font-bold text-primary">
                             {name}
                           </span>
                         );
@@ -1105,7 +1063,7 @@ function TrackerConfigAdminEditor() {
                   variant="outline"
                   size="sm"
                   onClick={() => handleOpenEditTracker(tracker)}
-                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
                 >
                   <Pencil className="size-3.5" />
                   Edit Tracker
@@ -1132,7 +1090,7 @@ function TrackerConfigAdminEditor() {
                     setSelectedSlugForModal(tracker.slug);
                     setTabModalOpen(true);
                   }}
-                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
                 >
                   <Plus className="size-3.5" />
                   Add Tab
@@ -1174,7 +1132,7 @@ function TrackerConfigAdminEditor() {
                       {/* Tab Header */}
                       <div className="shrink-0 flex items-center justify-between border-b border-border/60 pb-2.5">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-xl bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-extrabold text-primary">
+                          <span className="rounded-xl bg-primary-soft border border-primary-border px-2.5 py-1 text-xs font-extrabold text-primary">
                             Tab: {tabName}
                           </span>
                           <span className="text-[11px] font-medium text-muted-foreground">({tabFields.length})</span>
@@ -1200,15 +1158,15 @@ function TrackerConfigAdminEditor() {
                         {tabFields.map((sec, idx) => (
                           <div
                             key={sec.id}
-                            className="group relative flex items-center justify-between rounded-xl border border-border/70 bg-card/90 backdrop-blur-md px-3.5 py-2.5 shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-card hover:shadow-md hover:shadow-primary/5 shrink-0 gap-2.5"
+                            className="group relative flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 shadow-xs transition-colors duration-200 hover:border-primary-border hover:bg-card shrink-0 gap-2.5"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              <div className="flex flex-col items-center justify-center rounded-lg border border-border/60 bg-background/60 p-0.5 shadow-2xs group-hover:border-primary/30 shrink-0">
+                            <div className="flex items-center gap-2.5 min-w-40 flex-1">
+                              <div className="flex flex-col items-center justify-center rounded-lg border border-border/60 bg-background p-0.5 shadow-2xs group-hover:border-primary-border shrink-0">
                                 <button
                                   type="button"
                                   disabled={idx === 0}
                                   onClick={() => void handleMoveFieldInTab(tracker.slug, tabName, idx, "up")}
-                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary/15 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary-soft disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
                                   title="Move Up"
                                 >
                                   <ChevronUp className="size-3.5" />
@@ -1217,7 +1175,7 @@ function TrackerConfigAdminEditor() {
                                   type="button"
                                   disabled={idx === tabFields.length - 1}
                                   onClick={() => void handleMoveFieldInTab(tracker.slug, tabName, idx, "down")}
-                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary/15 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary-soft disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
                                   title="Move Down"
                                 >
                                   <ChevronDown className="size-3.5" />
@@ -1229,13 +1187,13 @@ function TrackerConfigAdminEditor() {
                                     {sec.name}
                                   </h4>
                                   {sec.is_group_by && (
-                                    <span className="rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/30 px-2 py-0.5 text-[9px] font-extrabold shrink-0">
-                                      🏷️ Group By
+                                    <span className="rounded-full bg-amber/10 text-amber border border-amber/25 px-2 py-0.5 text-[11px] font-extrabold shrink-0 inline-flex items-center gap-1">
+                                      <Tag className="size-3" /> Group by
                                     </span>
                                   )}
                                 </div>
                                 <div className="flex items-center gap-1.5 mt-1">
-                                  <span className="rounded-lg bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[9px] font-bold shrink-0">
+                                  <span className="rounded-lg bg-primary-soft text-primary border border-primary-border px-2 py-0.5 text-[11px] font-bold shrink-0">
                                     {sec.field_type}
                                   </span>
                                 </div>
@@ -1247,9 +1205,9 @@ function TrackerConfigAdminEditor() {
                               <button
                                 type="button"
                                 onClick={() => void handleToggleRequired(sec.id, sec.required, sec.name)}
-                                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-extrabold transition-all duration-200 border cursor-pointer ${
+                                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition-colors duration-200 border cursor-pointer ${
                                   sec.required
-                                    ? "bg-primary/15 text-primary border-primary/30"
+                                    ? "bg-primary-soft text-primary border-primary-border"
                                     : "bg-muted/60 text-muted-foreground border-border/50 hover:bg-muted"
                                 }`}
                                 title={sec.required ? "Required field" : "Optional field"}
@@ -1267,7 +1225,7 @@ function TrackerConfigAdminEditor() {
                                     setSelectedSlugForModal(tracker.slug);
                                     setConfigModalOpen(true);
                                   }}
-                                  className="size-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition cursor-pointer"
+                                  className="size-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary-soft transition cursor-pointer"
                                   title="Edit Section"
                                 >
                                   <Pencil className="size-3.5" />
@@ -1296,7 +1254,7 @@ function TrackerConfigAdminEditor() {
 
       {/* Add Tracker Modal */}
       <Dialog open={trackerModalOpen} onOpenChange={setTrackerModalOpen}>
-        <DialogContent className="max-w-[420px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 shadow-xl">
+        <DialogContent className="max-w-[420px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 ">
           <DialogHeader className="shrink-0 pb-2 border-b border-border/60">
             <DialogTitle className="font-display text-lg font-bold text-foreground">
               Create New Tracker
@@ -1343,7 +1301,7 @@ function TrackerConfigAdminEditor() {
                   size="sm"
                   onClick={handleAddStatusItem}
                   disabled={!statusInputText.trim()}
-                  className="rounded-xl text-xs font-bold px-3 h-9 shrink-0 bg-primary text-primary-foreground"
+                  className="text-xs px-3 h-9 shrink-0"
                 >
                   <Plus className="size-3.5 mr-1" /> Add Status
                 </Button>
@@ -1354,7 +1312,7 @@ function TrackerConfigAdminEditor() {
                   {statusList.map((st, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-3 py-1 text-xs font-bold text-primary shadow-xs"
                     >
                       <span>{st}</span>
                       <button
@@ -1368,7 +1326,7 @@ function TrackerConfigAdminEditor() {
                   ))}
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground mt-1.5">
+              <p className="text-[11px] text-muted-foreground mt-1.5">
                 Status options define board columns and status dropdown selections for this tracker.
               </p>
             </div>
@@ -1376,7 +1334,7 @@ function TrackerConfigAdminEditor() {
               <Button type="button" variant="outline" size="sm" onClick={() => setTrackerModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={pushing || !newTitle.trim()} className="rounded-xl font-bold px-5">
+              <Button type="submit" size="sm" disabled={pushing || !newTitle.trim()} className="px-5">
                 {pushing ? "Creating..." : "Create Tracker"}
               </Button>
             </div>
@@ -1386,7 +1344,7 @@ function TrackerConfigAdminEditor() {
 
       {/* Add Tab Modal */}
       <Dialog open={tabModalOpen} onOpenChange={setTabModalOpen}>
-        <DialogContent className="max-w-[400px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 shadow-xl">
+        <DialogContent className="max-w-[400px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 ">
           <DialogHeader className="shrink-0 pb-2 border-b border-border/60">
             <DialogTitle className="font-display text-lg font-bold text-foreground">
               Create New Tab
@@ -1417,7 +1375,7 @@ function TrackerConfigAdminEditor() {
               <Button type="button" variant="outline" size="sm" onClick={() => setTabModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={!newTabName.trim()} className="rounded-xl font-bold px-5">
+              <Button type="submit" size="sm" disabled={!newTabName.trim()} className="px-5">
                 Create Tab
               </Button>
             </div>
@@ -1427,7 +1385,7 @@ function TrackerConfigAdminEditor() {
 
       {/* Edit Tracker Modal */}
       <Dialog open={editTrackerModalOpen} onOpenChange={setEditTrackerModalOpen}>
-        <DialogContent className="max-w-[480px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 shadow-xl">
+        <DialogContent className="max-w-[480px] max-h-[85vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 ">
           <DialogHeader className="shrink-0 pb-2 border-b border-border/60">
             <DialogTitle className="font-display text-lg font-bold text-foreground flex items-center gap-2">
               <Pencil className="size-4 text-primary" />
@@ -1475,7 +1433,7 @@ function TrackerConfigAdminEditor() {
                   size="sm"
                   onClick={handleAddEditStatusItem}
                   disabled={!editStatusInputText.trim()}
-                  className="rounded-xl text-xs font-bold px-3 h-9 shrink-0 bg-primary text-primary-foreground"
+                  className="text-xs px-3 h-9 shrink-0"
                 >
                   <Plus className="size-3.5 mr-1" /> Add Status
                 </Button>
@@ -1486,7 +1444,7 @@ function TrackerConfigAdminEditor() {
                   {editStatusList.map((st, idx) => (
                     <span
                       key={idx}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-bold text-primary shadow-xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-3 py-1 text-xs font-bold text-primary shadow-xs"
                     >
                       <span>{st}</span>
                       <button
@@ -1500,7 +1458,7 @@ function TrackerConfigAdminEditor() {
                   ))}
                 </div>
               )}
-              <p className="text-[10px] text-muted-foreground mt-1.5">
+              <p className="text-[11px] text-muted-foreground mt-1.5">
                 Status options define board columns and status dropdown selections for this tracker.
               </p>
             </div>
@@ -1508,7 +1466,7 @@ function TrackerConfigAdminEditor() {
               <Button type="button" variant="outline" size="sm" onClick={() => setEditTrackerModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={updatingTracker || !editTitle.trim()} className="rounded-xl font-bold px-5">
+              <Button type="submit" size="sm" disabled={updatingTracker || !editTitle.trim()} className="px-5">
                 {updatingTracker ? "Saving..." : "Save Changes"}
               </Button>
             </div>
@@ -1808,9 +1766,9 @@ function ManagerToolAdminEditor() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="rounded-3xl border border-primary/30 bg-card/60 p-6 md:p-7 backdrop-blur-xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-primary-border bg-card p-6 md:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
             <ShieldCheck className="size-6" />
           </div>
           <div>
@@ -1838,7 +1796,7 @@ function ManagerToolAdminEditor() {
             {/* Manager Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/40 pb-4">
               <div className="flex items-center gap-3">
-                <div className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shrink-0">
+                <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary border border-primary-border shrink-0">
                   {mgr.slug === "blogs" ? <FileText className="size-5" /> : <GraduationCap className="size-5" />}
                 </div>
                 <div>
@@ -1860,7 +1818,7 @@ function ManagerToolAdminEditor() {
                     setSelectedSlugForModal(mgr.slug);
                     setTabModalOpen(true);
                   }}
-                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary/40 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-200"
+                  className="h-8 rounded-xl text-xs font-bold gap-1.5 shadow-xs cursor-pointer border-primary-border bg-primary-soft text-primary hover:bg-primary hover:text-primary-foreground transition-colors duration-200"
                 >
                   <Plus className="size-3.5" />
                   Add Tab
@@ -1902,7 +1860,7 @@ function ManagerToolAdminEditor() {
                       {/* Tab Header */}
                       <div className="shrink-0 flex items-center justify-between border-b border-border/60 pb-2.5">
                         <div className="flex items-center gap-2">
-                          <span className="rounded-xl bg-primary/10 border border-primary/20 px-2.5 py-1 text-xs font-extrabold text-primary">
+                          <span className="rounded-xl bg-primary-soft border border-primary-border px-2.5 py-1 text-xs font-extrabold text-primary">
                             Tab: {tabName}
                           </span>
                           <span className="text-[11px] font-medium text-muted-foreground">({tabFields.length})</span>
@@ -1928,15 +1886,15 @@ function ManagerToolAdminEditor() {
                         {tabFields.map((sec, idx) => (
                           <div
                             key={sec.id}
-                            className="group relative flex items-center justify-between rounded-xl border border-border/70 bg-card/90 backdrop-blur-md px-3.5 py-2.5 shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-card hover:shadow-md hover:shadow-primary/5 shrink-0 gap-2.5"
+                            className="group relative flex flex-wrap items-center justify-end gap-2 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 shadow-xs transition-colors duration-200 hover:border-primary-border hover:bg-card shrink-0 gap-2.5"
                           >
-                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                              <div className="flex flex-col items-center justify-center rounded-lg border border-border/60 bg-background/60 p-0.5 shadow-2xs group-hover:border-primary/30 shrink-0">
+                            <div className="flex items-center gap-2.5 min-w-40 flex-1">
+                              <div className="flex flex-col items-center justify-center rounded-lg border border-border/60 bg-background p-0.5 shadow-2xs group-hover:border-primary-border shrink-0">
                                 <button
                                   type="button"
                                   disabled={idx === 0}
                                   onClick={() => void handleMoveFieldInTab(mgr.slug, tabName, idx, "up")}
-                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary/15 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary-soft disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
                                   title="Move Up"
                                 >
                                   <ChevronUp className="size-3.5" />
@@ -1945,7 +1903,7 @@ function ManagerToolAdminEditor() {
                                   type="button"
                                   disabled={idx === tabFields.length - 1}
                                   onClick={() => void handleMoveFieldInTab(mgr.slug, tabName, idx, "down")}
-                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary/15 disabled:opacity-20 disabled:pointer-events-none transition-all cursor-pointer active:scale-90"
+                                  className="p-0.5 rounded-xs text-muted-foreground hover:text-primary hover:bg-primary-soft disabled:opacity-20 disabled:pointer-events-none transition-colors cursor-pointer"
                                   title="Move Down"
                                 >
                                   <ChevronDown className="size-3.5" />
@@ -1954,7 +1912,7 @@ function ManagerToolAdminEditor() {
                               <div className="min-w-0 flex-1">
                                 <h4 className="font-bold text-xs text-foreground truncate group-hover:text-primary transition-colors">{sec.name}</h4>
                                 <div className="flex items-center gap-1.5 mt-1">
-                                  <span className="rounded-lg bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 text-[9px] font-bold shrink-0">
+                                  <span className="rounded-lg bg-primary-soft text-primary border border-primary-border px-2 py-0.5 text-[11px] font-bold shrink-0">
                                     {sec.field_type}
                                   </span>
                                 </div>
@@ -1966,9 +1924,9 @@ function ManagerToolAdminEditor() {
                               <button
                                 type="button"
                                 onClick={() => void handleToggleRequired(sec.id, sec.required, sec.name)}
-                                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[9px] font-extrabold transition-all duration-200 border cursor-pointer ${
+                                className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold transition-colors duration-200 border cursor-pointer ${
                                   sec.required
-                                    ? "bg-primary/15 text-primary border-primary/30"
+                                    ? "bg-primary-soft text-primary border-primary-border"
                                     : "bg-muted/60 text-muted-foreground border-border/50 hover:bg-muted"
                                 }`}
                                 title={sec.required ? "Required field" : "Optional field"}
@@ -1986,7 +1944,7 @@ function ManagerToolAdminEditor() {
                                     setSelectedSlugForModal(mgr.slug);
                                     setConfigModalOpen(true);
                                   }}
-                                  className="size-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition cursor-pointer"
+                                  className="size-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary-soft transition cursor-pointer"
                                   title="Edit Section"
                                 >
                                   <Pencil className="size-3.5" />
@@ -2015,7 +1973,7 @@ function ManagerToolAdminEditor() {
 
       {/* ADD NEW TAB MODAL */}
       <Dialog open={tabModalOpen} onOpenChange={setTabModalOpen}>
-        <DialogContent className="max-w-md rounded-3xl border-border bg-card p-6 shadow-2xl">
+        <DialogContent className="max-w-md rounded-3xl border-border bg-card p-6 ">
           <DialogHeader>
             <DialogTitle className="font-display text-lg font-bold text-foreground">Add New Tab / Sub-Section</DialogTitle>
           </DialogHeader>
@@ -2033,7 +1991,7 @@ function ManagerToolAdminEditor() {
               <Button type="button" variant="outline" size="sm" onClick={() => setTabModalOpen(false)} className="rounded-xl text-xs">
                 Cancel
               </Button>
-              <Button type="button" size="sm" disabled={!newTabName.trim()} onClick={handleCreateTab} className="rounded-xl text-xs font-bold px-5">
+              <Button type="button" size="sm" disabled={!newTabName.trim()} onClick={handleCreateTab} className="text-xs px-5">
                 Create Tab & Add Field
               </Button>
             </div>
@@ -2179,10 +2137,10 @@ function GroupedCategoriesAdminEditor() {
   return (
     <div className="space-y-8">
       {/* Top Banner */}
-      <div className="rounded-3xl border border-primary/30 bg-card/60 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-4">
+      <div className="rounded-3xl border border-primary-border bg-card p-6 md:p-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
               <Tag className="size-6" />
             </div>
             <div>
@@ -2217,11 +2175,11 @@ function GroupedCategoriesAdminEditor() {
           return (
             <div
               key={group.key}
-              className="flex flex-col rounded-3xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl shadow-xl space-y-4"
+              className="flex flex-col rounded-3xl border border-border/60 bg-card p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border/40 pb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                     <GroupIcon className="size-4" />
                   </div>
                   <div>
@@ -2229,7 +2187,7 @@ function GroupedCategoriesAdminEditor() {
                     <p className="text-[11px] text-muted-foreground">{group.description}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary border border-primary/20">
+                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary border border-primary-border">
                   {group.items.length}
                 </span>
               </div>
@@ -2265,7 +2223,7 @@ function GroupedCategoriesAdminEditor() {
                   return (
                     <span
                       key={item}
-                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary shadow-xs transition-all hover:bg-primary/20"
+                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shadow-xs transition-colors hover:bg-primary-muted"
                     >
                       <span className="capitalize">{item}</span>
                       <button
@@ -2372,10 +2330,10 @@ function GroupedLocationsAdminEditor() {
   return (
     <div className="space-y-8">
       {/* Top Banner */}
-      <div className="rounded-3xl border border-primary/30 bg-card/60 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-4">
+      <div className="rounded-3xl border border-primary-border bg-card p-6 md:p-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
               <Globe className="size-6" />
             </div>
             <div>
@@ -2409,11 +2367,11 @@ function GroupedLocationsAdminEditor() {
           return (
             <div
               key={group.key}
-              className="flex flex-col rounded-3xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl shadow-xl space-y-4"
+              className="flex flex-col rounded-3xl border border-border/60 bg-card p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border/40 pb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                     <GroupIcon className="size-4" />
                   </div>
                   <div>
@@ -2421,7 +2379,7 @@ function GroupedLocationsAdminEditor() {
                     <p className="text-[11px] text-muted-foreground">{group.description}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary border border-primary/20">
+                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary border border-primary-border">
                   {group.items.length}
                 </span>
               </div>
@@ -2455,7 +2413,7 @@ function GroupedLocationsAdminEditor() {
                   return (
                     <span
                       key={item}
-                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary shadow-xs hover:bg-primary/20 transition-all"
+                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shadow-xs hover:bg-primary-muted transition-colors"
                     >
                       <span>{item}</span>
                       <button
@@ -2562,10 +2520,10 @@ function GroupedAcademicsAdminEditor() {
   return (
     <div className="space-y-8">
       {/* Top Banner */}
-      <div className="rounded-3xl border border-primary/30 bg-card/60 p-6 md:p-8 backdrop-blur-xl shadow-xl space-y-4">
+      <div className="rounded-3xl border border-primary-border bg-card p-6 md:p-8 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
               <BookOpen className="size-6" />
             </div>
             <div>
@@ -2599,11 +2557,11 @@ function GroupedAcademicsAdminEditor() {
           return (
             <div
               key={group.key}
-              className="flex flex-col rounded-3xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl shadow-xl space-y-4"
+              className="flex flex-col rounded-3xl border border-border/60 bg-card p-6 space-y-4"
             >
               <div className="flex items-center justify-between border-b border-border/40 pb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary">
                     <GroupIcon className="size-4" />
                   </div>
                   <div>
@@ -2611,7 +2569,7 @@ function GroupedAcademicsAdminEditor() {
                     <p className="text-[11px] text-muted-foreground">{group.description}</p>
                   </div>
                 </div>
-                <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary border border-primary/20">
+                <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-bold text-primary border border-primary-border">
                   {group.items.length}
                 </span>
               </div>
@@ -2645,7 +2603,7 @@ function GroupedAcademicsAdminEditor() {
                   return (
                     <span
                       key={item}
-                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary shadow-xs hover:bg-primary/20 transition-all"
+                      className="h-auto shrink-0 inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shadow-xs hover:bg-primary-muted transition-colors"
                     >
                       <span>{item}</span>
                       <button

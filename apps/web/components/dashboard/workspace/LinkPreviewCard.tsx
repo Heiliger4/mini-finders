@@ -105,7 +105,7 @@ export function LinkPreviewCard({
           {links.map((link) => (
             <div
               key={link.id}
-              className="group relative flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition hover:border-primary/40 hover:bg-muted/30"
+              className="group relative flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition hover:border-primary-border hover:bg-muted/30"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-muted/60 text-muted-foreground">

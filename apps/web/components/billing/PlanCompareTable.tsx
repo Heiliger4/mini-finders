@@ -10,13 +10,19 @@ const COLS = ["free", "basic", "pro", "premium"] as const;
 function Cell({ value }: { value: boolean | string }) {
   if (value === true) {
     return (
-      <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-        <Check className="size-4 stroke-[2.5]" />
-      </span>
+      <>
+        <Check className="size-4.5 text-primary" aria-hidden />
+        <span className="sr-only">Included</span>
+      </>
     );
   }
   if (value === false) {
-    return <span className="text-sm text-muted-foreground">No</span>;
+    return (
+      <span className="text-muted-foreground/60">
+        <span aria-hidden>–</span>
+        <span className="sr-only">Not included</span>
+      </span>
+    );
   }
   return <span className="text-sm font-semibold tabular-nums">{value}</span>;
 }
@@ -25,25 +31,18 @@ export function PlanCompareTable({ current }: { current?: PlanId }) {
   const groups = [...new Set(PLAN_COMPARE.map((row) => row.group))];
 
   return (
-    <div className="compare-rail overflow-hidden rounded-[1.75rem] border border-border bg-card shadow-sm">
-        <div className="border-b border-border bg-gradient-to-r from-primary/10 via-card to-gold/10 px-6 py-6 md:px-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Plans</p>
-        <h2 className="mt-1 font-display text-2xl font-bold md:text-3xl">Compare what you get</h2>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
-          Limits are per account. Unlimited is a practical cap you will not hit as a student.
-        </p>
-      </div>
-      <div className="overflow-x-auto">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <thead>
-            <tr className="border-b border-border bg-muted/40 text-left">
-              <th className="sticky left-0 bg-muted/40 px-6 py-4 font-semibold md:px-8">Feature</th>
+            <tr className="border-b border-border bg-canvas text-left">
+              <th className="sticky left-0 bg-canvas px-6 py-4 font-semibold md:px-8">Feature</th>
               {COLS.map((id) => (
                 <th
                   key={id}
                   className={cn(
                     "px-4 py-4 font-semibold capitalize",
-                    id === "pro" && "bg-primary/5",
+                    id === "pro" && "bg-primary-soft/60",
                     current === id && "text-primary",
                   )}
                 >
@@ -56,8 +55,8 @@ export function PlanCompareTable({ current }: { current?: PlanId }) {
           <tbody>
             {groups.map((group) => (
               <Fragment key={group}>
-                <tr className="border-t border-border bg-muted/30">
-                  <td colSpan={5} className="px-6 py-2.5 text-sm font-bold uppercase tracking-[0.14em] text-muted-foreground md:px-8">
+                <tr className="border-t border-border bg-canvas">
+                  <td colSpan={5} className="px-6 py-3 text-sm font-semibold text-foreground md:px-8">
                     {group}
                   </td>
                 </tr>
@@ -65,7 +64,7 @@ export function PlanCompareTable({ current }: { current?: PlanId }) {
                   <tr key={`${group}-${row.label}`} className="border-t border-border/80">
                     <td className="sticky left-0 bg-card px-6 py-3.5 font-medium md:px-8">{row.label}</td>
                     {COLS.map((id) => (
-                      <td key={id} className={cn("px-4 py-3.5", id === "pro" && "bg-primary/5")}>
+                      <td key={id} className={cn("px-4 py-3.5", id === "pro" && "bg-primary-soft/60")}>
                         <Cell value={row[id]} />
                       </td>
                     ))}

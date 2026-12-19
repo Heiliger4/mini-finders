@@ -4,33 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
-import {
-  Bold,
-  Italic,
-  Underline,
-  Strikethrough,
-  Code,
-  Heading1,
-  Heading2,
-  Heading3,
-  List,
-  ListOrdered,
-  Quote,
-  AlignLeft,
-  AlignCenter,
-  AlignRight,
-  Link as LinkIcon,
-  Image as ImageIcon,
-  Table as TableIcon,
-  Minus,
-  RotateCcw,
-  RotateCw,
-  RemoveFormatting,
-  Plus,
-  Trash2,
-  ExternalLink,
-  Sparkles,
-} from "lucide-react";
+import { Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Image as ImageIcon, Table as TableIcon, Minus, RotateCcw, RotateCw, RemoveFormatting } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -168,7 +142,7 @@ export function RichTextEditor({
   return (
     <div className={cn("rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm flex flex-col", className)}>
       {/* RICH TOOLBAR HEADER */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-muted/40 p-2 backdrop-blur-md">
+      <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-muted/40 p-2">
         {/* Formatting group */}
         <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
           <ToolBtn title="Bold (Ctrl+B)" onClick={() => exec("bold")} icon={<Bold className="size-3.5" />} />
@@ -203,7 +177,7 @@ export function RichTextEditor({
         {/* Inserts: Table, Image, Link */}
         <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
           <ToolBtn title="Insert Table" onClick={() => setTableModalOpen(true)} icon={<TableIcon className="size-3.5 text-primary" />} label="Table" />
-          <label className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer" title="Upload Image">
+          <label className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground hover:bg-primary-soft hover:text-primary transition cursor-pointer" title="Upload Image">
             <ImageIcon className="size-3.5 text-primary" />
             <span>Image</span>
             <input
@@ -257,7 +231,7 @@ export function RichTextEditor({
           <span>Words: <strong className="text-foreground">{wordCount}</strong></span>
           <span>Characters: <strong className="text-foreground">{charCount}</strong></span>
         </div>
-        <span className="text-[10px] text-primary/80 font-bold uppercase tracking-wider">Rich Text & Table Editor Ready</span>
+        <span className="text-[11px] text-primary/80 font-bold">Rich Text & Table Editor Ready</span>
       </div>
 
       {/* LINK MODAL */}
@@ -286,7 +260,7 @@ export function RichTextEditor({
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
             <Button variant="muted" size="sm" onClick={() => setLinkModalOpen(false)}>Cancel</Button>
-            <Button size="sm" onClick={insertLinkSubmit} className="font-bold">Insert Link</Button>
+            <Button size="sm" onClick={insertLinkSubmit}>Insert Link</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -309,7 +283,7 @@ export function RichTextEditor({
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
             <Button variant="muted" size="sm" onClick={() => setImageModalOpen(false)}>Cancel</Button>
-            <Button size="sm" onClick={insertImageSubmit} className="font-bold">Insert Image</Button>
+            <Button size="sm" onClick={insertImageSubmit}>Insert Image</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -344,7 +318,7 @@ export function RichTextEditor({
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
             <Button variant="muted" size="sm" onClick={() => setTableModalOpen(false)}>Cancel</Button>
-            <Button size="sm" onClick={insertTableSubmit} className="font-bold">Insert Table</Button>
+            <Button size="sm" onClick={insertTableSubmit}>Insert Table</Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -368,7 +342,7 @@ function ToolBtn({
       type="button"
       title={title}
       onClick={onClick}
-      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-muted-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer select-none"
+      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-muted-foreground hover:bg-primary-soft hover:text-primary transition cursor-pointer select-none"
     >
       {icon}
       {label && <span>{label}</span>}

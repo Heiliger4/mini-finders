@@ -1,7 +1,7 @@
 import { SelectField, CustomSelect } from "@/components/ui/custom-select";
 
 import { useEffect, useState } from "react";
-import { Plus, Briefcase, GraduationCap, Layers, Sparkles, Settings2, Trash2, Pencil, ExternalLink, Calendar, CheckSquare, Upload, Type, Hash, Link2, FileText } from "lucide-react";
+import { Plus, Briefcase, GraduationCap, Layers, Sparkles, Trash2, Pencil } from "lucide-react";
 import { ApplicationsSection } from "./ApplicationsSection";
 import { ProfessorsSection } from "./ProfessorsSection";
 import { LinkPreviewCard, type LinkItem } from "./LinkPreviewCard";
@@ -146,7 +146,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           <button
             type="button"
             onClick={() => setActiveTab("applications")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === "applications"
                 ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -158,7 +158,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           <button
             type="button"
             onClick={() => setActiveTab("professors")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
               activeTab === "professors"
                 ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -175,7 +175,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                 key={def.slug}
                 type="button"
                 onClick={() => setActiveTab(def.slug)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                   activeTab === def.slug
                     ? "bg-background text-foreground shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
@@ -211,9 +211,9 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           </div>
 
           {/* Group By Filter Pills Bar & View Mode Toggle matching Reference Screenshot 1 & 2 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-card/60 border border-border/60 p-2 rounded-2xl backdrop-blur-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border/60 p-2 rounded-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-primary/10 text-primary border border-primary/20 px-3 py-1 text-xs font-extrabold">
+              <span className="rounded-full bg-primary-soft text-primary border border-primary-border px-3 py-1 text-xs font-extrabold">
                 Tracked: {userEntries.length}
               </span>
 
@@ -221,7 +221,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
 
               {/* Group By Stage Filters */}
               <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl border border-border/40 text-xs">
-                <span className="text-[10px] font-extrabold text-muted-foreground px-2 uppercase tracking-wider">GROUP BY</span>
+                <span className="text-[11px] font-extrabold text-muted-foreground px-2">GROUP BY</span>
                 <button
                   type="button"
                   onClick={() => setActiveStageFilter("all")}
@@ -290,10 +290,10 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                 return (
                   <div key={stage.id} className={cn(BOARD_COLUMN_CLASS, "space-y-3 border-border/80")}>
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-                      <span className="font-display text-xs font-extrabold uppercase tracking-wider text-foreground">
+                      <span className="font-display text-xs font-extrabold text-foreground">
                         {stage.name}
                       </span>
-                      <span className="grid size-5 place-items-center rounded-full bg-primary/10 text-primary text-[10px] font-bold">
+                      <span className="grid size-5 place-items-center rounded-full bg-primary-soft text-primary text-[11px] font-bold">
                         {stageEntries.length}
                       </span>
                     </div>
@@ -308,7 +308,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                           <div
                             key={entry.id}
                             onClick={() => setSelectedEntry(entry)}
-                            className="group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-xs transition hover:border-primary/50 hover:shadow-md space-y-2.5"
+                            className="group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-xs transition hover:border-primary/50 space-y-2.5"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <h4 className="font-display text-sm font-bold text-foreground group-hover:text-primary transition leading-snug">
@@ -321,7 +321,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                                     e.stopPropagation();
                                     setSelectedEntry(entry);
                                   }}
-                                  className="grid size-6 place-items-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer"
+                                  className="grid size-6 place-items-center rounded-lg text-muted-foreground hover:bg-primary-soft hover:text-primary transition cursor-pointer"
                                   title="Edit Item"
                                 >
                                   <Pencil className="size-3" />
@@ -349,8 +349,8 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                                   return (
                                     <span
                                       key={sec.id}
-                                      className={`rounded-full px-2 py-0.5 text-[9px] font-bold border ${
-                                        hasVal ? "bg-primary/10 text-primary border-primary/20" : "bg-muted/50 text-muted-foreground border-border/40"
+                                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold border ${
+                                        hasVal ? "bg-primary-soft text-primary border-primary-border" : "bg-muted/50 text-muted-foreground border-border/40"
                                       }`}
                                     >
                                       {sec.name}: {hasVal ? "✓" : "—"}
@@ -361,14 +361,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                             )}
 
                             {/* Stage Selector Dropdown */}
-                            <div className="flex items-center justify-between text-[10px] text-muted-foreground border-t border-border/40 pt-2" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center justify-between text-[11px] text-muted-foreground border-t border-border/40 pt-2" onClick={(e) => e.stopPropagation()}>
                               <CustomSelect
                                 value={entry.stage_id || pipelineStages[0].id}
                                 onChange={(val) => {
                                   handleSaveEntryUpdate(entry.id, { stage_id: val });
                                 }}
                                 options={pipelineStages.map((st) => ({ value: st.id, label: st.name }))}
-                                className="bg-muted/60 text-foreground border border-border/60 text-[10px] font-semibold"
+                                className="bg-muted/60 text-foreground border border-border/60 text-[11px] font-semibold"
                               />
                               <span>{entry.links_json?.length || 0} links</span>
                             </div>
@@ -389,14 +389,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                   <div
                     key={entry.id}
                     onClick={() => setSelectedEntry(entry)}
-                    className="group cursor-pointer rounded-2xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/50 hover:shadow-md space-y-3"
+                    className="group cursor-pointer rounded-2xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/50 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <h3 className="font-display text-base font-bold text-foreground group-hover:text-primary transition">
                           {entry.title}
                         </h3>
-                        <span className="inline-block mt-1 rounded-full bg-primary/10 text-primary border border-primary/20 px-2.5 py-0.5 text-[10px] font-bold">
+                        <span className="inline-block mt-1 rounded-full bg-primary-soft text-primary border border-primary-border px-2.5 py-0.5 text-[11px] font-bold">
                           {pipelineStages.find((st) => st.id === (entry.stage_id || pipelineStages[0].id))?.name || "To Do"}
                         </span>
                       </div>
@@ -407,7 +407,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                             e.stopPropagation();
                             setSelectedEntry(entry);
                           }}
-                          className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition cursor-pointer"
+                          className="grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-primary-soft hover:text-primary transition cursor-pointer"
                           title="Edit Item"
                         >
                           <Pencil className="size-3.5" />
@@ -435,9 +435,9 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                           return (
                             <span
                               key={sec.id}
-                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border transition ${
+                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border transition ${
                                 hasVal
-                                  ? "bg-primary/10 text-primary border-primary/20"
+                                  ? "bg-primary-soft text-primary border-primary-border"
                                   : "bg-muted/50 text-muted-foreground border-border/40"
                               }`}
                             >
@@ -462,7 +462,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
 
       {/* Create New Item Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
-        <DialogContent className="max-w-[420px] rounded-2xl border-border bg-card p-6 shadow-xl">
+        <DialogContent className="max-w-[420px] rounded-2xl border-border bg-card p-6 ">
           <DialogHeader className="pb-2 border-b border-border/60">
             <DialogTitle className="font-display text-lg font-bold text-foreground">
               Add item to {currentDefinition?.title || "Tracker"}
@@ -483,7 +483,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
               <Button type="button" variant="outline" size="sm" onClick={() => setCreateModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button type="submit" size="sm" disabled={creatingEntry || !newEntryTitle.trim()} className="rounded-xl font-bold px-5">
+              <Button type="submit" size="sm" disabled={creatingEntry || !newEntryTitle.trim()} className="px-5">
                 {creatingEntry ? "Creating..." : "Create Item"}
               </Button>
             </div>
@@ -570,7 +570,7 @@ function ChecklistField({
           placeholder="Add checklist item..."
           className="h-9 text-xs rounded-xl flex-1"
         />
-        <Button type="submit" size="sm" disabled={!newItem.trim()} className="h-9 px-3 text-xs font-bold rounded-xl">
+        <Button type="submit" size="sm" disabled={!newItem.trim()} className="h-9 px-3 text-xs">
           <Plus className="size-3.5" />
           Add
         </Button>
@@ -637,10 +637,10 @@ function EntryDetailModal({
 
   return (
     <Dialog open={Boolean(entry)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto rounded-3xl border-border bg-card p-6 shadow-2xl space-y-5">
+      <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto rounded-3xl border-border bg-card p-6 space-y-5">
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary border border-primary/20">
+            <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
               <Sparkles className="size-5" />
             </div>
             <div>
@@ -669,9 +669,9 @@ function EntryDetailModal({
                     type="button"
                     onClick={() => setActiveSubTab(tabName)}
                     className={cn(
-                      "rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer select-none",
+                      "rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer select-none",
                       activeSubTab === tabName
-                        ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                        ? "bg-primary text-primary-foreground shadow-md "
                         : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/40",
                     )}
                   >
@@ -834,7 +834,7 @@ function EntryDetailModal({
           </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-border/60 pt-4">
-          <Button variant="outline" size="sm" onClick={onClose} className="rounded-xl px-4 text-xs">
+          <Button variant="outline" size="sm" onClick={onClose} className="px-4 text-xs">
             Close
           </Button>
         </div>

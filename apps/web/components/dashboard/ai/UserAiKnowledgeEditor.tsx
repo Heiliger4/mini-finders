@@ -7,19 +7,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import {
-  BrainCircuit,
-  Plus,
-  Trash2,
-  Lock,
-  Upload,
-  FilePlus,
-  X,
-  FileText,
-  Bot,
-  Sparkles,
-  KeyRound,
-} from "lucide-react";
+import { Plus, Trash2, Lock, Upload, FilePlus, X, FileText, Bot, Sparkles, KeyRound } from "lucide-react";
 import { TableSkeleton } from "@/components/ui/skeleton";
 
 type AiDoc = {
@@ -194,20 +182,20 @@ export function UserAiKnowledgeEditor() {
   if (query.isLoading) return <TableSkeleton rows={6} />;
 
   return (
-    <div className="dash-panel rounded-3xl border border-primary/30 bg-card/70 backdrop-blur-md p-6 shadow-xl space-y-6">
+    <div className="dash-panel rounded-3xl border border-primary-border bg-card p-6 space-y-6">
       {/* Privacy Header & Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/50 pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/20 text-primary border border-primary/30 shadow-md">
+          <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-muted text-primary border border-primary-border shadow-md">
             <Lock className="size-6" />
           </div>
           <div>
             <div className="flex items-center gap-2.5">
               <h3 className="font-display text-base font-extrabold tracking-tight text-foreground">
-                My Private AI Advisor Settings & Knowledge Base
+                Your advisor settings
               </h3>
-              <span className="rounded-full bg-primary/20 border border-primary/40 px-2.5 py-0.5 text-[9px] font-black uppercase text-primary">
-                🔒 Private to You
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">
+                <Lock className="size-3" /> Private to you
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -216,7 +204,7 @@ export function UserAiKnowledgeEditor() {
           </div>
         </div>
 
-        <span className="text-[10px] text-primary font-extrabold flex items-center gap-1.5 bg-primary/10 border border-primary/30 px-3.5 py-1.5 rounded-full shrink-0">
+        <span className="text-[11px] text-primary font-extrabold flex items-center gap-1.5 bg-primary-soft border border-primary-border px-3.5 py-1.5 rounded-full shrink-0">
           <Sparkles className="size-3.5 text-primary" /> Priority 1 in AI Chat
         </span>
       </div>
@@ -224,12 +212,12 @@ export function UserAiKnowledgeEditor() {
       {ownKeyEnabled && (
         <div className="space-y-3 rounded-2xl border border-border/60 bg-muted/30 p-4">
           <label className="text-xs font-extrabold text-foreground flex items-center gap-2">
-            <div className="grid size-7 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <div className="grid size-7 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
               <KeyRound className="size-4" />
             </div>
             <span>Personal OpenRouter key</span>
             {query.data?.hasOpenRouterKey && (
-              <span className="rounded-full bg-primary/15 border border-primary/30 px-2 py-0.5 text-[9px] font-black uppercase text-primary">
+              <span className="rounded-full bg-primary-soft border border-primary-border px-2 py-0.5 text-[11px] font-black text-primary">
                 Key saved
               </span>
             )}
@@ -290,7 +278,7 @@ export function UserAiKnowledgeEditor() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <label className="text-xs font-extrabold text-foreground flex items-center gap-2">
-            <div className="grid size-7 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <div className="grid size-7 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
               <Bot className="size-4" />
             </div>
             <span>My Personal AI Rules & Directives ({rules.length})</span>
@@ -308,13 +296,13 @@ export function UserAiKnowledgeEditor() {
             value={newRule}
             onChange={(e) => setNewRule(e.target.value)}
             placeholder="Add personal AI directive (e.g., Act as a strict Harvard Admissions Officer, focus on Machine Learning grants)..."
-            className="h-12 rounded-2xl border-border/80 bg-background/80 text-xs sm:text-sm focus:border-primary flex-1 font-medium shadow-xs"
+            className="h-12 rounded-2xl border-border/80 bg-background text-xs sm:text-sm focus:border-primary flex-1 font-medium shadow-xs"
           />
           <Button
             type="submit"
             size="sm"
             disabled={!newRule.trim()}
-            className="h-12 rounded-2xl px-6 text-xs font-bold gap-1.5 shrink-0 cursor-pointer shadow-md shadow-primary/20"
+            className="h-12 px-6 text-xs gap-1.5 shrink-0"
           >
             <Plus className="size-4" />
             <span>Add Rule</span>
@@ -330,10 +318,10 @@ export function UserAiKnowledgeEditor() {
             {rules.map((rule, idx) => (
               <div
                 key={idx}
-                className="group flex items-start justify-between gap-3 rounded-2xl border border-border/70 bg-background/70 p-4 text-xs font-semibold transition-all hover:border-primary/40 hover:bg-card shadow-xs"
+                className="group flex items-start justify-between gap-3 rounded-2xl border border-border/70 bg-background p-4 text-xs font-semibold transition-colors hover:border-primary-border hover:bg-card shadow-xs"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary text-[10px] font-extrabold border border-primary/20">
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary text-[11px] font-extrabold border border-primary-border">
                     {idx + 1}
                   </span>
                   <p className="text-foreground leading-relaxed flex-1 break-words">{rule}</p>
@@ -342,7 +330,7 @@ export function UserAiKnowledgeEditor() {
                   type="button"
                   onClick={() => removeRule(idx)}
                   title="Delete rule"
-                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive transition-all cursor-pointer rounded-xl hover:bg-destructive/10 shrink-0"
+                  className="opacity-0 group-hover:opacity-100 p-1.5 text-muted-foreground hover:text-destructive transition-colors cursor-pointer rounded-xl hover:bg-destructive/10 shrink-0"
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -359,7 +347,7 @@ export function UserAiKnowledgeEditor() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="font-display text-xs font-extrabold text-foreground flex items-center gap-2">
-              <div className="grid size-7 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+              <div className="grid size-7 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
                 <FileText className="size-4" />
               </div>
               <span>My Private Knowledge Documents ({documents.length})</span>
@@ -370,7 +358,7 @@ export function UserAiKnowledgeEditor() {
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <label className="inline-flex items-center gap-2 rounded-2xl border border-border/80 bg-background/80 hover:bg-muted px-4 py-2.5 text-xs font-bold text-foreground cursor-pointer transition-colors shadow-xs">
+            <label className="inline-flex items-center gap-2 rounded-2xl border border-border/80 bg-background hover:bg-muted px-4 py-2.5 text-xs font-bold text-foreground cursor-pointer transition-colors shadow-xs">
               <Upload className="size-4 text-primary" />
               <span>Upload Document</span>
               <input
@@ -403,16 +391,16 @@ export function UserAiKnowledgeEditor() {
             {documents.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col justify-between rounded-2xl border border-border/70 bg-background/80 p-4 text-xs space-y-3 shadow-xs hover:border-primary/40 transition-all hover:shadow-md"
+                className="flex flex-col justify-between rounded-2xl border border-border/70 bg-background p-4 text-xs space-y-3 shadow-xs hover:border-primary-border transition-colors hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+                    <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
                       <FileText className="size-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <span className="font-extrabold text-foreground truncate block">{doc.name}</span>
-                      <span className="text-[10px] text-muted-foreground font-medium">
+                      <span className="text-[11px] text-muted-foreground font-medium">
                         {doc.content.length.toLocaleString()} characters
                       </span>
                     </div>
@@ -430,7 +418,7 @@ export function UserAiKnowledgeEditor() {
                   {doc.content}
                 </p>
 
-                <div className="text-[10px] text-muted-foreground font-medium border-t border-border/40 pt-2.5 flex items-center justify-between">
+                <div className="text-[11px] text-muted-foreground font-medium border-t border-border/40 pt-2.5 flex items-center justify-between">
                   <span>Added {new Date(doc.createdAt).toLocaleDateString()}</span>
                   <span className="text-emerald-400 font-extrabold flex items-center gap-1">
                     <Lock className="size-3" /> Private Active
@@ -444,8 +432,8 @@ export function UserAiKnowledgeEditor() {
 
       {/* Manual Document Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4">
+          <div className="w-full max-w-lg rounded-3xl border border-border bg-card p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border/40 pb-3">
               <h4 className="font-display text-base font-bold text-foreground flex items-center gap-2">
                 <FilePlus className="size-4 text-primary" />
@@ -483,7 +471,7 @@ export function UserAiKnowledgeEditor() {
               <Button variant="outline" size="sm" onClick={() => setModalOpen(false)} className="rounded-xl">
                 Cancel
               </Button>
-              <Button size="sm" onClick={addManualDoc} className="rounded-xl px-5 font-bold">
+              <Button size="sm" onClick={addManualDoc} className="px-5">
                 Save Private Document
               </Button>
             </div>

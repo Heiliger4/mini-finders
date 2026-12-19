@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
-import { AlertTriangle, RefreshCw, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 
 export default function GlobalError({
   error,
@@ -17,24 +16,18 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="flex min-h-[70vh] flex-col items-center justify-center p-6 text-center">
-      <div className="mx-auto max-w-md rounded-2xl border border-border/80 bg-card p-8 shadow-xl">
-        <div className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl border border-destructive/30 bg-destructive/10 text-destructive">
-          <AlertTriangle className="size-7" />
-        </div>
-        <h2 className="font-display text-2xl font-bold text-foreground">Something went wrong</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {error.message || "An unexpected error occurred while loading this page."}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button onClick={() => reset()} className="gap-2">
-            <RefreshCw className="size-4" /> Try again
+    <div className="page-shell py-24 md:py-32">
+      <div className="max-w-xl" role="alert">
+        <h1 className="heading-page">{"This page didn\u2019t load"}</h1>
+        <p className="lede mt-4">Something went wrong on our side. Try again, and if it keeps happening, let us know from the contact page.</p>
+        {error.digest && <p className="mt-3 text-[13px] text-muted-foreground">Reference: {error.digest}</p>}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button size="lg" onClick={() => reset()}>
+            Try again
           </Button>
-          <Link href="/">
-            <Button variant="outline" className="gap-2">
-              <Home className="size-4" /> Go Home
-            </Button>
-          </Link>
+          <ButtonLink href="/" variant="outline" size="lg">
+            Go to the home page
+          </ButtonLink>
         </div>
       </div>
     </div>

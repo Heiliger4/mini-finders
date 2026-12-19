@@ -8,9 +8,7 @@ import dynamic from "next/dynamic";
 import type { AdminView } from "@/components/dashboard/admin/AdminSection";
 import { DashboardShell, type DashTab } from "@/components/dashboard/shell/DashboardShell";
 import { SectionLoading } from "@/components/dashboard/shell/SectionLoading";
-import { ShieldAlert } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { ParticleLoader } from "@/components/ui/particle-loader";
 import { toast } from "sonner";
 import { canViewTab } from "@/lib/permissions";
@@ -51,65 +49,61 @@ const ALL_TABS: DashTab[] = [
   "subscribers",
 ];
 
-const TITLES: Record<string, { eyebrow: string; title: string; subtitle: string }> = {
-  overview: { eyebrow: "Workspace", title: "Welcome back", subtitle: "Your scholarships, pipeline, and account in one place." },
-  ai: { eyebrow: "AI Intelligence", title: "AI Companion", subtitle: "Ask academic questions, upload resumes, and manage saved chat history." },
-  profile: { eyebrow: "Account", title: "Profile", subtitle: "Name, photo, and the details we pull from Google." },
-  tracker: { eyebrow: "Your work", title: "Tracker", subtitle: "Follow applications, professors, and custom pipeline workflows." },
-  applications: { eyebrow: "Your work", title: "Application tracker", subtitle: "Follow every scholarship from interest to outcome." },
-  professors: { eyebrow: "Your work", title: "Professor tracker", subtitle: "Labs, emails, and outreach status in one CRM." },
-  saved: { eyebrow: "Your work", title: "Saved scholarships", subtitle: "Shortlists you can come back to later." },
-  billing: { eyebrow: "Account", title: "Billing", subtitle: "Plans, invoices, and what your current tier includes." },
-  manager: { eyebrow: "Staff", title: "Manager tools", subtitle: "Publish posts and scholarships for your audience." },
-  users: { eyebrow: "People", title: "Users & account roles", subtitle: "Assign roles, manage plans, and staff elevations." },
-  roles: { eyebrow: "Security", title: "Roles & permissions", subtitle: "Control what each role can view, create, update, and delete across the app." },
-  auth: { eyebrow: "People", title: "Auth studio", subtitle: "Users, sessions, providers, and verification codes." },
-  scholarships: { eyebrow: "Catalogue", title: "Scrape studio", subtitle: "Add sites, review each source, then edit or delete the final catalogue." },
-  plans: { eyebrow: "Monetization", title: "Plan features", subtitle: "Turn features on, set caps, or make them unlimited." },
-  ads: { eyebrow: "Monetization", title: "Ads", subtitle: "Placements, creatives, and performance." },
-  traffic: { eyebrow: "Insights", title: "Traffic", subtitle: "Devices, countries, and the pages people open." },
-  subscribers: { eyebrow: "Audience", title: "Newsletter subscribers", subtitle: "Everyone who signed up for scholarship alerts from the popup or the home page." },
-  "system-settings": { eyebrow: "Catalogue", title: "System settings", subtitle: "Configure dropdown options for countries, fields of study, categories, and levels." },
+const TITLES: Record<string, { title: string; subtitle: string }> = {
+  overview: { title: "Welcome back", subtitle: "What is due next, and where each application stands." },
+  ai: { title: "AI advisor", subtitle: "Ask about scholarships, share your résumé for tailored answers, and return to earlier chats." },
+  profile: { title: "Profile", subtitle: "Your details, used to match scholarships to you." },
+  tracker: { title: "Tracker", subtitle: "Every application and professor contact, stage by stage." },
+  applications: { title: "Application tracker", subtitle: "Follow every scholarship from interest to outcome." },
+  professors: { title: "Professor tracker", subtitle: "Labs, emails, and outreach status in one place." },
+  saved: { title: "Saved scholarships", subtitle: "Your shortlist. Move one to the tracker when you start applying." },
+  billing: { title: "Billing", subtitle: "Plans, invoices, and what your current tier includes." },
+  manager: { title: "Manager tools", subtitle: "Publish posts and scholarships for your audience." },
+  users: { title: "Users & account roles", subtitle: "Assign roles and manage plans." },
+  roles: { title: "Roles & permissions", subtitle: "Control what each role can view, create, update, and delete across the app." },
+  auth: { title: "Auth studio", subtitle: "Users, sessions, providers, and verification codes." },
+  scholarships: { title: "Scrape studio", subtitle: "Add sites, review each source, then edit or delete the final catalogue." },
+  plans: { title: "Plan features", subtitle: "Turn features on, set caps, or make them unlimited." },
+  ads: { title: "Ads", subtitle: "Placements, creatives, and performance." },
+  traffic: { title: "Traffic", subtitle: "Devices, countries, and the pages people open." },
+  subscribers: { title: "Newsletter subscribers", subtitle: "Everyone who signed up for scholarship alerts from the popup or the home page." },
+  "system-settings": { title: "System settings", subtitle: "Configure dropdown options for countries, fields of study, categories, and levels." },
 };
 
 const ADMIN_TABS: DashTab[] = ["users", "roles", "auth", "scholarships", "plans", "ads", "traffic", "system-settings", "subscribers"];
 const MANAGER_TABS: DashTab[] = ["manager"];
 
+function Notice({ title, body, href, action }: { title: string; body: string; href: string; action: string }) {
+  return (
+    <div className="dash-panel max-w-xl p-8">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{body}</p>
+      <ButtonLink href={href} className="mt-6">
+        {action}
+      </ButtonLink>
+    </div>
+  );
+}
+
 function AccessDenied() {
   return (
-    <div className="dash-panel max-w-xl p-8 border-destructive/20 bg-destructive/5">
-      <div className="flex items-center gap-3">
-        <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive">
-          <ShieldAlert className="size-6" />
-        </div>
-        <div>
-          <h3 className="font-display text-lg font-bold text-foreground">Access Restricted</h3>
-          <p className="text-xs text-muted-foreground">
-            Your account does not have permission to view this workspace panel.
-          </p>
-        </div>
-      </div>
-      <p className="mt-4 text-sm text-muted-foreground">
-        Contact a platform administrator if you need access to this section.
-      </p>
-      <Link href="/dashboard?tab=overview">
-        <Button className="mt-5" variant="outline">
-          Return to Overview
-        </Button>
-      </Link>
-    </div>
+    <Notice
+      title="You don’t have access to this section"
+      body="Your role does not include it. Ask an administrator if you need it."
+      href="/dashboard?tab=overview"
+      action="Back to overview"
+    />
   );
 }
 
 function Locked({ name }: { name: string }) {
   return (
-    <div className="dash-panel max-w-xl p-8">
-      <p className="font-display text-xl font-bold">{name} is not on your plan</p>
-      <p className="mt-2 text-sm text-muted-foreground">Upgrade on Pricing to unlock this feature, or ask an admin to enable it for your tier.</p>
-      <Link href="/pricing">
-        <Button className="mt-5">See plans</Button>
-      </Link>
-    </div>
+    <Notice
+      title={`${name} is not part of your plan`}
+      body="Upgrade to unlock it, or ask an administrator to turn it on for your account."
+      href="/pricing"
+      action="See plans"
+    />
   );
 }
 
@@ -176,23 +170,23 @@ export default function DashboardPage() {
   const groups = [
     {
       id: "workspace",
-      label: "WORKSPACE",
+      label: "Workspace",
       items: [
-        { id: "overview" as const, label: "Dashboard" },
-        ...(feats.chat !== false ? [{ id: "ai" as const, label: "AI Companion" }] : []),
+        { id: "overview" as const, label: "Overview" },
+        ...(feats.chat !== false ? [{ id: "ai" as const, label: "AI advisor" }] : []),
       ],
     },
     {
       id: "tools",
-      label: "WORK",
+      label: "Work",
       items: [
         { id: "tracker" as const, label: "Tracker" },
-        ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved" }] : []),
+        ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved scholarships" }] : []),
       ],
     },
     {
       id: "account",
-      label: "ACCOUNT",
+      label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
         ...(!admin ? [{ id: "billing" as const, label: "Billing" }] : []),
@@ -202,7 +196,7 @@ export default function DashboardPage() {
       ? [
           {
             id: "staff",
-            label: "STAFF",
+            label: "Staff",
             items: [{ id: "manager" as const, label: "Manager tools" }],
           },
         ]
@@ -211,7 +205,7 @@ export default function DashboardPage() {
       ? [
           {
             id: "people",
-            label: "PEOPLE",
+            label: "People",
             items: [
               { id: "users" as const, label: "Users & roles" },
               { id: "roles" as const, label: "Roles & permissions" },
@@ -220,7 +214,7 @@ export default function DashboardPage() {
           },
           {
             id: "catalogue",
-            label: "CATALOGUE",
+            label: "Catalogue",
             items: [
               { id: "scholarships" as const, label: "Scrape studio" },
               { id: "system-settings" as const, label: "System settings" },
@@ -228,7 +222,7 @@ export default function DashboardPage() {
           },
           {
             id: "monetization",
-            label: "BUSINESS",
+            label: "Business",
             items: [
               { id: "plans" as const, label: "Plan features" },
               { id: "ads" as const, label: "Ads manager" },
@@ -243,20 +237,9 @@ export default function DashboardPage() {
     .filter((g) => g.items.length > 0);
 
   const matchedDef = (trackerDefsData?.definitions || []).find((d) => d.slug === tab);
-  const meta = TITLES[tab] || (matchedDef ? { eyebrow: "Your work", title: matchedDef.title, subtitle: matchedDef.description || "Custom dynamic tracker workflow." } : TITLES.applications);
+  const meta = TITLES[tab] || (matchedDef ? { title: matchedDef.title, subtitle: matchedDef.description || "Custom dynamic tracker workflow." } : TITLES.applications);
 
-  const title =
-    tab === "plans" ? (
-      <>
-        Plan <span className="text-primary">features</span>
-      </>
-    ) : tab === "overview" ? (
-      <>
-        Welcome back, <span className="text-primary">{first}</span>
-      </>
-    ) : (
-      meta.title
-    );
+  const title = tab === "overview" ? `Welcome back, ${first}` : meta.title;
 
   const isTrackerTab =
     tab === "tracker" ||
@@ -274,12 +257,11 @@ export default function DashboardPage() {
         router.replace(`/dashboard?${params.toString()}`, { scroll: false });
       }}
       groups={groups}
-      eyebrow={meta.eyebrow}
       title={title}
       subtitle={meta.subtitle}
     >
       {tab === "overview" && (canViewTab(me, "overview") ? <OverviewSection /> : <AccessDenied />)}
-      {tab === "ai" && (feats.chat === false ? <Locked name="AI Companion" /> : <AiSection />)}
+      {tab === "ai" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSection />)}
       {tab === "profile" && (canViewTab(me, "profile") ? <ProfileSection /> : <AccessDenied />)}
       {isTrackerTab && (canViewTab(me, tab) ? (
         <UnifiedTrackerView initialTab={tab === "tracker" ? "applications" : tab} />

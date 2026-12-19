@@ -8,6 +8,17 @@ Related short refs: [10-DESIGN.md](./10-DESIGN.md) (tokens only), [14-NEST-MODUL
 
 # Part A — Design
 
+> **Current look (December 2026).** The tokens in `apps/web/app/globals.css` are the source of truth;
+> the older values below are kept for history.
+>
+> - White pages, ink-navy text, one cobalt (`--primary`) taken from the logo. Light blue `band` for the
+>   footer and feature sections. Dark mode is a soft slate, not black.
+> - Page and section headings on the public site: Source Serif 4 (`heading-hero`, `heading-page`,
+>   `heading-section`). Everything else: Inter.
+> - Hairline borders and small radii (8 to 12px). No glows, blurs, gradients, or bouncing hovers.
+> - Use `PageHeader`, `SectionHeading`, `ButtonLink`, `SearchField`, and `LabeledSelect` on new pages.
+> - Never show invented figures. If nothing is recorded, say so.
+
 ## Personality
 
 Clean academic SaaS. Light gray canvas, white cards, one blue accent. Not a dark dashboard. Not a rainbow marketing site. Dense but breathable. Gold/gradient is used sparingly on the wordmark and primary CTAs, not on every heading.

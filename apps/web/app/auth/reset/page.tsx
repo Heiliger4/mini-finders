@@ -94,7 +94,7 @@ function ResetForm() {
         )}
       </div>
 
-      <Button className="h-12 w-full rounded-2xl font-bold" disabled={busy}>
+      <Button className="h-12 w-full" disabled={busy}>
         {busy ? "Saving new password…" : "Update password"}
       </Button>
     </form>
@@ -103,14 +103,14 @@ function ResetForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="page-shell grid min-h-screen place-items-center py-10">
-      <div className="w-full max-w-[440px] rounded-[1.75rem] border border-border bg-card p-8 shadow-xl">
-        <Link href="/" className="mb-6 flex items-center justify-center gap-2">
-          <BrandMark className="size-10 rounded-2xl shadow-md shadow-primary/20" />
-          <Wordmark className="text-2xl" />
+    <div className="grid min-h-dvh place-items-center bg-canvas px-4 py-10">
+      <div className="w-full max-w-[440px] rounded-xl border border-border bg-card p-8 shadow-lg">
+        <Link href="/" className="mb-8 inline-flex items-center gap-2.5" aria-label="Finders home">
+          <BrandMark className="size-8" />
+          <Wordmark className="text-xl" />
         </Link>
-        <h1 className="text-center font-display text-2xl font-extrabold">Choose a new password</h1>
-        <p className="mt-1 mb-6 text-center text-sm text-muted-foreground">This page is opened from the email we send you.</p>
+        <h1 className="font-serif text-[2rem] font-medium leading-tight tracking-tight">Choose a new password</h1>
+        <p className="mb-7 mt-2 text-[15px] text-muted-foreground">Use at least 8 characters.</p>
         <Suspense fallback={<ParticleLoader label="Opening reset" className="h-auto min-h-[20vh] py-8" />}>
           <ResetForm />
         </Suspense>

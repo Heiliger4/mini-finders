@@ -83,7 +83,7 @@ function ComposeNewsletter({ subscriberCount, draft }: { subscriberCount: number
       </div>
 
       <div className="space-y-1.5">
-        <label htmlFor="nl-subject" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label htmlFor="nl-subject" className="text-xs font-semibold tracking-wide text-muted-foreground">
           Title
         </label>
         <Input
@@ -96,7 +96,7 @@ function ComposeNewsletter({ subscriberCount, draft }: { subscriberCount: number
       </div>
 
       <div className="space-y-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Body</span>
+        <span className="text-xs font-semibold tracking-wide text-muted-foreground">Body</span>
         <RichTextEditor
           value={body}
           onChange={setBody}
@@ -108,7 +108,7 @@ function ComposeNewsletter({ subscriberCount, draft }: { subscriberCount: number
       </div>
 
       <div className="space-y-1.5 border-t border-border/60 pt-4">
-        <label htmlFor="nl-sample" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <label htmlFor="nl-sample" className="text-xs font-semibold tracking-wide text-muted-foreground">
           Send a sample to
         </label>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -220,12 +220,12 @@ function SentEmails({ onReuse }: { onReuse: (draft: Draft) => void }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="truncate font-semibold">{c.subject}</p>
                   {c.is_test && (
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-bold tracking-wide text-muted-foreground">
                       Sample
                     </span>
                   )}
                   {c.failed > 0 && (
-                    <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-destructive">
+                    <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-bold tracking-wide text-destructive">
                       {c.sent ? `${c.failed} failed` : "Failed"}
                     </span>
                   )}
@@ -337,20 +337,20 @@ export function SubscribersSection() {
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="dash-panel flex items-center gap-4 p-5">
-          <div className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <div className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary">
             <Mail className="size-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total subscribers</p>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground">Total subscribers</p>
             <p className="font-display text-2xl font-extrabold">{list.data?.total ?? "–"}</p>
           </div>
         </div>
         <div className="dash-panel flex items-center gap-4 p-5">
-          <div className="grid size-11 place-items-center rounded-2xl bg-primary/10 text-primary">
+          <div className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary">
             <UserPlus className="size-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">New in the last 7 days</p>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground">New in the last 7 days</p>
             <p className="font-display text-2xl font-extrabold">{list.data?.lastWeek ?? "–"}</p>
           </div>
         </div>
@@ -400,7 +400,7 @@ export function SubscribersSection() {
         ) : (
           <div className="overflow-x-auto rounded-xl border border-border/60">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-muted/50 text-left text-xs tracking-wide text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold">#</th>
                   <th className="px-4 py-3 font-semibold">Email</th>

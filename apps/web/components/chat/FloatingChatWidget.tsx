@@ -2,32 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  MessageCircle,
-  Paperclip,
-  Send,
-  Sparkles,
-  Bot,
-  BrainCircuit,
-  X,
-  Maximize2,
-  Minimize2,
-  Minus,
-  ChevronDown,
-  ChevronsDown,
-  PanelBottomClose,
-  Copy,
-  Check,
-  ExternalLink,
-  Pencil,
-  Download,
-  Plus,
-  History,
-  Trash2,
-  CheckCircle2,
-} from "lucide-react";
+import { ArrowRight, Download, History, Maximize2, MessageCircle, Minimize2, Paperclip, Pencil, Plus, Send, Trash2, X } from "lucide-react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import dynamic from "next/dynamic";
+import { usePathname } from "@/lib/navigation";
 import { Button } from "@/components/ui/button";
 import { sessionId } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -61,146 +39,31 @@ const QUICK = [
 ];
 
 function AiThinkingIndicator() {
-  const [stepIndex, setStepIndex] = useState(0);
-
-  const STAGES = [
-    {
-      title: "Analyzing academic profile",
-      subtext: "GPA & location rules…",
-      progress: 25,
-    },
-    {
-      title: "Querying live catalogue",
-      subtext: "2,500+ active grants…",
-      progress: 55,
-    },
-    {
-      title: "Filtering eligibility & deadlines",
-      subtext: "Grant amounts & rules…",
-      progress: 80,
-    },
-    {
-      title: "Synthesizing AI guidance",
-      subtext: "Formatting response…",
-      progress: 96,
-    },
-  ];
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setStepIndex((prev) => (prev + 1) % STAGES.length);
-    }, 1300);
-    return () => clearInterval(timer);
-  }, []);
-
-  const currentStage = STAGES[stepIndex];
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 12, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -12, scale: 0.97 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="relative overflow-hidden rounded-3xl border border-primary/30 bg-card/90 p-4 shadow-xl shadow-primary/10 backdrop-blur-xl ring-1 ring-primary/20 max-w-md my-2"
-    >
-      {/* Header Pill & Neural Frequency Bar */}
-      <div className="relative z-10 mb-3 flex items-center justify-between border-b border-border/40 pb-2.5">
-        <div className="flex items-center gap-2.5">
-          <div className="relative flex size-8 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md shadow-primary/30 shrink-0">
-            <Sparkles className="size-4 animate-spin" style={{ animationDuration: "3.5s" }} />
-            <span className="particle-orbit" />
-          </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-display text-[11px] font-black uppercase tracking-wider text-primary">
-                AI INTELLIGENCE CORE
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[9px] font-bold text-primary border border-primary/25">
-                <span className="size-1.5 rounded-full bg-primary animate-ping" />
-                Live Stream
-              </span>
-            </div>
-            <p className="text-[10px] font-medium text-muted-foreground">Processing live query...</p>
-          </div>
-        </div>
-
-        {/* Dynamic Neural Equalizer Wave */}
-        <div className="flex items-end gap-0.5 h-3.5 px-1">
-          <span className="w-0.5 bg-primary/70 rounded-full animate-bounce h-2" style={{ animationDelay: "0ms" }} />
-          <span className="w-0.5 bg-primary/90 rounded-full animate-bounce h-3.5" style={{ animationDelay: "150ms" }} />
-          <span className="w-0.5 bg-primary rounded-full animate-bounce h-2.5" style={{ animationDelay: "300ms" }} />
-          <span className="w-0.5 bg-primary/80 rounded-full animate-bounce h-2" style={{ animationDelay: "450ms" }} />
-        </div>
-      </div>
-
-      {/* Step Tracker List */}
-      <div className="relative z-10 space-y-1.5">
-        {STAGES.map((s, idx) => {
-          const isDone = idx < stepIndex;
-          const isActive = idx === stepIndex;
-
-          return (
-            <div
-              key={idx}
-              className={cn(
-                "flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs transition-all duration-300",
-                isActive
-                  ? "bg-primary/15 border border-primary/30 text-foreground font-semibold shadow-sm backdrop-blur-md"
-                  : isDone
-                  ? "text-muted-foreground/80"
-                  : "opacity-40 text-muted-foreground"
-              )}
-            >
-              <div className="flex items-center gap-2 min-w-0 flex-1">
-                {isDone ? (
-                  <div className="grid size-4.5 shrink-0 place-items-center rounded-full bg-primary/20 text-primary">
-                    <CheckCircle2 className="size-3 text-primary" />
-                  </div>
-                ) : isActive ? (
-                  <div className="grid size-4.5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground font-black text-[9px] shadow-sm animate-pulse">
-                    {idx + 1}
-                  </div>
-                ) : (
-                  <div className="grid size-4.5 shrink-0 place-items-center rounded-full border border-border/80 text-[9px] font-bold text-muted-foreground">
-                    {idx + 1}
-                  </div>
-                )}
-
-                <div className="truncate min-w-0 flex-1">
-                  <p className={cn("truncate text-[11px] font-medium leading-tight", isActive && "font-bold text-primary")}>
-                    {s.title}
-                  </p>
-                </div>
-              </div>
-
-              {isActive && (
-                <span className="ml-2 truncate text-[10px] font-medium text-primary/80 hidden sm:inline-block italic">
-                  {s.subtext}
-                </span>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Progress Bar */}
-      <div className="relative z-10 mt-3 space-y-1">
-        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/80 border border-border/40">
-          <motion.div
-            className="h-full rounded-full bg-primary shadow-sm"
-            initial={{ width: "15%" }}
-            animate={{ width: `${currentStage.progress}%` }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          />
-        </div>
-      </div>
-    </motion.div>
+    <div role="status" className="flex items-center gap-3 py-1 text-sm text-muted-foreground">
+      <span className="flex gap-1" aria-hidden>
+        {[0, 150, 300].map((delay) => (
+          <span key={delay} className="size-1.5 animate-pulse rounded-full bg-primary" style={{ animationDelay: `${delay}ms` }} />
+        ))}
+      </span>
+      Checking the catalogue…
+    </div>
   );
 }
 
-
 export function FloatingChatWidget() {
   const { me } = useAuth();
+  const pathname = usePathname();
+  // Nothing to ask on the sign-in page, and the dashboard has the advisor in its own menu.
+  const hidden = pathname.startsWith("/auth") || pathname.startsWith("/dashboard");
+  // The label shows at the top of a page, then folds to an icon so it does not cover content.
+  const [atTop, setAtTop] = useState(true);
+  useEffect(() => {
+    const onScroll = () => setAtTop(window.scrollY < 120);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [open, setOpen] = useState(false);
   const [maximized, setMaximized] = useState(false);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -547,17 +410,14 @@ export function FloatingChatWidget() {
   }
 
   const renderChatBody = () => (
-    <div className="flex size-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-card shadow-2xl backdrop-blur-2xl">
+    <div className="flex size-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
       {/* Header Bar */}
-      <div className="relative flex items-center justify-between border-b border-border/60 bg-gradient-to-r from-primary/15 via-muted/30 to-transparent px-4 py-3 sm:px-5 sm:py-3.5 z-20">
+      <div className="relative flex items-center justify-between border-b border-border px-4 py-3 sm:px-5 z-20">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm">
-            <BrainCircuit className="size-4" />
-          </span>
           <div>
-            <p className="font-display text-sm font-bold leading-tight">Finders Advisor</p>
-            <p className="text-[11px] font-medium text-muted-foreground">
-              {billingSource === "own" ? "Using your OpenRouter key" : "Using Finders AI"}
+            <p className="text-[15px] font-semibold leading-tight">Advisor</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {billingSource === "own" ? "Using your OpenRouter key" : "Answers from the live catalogue"}
             </p>
           </div>
         </div>
@@ -569,7 +429,7 @@ export function FloatingChatWidget() {
             onClick={startNewChat}
             title="Start new chat"
             aria-label="Start new chat"
-            className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-all hover:bg-muted hover:text-foreground hover:scale-105"
+            className="grid size-9 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Plus className="size-4" />
           </button>
@@ -580,15 +440,15 @@ export function FloatingChatWidget() {
             title="Saved chat history (Up to 7)"
             aria-label="Saved chat history"
             className={cn(
-              "relative grid size-8 cursor-pointer place-items-center rounded-full transition-all hover:scale-105",
+              "relative grid size-9 cursor-pointer place-items-center rounded-lg transition-colors ",
               showHistory
-                ? "bg-primary text-primary-foreground shadow-sm"
+                ? "bg-primary-soft text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >
             <History className="size-4" />
             {sessions.length > 0 && (
-              <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground border border-background shadow-sm">
+              <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground border border-background shadow-sm">
                 {sessions.length}
               </span>
             )}
@@ -599,7 +459,7 @@ export function FloatingChatWidget() {
             onClick={() => setMaximized((v) => !v)}
             title={maximized ? "Minimize chat" : "Enlarge chat"}
             aria-label={maximized ? "Minimize chat" : "Enlarge chat"}
-            className="grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="grid size-9 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             {maximized ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
           </button>
@@ -612,17 +472,17 @@ export function FloatingChatWidget() {
               initial={{ opacity: 0, y: -10, scale: 0.95 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
-              className="absolute right-4 top-14 z-30 w-72 rounded-2xl border border-border/80 bg-card/95 p-3 shadow-2xl backdrop-blur-xl"
+              className="absolute right-4 top-14 z-30 w-72 rounded-lg border border-border bg-popover p-3 shadow-xl"
             >
               <div className="mb-2 flex items-center justify-between border-b border-border/40 pb-2 px-1">
-                <span className="text-xs font-bold text-foreground">Saved Chats (Max 7)</span>
+                <span className="text-xs font-bold text-foreground">Recent chats</span>
                 {sessions.length > 0 && (
                   <button
                     type="button"
                     onClick={clearAllHistory}
                     className="text-[11px] font-bold text-destructive hover:underline cursor-pointer"
                   >
-                    Clear All
+                    Clear all
                   </button>
                 )}
               </div>
@@ -638,9 +498,9 @@ export function FloatingChatWidget() {
                         key={s.id}
                         onClick={() => loadSession(s)}
                         className={cn(
-                          "group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium cursor-pointer transition-all",
+                          "group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium cursor-pointer transition-colors",
                           isActive
-                            ? "bg-primary text-primary-foreground font-bold shadow-sm"
+                            ? "bg-primary-soft text-primary"
                             : "hover:bg-muted text-foreground"
                         )}
                       >
@@ -648,8 +508,8 @@ export function FloatingChatWidget() {
                           <p className="truncate">{s.title}</p>
                           <p
                             className={cn(
-                              "text-[10px]",
-                              isActive ? "text-primary-foreground/80" : "text-muted-foreground"
+                              "text-[11px]",
+                              "text-muted-foreground"
                             )}
                           >
                             {new Date(s.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} •{" "}
@@ -659,12 +519,10 @@ export function FloatingChatWidget() {
                         <button
                           type="button"
                           onClick={(e) => deleteSession(s.id, e)}
-                          title="Delete session"
+                          title="Delete chat" aria-label="Delete chat"
                           className={cn(
-                            "opacity-0 group-hover:opacity-100 p-1 transition-opacity cursor-pointer rounded",
-                            isActive
-                              ? "text-primary-foreground hover:bg-primary-foreground/20"
-                              : "text-muted-foreground hover:text-destructive"
+                            "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100 p-1 transition-opacity cursor-pointer rounded",
+                            "text-muted-foreground hover:text-destructive"
                           )}
                         >
                           <Trash2 className="size-3.5" />
@@ -683,17 +541,17 @@ export function FloatingChatWidget() {
       <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-4 text-sm sm:p-6">
         {messages.length === 0 && (
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Suggested questions
+            <p className="text-sm text-muted-foreground">
+              Ask about any scholarship, or start with one of these.
             </p>
             {QUICK.map((q) => (
               <button
                 key={q}
                 onClick={() => void send(q)}
-                className="group flex w-full cursor-pointer items-center justify-between rounded-2xl border border-border/60 bg-muted/40 p-4 text-left text-xs font-semibold text-foreground transition-all duration-200 hover:border-primary/40 hover:bg-accent hover:text-primary active:scale-[0.98]"
+                className="group flex w-full cursor-pointer items-center justify-between rounded-lg border border-border px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:border-foreground/30 hover:bg-muted"
               >
                 <span>{q}</span>
-                <Sparkles className="size-3.5 text-muted-foreground opacity-0 transition-all duration-200 group-hover:opacity-100 group-hover:text-primary" />
+                <ArrowRight className="size-4 text-muted-foreground" />
               </button>
             ))}
           </div>
@@ -707,7 +565,7 @@ export function FloatingChatWidget() {
             <div
               key={i}
               className={cn(
-                "transition-all duration-200",
+                "transition-colors duration-200",
                 m.role === "user" ? "ml-10 flex justify-end" : "mr-4"
               )}
             >
@@ -737,14 +595,14 @@ export function FloatingChatWidget() {
                             void reSend(i, editingText.trim());
                           }
                         }}
-                        className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary-hover transition-all cursor-pointer shadow-sm active:scale-95"
+                        className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground hover:bg-primary-hover transition-colors cursor-pointer shadow-sm"
                       >
-                        Save & Submit
+                        Send again
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="group/user-msg relative max-w-[85%] overflow-hidden rounded-3xl rounded-tr-sm bg-primary px-4.5 py-3.5 text-primary-foreground shadow-md shadow-primary/15 border border-primary/20">
+                  <div className="group/user-msg relative max-w-[85%] overflow-hidden rounded-2xl rounded-tr-sm bg-primary px-4 py-3 text-primary-foreground">
                     {m.fileName && (
                       <button
                         type="button"
@@ -760,11 +618,11 @@ export function FloatingChatWidget() {
                           }
                         }}
                         title="Click to view or download attached file"
-                        className="mb-2 flex max-w-full items-center gap-2 rounded-xl bg-primary-foreground/20 px-3 py-1.5 text-xs font-bold text-primary-foreground border border-primary-foreground/25 shadow-sm hover:bg-primary-foreground/30 transition-all cursor-pointer group/file"
+                        className="mb-2 flex max-w-full items-center gap-2 rounded-xl bg-primary-foreground/20 px-3 py-1.5 text-xs font-bold text-primary-foreground border border-primary-foreground/25 shadow-sm hover:bg-primary-foreground/30 transition-colors cursor-pointer group/file"
                       >
-                        <Paperclip className="size-3.5 shrink-0 group-hover/file:rotate-12 transition-transform" />
+                        <Paperclip className="size-3.5 shrink-0 transition-transform" />
                         <span className="truncate min-w-0 flex-1 max-w-[160px] sm:max-w-[220px]">{m.fileName}</span>
-                        <Download className="size-3.5 shrink-0 opacity-80 group-hover/file:opacity-100 group-hover/file:translate-y-0.5 transition-all" />
+                        <Download className="size-3.5 shrink-0 opacity-80 group-hover/file:opacity-100 transition-colors" />
                       </button>
                     )}
                     <div className="flex items-start justify-between gap-3">
@@ -775,8 +633,8 @@ export function FloatingChatWidget() {
                           setEditingIndex(i);
                           setEditingText(m.content);
                         }}
-                        title="Edit prompt"
-                        className="opacity-0 group-hover/user-msg:opacity-100 rounded-lg bg-primary-foreground/20 p-1.5 text-primary-foreground hover:bg-primary-foreground/30 transition-all cursor-pointer shrink-0 hover:scale-105"
+                        title="Edit message" aria-label="Edit message"
+                        className="opacity-0 group-hover/user-msg:opacity-100 focus-visible:opacity-100 rounded-lg bg-primary-foreground/20 p-1.5 text-primary-foreground hover:bg-primary-foreground/30 transition-colors cursor-pointer shrink-0"
                       >
                         <Pencil className="size-3.5" />
                       </button>
@@ -784,7 +642,7 @@ export function FloatingChatWidget() {
                   </div>
                 )
               ) : (
-                <div className="rounded-2xl border border-border/40 bg-muted/40 p-4 text-foreground shadow-sm backdrop-blur-md rounded-tl-xs">
+                <div className="text-foreground">
                   <AssistantMessageContent content={m.content} onNavigate={handleNavigate} />
                 </div>
               )}
@@ -802,10 +660,10 @@ export function FloatingChatWidget() {
         }}
       >
         {resumeName && (
-          <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/10 px-3.5 py-1.5 text-xs font-bold text-primary shadow-sm">
+          <div className="flex items-center justify-between rounded-lg bg-primary-soft px-3 py-2 text-[13px] text-primary">
             <div className="flex items-center gap-2 truncate min-w-0">
-              <Paperclip className="size-3.5 shrink-0 text-primary animate-pulse" />
-              <span className="truncate">Attached document: <span className="font-extrabold text-foreground">{resumeName}</span></span>
+              <Paperclip className="size-3.5 shrink-0 text-primary" />
+              <span className="truncate">Attached: <span className="font-extrabold text-foreground">{resumeName}</span></span>
             </div>
             <button
               type="button"
@@ -826,7 +684,7 @@ export function FloatingChatWidget() {
             className={cn(
               "grid size-10 cursor-pointer place-items-center rounded-xl transition-colors shrink-0",
               resumeName
-                ? "bg-primary/20 text-primary font-bold shadow-sm"
+                ? "bg-primary-muted text-primary font-bold shadow-sm"
                 : "text-muted-foreground hover:bg-muted hover:text-primary"
             )}
             title={resumeName ? `Attached: ${resumeName}` : "Attach document (.pdf, .txt, .md)"}
@@ -846,10 +704,10 @@ export function FloatingChatWidget() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about scholarships, funding, or application tips…"
-            className="h-11 flex-1 min-w-0 rounded-xl bg-muted/80 px-4 text-sm outline-none transition-all focus:bg-background focus:ring-2 focus:ring-primary/20"
+            placeholder="Ask a question" aria-label="Ask the advisor"
+            className="h-11 flex-1 min-w-0 rounded-lg border border-input bg-card px-3.5 text-sm outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-primary/15"
           />
-          <Button type="submit" size="icon" disabled={busy} className="size-11 shrink-0 rounded-xl cursor-pointer">
+          <Button type="submit" size="icon" disabled={busy} aria-label="Send" className="size-11 shrink-0">
             <Send className="size-4" />
           </Button>
         </div>
@@ -867,14 +725,14 @@ export function FloatingChatWidget() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/65 backdrop-blur-md"
+              className="absolute inset-0 bg-scrim/45"
               onClick={() => setMaximized(false)}
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ type: "spring", stiffness: 350, damping: 28 }}
+              transition={{ duration: 0.18 }}
               className="relative z-10 size-full max-h-[820px] max-w-[980px]"
             >
               {renderChatBody()}
@@ -888,33 +746,31 @@ export function FloatingChatWidget() {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 380, damping: 28 }}
-            className="fixed bottom-24 right-6 sm:bottom-28 sm:right-8 z-[65] h-[min(580px,75vh)] w-[min(420px,calc(100vw-2.5rem))]"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-x-3 bottom-20 z-[65] h-[min(600px,calc(100dvh-8rem))] sm:inset-x-auto sm:bottom-24 sm:right-6 sm:w-[420px]"
           >
             {renderChatBody()}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Permanently Anchored Bottom-Right Animated Toggle Button */}
-      {!maximized && (
-        <motion.button
+      {!maximized && !hidden && (
+        <button
+          type="button"
           onClick={() => setOpen((v) => !v)}
-          animate={{ y: [0, -4, 0] }}
-          transition={{ repeat: Infinity, duration: 2.8, ease: "easeInOut" }}
-          className="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[60] grid size-14 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground shadow-2xl shadow-primary/50 ring-4 ring-primary/20 transition-all hover:shadow-primary/70"
-          aria-label="Open chat advisor"
-          whileHover={{ scale: 1.12 }}
-          whileTap={{ scale: 0.92 }}
-        >
-          {/* Continuous pulsing aura glow */}
-          <span className="absolute -inset-1 rounded-full border-2 border-primary/40 animate-ping opacity-30 pointer-events-none" />
-          {open ? (
-            <PanelBottomClose className="relative z-10 size-6 text-primary-foreground transition-transform duration-300" />
-          ) : (
-            <BrainCircuit className="relative z-10 size-6.5 text-primary-foreground" />
+          aria-expanded={open}
+          aria-label={open ? "Close the advisor" : "Ask the advisor"}
+          className={cn(
+            "fixed right-4 flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-primary px-3.5 text-sm font-semibold text-primary-foreground shadow-xl transition-colors hover:bg-primary-hover sm:bottom-6 sm:right-6",
+            // Closed, it stays under the menu, filter sheet, and newsletter card.
+            open ? "z-[65]" : "z-30",
+            // Clear of the apply bar that scholarship pages pin to the bottom on phones.
+            pathname.startsWith("/scholarship/") ? "bottom-[5.75rem] lg:bottom-6" : "bottom-4",
           )}
-        </motion.button>
+        >
+          {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
+          <span className={cn("hidden", (atTop || open) && "sm:inline")}>{open ? "Close" : "Ask the advisor"}</span>
+        </button>
       )}
     </>
   );

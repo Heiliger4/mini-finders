@@ -6,6 +6,9 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
+import { ArrowLeft, ArrowRight, Share2 } from "lucide-react";
+import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
+import { ButtonLink } from "@/components/ui/button-link";
 import { formatCategory } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
@@ -29,8 +32,8 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
   if (q.isError) {
     return (
       <div className="page-shell py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Guide not found</h1>
-        <Link href="/guides" className="mt-4 inline-block text-primary">Back to guides</Link>
+        <h1 className="heading-section">We can&apos;t find this guide</h1>
+        <ButtonLink href="/guides" className="mt-6">Browse all guides</ButtonLink>
       </div>
     );
   }
@@ -39,59 +42,81 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
   const html = p.content.includes("<") ? sanitizeContentHtml(p.content) : p.content.replace(/\n/g, "<br/>");
   const yt = youtubeId(p.youtube_url);
 
+  const author = p.author?.profile;
+
   return (
-    <div className="page-shell py-10">
-      <Link href="/guides" className="text-sm text-primary">← Guides</Link>
-      {/* Every guide gets a cover: its own, or a stock photo if it has none or the link is dead. */}
-      <div className="relative mt-6 aspect-[16/7] w-full overflow-hidden rounded-2xl bg-muted">
-        <LazyImage
-          src={p.cover_image_url || stockCover(p.id)}
-          alt={p.title}
-          fallbackId={p.id}
-          priority
-          sizes="(max-width: 1280px) 100vw, 1200px"
-          className="h-full w-full object-cover"
-        />
-      </div>
-      <p className="mt-6 text-xs font-semibold text-primary">{formatCategory(p.category)}</p>
-      <h1 className="mt-2 font-display text-3xl font-bold">{p.title}</h1>
-      {p.author && (
-        <Link href={`/manager/${p.author_id}`} className="mt-3 flex items-center gap-3 rounded-2xl border border-border p-4">
-          <div className="grid size-10 place-items-center rounded-full bg-muted text-sm font-bold">
-            {p.author?.profile?.full_name?.[0] ?? "F"}
-          </div>
-          <div>
-            <p className="font-semibold">{p.author?.profile?.full_name}</p>
-            <p className="text-xs text-muted-foreground">{p.author?.profile?.bio}</p>
-          </div>
-        </Link>
-      )}
-      {yt && (
-        <iframe className="mt-6 aspect-video w-full rounded-2xl" src={`https://www.youtube.com/embed/${yt}`} title="Video" allowFullScreen />
-      )}
-      <div className="prose-finders mt-8" dangerouslySetInnerHTML={{ __html: html }} />
-      <div className="my-8"><AdSlider placement="guide-detail" /></div>
-      <Button
-        variant="outline"
-        onClick={async () => {
-          await navigator.clipboard.writeText(window.location.href);
-          toast.success("Copied link to clipboard!");
-        }}
-      >
-        Share Guide
-      </Button>
-      {related.data?.length ? (
-        <div className="mt-12">
-          <h2 className="mb-4 font-display text-xl font-bold">People also read</h2>
-          <div className="grid gap-3">
-            {related.data.map((r) => (
-              <Link key={r.id} href={`/guides/${r.slug}`} className="rounded-xl border border-border p-4 hover:border-primary/30">
-                {r.title}
-              </Link>
-            ))}
+    <article>
+      <header className="border-b border-border bg-canvas">
+        <div className="page-shell py-8 md:py-12">
+          <div className="mx-auto max-w-3xl">
+            <Link href="/guides" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+              <ArrowLeft className="size-4" /> All guides
+            </Link>
+            <p className="mt-6 text-sm font-medium text-primary">{formatCategory(p.category)}</p>
+            <h1 className="heading-page mt-2">{p.title}</h1>
+            {p.excerpt && <p className="lede mt-4">{p.excerpt}</p>}
+            <div className="mt-7 flex items-center justify-between gap-4">
+              {p.author ? (
+                <Link href={`/manager/${p.author_id}`} className="group flex min-w-0 items-center gap-3">
+                  <CreatorAvatar name={author?.full_name ?? "Finders"} src={author?.avatar_url} className="size-11 text-base" />
+                  <span className="min-w-0">
+                    <span className="block font-semibold underline-offset-4 group-hover:underline">{author?.full_name ?? "Finders"}</span>
+                    {author?.bio && <span className="line-clamp-1 text-[13px] text-muted-foreground">{author.bio}</span>}
+                  </span>
+                </Link>
+              ) : (
+                <span />
+              )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  await navigator.clipboard.writeText(window.location.href);
+                  toast.success("Link copied");
+                }}
+              >
+                <Share2 className="size-4" /> Copy link
+              </Button>
+            </div>
           </div>
         </div>
+      </header>
+
+      <div className="page-shell py-10 md:py-14">
+        <div className="mx-auto max-w-3xl">
+          {/* Every guide gets a cover: its own, or a stock photo if it has none or the link is dead. */}
+          <div className="relative aspect-[16/8] w-full overflow-hidden rounded-xl border border-border bg-muted">
+            <LazyImage src={p.cover_image_url || stockCover(p.id)} alt="" fallbackId={p.id} priority sizes="(max-width: 800px) 100vw, 768px" />
+          </div>
+          {yt && (
+            <iframe className="mt-8 aspect-video w-full rounded-xl border border-border" src={`https://www.youtube.com/embed/${yt}`} title={`Video for ${p.title}`} allowFullScreen />
+          )}
+          <div className="prose-finders mt-10" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="mt-12 empty:hidden">
+            <AdSlider placement="guide-detail" />
+          </div>
+        </div>
+      </div>
+
+      {related.data?.length ? (
+        <section className="border-t border-border bg-canvas">
+          <div className="page-shell py-14">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="heading-section">Read next</h2>
+              <ul className="mt-6 border-t border-border">
+                {related.data.map((r) => (
+                  <li key={r.id} className="border-b border-border">
+                    <Link href={`/guides/${r.slug}`} className="group flex items-center justify-between gap-4 py-4 font-medium transition-colors hover:text-primary">
+                      {r.title}
+                      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
       ) : null}
-    </div>
+    </article>
   );
 }

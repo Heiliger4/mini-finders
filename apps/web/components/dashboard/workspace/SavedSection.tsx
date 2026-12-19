@@ -42,8 +42,8 @@ export function SavedSection() {
       <div className="flex min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-border/50 bg-card/40 px-8 py-20 text-center">
         {/* Single clean icon with glow ring */}
         <div className="relative mb-6 flex items-center justify-center">
-          <div className="absolute size-24 rounded-full bg-primary/10 blur-xl" />
-          <div className="relative grid size-20 place-items-center rounded-3xl border border-primary/30 bg-primary/10 shadow-xl shadow-primary/10">
+          <div className="absolute size-24 rounded-full bg-primary-soft blur-xl" />
+          <div className="relative grid size-20 place-items-center rounded-3xl border border-primary-border bg-primary-soft ">
             <Bookmark className="size-9 text-primary" strokeWidth={1.5} />
           </div>
         </div>
@@ -66,7 +66,7 @@ export function SavedSection() {
         </div>
 
         <Link href="/find" className="mt-7">
-          <Button className="h-11 rounded-xl px-7 font-bold shadow-md shadow-primary/20 transition-all active:scale-95">
+          <Button className="h-11 px-7">
             Browse Scholarships
           </Button>
         </Link>
@@ -79,14 +79,14 @@ export function SavedSection() {
       {/* Header row */}
       <div className="flex items-center justify-between border-b border-border/40 pb-4">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-bold text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary">
             <Bookmark className="size-3.5" />
             <span>Saved: <strong>{list.data.length}</strong></span>
           </span>
           <span className="text-xs text-muted-foreground">from the live catalogue</span>
         </div>
         <Link href="/find">
-          <Button size="sm" variant="muted" className="h-9 rounded-xl px-4 text-xs font-bold">
+          <Button size="sm" variant="muted" className="h-9 px-4 text-xs">
             + Browse more
           </Button>
         </Link>
@@ -110,7 +110,7 @@ export function SavedSection() {
                   <Button
                     size="sm"
                     variant="muted"
-                    className="flex-1 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-all active:scale-95"
+                    className="flex-1 text-xs border border-emerald/25 bg-emerald/10 text-emerald hover:bg-emerald-500/20"
                     onClick={() => {
                       toast.info("This application is already being tracked!");
                     }}
@@ -121,7 +121,7 @@ export function SavedSection() {
                 ) : (
                   <Button
                     size="sm"
-                    className="flex-1 rounded-xl text-xs font-bold shadow-sm shadow-primary/10 transition-all active:scale-95"
+                    className="flex-1 text-xs"
                     onClick={async () => {
                       try {
                         await api("/tracker", {
@@ -146,7 +146,7 @@ export function SavedSection() {
                 )}
                 <button
                   onClick={() => setPending(row.scholarship_id)}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-urgent/10 hover:text-urgent hover:border-urgent/30 transition-all cursor-pointer"
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground opacity-100  hover:bg-urgent/10 hover:text-urgent hover:border-urgent/30 transition-colors cursor-pointer"
                   title="Remove from saved"
                 >
                   <Trash2 className="size-3.5" />

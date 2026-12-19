@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Textarea } from "@/components/ui/input";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { MessageCircle, Mail, Clock, CheckCircle2, Send, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { api } from "@/lib/api";
 
 const DEFAULT_TOPICS = [
@@ -113,146 +114,83 @@ export function ContactForm({ email }: { email: string }) {
 
   return (
     <div>
-      {/* HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-border/40 py-24 md:py-32">
-        <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[600px] w-full -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent opacity-50 blur-3xl" />
+      <PageHeader
+        title="Contact us"
+        description="Ask about a listing, manager access, or billing, or report a problem. We read every message and aim to reply within two working days."
+      />
 
-        <div className="page-shell text-center">
-          <p className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-primary shadow-sm backdrop-blur-md">
-            <MessageCircle className="size-3.5" /> Contact
-          </p>
-          <h1 className="mx-auto mt-6 max-w-4xl font-display text-4xl font-extrabold tracking-tight text-foreground md:text-6xl md:leading-[1.1]">
-            Talk to Finders
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-            Listings, manager access, billing, or a bug. Write a short note. We read every message and aim to reply within one to two working days.
-          </p>
-        </div>
-      </section>
-
-      {/* FORM SECTION */}
-      <section className="page-shell py-24">
-        <div className="compare-rail grid gap-12 lg:grid-cols-[minmax(0,1fr)_360px]">
-          
-          {/* Main Form Area */}
-          <div className="relative group rounded-[3rem] border border-primary/10 bg-card p-1.5 shadow-xl transition-all duration-500 hover:border-primary/30 hover:shadow-primary/5">
-            <div className="absolute inset-0 -z-10 rounded-[3rem] bg-gradient-to-br from-primary/5 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-            
-            {submitted ? (
-              <div className="flex flex-col items-center justify-center space-y-6 rounded-[2.6rem] bg-card p-12 text-center my-auto min-h-[450px]">
-                <div className="flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary shadow-inner">
-                  <CheckCircle2 className="size-8" />
-                </div>
-                <h3 className="font-display text-2xl font-bold text-foreground">Message Sent!</h3>
-                <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
-                  Thank you for reaching out. Your inquiry has been dispatched directly to our support team. We will review your note and respond to your email shortly.
-                </p>
-                <Button onClick={() => setSubmitted(false)} variant="outline" className="rounded-full px-8 font-bold">
-                  Send another message
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-8 rounded-[2.6rem] bg-card p-8 md:p-12">
-                <div className="grid gap-6 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="ml-1 font-bold">Name *</Label>
-                    <Input id="name" name="name" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" className="h-12 rounded-2xl border-transparent bg-muted/60 px-5 transition-all focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="from" className="ml-1 font-bold">Email *</Label>
-                    <Input id="from" name="from" type="email" required value={from} onChange={(e) => setFrom(e.target.value)} placeholder="you@email.com" className="h-12 rounded-2xl border-transparent bg-muted/60 px-5 transition-all focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
-                  </div>
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="topic" className="ml-1 font-bold">Topic</Label>
-                  <div className="relative z-20">
-                    <CustomSelect 
-                      value={topic} 
-                      onChange={setTopic} 
-                      options={topicOptions} 
-                      fullWidth
-                      className="h-12 w-full justify-between rounded-2xl border border-transparent bg-muted/60 px-5 text-sm font-medium text-foreground transition-all focus-within:border-primary/50 focus-within:bg-background focus-within:ring-4 focus-within:ring-primary/10 hover:bg-muted/80"
-                    />
-                  </div>
-                </div>
-                
-                <div className="space-y-2 relative z-10">
-                  <Label htmlFor="subject" className="ml-1 font-bold">Subject</Label>
-                  <Input id="subject" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="What is this about?" className="h-12 rounded-2xl border-transparent bg-muted/60 px-5 transition-all focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
-                </div>
-                
-                <div className="space-y-2 relative z-10">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                    <Label htmlFor="body" className="ml-1 font-bold">Message *</Label>
-                    <span className="text-xs font-medium text-muted-foreground mr-1">Include a listing title or URL if relevant.</span>
-                  </div>
-                  <Textarea id="body" name="body" required value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write a short note..." className="min-h-40 resize-y rounded-2xl border-transparent bg-muted/60 p-5 transition-all focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
-                </div>
-                
-                <div className="pt-4">
-                  <Button type="submit" disabled={isSubmitting} size="lg" className="h-14 w-full gap-2 rounded-full px-10 text-base font-bold shadow-md shadow-primary/20 transition-transform active:scale-95 sm:w-auto">
-                    {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-                    {isSubmitting ? "Sending..." : "Send Message"}
-                  </Button>
-                </div>
-              </form>
-            )}
+      <div className="page-shell grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">
+        {submitted ? (
+          <div role="status" className="flex flex-col items-start rounded-xl border border-border bg-canvas p-8 md:p-12">
+            <CheckCircle2 className="size-9 text-emerald" />
+            <h2 className="heading-section mt-5">Message sent</h2>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+              Thank you. We will reply to the email address you gave, usually within two working days.
+            </p>
+            <Button onClick={() => setSubmitted(false)} variant="outline" className="mt-7">
+              Send another message
+            </Button>
           </div>
-
-          {/* Sidebar */}
-          <aside className="space-y-6">
-            <NewsletterSignup />
-
-            <div className="rounded-[2rem] border border-border/50 bg-muted/20 p-8 shadow-sm transition-colors hover:border-primary/20">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Mail className="size-6" />
-                </span>
-                <div>
-                  <h2 className="font-display text-lg font-bold text-foreground">Email Support</h2>
-                  <a href={`mailto:${email}`} className="text-sm font-semibold text-primary hover:underline">
-                    {email}
-                  </a>
-                </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="max-w-2xl space-y-6">
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" name="name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="h-12" />
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-muted-foreground">Form submissions reach our support team directly. You can also email us directly at any time.</p>
-            </div>
-
-            <div className="rounded-[2rem] border border-border/50 bg-muted/20 p-8 shadow-sm transition-colors hover:border-primary/20">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Clock className="size-6" />
-                </span>
-                <h2 className="font-display text-lg font-bold text-foreground">Response time</h2>
+              <div>
+                <Label htmlFor="from">Email</Label>
+                <Input id="from" name="from" type="email" required autoComplete="email" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="you@email.com" className="h-12" />
               </div>
-              <p className="mt-5 text-sm leading-relaxed text-muted-foreground">We aim to reply within <strong className="font-semibold text-foreground">24 to 48 hours</strong> on working days. Weekend inquiries are handled on Monday.</p>
             </div>
-
-            <div className="rounded-[2rem] border border-border/50 bg-muted/20 p-8 shadow-sm transition-colors hover:border-primary/20">
-              <div className="flex items-center gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <CheckCircle2 className="size-6" />
-                </span>
-                <h2 className="font-display text-lg font-bold text-foreground">What to include</h2>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <Label>Topic</Label>
+                <CustomSelect
+                  value={topic}
+                  onChange={setTopic}
+                  options={topicOptions}
+                  fullWidth
+                  className="h-12 w-full border border-input bg-card px-3.5 hover:border-foreground/30"
+                />
               </div>
-              <ul className="mt-6 space-y-3">
-                {[
-                  "The page or listing URL, if relevant",
-                  "Your account email, if this is about billing",
-                  "What you expected vs what happened"
-                ].map((item, i) => (
-                  <li key={i} className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
-                    <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <div>
+                <Label htmlFor="subject">
+                  Subject <span className="font-normal text-muted-foreground">(optional)</span>
+                </Label>
+                <Input id="subject" name="subject" value={subject} onChange={(e) => setSubject(e.target.value)} className="h-12" />
+              </div>
             </div>
-          </aside>
-          
-        </div>
-      </section>
+            <div>
+              <Label htmlFor="body">Message</Label>
+              <Textarea id="body" name="body" required value={message} onChange={(e) => setMessage(e.target.value)} className="min-h-44 resize-y py-3 leading-relaxed" />
+              <p className="mt-2 text-[13px] text-muted-foreground">
+                If this is about a listing, include its title or link. For billing, use your account email.
+              </p>
+            </div>
+            <Button type="submit" disabled={isSubmitting} size="lg" className="w-full sm:w-auto">
+              {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+              {isSubmitting ? "Sending…" : "Send message"}
+            </Button>
+          </form>
+        )}
+
+        <aside className="space-y-8">
+          <div className="border-t border-border pt-5">
+            <h2 className="text-base font-semibold">Email</h2>
+            <a href={`mailto:${email}`} className="mt-1.5 inline-block break-all text-[15px] font-medium text-primary underline-offset-4 hover:underline">
+              {email}
+            </a>
+          </div>
+          <div className="border-t border-border pt-5">
+            <h2 className="text-base font-semibold">Response time</h2>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">
+              One to two working days. Messages sent at the weekend are answered from Monday.
+            </p>
+          </div>
+          <NewsletterSignup />
+        </aside>
+      </div>
     </div>
   );
 }

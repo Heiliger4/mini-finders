@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-2xl border border-border bg-card shadow-[0_1px_2px_hsl(var(--shadow)/0.04)]", className)}
+      className={cn("rounded-2xl border border-border bg-card", className)}
       {...props}
     />
   );
@@ -27,7 +27,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium",
         tones[tone],
         className,
       )}

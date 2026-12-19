@@ -6,16 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
-import { Bookmark, Check, Share2, FolderPlus, FolderCheck } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bookmark, Check, FolderCheck, FolderPlus, Plus, Share2, ShieldCheck } from "lucide-react";
 import { api, sessionId } from "@/lib/api";
 import type { Scholarship } from "@/lib/types";
-import { isAggregateTitle, youtubeId } from "@/lib/scholarship";
+import { cleanCountry, cleanTitle, daysUntil, formatDeadline, isAggregateTitle, youtubeId } from "@/lib/scholarship";
 import { Badge } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonStyles } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { SectionHeading } from "@/components/layout/PageHeader";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
-import { AdBanner, AdSlider, CardAd, RichAdBanner } from "@/components/ads/Ads";
+import { CardAd, RichAdBanner } from "@/components/ads/Ads";
 import { scholarshipCover } from "@/lib/cover";
 import { LazyImage } from "@/components/scholarship/LazyImage";
 import { DetailSkeleton } from "@/components/ui/skeleton";
@@ -70,7 +72,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
     },
     onSuccess: (wasSaved) => {
       qc.invalidateQueries({ queryKey: ["scholarship", id] });
-      toast.success(wasSaved ? "Removed" : "Saved");
+      toast.success(wasSaved ? "Removed from your shortlist" : "Saved to your shortlist");
     },
   });
 
@@ -126,8 +128,9 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
   if (q.isError) {
     return (
       <div className="page-shell py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Scholarship not found</h1>
-        <Link href="/find" className="mt-4 inline-block text-primary">Back to browse</Link>
+        <h1 className="heading-section">This scholarship is no longer listed</h1>
+        <p className="mt-3 text-muted-foreground">It may have closed or been removed by its publisher.</p>
+        <ButtonLink href="/find" className="mt-6">Browse scholarships</ButtonLink>
       </div>
     );
   }
@@ -158,188 +161,248 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
     .map(([, label]) => String(label))
     .concat((s.needs_proficiency_test ?? []).map((test) => `Test: ${test}`));
 
+  const title = cleanTitle(s.title);
+  const country = cleanCountry(s.country);
+  const days = daysUntil(s.deadline);
+  const closed = days != null && days < 0;
+  const closes = formatDeadline(s.deadline);
+  // Say only what a source stated: an unknown funding level is not "partial".
+  const funding = s.fully_funded ? "Fully funded" : s.funding_type ? `${s.funding_type} funding` : s.fully_funded === false ? "Partial funding" : null;
+  const facts = (
+    [
+      ["Award", s.amount],
+      ["Funding", funding],
+      ["Level", s.study_level],
+      ["Duration", s.duration],
+      ["Awards available", s.number_of_awards],
+      ["Minimum GPA", s.gpa_requirement],
+      ["Age limit", s.age_limit],
+      ["Application fee", s.application_fee],
+      ["Host university", s.host_university && s.host_university !== s.provider ? s.host_university : null],
+    ] as [string, string | number | null | undefined][]
+  ).filter(([, v]) => v != null && v !== "");
+  const sections = (
+    [
+      ["Eligibility", s.eligibility],
+      ["Documents", s.required_documents],
+      ["Language", s.language_requirement],
+      ["Nationality", s.nationality_restrictions],
+    ] as [string, string | null | undefined][]
+  )
+    // Skip what the written page above already covers under its own heading.
+    .filter(([k, v]) => v && !new RegExp(`<h2[^>]*>[^<]*${k}`, "i").test(html));
+
+  function toggleSaved() {
+    if (!me) return router.push("/auth");
+    const currentlySaved = !!s.isSaved;
+    qc.setQueryData(["scholarship", id], (old: any) => (old ? { ...old, isSaved: !currentlySaved } : old));
+    qc.setQueryData(["saved"], (old: any) => {
+      if (!old) return old;
+      return currentlySaved
+        ? old.filter((r: any) => r.scholarship_id !== id)
+        : [...old, { scholarship_id: id, scholarship: q.data }];
+    });
+    save.mutate(currentlySaved);
+  }
+
+  function toggleTracked() {
+    if (!me) return router.push("/auth");
+    const currentlyTracked = isTracked;
+    setLocalTrackedOverride(!currentlyTracked);
+    track.mutate(currentlyTracked);
+  }
+
   return (
-    <div className="page-shell py-10">
-      <p className="mb-4 text-sm text-muted-foreground">
-        <Link href="/">Home</Link> / <Link href="/find">Find</Link> / {s.title}
-      </p>
-      <div className="relative mb-8 aspect-[16/7] overflow-hidden rounded-[1.8rem] border border-border bg-muted">
-        <LazyImage src={scholarshipCover(s.id, s.image_url)} fallbackId={s.id} alt={s.title} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-      </div>
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            {s.featured && <Badge tone="gold">Featured</Badge>}
-            {s.study_level && <Badge tone="primary">{s.study_level}</Badge>}
-            {s.fully_funded && <Badge tone="emerald">Fully funded</Badge>}
-            <CountryFlag country={s.country} />
-            {s.category && <Badge>{s.category}</Badge>}
-            {s.application_fee && <Badge tone="muted">Fee: {s.application_fee}</Badge>}
+    <div className="pb-24 lg:pb-0">
+      <header className="border-b border-border bg-canvas">
+        <div className="page-shell py-8 md:py-12">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+            <Link href="/find" className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline">
+              <ArrowLeft className="size-4" /> All scholarships
+            </Link>
+          </nav>
+          <h1 className="heading-page mt-6 max-w-4xl">{title}</h1>
+          <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-base text-muted-foreground">
+            {s.provider && <span className="font-medium text-foreground">{s.provider}</span>}
+            {country && (
+              <span className="inline-flex items-center gap-2">
+                <CountryFlag country={s.country} className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover" />
+                {country}
+              </span>
+            )}
+            {s.fully_funded && <Badge tone="emerald" className="px-2.5 py-1 text-[13px]">Fully funded</Badge>}
+            {s.featured && <Badge tone="gold" className="px-2.5 py-1 text-[13px]">Featured</Badge>}
+          </p>
+        </div>
+      </header>
+
+      <div className="page-shell grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14 lg:py-14">
+        <div className="min-w-0">
+          <div className="relative aspect-[16/7] overflow-hidden rounded-xl border border-border bg-muted">
+            <LazyImage src={scholarshipCover(s.id, s.image_url)} fallbackId={s.id} alt="" priority sizes="(max-width: 1024px) 100vw, 860px" />
           </div>
-          <h1 className="mt-3 font-display text-3xl font-bold">{s.title}</h1>
-          <p className="mt-2 text-muted-foreground">{s.provider}</p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
-            {[
-              ["Amount", s.amount],
-              ["Duration", s.duration],
-              ["Awards", s.number_of_awards],
-              ["GPA", s.gpa_requirement],
-              ["Age limit", s.age_limit],
-            ]
-              .filter(([, v]) => v != null && v !== "")
-              .map(([k, v]) => (
-                <div key={String(k)} className="rounded-xl border border-border bg-card p-4">
-                  <p className="text-xs text-muted-foreground">{k}</p>
-                  <p className="font-semibold">{String(v)}</p>
-                </div>
-              ))}
-          </div>
+
+          {facts.length > 0 && (
+            <section aria-labelledby="facts" className="mt-10">
+              <h2 id="facts" className="heading-section">At a glance</h2>
+              <dl className="mt-5 grid border-t border-border sm:grid-cols-2 sm:gap-x-10">
+                {facts.map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-6 border-b border-border py-3.5 text-[15px]">
+                    <dt className="shrink-0 text-muted-foreground">{k}</dt>
+                    <dd className="text-right font-medium">{String(v)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
           {/* The facts-built page opens with an Overview that starts with this same text. */}
-          {summary && !builtFromFacts && <p className="mt-6 text-base leading-7 text-foreground/90">{summary}</p>}
+          {summary && !builtFromFacts && <p className="mt-10 text-lg leading-relaxed text-foreground">{summary}</p>}
           {yt && (
             <iframe
-              className="mt-6 aspect-video w-full rounded-2xl"
+              className="mt-8 aspect-video w-full rounded-xl border border-border"
               src={`https://www.youtube.com/embed/${yt}`}
-              title="Video"
+              title={`Video about ${title}`}
               allowFullScreen
             />
           )}
           {html ? (
-            <div className="prose-finders mt-8" dangerouslySetInnerHTML={{ __html: html }} />
+            <div className="prose-finders mt-10" dangerouslySetInnerHTML={{ __html: html }} />
           ) : writing ? (
-            <div className="mt-8 space-y-3 rounded-2xl border border-border bg-card/60 p-5">
-              <p className="text-sm font-medium text-primary">Looking up the official listing and writing this page…</p>
-              <div className="h-3 w-4/5 animate-pulse rounded-full bg-muted" />
-              <div className="h-3 w-full animate-pulse rounded-full bg-muted" />
-              <div className="h-3 w-2/3 animate-pulse rounded-full bg-muted" />
+            <div className="mt-10 space-y-3 rounded-xl border border-border bg-canvas p-6" role="status">
+              <p className="text-sm font-medium">Reading the official listing and preparing this page…</p>
+              <div className="h-3 w-4/5 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-full animate-pulse rounded bg-muted" />
+              <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
             </div>
-          ) : (
-            <p className="mt-8 whitespace-pre-wrap text-sm text-muted-foreground">{s.description}</p>
-          )}
-          <div className="my-8 space-y-4">
-            <RichAdBanner placement="scholarship-detail" />
-            <AdSlider placement="scholarship-detail" />
-          </div>
-          {!builtFromFacts && (
-          <div className="divide-y divide-border rounded-2xl border border-border">
-            {[
-              ["Eligibility", s.eligibility],
-              ["Documents", s.required_documents],
-              ["Language", s.language_requirement],
-              ["Nationality", s.nationality_restrictions],
-            ]
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <details key={String(k)} className="px-4 py-3">
-                  <summary className="cursor-pointer font-semibold">{k}</summary>
-                  <p className="mt-2 whitespace-pre-line text-sm text-muted-foreground">{v}</p>
+          ) : s.description ? (
+            <p className="mt-10 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">{s.description}</p>
+          ) : null}
+
+          {!builtFromFacts && sections.length > 0 && (
+            <div className="mt-10 border-t border-border">
+              {sections.map(([k, v], i) => (
+                <details key={k} className="group border-b border-border" open={i === 0}>
+                  <summary className="flex cursor-pointer list-none items-center justify-between py-5 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                    {k}
+                    <Plus className="size-5 text-muted-foreground transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="whitespace-pre-line pb-6 text-[15px] leading-relaxed text-muted-foreground">{v}</p>
                 </details>
               ))}
+            </div>
+          )}
+
+          <div className="mt-10 flex gap-3.5 rounded-xl border border-border bg-canvas p-5 text-sm leading-relaxed">
+            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" />
+            <p className="text-muted-foreground">
+              <span className="font-semibold text-foreground">Confirm on the official site before you apply.</span> Dates and rules can
+              change. Finders is not affiliated with this sponsor and never charges an application fee.
+            </p>
           </div>
-          )}
-          <p className="mt-6 rounded-xl bg-amber/10 p-4 text-sm text-amber">
-            Always verify official links before you apply. Finders is not affiliated with this sponsor.
-          </p>
-          {apply && (
-            <a href={apply} target="_blank" rel="noreferrer">
-              <Button className="mt-4">Apply on official site</Button>
-            </a>
-          )}
-          <div className="mt-12">
-            <h2 className="mb-4 font-display text-xl font-bold">Related scholarships</h2>
+
+          <div className="mt-10 empty:hidden">
+            <RichAdBanner placement="scholarship-detail" />
+          </div>
+        </div>
+
+        <aside className="lg:row-span-1">
+          <div className="space-y-5 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)]">
+            <div className="rounded-xl border border-border bg-card p-6 shadow-md">
+              <p className="text-sm text-muted-foreground">{closed ? "Closed on" : "Deadline"}</p>
+              <p className="mt-1 font-serif text-2xl font-medium tracking-tight">{closes ?? "Not stated"}</p>
+              <div className="mt-2.5">
+                {closes ? (
+                  <DeadlineBadge deadline={s.deadline} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">Check the official site for dates.</p>
+                )}
+              </div>
+              <div className="mt-6 flex flex-col gap-2.5">
+                {apply && (
+                  <a href={apply} target="_blank" rel="noreferrer" className={buttonStyles({ size: "lg", variant: closed ? "outline" : "primary" })}>
+                    {closed ? "Visit official site" : "Apply on official site"}
+                    <ArrowUpRight className="size-4" />
+                  </a>
+                )}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Button variant="outline" aria-pressed={!!s.isSaved} onClick={toggleSaved} className={s.isSaved ? "border-primary-border bg-primary-soft text-primary" : ""}>
+                    <Bookmark className={`size-4 ${s.isSaved ? "fill-current" : ""}`} /> {s.isSaved ? "Saved" : "Save"}
+                  </Button>
+                  <Button variant="outline" aria-pressed={isTracked} onClick={toggleTracked} className={isTracked ? "border-primary-border bg-primary-soft text-primary" : ""}>
+                    {isTracked ? <FolderCheck className="size-4" /> : <FolderPlus className="size-4" />}
+                    {isTracked ? "Tracking" : "Track"}
+                  </Button>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(window.location.href);
+                    toast.success("Link copied");
+                  }}
+                >
+                  <Share2 className="size-4" /> Copy link
+                </Button>
+              </div>
+              {!me && (
+                <p className="mt-4 border-t border-border pt-4 text-[13px] text-muted-foreground">
+                  <Link href="/auth" className="font-medium text-primary underline-offset-4 hover:underline">Sign in</Link> to save this and
+                  track your application.
+                </p>
+              )}
+            </div>
+
+            {needed.length > 0 && (
+              <div className="rounded-xl border border-border bg-card p-6">
+                <h2 className="text-base font-semibold">What you will need</h2>
+                <ul className="mt-4 space-y-2.5 text-[15px]">
+                  {needed.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-1 size-4 shrink-0 text-emerald" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/guides" className="mt-5 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+                  Guides on essays, interviews, and documents
+                </Link>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {related.data?.length ? (
+        <section className="border-t border-border bg-canvas">
+          <div className="page-shell py-14 md:py-20">
+            <SectionHeading title="Similar scholarships" href="/find" linkLabel="Browse all" />
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {(related.data ?? []).slice(0, 6).map((r) => (
+              {related.data.slice(0, 5).map((r) => (
                 <ScholarshipCard key={r.id} item={r} />
               ))}
               <CardAd placement="scholarship-detail-cards" />
             </div>
           </div>
-        </div>
-        <aside className="space-y-4">
-          <div className="rounded-2xl border border-border bg-card p-5">
-            <DeadlineBadge deadline={s.deadline} />
-            <div className="mt-4 space-y-2 text-sm">
-              <p>{s.country}</p>
-              <p>{s.study_level}</p>
-              {/* Say only what a source stated: an unknown funding level is not "partial". */}
-              {s.fully_funded ? <p>Fully funded</p> : s.funding_type ? <p>{s.funding_type} funding</p> : s.fully_funded === false ? <p>Partial funding</p> : null}
-              {s.host_university && s.host_university !== s.provider && <p>{s.host_university}</p>}
-            </div>
-            <div className="mt-4 flex flex-col gap-2">
-              {apply && (
-                <a href={apply} target="_blank" rel="noreferrer">
-                  <Button className="w-full">Apply</Button>
-                </a>
-              )}
-              <Button
-                variant={s.isSaved ? "primary" : "muted"}
-                className={`w-full transition-all active:scale-[0.98] ${s.isSaved ? "!bg-primary !text-primary-foreground hover:!bg-primary/90" : ""}`}
-                onClick={() => {
-                  if (!me) return router.push("/auth");
-                  const currentlySaved = !!s.isSaved;
-                  qc.setQueryData(["scholarship", id], (old: any) => old ? { ...old, isSaved: !currentlySaved } : old);
-                  qc.setQueryData(["saved"], (old: any) => {
-                    if (!old) return old;
-                    return currentlySaved
-                      ? old.filter((r: any) => r.scholarship_id !== id)
-                      : [...old, { scholarship_id: id, scholarship: q.data }];
-                  });
-                  save.mutate(currentlySaved);
-                }}
-              >
-                <Bookmark className={`size-4 ${s.isSaved ? "fill-current" : ""}`} /> {s.isSaved ? "Saved" : "Save"}
-              </Button>
-              <Button
-                variant={isTracked ? "primary" : "outline"}
-                className={`w-full transition-all active:scale-[0.98] ${isTracked ? "!bg-primary !text-primary-foreground hover:!bg-primary/90 !border-transparent" : ""}`}
-                onClick={() => {
-                  if (!me) return router.push("/auth");
-                  const currentlyTracked = isTracked;
-                  setLocalTrackedOverride(!currentlyTracked);
-                  track.mutate(currentlyTracked);
-                }}
-              >
-                {isTracked ? <FolderCheck className="size-4 fill-current" /> : <FolderPlus className="size-4" />}
-                {isTracked ? "Added to tracker" : "Add to tracker"}
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(window.location.href);
-                  toast.success("Copied link to clipboard!");
-                }}
-              >
-                <Share2 className="size-4" /> Share
-              </Button>
-            </div>
-          </div>
-          {needed.length > 0 && (
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <h2 className="font-display text-sm font-bold">You will need</h2>
-              <ul className="mt-3 space-y-2 text-sm">
-                {needed.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <Check className="mt-0.5 size-4 shrink-0 text-primary" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <AdSlider placement="scholarship-detail" />
-          <AdBanner placement="scholarship-detail" />
-          <div className="rounded-2xl border border-border p-4 text-sm">
-            <Link href="/guides" className="font-semibold text-primary">Student toolkit →</Link>
-            <p className="mt-1 text-muted-foreground">Essays, interviews, documents.</p>
-          </div>
-          {!me && (
-            <div className="rounded-2xl border border-border p-4 text-sm">
-              <Link href="/auth" className="font-semibold">Sign in</Link> to save and track.
-            </div>
-          )}
-        </aside>
+        </section>
+      ) : null}
+
+      {/* On phones the sidebar sits far below the text, so the main action stays in reach. */}
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t border-border bg-card px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+        {apply && (
+          <a href={apply} target="_blank" rel="noreferrer" className={`${buttonStyles({ size: "lg", variant: closed ? "outline" : "primary" })} flex-1`}>
+            {closed ? "Visit official site" : "Apply on official site"}
+            <ArrowUpRight className="size-4" />
+          </a>
+        )}
+        <Button
+          variant="outline"
+          className={`h-12 ${apply ? "w-12 px-0" : "flex-1"} ${s.isSaved ? "border-primary-border bg-primary-soft text-primary" : ""}`}
+          aria-pressed={!!s.isSaved}
+          aria-label={s.isSaved ? "Remove from saved" : "Save scholarship"}
+          onClick={toggleSaved}
+        >
+          <Bookmark className={`size-5 ${s.isSaved ? "fill-current" : ""}`} />
+        </Button>
       </div>
     </div>
   );

@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { useSearchParams } from "@/lib/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, CircleAlert, Eye, EyeOff, Loader2, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react";
+import { AuthAside } from "@/components/auth/AuthAside";
+import { AuthField, PasswordMeter } from "@/components/auth/AuthField";
 import { BrandMark, Wordmark } from "@/components/brand/Wordmark";
 import { GoogleIcon } from "@/components/brand/GoogleIcon";
 import { Button } from "@/components/ui/button";
-import { Input, Label } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -40,6 +42,31 @@ function AuthPageInner() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
+  const [capsLock, setCapsLock] = useState(false);
+  const [resetSentTo, setResetSentTo] = useState<string | null>(null);
+
+  function switchMode(next: "login" | "signup" | "forgot") {
+    setMode(next);
+    setErrors({});
+    setResetSentTo(null);
+  }
+
+  /** Problems we can name before asking the server, shown beside the field they belong to. */
+  function validate() {
+    const found: typeof errors = {};
+    if (mode === "signup" && !name.trim()) found.name = "Enter your name.";
+    if (!email.trim()) found.email = "Enter your email address.";
+    else if (!/^\S+@\S+\.\S+$/.test(email.trim())) found.email = "Enter a full email address, like you@email.com.";
+    if (mode !== "forgot") {
+      if (!password) found.password = "Enter your password.";
+      else if (mode === "signup" && password.length < 8) found.password = `Use at least 8 characters. You have ${password.length}.`;
+    }
+    setErrors(found);
+    const first = (["name", "email", "password"] as const).find((k) => found[k]);
+    if (first) document.getElementById(`auth-${first}`)?.focus();
+    return !first;
+  }
 
   useEffect(() => {
     if (loading) return;
@@ -53,7 +80,7 @@ function AuthPageInner() {
     if (!code) return;
 
     console.error("[Auth] OAuth callback returned error code:", code);
-    toast.error(ERROR_COPY[code] ?? `Sign-in did not complete (${code}). Please try again.`);
+    setErrors({ form: ERROR_COPY[code] ?? "Sign-in did not complete. Please try again." });
     setGoogleBusy(false);
     const url = new URL(window.location.href);
     url.searchParams.delete("error");
@@ -67,6 +94,7 @@ function AuthPageInner() {
       router.replace("/dashboard");
       return;
     }
+    if (!validate()) return;
     setBusy(true);
     try {
       if (mode === "forgot") {
@@ -80,8 +108,7 @@ function AuthPageInner() {
         if (res.status === false) {
           throw new Error(res.message || "Failed to process password reset.");
         }
-        toast.success("If that email exists, a reset link is on the way.");
-        setMode("login");
+        setResetSentTo(email.trim());
       } else if (mode === "signup") {
         const res = await authClient.signUp.email({ email, password, name });
         if (res.error) {
@@ -100,8 +127,8 @@ function AuthPageInner() {
         window.location.href = "/dashboard";
       }
     } catch (err) {
-      const msg = err instanceof Error && err.message?.trim() ? err.message : "Authentication failed. Please try again.";
-      toast.error(msg);
+      const msg = err instanceof Error && err.message?.trim() ? err.message : "Something went wrong. Please try again.";
+      setErrors({ form: msg });
     } finally {
       setBusy(false);
     }
@@ -127,139 +154,230 @@ function AuthPageInner() {
       }
     } catch (err) {
       const msg = err instanceof Error && err.message?.trim() ? err.message : "Google sign-in failed. Please try again.";
-      toast.error(msg);
+      setErrors({ form: msg });
       setGoogleBusy(false);
     }
   }
 
+  const clear = (field: keyof typeof errors) => setErrors((e) => ({ ...e, [field]: undefined, form: undefined }));
+  const heading = mode === "login" ? "Welcome back" : mode === "signup" ? "Create your account" : "Reset your password";
+  const intro =
+    mode === "login"
+      ? "Sign in to continue with your applications."
+      : mode === "signup"
+        ? "Free to start, with no card needed."
+        : "Enter the email you signed up with and we will send you a link.";
+
   return (
-    <div className="relative min-h-screen bg-background">
+    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+      <AuthAside />
 
-      <header className="page-shell relative z-40 flex items-center justify-between py-4">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-          <ArrowLeft className="size-4" />
-          Home
-        </Link>
-        <ThemeSwitcher />
-      </header>
+      <div className="flex min-w-0 flex-col">
+        <header className="flex items-center justify-between px-5 py-4 sm:px-8">
+          <Link href="/" className="inline-flex items-center gap-2.5 lg:hidden" aria-label="Finders home">
+            <BrandMark className="size-8" />
+            <Wordmark className="text-xl" />
+          </Link>
+          <Link
+            href="/"
+            className="hidden h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:inline-flex"
+          >
+            <ArrowLeft className="size-4" /> Back to site
+          </Link>
+          <ThemeSwitcher />
+        </header>
 
-      <main className="page-shell relative z-10 grid min-h-[calc(100vh-4.5rem)] place-items-center pb-10">
-        <div className="w-full max-w-[440px]">
-          <div className="rounded-[12px] border border-border bg-card p-6 sm:p-8">
-              <Link href="/" className="mb-6 flex items-center justify-center gap-2.5">
-                <BrandMark className="size-9 rounded-xl shadow-md shadow-primary/20 transition-transform hover:scale-105" />
-                <Wordmark className="text-lg" />
-              </Link>
-
-              <div className="mb-6 grid grid-cols-2 rounded-md bg-muted p-1">
-                {(["login", "signup"] as const).map((id) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setMode(id)}
-                    className={cn(
-                      "rounded-md py-1.5 text-sm font-medium transition-colors duration-150",
-                      mode === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {id === "login" ? "Sign in" : "Sign up"}
-                  </button>
-                ))}
-              </div>
-
-              <h1 className="text-center font-display text-2xl font-extrabold tracking-tight">
-                {mode === "login" ? "Welcome back" : mode === "signup" ? "Join Finders" : "Reset password"}
-              </h1>
-              <p className="mt-1 text-center text-sm text-muted-foreground">
-                {mode === "login"
-                  ? "Track applications, save listings, and pick up where you left off."
-                  : mode === "signup"
-                    ? "Save scholarships, manage professors, and get personalised advice."
-                    : "Enter your email and we'll send a link to choose a new password."}
-              </p>
-
-              {mode !== "forgot" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => void google()}
-                    disabled={googleBusy}
-                    className="mt-6 flex h-12 w-full items-center justify-center gap-3 rounded-2xl border border-border bg-background text-sm font-semibold shadow-sm transition hover:border-primary/40 hover:bg-muted disabled:opacity-60"
-                  >
-                    <span className="grid size-8 place-items-center rounded-full border border-border bg-card">
-                      <GoogleIcon className="size-4" />
-                    </span>
-                    {googleBusy ? "Redirecting to Google…" : "Continue with Google"}
-                  </button>
-
-                  <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" />
-                    or email
-                    <span className="h-px flex-1 bg-border" />
-                  </div>
-                </>
-              )}
-
-              <form className={`space-y-3 ${mode === "forgot" ? "mt-6" : ""}`} onSubmit={(e) => void onSubmit(e)}>
-                {mode === "signup" && (
-                  <div>
-                    <Label>Full name</Label>
-                    <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Kidus Paulos" />
-                  </div>
-                )}
-                <div>
-                  <Label>Email</Label>
-                  <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
-                </div>
-                {mode !== "forgot" && (
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <Label>Password</Label>
-                      {mode === "login" && (
-                        <button type="button" className="text-xs font-semibold text-primary" onClick={() => setMode("forgot")}>
-                          Forgot password?
-                        </button>
-                      )}
-                    </div>
-                    <div className="relative">
-                      <Input
-                        type={show ? "text" : "password"}
-                        required
-                        minLength={8}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-                      />
-                      <button type="button" className="absolute right-3 top-2.5 text-muted-foreground" onClick={() => setShow((v) => !v)}>
-                        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                      </button>
-                    </div>
-                  </div>
-                )}
-                <Button className="w-full" disabled={busy}>
-                  {busy ? "Please wait…" : mode === "login" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
-                </Button>
-              </form>
-              {mode === "forgot" && (
-                <button type="button" className="mt-3 w-full text-center text-sm text-muted-foreground" onClick={() => setMode("login")}>
+        <main className="flex flex-1 items-center justify-center px-5 pb-14 pt-4 sm:px-8">
+          <div className="w-full max-w-[420px]">
+            {resetSentTo ? (
+              <div role="status">
+                <span className="grid size-12 place-items-center rounded-xl bg-primary-soft text-primary">
+                  <MailCheck className="size-6" />
+                </span>
+                <h1 className="mt-6 font-serif text-[2.25rem] font-medium leading-tight tracking-tight">Check your email</h1>
+                <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+                  If <span className="font-medium text-foreground">{resetSentTo}</span> has an account, a reset link is on its way. It can
+                  take a minute, and it may land in spam.
+                </p>
+                <Button size="lg" className="mt-8 w-full" onClick={() => switchMode("login")}>
                   Back to sign in
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setResetSentTo(null)}
+                  className="mt-5 w-full cursor-pointer text-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  Use a different email
                 </button>
-              )}
+              </div>
+            ) : (
+              <>
+                {mode === "forgot" ? (
+                  <button
+                    type="button"
+                    onClick={() => switchMode("login")}
+                    className="mb-8 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    <ArrowLeft className="size-4" /> Back to sign in
+                  </button>
+                ) : (
+                  <div role="group" aria-label="Sign in or create an account" className="mb-9 grid grid-cols-2 rounded-lg bg-muted p-1">
+                    {(["login", "signup"] as const).map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={mode === id}
+                        onClick={() => switchMode(id)}
+                        className={cn(
+                          "h-10 cursor-pointer rounded-md text-sm font-semibold transition-colors",
+                          mode === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {id === "login" ? "Sign in" : "Create account"}
+                      </button>
+                    ))}
+                  </div>
+                )}
 
-              <p className="mt-5 text-center text-xs text-muted-foreground">
-                By continuing you agree to the{" "}
-                <Link href="/terms" className="text-primary underline-offset-2 hover:underline">
-                  Terms
-                </Link>{" "}
-                and{" "}
-                <Link href="/privacy" className="text-primary underline-offset-2 hover:underline">
-                  Privacy
-                </Link>{" "}
-                policies.
-              </p>
-            </div>
-        </div>
-      </main>
+                <h1 className="font-serif text-[2.25rem] font-medium leading-tight tracking-tight">{heading}</h1>
+                <p className="mt-2 text-balance text-base leading-relaxed text-muted-foreground">{intro}</p>
+
+                {errors.form && (
+                  <p role="alert" className="mt-6 flex gap-3 rounded-lg border border-urgent/30 bg-urgent/8 px-4 py-3 text-sm leading-relaxed text-urgent">
+                    <CircleAlert className="mt-0.5 size-4 shrink-0" />
+                    {errors.form}
+                  </p>
+                )}
+
+                {mode !== "forgot" && (
+                  <>
+                    <Button type="button" variant="outline" size="lg" onClick={() => void google()} disabled={googleBusy || busy} className="mt-7 w-full gap-3">
+                      {googleBusy ? <Loader2 className="size-[18px] animate-spin" /> : <GoogleIcon className="size-[18px]" />}
+                      {googleBusy ? "Opening Google…" : "Continue with Google"}
+                    </Button>
+                    <div className="my-6 flex items-center gap-4 text-[13px] text-muted-foreground">
+                      <span className="h-px flex-1 bg-border" />
+                      or with email
+                      <span className="h-px flex-1 bg-border" />
+                    </div>
+                  </>
+                )}
+
+                <form noValidate className={cn("space-y-5", mode === "forgot" && "mt-7")} onSubmit={(e) => void onSubmit(e)}>
+                  {mode === "signup" && (
+                    <AuthField id="auth-name" label="Full name" error={errors.name} icon={UserRound}>
+                      {(p) => (
+                        <Input
+                          {...p}
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            clear("name");
+                          }}
+                        />
+                      )}
+                    </AuthField>
+                  )}
+                  <AuthField id="auth-email" label="Email" error={errors.email} icon={Mail}>
+                    {(p) => (
+                      <Input
+                        {...p}
+                        type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        placeholder="you@email.com"
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          clear("email");
+                        }}
+                      />
+                    )}
+                  </AuthField>
+                  {mode !== "forgot" && (
+                    <AuthField
+                      id="auth-password"
+                      label="Password"
+                      error={errors.password}
+                      hint={capsLock ? "Caps Lock is on." : undefined}
+                      icon={LockKeyhole}
+                      action={
+                        mode === "login" ? (
+                          <button
+                            type="button"
+                            className="cursor-pointer text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+                            onClick={() => switchMode("forgot")}
+                          >
+                            Forgot password?
+                          </button>
+                        ) : null
+                      }
+                      trailing={
+                        <button
+                          type="button"
+                          aria-label={show ? "Hide password" : "Show password"}
+                          aria-pressed={show}
+                          className="absolute right-1.5 top-1/2 grid size-9 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                          onClick={() => setShow((v) => !v)}
+                        >
+                          {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                        </button>
+                      }
+                    >
+                      {(p) => (
+                        <Input
+                          {...p}
+                          type={show ? "text" : "password"}
+                          autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                          value={password}
+                          onChange={(e) => {
+                            setPassword(e.target.value);
+                            clear("password");
+                          }}
+                          onKeyUp={(e) => setCapsLock(e.getModifierState?.("CapsLock") ?? false)}
+                          onBlur={() => setCapsLock(false)}
+                          className={cn(p.className, "pr-12")}
+                        />
+                      )}
+                    </AuthField>
+                  )}
+                  {mode === "signup" && !errors.password && <PasswordMeter value={password} />}
+                  <Button size="lg" className="w-full" disabled={busy || googleBusy}>
+                    {busy && <Loader2 className="size-4 animate-spin" />}
+                    {mode === "login"
+                      ? busy ? "Signing in…" : "Sign in"
+                      : mode === "signup"
+                        ? busy ? "Creating your account…" : "Create account"
+                        : busy ? "Sending…" : "Send reset link"}
+                  </Button>
+                </form>
+
+                {mode !== "forgot" && (
+                  <p className="mt-6 text-center text-[13px] leading-relaxed text-muted-foreground">
+                    By continuing you agree to our{" "}
+                    <Link href="/terms" className="font-medium text-foreground underline decoration-input underline-offset-4 hover:decoration-current">
+                      terms
+                    </Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="font-medium text-foreground underline decoration-input underline-offset-4 hover:decoration-current">
+                      privacy policy
+                    </Link>
+                    .
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        </main>
+
+        <footer className="px-5 pb-6 text-center text-[13px] text-muted-foreground sm:px-8">
+          Trouble signing in?{" "}
+          <Link href="/contact" className="font-medium text-primary underline-offset-4 hover:underline">
+            Contact us
+          </Link>
+        </footer>
+      </div>
     </div>
   );
 }

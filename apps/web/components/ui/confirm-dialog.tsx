@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Trash2, HelpCircle } from "lucide-react";
+import { Trash2, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -58,14 +58,14 @@ export function ConfirmDialog({
     <div className="fixed inset-0 z-[100] grid place-items-center p-4 animate-in fade-in duration-200">
       <button
         type="button"
-        className="absolute inset-0 bg-black/70 backdrop-blur-xs transition-opacity"
+        className="absolute inset-0 bg-scrim/45"
         onClick={handleClose}
         aria-label="Close dialog"
       />
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-2xl backdrop-blur-xl space-y-4 animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-md rounded-3xl border border-border/80 bg-card p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-200"
       >
         <div className="flex items-start gap-3.5 border-b border-border/40 pb-4">
           <div
@@ -73,7 +73,7 @@ export function ConfirmDialog({
               "grid size-10 shrink-0 place-items-center rounded-2xl border",
               isDanger
                 ? "bg-rose-500/10 border-rose-500/30 text-rose-500"
-                : "bg-primary/10 border-primary/30 text-primary"
+                : "bg-primary-soft border-primary-border text-primary"
             )}
           >
             <Icon className="size-5" />
@@ -91,7 +91,7 @@ export function ConfirmDialog({
             size="sm"
             onClick={handleClose}
             disabled={locked}
-            className="rounded-xl px-4 text-xs font-semibold"
+            className="px-4 text-xs"
           >
             Cancel
           </Button>
@@ -102,9 +102,7 @@ export function ConfirmDialog({
             disabled={locked}
             className={cn(
               "rounded-xl px-5 text-xs font-bold shadow-md",
-              isDanger
-                ? "bg-rose-600 text-white hover:bg-rose-700 shadow-rose-600/20"
-                : "bg-primary text-primary-foreground shadow-primary/20"
+              isDanger && "bg-destructive text-destructive-foreground hover:bg-destructive/90",
             )}
           >
             {locked ? "Working…" : confirmLabel}

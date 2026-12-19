@@ -14,7 +14,7 @@ export function CreatorAvatar({
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const base = "grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-primary/20 shadow-sm";
+  const base = "grid shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-muted";
   if (src && !failed) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -22,7 +22,7 @@ export function CreatorAvatar({
     );
   }
   return (
-    <div className={cn(base, "bg-gradient-to-br from-primary/20 to-primary/5 font-extrabold text-primary", className)}>
+    <div className={cn(base, "bg-primary-soft font-semibold text-primary", className)}>
       {name?.[0]?.toUpperCase() ?? "M"}
     </div>
   );

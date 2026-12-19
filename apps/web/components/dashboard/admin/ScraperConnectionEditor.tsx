@@ -88,7 +88,7 @@ export function ScraperConnectionEditor() {
     <div className="space-y-6">
       <section className="space-y-5 rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
             <Server className="size-5" />
           </span>
           <div>
@@ -126,7 +126,7 @@ export function ScraperConnectionEditor() {
               autoComplete="off"
               spellCheck={false}
             />
-            <Button type="button" variant="outline" className="shrink-0 rounded-xl" onClick={() => setSecret(newSecret())}>
+            <Button type="button" variant="outline" className="shrink-0" onClick={() => setSecret(newSecret())}>
               <Wand2 className="size-3.5" /> Generate
             </Button>
           </div>
@@ -139,7 +139,6 @@ export function ScraperConnectionEditor() {
         <div className="flex flex-wrap gap-2 border-t border-border/50 pt-4">
           <Button
             type="button"
-            className="rounded-xl"
             disabled={saving || (!dirtyUrl && !secret.trim())}
             onClick={() =>
               void save(
@@ -150,14 +149,14 @@ export function ScraperConnectionEditor() {
           >
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Save className="size-3.5" />} Save
           </Button>
-          <Button type="button" variant="outline" className="rounded-xl" disabled={testing} onClick={() => void test()}>
+          <Button type="button" variant="outline" disabled={testing} onClick={() => void test()}>
             {testing ? <Loader2 className="size-3.5 animate-spin" /> : <PlugZap className="size-3.5" />} Test connection
           </Button>
           {data?.urlFrom === "portal" && (
             <Button
               type="button"
               variant="ghost"
-              className="rounded-xl text-muted-foreground"
+              className="text-muted-foreground"
               disabled={saving}
               onClick={() => void save({ url: "" }, "Using the server's default scraper address")}
             >
@@ -168,7 +167,7 @@ export function ScraperConnectionEditor() {
             <Button
               type="button"
               variant="ghost"
-              className="rounded-xl text-destructive"
+              className="text-destructive"
               disabled={saving}
               onClick={() => void save({ clearSecret: true }, "Secret removed")}
             >
@@ -189,7 +188,7 @@ export function ScraperConnectionEditor() {
             ).map(([label, check]) => (
               <li key={label} className="flex items-start gap-3 px-4 py-3 text-sm">
                 {check.ok ? (
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald" />
                 ) : (
                   <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
                 )}

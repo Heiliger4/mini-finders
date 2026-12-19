@@ -2,26 +2,33 @@ import { stockCover } from "@/lib/cover";
 import Link from "next/link";
 import { formatCategory } from "@finders/shared";
 import type { BlogPost } from "@/lib/types";
-import { Badge } from "@/components/ui/card";
 import { LazyImage } from "@/components/scholarship/LazyImage";
 
-export function GuideCard({ post, authorName }: { post: BlogPost; authorName?: string | null }) {
+export function GuideCard({ post, authorName, as: Heading = "h3" }: { post: BlogPost; authorName?: string | null; as?: "h2" | "h3" }) {
   const author = authorName ?? post.author?.profile?.full_name;
   return (
-    <Link href={`/guides/${post.slug}`} className="group flex flex-col overflow-hidden rounded-[2rem] border border-border/50 bg-card shadow-sm transition-all duration-500 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
-      <div className="relative mx-2 mt-2 h-48 overflow-hidden rounded-[1.5rem]">
-        <LazyImage src={post.cover_image_url || stockCover(post.id)} alt={post.title} fallbackId={post.id} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" />
+    <article className="group relative flex h-full flex-col">
+      <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-muted">
+        <LazyImage
+          src={post.cover_image_url || stockCover(post.id)}
+          alt=""
+          fallbackId={post.id}
+          sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+        />
       </div>
-      <div className="flex flex-1 flex-col p-5 pt-4">
-        <Badge tone="primary" className="w-fit shadow-sm">{formatCategory(post.category)}</Badge>
-        <h2 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight transition-colors duration-300 group-hover:text-primary">{post.title}</h2>
-        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{post.excerpt}</p>
-        {author && (
-          <div className="mt-auto pt-5">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground/80">{author}</p>
-          </div>
-        )}
-      </div>
-    </Link>
+      <p className="mt-4 text-[13px] text-muted-foreground">
+        {formatCategory(post.category)}
+        {author ? ` · ${author}` : ""}
+      </p>
+      <Heading className="mt-1.5 text-[17px] font-semibold leading-snug tracking-[-0.01em]">
+        <Link
+          href={`/guides/${post.slug}`}
+          className="underline-offset-4 after:absolute after:inset-0 group-hover:underline group-hover:decoration-foreground/30"
+        >
+          {post.title}
+        </Link>
+      </Heading>
+      {post.excerpt && <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>}
+    </article>
   );
 }

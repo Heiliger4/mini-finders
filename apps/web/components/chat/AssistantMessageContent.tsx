@@ -33,8 +33,7 @@ export function AssistantMessageContent({ content, onNavigate }: { content: stri
             </h1>
           ),
           h2: ({ children }) => (
-            <h2 className="mt-4 mb-2 font-display text-base font-extrabold tracking-tight text-foreground border-b border-border/40 pb-1 flex items-center gap-2">
-              <span className="size-1.5 rounded-full bg-primary" />
+            <h2 className="mt-4 mb-2 text-base font-semibold text-foreground">
               {children}
             </h2>
           ),
@@ -45,14 +44,14 @@ export function AssistantMessageContent({ content, onNavigate }: { content: stri
           ),
           p: ({ children }) => <p className="my-1.5 leading-relaxed text-foreground/90">{children}</p>,
           strong: ({ children }) => (
-            <strong className="rounded bg-primary/10 px-1.5 py-0.5 font-bold text-primary dark:bg-primary/20">
+            <strong className="font-semibold text-foreground">
               {children}
             </strong>
           ),
           ul: ({ children }) => <ul className="my-2.5 space-y-2 pl-1 list-none">{children}</ul>,
           ol: ({ children }) => <ol className="my-2.5 space-y-2 pl-4 list-decimal text-foreground font-medium">{children}</ol>,
           li: ({ children }) => (
-            <li className="flex items-start gap-2.5 text-xs sm:text-sm font-medium text-foreground/90 leading-relaxed">
+            <li className="flex items-start gap-2.5 text-sm text-foreground/90 leading-relaxed">
               <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
               <div className="flex-1">{children}</div>
             </li>
@@ -63,7 +62,7 @@ export function AssistantMessageContent({ content, onNavigate }: { content: stri
             </code>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-3 rounded-r-2xl border-l-4 border-primary bg-primary/5 p-3.5 italic text-xs text-foreground/80 shadow-sm">
+            <blockquote className="my-3 border-l-2 border-border pl-4 text-sm text-muted-foreground">
               {children}
             </blockquote>
           ),
@@ -103,7 +102,7 @@ export function AssistantMessageContent({ content, onNavigate }: { content: stri
         <button
           onClick={copyText}
           title="Copy response"
-          className="absolute right-1 top-1 opacity-0 group-hover/msg:opacity-100 rounded-lg bg-background/80 p-1.5 text-muted-foreground transition-all hover:bg-muted hover:text-foreground cursor-pointer shadow-sm"
+          className="absolute right-1 top-1 opacity-0 group-hover/msg:opacity-100 rounded-lg bg-background p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer shadow-sm"
         >
           {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
         </button>

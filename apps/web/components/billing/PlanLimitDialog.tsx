@@ -34,7 +34,7 @@ export function PlanLimitDialog() {
   return (
     <Dialog open={message !== null} onOpenChange={(open) => !open && close()}>
       <DialogContent className="space-y-5 text-center">
-        <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+        <div className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary-border bg-primary-soft text-primary">
           <Sparkles className="size-6" />
         </div>
         <DialogHeader>

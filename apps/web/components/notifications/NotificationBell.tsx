@@ -125,17 +125,15 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
   return (
     <div ref={box} className="relative">
       <motion.button
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.92 }}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative grid size-9 cursor-pointer place-items-center rounded-full border border-border/80 bg-background/90 text-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-primary/15 hover:text-foreground hover:shadow-md hover:shadow-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="relative grid size-10 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Notifications"
         aria-expanded={open}
       >
         <Bell className="size-4" />
         {unreadItems.length > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid size-4 place-items-center rounded-full bg-urgent text-[9px] font-bold text-destructive-foreground animate-pulse">
+          <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[11px] font-semibold leading-none text-destructive-foreground">
             {unreadItems.length > 9 ? "9+" : unreadItems.length}
           </span>
         )}
@@ -148,16 +146,16 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
             initial={{ opacity: 0, scale: 0.95, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
-            transition={{ type: "spring", stiffness: 450, damping: 25 }}
+            transition={{ duration: 0.14 }}
             style={{
               position: "fixed",
               top: `${coords.top}px`,
               left: coords.left !== undefined ? `${coords.left}px` : undefined,
               right: coords.right !== undefined ? `${coords.right}px` : undefined,
             }}
-            className="z-[9999] w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-border/80 bg-popover/98 shadow-2xl backdrop-blur-2xl"
+            className="z-[9999] w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-border bg-popover shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-border/60 px-4 py-3 bg-muted/30">
+            <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">
               <div>
                 <p className="font-display text-sm font-bold text-foreground">Notifications</p>
                 <p className="text-xs text-muted-foreground">Deadlines & alerts</p>
@@ -175,7 +173,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
             </div>
             <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
               {items.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-muted-foreground">You're clear. No looming deadlines.</p>
+                <p className="px-4 py-8 text-center text-sm text-muted-foreground">Nothing due. Deadlines from your tracker show up here.</p>
               ) : (
                 items.map((n) => {
                   const isRead = readIds.includes(n.id);
@@ -197,11 +195,11 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                       >
                         <div className="flex items-center gap-2">
                           {!isRead && <span className="size-2 rounded-full bg-primary shrink-0 self-start mt-1" />}
-                          <p className={cn("text-xs font-semibold line-clamp-2", n.tone === "urgent" ? "text-urgent" : n.tone === "amber" ? "text-amber" : "text-primary")}>
+                          <p className={cn("text-sm font-semibold line-clamp-2", n.tone === "urgent" ? "text-urgent" : n.tone === "amber" ? "text-amber" : "text-primary")}>
                             {n.title}
                           </p>
                         </div>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-foreground/90 font-medium">{n.body}</p>
+                        <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{n.body}</p>
                       </Link>
 
                       {!isRead && (
@@ -209,7 +207,7 @@ export function NotificationBell({ align = "right" }: { align?: "left" | "right"
                           type="button"
                           onClick={(e) => markAsRead(n.id, e)}
                           title="Mark as read"
-                          className="mt-0.5 p-1 rounded-lg text-muted-foreground hover:bg-primary/10 hover:text-primary transition-colors cursor-pointer shrink-0"
+                          className="mt-0.5 p-1 rounded-lg text-muted-foreground hover:bg-primary-soft hover:text-primary transition-colors cursor-pointer shrink-0"
                         >
                           <Check className="size-3.5" />
                         </button>

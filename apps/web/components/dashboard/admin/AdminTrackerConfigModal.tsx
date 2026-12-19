@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, X, Layers, CheckSquare, Upload, Type, Hash, Calendar, Link2, AlignLeft, Sparkles, FileText, Globe, Tag, Trash2 } from "lucide-react";
+import { Plus, Layers, CheckSquare, Upload, Type, Hash, Calendar, Link2, AlignLeft, Sparkles, FileText, Globe, Tag, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -132,10 +132,10 @@ export function AdminTrackerConfigModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[480px] max-h-[85vh] flex flex-col rounded-2xl border-border bg-card p-6 shadow-xl overflow-hidden">
+      <DialogContent className="max-w-[480px] max-h-[85vh] flex flex-col rounded-2xl border-border bg-card p-6 overflow-hidden">
         <DialogHeader className="shrink-0 flex flex-row items-center justify-between pb-3 border-b border-border/60">
           <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary border border-primary/20">
+            <div className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
               <Plus className="size-5" />
             </div>
             <div>
@@ -160,7 +160,7 @@ export function AdminTrackerConfigModal({
                 placeholder="e.g. Basic & Funding, Timeline & Dates"
                 className="mt-1 text-xs bg-muted/50 cursor-not-allowed opacity-80"
               />
-              <p className="text-[10px] text-muted-foreground mt-1">Sub-section tab is fixed to the current tab column.</p>
+              <p className="text-[11px] text-muted-foreground mt-1">Sub-section tab is fixed to the current tab column.</p>
             </div>
 
             <div>
@@ -207,7 +207,7 @@ export function AdminTrackerConfigModal({
             </div>
 
             {(fieldType === "Select / Dropdown" || fieldType === "Multi-Select / Tags") && (
-              <div className="space-y-2.5 rounded-xl border border-primary/20 bg-primary/5 p-3.5">
+              <div className="space-y-2.5 rounded-xl border border-primary-border bg-primary-soft p-3.5">
                 <div className="flex items-center justify-between">
                   <Label className="text-xs font-bold text-foreground">
                     Dropdown Options ({optionsList.filter((o) => o.trim()).length})
@@ -239,16 +239,16 @@ export function AdminTrackerConfigModal({
                         toast.error("Could not fetch tracker stages.");
                       }
                     }}
-                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
                   >
-                    🏷️ Pre-fill Group By Stages
+                    Pre-fill Group By Stages
                   </button>
                 </div>
 
                 <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                   {optionsList.map((opt, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-muted-foreground w-4 text-right shrink-0">
+                      <span className="text-[11px] font-bold text-muted-foreground w-4 text-right shrink-0">
                         {idx + 1}.
                       </span>
                       <Input
@@ -275,7 +275,7 @@ export function AdminTrackerConfigModal({
                           }
                         }}
                         placeholder={`Option ${idx + 1} (e.g. Approved)`}
-                        className="h-8 text-xs bg-background/80"
+                        className="h-8 text-xs bg-background"
                       />
                       <button
                         type="button"
@@ -298,7 +298,7 @@ export function AdminTrackerConfigModal({
                   variant="outline"
                   size="sm"
                   onClick={() => setOptionsList([...optionsList, ""])}
-                  className="w-full h-8 text-xs font-bold gap-1.5 border-dashed border-primary/40 text-primary hover:bg-primary/10 cursor-pointer"
+                  className="w-full h-8 text-xs font-bold gap-1.5 border-dashed border-primary-border text-primary hover:bg-primary-soft cursor-pointer"
                 >
                   <Plus className="size-3.5" />
                   Add Option

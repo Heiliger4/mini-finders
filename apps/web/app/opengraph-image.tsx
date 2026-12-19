@@ -39,116 +39,25 @@ export default async function Image() {
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#080d1a",
-          backgroundImage:
-            "radial-gradient(circle at 50% 40%, rgba(16, 185, 129, 0.25), rgba(9, 13, 22, 0.95) 75%)",
+          justifyContent: "space-between",
+          backgroundColor: "#ebf2fb",
+          padding: "72px 80px",
           fontFamily: "sans-serif",
-          color: "white",
-          position: "relative",
+          color: "#13203a",
         }}
       >
-        {/* Glowing Ambient Backdrop Aura */}
-        <div
-          style={{
-            position: "absolute",
-            width: "360px",
-            height: "360px",
-            borderRadius: "999px",
-            backgroundColor: "rgba(16, 185, 129, 0.3)",
-            filter: "blur(80px)",
-          }}
-        />
-
-        {/* Centerpiece Logo Element */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: "28px",
-          }}
-        >
+        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={logoSrc}
-            alt="Finders Logo"
-            style={{
-              width: "180px",
-              height: "180px",
-              objectFit: "contain",
-            }}
-          />
+          <img src={logoSrc} alt="" style={{ width: "84px", height: "84px", objectFit: "contain" }} />
+          <span style={{ fontSize: "44px", fontWeight: 700, letterSpacing: "-0.02em" }}>Finders</span>
         </div>
-
-        {/* Brand Wordmark & Title */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "12px",
-            textAlign: "center",
-          }}
-        >
-          <span
-            style={{
-              fontSize: "64px",
-              fontWeight: 900,
-              letterSpacing: "-0.03em",
-              color: "#ffffff",
-            }}
-          >
-            Finders
+        <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+          <span style={{ fontSize: "76px", fontWeight: 700, letterSpacing: "-0.035em", lineHeight: 1.06, maxWidth: "980px" }}>
+            Find the scholarship that pays for your degree
           </span>
-          <p
-            style={{
-              fontSize: "26px",
-              fontWeight: 600,
-              color: "#94a3b8",
-              margin: 0,
-              maxWidth: "800px",
-            }}
-          >
-            Discover Fully Funded International Scholarships & Fellowships
-          </p>
-        </div>
-
-        {/* Feature Badges */}
-        <div
-          style={{
-            display: "flex",
-            gap: "16px",
-            marginTop: "36px",
-          }}
-        >
-          <div
-            style={{
-              padding: "10px 22px",
-              borderRadius: "999px",
-              backgroundColor: "rgba(16, 185, 129, 0.15)",
-              border: "1px solid rgba(16, 185, 129, 0.4)",
-              fontSize: "16px",
-              fontWeight: 700,
-              color: "#34d399",
-            }}
-          >
-            ⚡ Verified Catalogue
-          </div>
-          <div
-            style={{
-              padding: "10px 22px",
-              borderRadius: "999px",
-              backgroundColor: "rgba(56, 189, 248, 0.15)",
-              border: "1px solid rgba(56, 189, 248, 0.4)",
-              fontSize: "16px",
-              fontWeight: 700,
-              color: "#38bdf8",
-            }}
-          >
-            🤖 AI Application Advisor
-          </div>
+          <span style={{ fontSize: "30px", color: "#475571" }}>
+            Funded programmes worldwide, with the official apply link on every one.
+          </span>
         </div>
       </div>
     ),

@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowRight, Bookmark, Briefcase, CheckCircle2, Clock, Eye, Globe, GraduationCap, Sparkles, Users } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import type { Scholarship, TrackerRow } from "@/lib/types";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
-import { AdBanner, RichAdBanner } from "@/components/ads/Ads";
+import { ButtonLink } from "@/components/ui/button-link";
+import { daysUntil } from "@/lib/scholarship";
+import { RichAdBanner } from "@/components/ads/Ads";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 
 export function OverviewSection() {
@@ -82,63 +81,35 @@ export function OverviewSection() {
     { label: "Accepted", value: byStatus("accepted") },
   ];
 
+  const recommended = (recs.data?.items ?? []).filter((r) => (daysUntil(r.deadline) ?? 0) >= 0);
+
   if (me?.isAdmin) {
+    const trend = stats.data?.trend ?? 0;
     return (
-      <div className="space-y-8">
-        {/* Top Platform Overview Bar */}
-        <div className="dash-panel relative overflow-hidden p-6 border border-border bg-card">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="relative flex size-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                  <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
-                </span>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Live Platform Telemetry</p>
-              </div>
-              <h3 className="mt-1 font-display text-lg font-extrabold text-foreground">Platform at a glance</h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-                <CheckCircle2 className="size-3.5" /> All Services Operational
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Mini label="Total Registered Users" value={stats.data?.users} icon={Users} trend="+12% this month" />
-            <Mini label="Scholarships Listed" value={stats.data?.scholarships} icon={Sparkles} trend="Live & Active" />
-            <Mini label="Today's Page Views" value={stats.data?.todayViews} icon={Eye} trend="Real-time traffic" />
-            <Mini label="Unique Visitors" value={stats.data?.uniqueVisitors} icon={Globe} trend="Across 180+ regions" />
-          </div>
+      <div className="space-y-6">
+        <StatRow
+          items={[
+            { label: "Registered users", value: stats.data?.users },
+            { label: "Scholarships listed", value: stats.data?.scholarships },
+            {
+              label: "Page views today",
+              value: stats.data?.todayViews,
+              note: stats.data ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined,
+            },
+            { label: "Unique visitors", value: stats.data?.uniqueVisitors },
+          ]}
+        />
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <Panel title="Your own workspace" href="/dashboard?tab=tracker" action="Open tracker">
+            <dl className="grid grid-cols-3 gap-4">
+              <Figure label="Applications" value={tracker.data?.length} />
+              <Figure label="Professors" value={professors.data?.length} />
+              <Figure label="Saved" value={saved.data?.length} />
+            </dl>
+          </Panel>
+          <Deadlines upcoming={upcoming} />
         </div>
-
-        {/* Secondary Metrics Row */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric icon={Eye} label="Views vs Yesterday" value={`${stats.data?.trend ?? 0}%`} subtitle="24h Traffic delta" />
-          <Metric icon={Briefcase} label="Your Applications" value={tracker.data?.length ?? 0} subtitle="Tracked in pipeline" />
-          <Metric icon={GraduationCap} label="Professor Outreach" value={professors.data?.length ?? 0} subtitle="Active Contacts" />
-          <Metric icon={Bookmark} label="Saved Shortlist" value={saved.data?.length ?? 0} subtitle="Bookmarked items" />
-        </div>
-
-        {catalogue.data?.items.length ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-xl font-extrabold text-foreground">Live Catalogue Spotlight</h2>
-                <p className="text-xs text-muted-foreground">Top featured scholarship listings currently active</p>
-              </div>
-              <Link href="/find" className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary hover:underline">
-                Explore All Catalogue <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {catalogue.data.items.map((s) => (
-                <ScholarshipCard key={s.id} item={s} />
-              ))}
-            </div>
-          </div>
-        ) : null}
+        <CardsBlock title="Most viewed scholarships" href="/find?sort=view_count" items={catalogue.data?.items} loading={catalogue.isLoading} />
         <RichAdBanner placement="dashboard" />
       </div>
     );
@@ -147,181 +118,170 @@ export function OverviewSection() {
   if (me?.isManager) {
     return (
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <Metric icon={Sparkles} label="Published posts" value={blogs.data?.length} subtitle="Blog articles" />
-          <Metric icon={Users} label="Followers" value={followers.data} subtitle="Community audience" />
-          <Metric icon={Briefcase} label="Applications" value={tracker.data?.length} subtitle="Student pipeline" />
-          <Metric icon={Bookmark} label="Saved" value={saved.data?.length} subtitle="Bookmarked items" />
-        </div>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="dash-panel p-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Your pipeline</p>
-            <div className="mt-4 grid grid-cols-4 gap-2">
-              {pipeline.map((item) => (
-                <Mini key={item.label} label={item.label} value={item.value} />
-              ))}
-            </div>
-          </div>
+        <StatRow
+          items={[
+            { label: "Published guides", value: blogs.data?.length },
+            { label: "Followers", value: followers.data },
+            { label: "Your applications", value: tracker.data?.length },
+            { label: "Saved scholarships", value: saved.data?.length },
+          ]}
+        />
+        <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+          <Pipeline pipeline={pipeline} loading={tracker.isLoading} />
           <Deadlines upcoming={upcoming} />
         </div>
+        <CardsBlock title="Scholarships worth writing about" href="/find" items={recommended.slice(0, 3)} loading={recs.isLoading} />
         <RichAdBanner placement="dashboard" />
-        {recs.isLoading ? (
-          <div>
-            <h2 className="mb-4 font-display text-xl font-bold">Worth publishing around</h2>
-            <CardGridSkeleton count={3} />
-          </div>
-        ) : recs.data?.items.length ? (
-          <div>
-            <h2 className="mb-4 font-display text-xl font-bold">Worth publishing around</h2>
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {recs.data.items.slice(0, 3).map((s) => (
-                <ScholarshipCard key={s.id} item={s} />
-              ))}
-            </div>
-          </div>
-        ) : null}
       </div>
     );
   }
 
   return (
-    <div className="space-y-8">
-      {completion < 100 && (
-        <div className="dash-panel flex flex-wrap items-center justify-between gap-4 border-primary/20 p-5">
-          <div>
-            <p className="font-semibold">Profile {completion}% complete</p>
-            <p className="text-sm text-muted-foreground">Add name, country, level, field, and bio for better matches.</p>
+    <div className="space-y-6">
+      {profile && completion < 100 && (
+        <div className="dash-panel flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0 flex-1">
+            <p className="text-[15px] font-semibold">Complete your profile for better matches</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              We use your country, level, and field to suggest scholarships. You are {completion}% done.
+            </p>
+            <div
+              role="progressbar"
+              aria-label="Profile completion"
+              aria-valuenow={completion}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="mt-4 h-1.5 max-w-md overflow-hidden rounded-full bg-muted"
+            >
+              <div className="h-full rounded-full bg-primary" style={{ width: `${completion}%` }} />
+            </div>
           </div>
-          <Link href="/dashboard?tab=profile">
-            <Button size="sm">Finish profile</Button>
-          </Link>
+          <ButtonLink href="/dashboard?tab=profile" variant="outline">
+            Finish profile
+          </ButtonLink>
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="dash-panel p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Pipeline</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {pipeline.map((item) => (
-              <Mini key={item.label} label={item.label} value={item.value} />
-            ))}
-          </div>
-          <Link href="/dashboard?tab=applications" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-            Open tracker <ArrowRight className="size-4" />
-          </Link>
-        </div>
+      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+        <Pipeline pipeline={pipeline} loading={tracker.isLoading} />
         <Deadlines upcoming={upcoming} />
       </div>
-      <div className="flex flex-wrap gap-2">
-        <Link href="/find">
-          <Button>Browse scholarships</Button>
-        </Link>
-        <Link href="/dashboard?tab=saved">
-          <Button variant="outline">Saved shortlist</Button>
-        </Link>
-        <Link href="/dashboard?tab=billing">
-          <Button variant="muted">Plans</Button>
+      <CardsBlock title="Recommended for you" href="/find" items={recommended} loading={recs.isLoading} />
+      <RichAdBanner placement="dashboard" />
+    </div>
+  );
+}
+
+function Panel({ title, href, action, children }: { title: string; href?: string; action?: string; children: React.ReactNode }) {
+  return (
+    <section className="dash-panel p-5 sm:p-6">
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <h2 className="text-base font-semibold">{title}</h2>
+        {href && (
+          <Link href={href} className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline">
+            {action}
+          </Link>
+        )}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function Figure({ label, value }: { label: string; value?: number }) {
+  return (
+    <div className="flex flex-col-reverse justify-end">
+      <dt className="mt-1 text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="text-[1.75rem] font-semibold leading-none tabular-nums tracking-tight">
+        {value == null ? <Skeleton className="h-7 w-10" /> : value.toLocaleString("en-US")}
+      </dd>
+    </div>
+  );
+}
+
+function StatRow({ items }: { items: { label: string; value?: number; note?: string }[] }) {
+  return (
+    <dl className="dash-panel grid grid-cols-2 overflow-hidden lg:grid-cols-4">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="flex flex-col border-border p-5 sm:p-6 max-lg:odd:border-r max-lg:nth-[n+3]:border-t lg:not-first:border-l"
+        >
+          <dt className="text-sm text-muted-foreground">{item.label}</dt>
+          <dd className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">
+            {item.value == null ? <Skeleton className="h-9 w-16" /> : item.value.toLocaleString("en-US")}
+          </dd>
+          {item.note && <dd className="mt-1 text-[13px] text-muted-foreground">{item.note}</dd>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Pipeline({ pipeline, loading }: { pipeline: { label: string; value: number }[]; loading: boolean }) {
+  const empty = !loading && pipeline.every((p) => p.value === 0);
+  return (
+    <Panel title="Your applications" href="/dashboard?tab=tracker" action="Open tracker">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-4">
+        {pipeline.map((item) => (
+          <Figure key={item.label} label={item.label} value={loading ? undefined : item.value} />
+        ))}
+      </dl>
+      {empty && (
+        <p className="mt-6 border-t border-border pt-4 text-sm text-muted-foreground">
+          Nothing in progress yet.{" "}
+          <Link href="/find" className="font-medium text-primary underline-offset-4 hover:underline">
+            Find a scholarship
+          </Link>{" "}
+          and choose Track to start.
+        </p>
+      )}
+    </Panel>
+  );
+}
+
+function CardsBlock({ title, href, items, loading }: { title: string; href: string; items?: Scholarship[]; loading: boolean }) {
+  if (!loading && !items?.length) return null;
+  return (
+    <section className="pt-4">
+      <div className="mb-5 flex items-baseline justify-between gap-4">
+        <h2 className="text-lg font-semibold tracking-[-0.01em]">{title}</h2>
+        <Link href={href} className="shrink-0 text-sm font-medium text-primary underline-offset-4 hover:underline">
+          See all
         </Link>
       </div>
-      <RichAdBanner placement="dashboard" />
-      {recs.isLoading ? (
-        <div>
-          <h2 className="mb-4 font-display text-xl font-bold">Recommended for you</h2>
-          <CardGridSkeleton count={8} />
+      {loading ? (
+        <CardGridSkeleton count={3} />
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {items?.map((s) => (
+            <ScholarshipCard key={s.id} item={s} />
+          ))}
         </div>
-      ) : recs.data?.items.length ? (
-        <div>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold">Recommended for you</h2>
-            <Link href="/find" className="text-sm font-semibold text-primary">
-              See all →
-            </Link>
-          </div>
-          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {recs.data.items.map((s) => (
-              <ScholarshipCard key={s.id} item={s} />
-            ))}
-          </div>
-        </div>
-      ) : null}
-    </div>
+      )}
+    </section>
   );
 }
 
 function Deadlines({ upcoming }: { upcoming: TrackerRow[] }) {
   return (
-    <div className="dash-panel p-5">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">Coming up</p>
-      <div className="mt-3 space-y-3">
-        {upcoming.length ? (
-          upcoming.map((row) => (
-            <div key={row.id} className="flex items-start justify-between gap-3 rounded-xl bg-background/50 p-3">
-              <div>
-                <p className="line-clamp-1 text-sm font-semibold">{row.scholarship_title}</p>
-                <p className="text-xs capitalize text-muted-foreground">{row.status.replaceAll("_", " ")}</p>
+    <Panel title="Due in the next 30 days">
+      {upcoming.length ? (
+        <ul className="-my-3 divide-y divide-border">
+          {upcoming.map((row) => (
+            <li key={row.id} className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-[15px] font-medium">{row.scholarship_title}</p>
+                <p className="mt-0.5 text-[13px] text-muted-foreground first-letter:uppercase">{row.status.replaceAll("_", " ")}</p>
               </div>
               <DeadlineBadge deadline={row.deadline} />
-            </div>
-          ))
-        ) : (
-          <p className="text-sm text-muted-foreground">No deadlines in the next 30 days.</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Mini({
-  label,
-  value,
-  icon: Icon,
-  trend,
-}: {
-  label: string;
-  value?: number;
-  icon?: typeof Users;
-  trend?: string;
-}) {
-  return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border bg-card p-4 transition-all hover:border-primary/40">
-      <div className="flex items-center justify-between">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{label}</p>
-        {Icon && (
-          <span className="grid size-8 place-items-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-            <Icon className="size-4" />
-          </span>
-        )}
-      </div>
-      <div className="mt-2 font-display text-3xl font-extrabold tracking-tight text-foreground">
-        {value == null ? <Skeleton className="h-8 w-16" /> : value.toLocaleString()}
-      </div>
-      {trend && <p className="mt-1 text-[11px] font-medium text-primary">{trend}</p>}
-    </div>
-  );
-}
-
-function Metric({
-  icon: Icon,
-  label,
-  value,
-  subtitle,
-}: {
-  icon: typeof Briefcase;
-  label: string;
-  value?: number | string;
-  subtitle?: string;
-}) {
-  return (
-    <div className="dash-panel group flex items-center gap-4 border border-border bg-card p-5 transition-all hover:border-primary/40">
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
-        <Icon className="size-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-        <div className="font-display text-2xl font-extrabold tracking-tight text-foreground">
-          {value == null ? <Skeleton className="h-7 w-16" /> : value}
-        </div>
-        {subtitle && <p className="text-[10px] text-muted-foreground">{subtitle}</p>}
-      </div>
-    </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          No deadlines coming up. Dates from applications you track will appear here.
+        </p>
+      )}
+    </Panel>
   );
 }

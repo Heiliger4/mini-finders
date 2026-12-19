@@ -202,21 +202,10 @@ export function AuthStudio() {
   return (
     <div className="space-y-6">
       {/* Top Header & Navigation Pills */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-6">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-2">
-            <ShieldCheck className="size-3.5" />
-            <span>SECURITY & IDENTITY STUDIO</span>
-          </div>
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Auth studio</h2>
-          <p className="text-sm text-muted-foreground">
-            Manage user sessions, identity providers, OAuth linkings, and verification tokens.
-          </p>
-        </div>
-
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center ">
         <div className="flex flex-wrap items-center gap-3">
           {/* Sub-tab pills */}
-          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card/60 p-1.5 backdrop-blur-md shadow-sm">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm">
             {TABS.map((item) => {
               const Icon = item.icon;
               const isActive = tab === item.id;
@@ -226,10 +215,10 @@ export function AuthStudio() {
                   type="button"
                   onClick={() => setTab(item.id)}
                   className={cn(
-                    "flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all duration-200 active:scale-95",
+                    "flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors duration-200 ",
                     isActive
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
-                      : "text-muted-foreground hover:bg-primary/10 hover:text-foreground",
+                      ? "bg-primary text-primary-foreground shadow-md"
+                      : "text-muted-foreground hover:bg-primary-soft hover:text-foreground",
                   )}
                 >
                   <Icon className={cn("size-4", isActive ? "text-primary-foreground" : "text-primary/70")} />
@@ -244,7 +233,7 @@ export function AuthStudio() {
             size="sm"
             onClick={() => void refresh()}
             disabled={overview.isFetching}
-            className="h-10 rounded-xl border-border/60 text-xs font-semibold gap-2 transition-all hover:border-primary/40 hover:text-primary"
+            className="h-10 rounded-xl border-border/60 text-xs font-semibold gap-2 transition-colors hover:border-primary-border hover:text-primary"
           >
             <RotateCw className={cn("size-3.5", overview.isFetching && "animate-spin text-primary")} />
             <span>{overview.isFetching ? "Refreshing…" : "Refresh"}</span>
@@ -260,7 +249,7 @@ export function AuthStudio() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search email, name, IP, provider, or ID..."
-            className="h-11 pl-10 rounded-xl border-border/60 bg-card/60 backdrop-blur-md focus:border-primary focus:ring-primary/20 text-sm"
+            className="h-11 pl-10 rounded-xl border-border/60 bg-card focus:border-primary focus:ring-primary/20 text-sm"
           />
         </div>
       )}
@@ -303,10 +292,10 @@ export function AuthStudio() {
           {/* Details Grid */}
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Identity Providers Breakdown */}
-            <div className="rounded-3xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl shadow-xl space-y-4">
+            <div className="rounded-3xl border border-border/60 bg-card p-6 space-y-4">
               <div className="flex items-center gap-2 border-b border-border/50 pb-3">
                 <Globe className="size-4 text-primary" />
-                <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                <h4 className="text-xs font-bold text-primary">
                   Identity Providers Breakdown
                 </h4>
               </div>
@@ -321,7 +310,7 @@ export function AuthStudio() {
                         <span className="size-2 rounded-full bg-primary" />
                         <span className="capitalize font-bold text-foreground">{k}</span>
                       </div>
-                      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary border border-primary/20">
+                      <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-bold text-primary border border-primary-border">
                         {v} accounts
                       </span>
                     </li>
@@ -333,10 +322,10 @@ export function AuthStudio() {
             </div>
 
             {/* Quick Actions Guide */}
-            <div className="rounded-3xl border border-border/60 bg-card/60 p-6 backdrop-blur-xl shadow-xl space-y-4">
+            <div className="rounded-3xl border border-border/60 bg-card p-6 space-y-4">
               <div className="flex items-center gap-2 border-b border-border/50 pb-3">
                 <Sparkles className="size-4 text-primary" />
-                <h4 className="text-xs font-bold uppercase tracking-widest text-primary">
+                <h4 className="text-xs font-bold text-primary">
                   Auth Studio Guidance
                 </h4>
               </div>
@@ -364,7 +353,7 @@ export function AuthStudio() {
       ) : tab === "people" ? (
         <div className="space-y-4">
           {/* People Filter Pills */}
-          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border/60 bg-card/60 p-1.5 backdrop-blur-md shadow-sm w-fit">
+          <div className="flex flex-wrap gap-1.5 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm w-fit">
             {(
               [
                 ["all", "All"],
@@ -378,10 +367,10 @@ export function AuthStudio() {
                 type="button"
                 onClick={() => setPeopleFilter(id)}
                 className={cn(
-                  "rounded-xl px-4 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95",
+                  "rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors duration-200 ",
                   peopleFilter === id
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20 scale-[1.02]"
-                    : "text-muted-foreground hover:bg-primary/10 hover:text-foreground",
+                    ? "bg-primary text-primary-foreground shadow-md"
+                    : "text-muted-foreground hover:bg-primary-soft hover:text-foreground",
                 )}
               >
                 {label}
@@ -404,10 +393,10 @@ export function AuthStudio() {
             }
           >
             {people.map((u) => (
-              <tr key={u.id} className="transition-colors hover:bg-primary/5 group">
+              <tr key={u.id} className="transition-colors hover:bg-primary-soft group">
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 font-bold text-xs">
+                    <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border font-bold text-xs">
                       {(u.name || u.email)[0].toUpperCase()}
                     </div>
                     <div>
@@ -426,7 +415,7 @@ export function AuthStudio() {
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       u.emailVerified
-                        ? "bg-primary/15 text-primary border border-primary/30"
+                        ? "bg-primary-soft text-primary border border-primary-border"
                         : "bg-muted text-muted-foreground border border-border/50"
                     }`}
                   >
@@ -460,7 +449,7 @@ export function AuthStudio() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 rounded-xl text-xs font-semibold border-border/60 hover:border-primary/40 hover:text-primary"
+                      className="h-8 text-xs border-border/60 hover:border-primary-border hover:text-primary"
                       onClick={async () => {
                         await api(`/admin/auth/users/${u.id}/verify`, {
                           method: "PATCH",
@@ -475,7 +464,7 @@ export function AuthStudio() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 rounded-xl text-xs text-muted-foreground hover:text-foreground"
+                      className="h-8 text-xs text-muted-foreground hover:text-foreground"
                       onClick={() => void copy(u.id, "User ID")}
                     >
                       <Copy className="size-3.5 mr-1" /> Copy ID
@@ -483,7 +472,7 @@ export function AuthStudio() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      className="h-8 rounded-xl text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      className="h-8 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
                       onClick={() => setPendingUser(u.id)}
                     >
                       <LogOut className="size-3.5 mr-1" /> End Sessions
@@ -509,7 +498,7 @@ export function AuthStudio() {
           }
         >
           {sessions.map((s) => (
-            <tr key={s.id} className="transition-colors hover:bg-primary/5 group">
+            <tr key={s.id} className="transition-colors hover:bg-primary-soft group">
               <td className="px-6 py-4 font-semibold text-foreground">
                 <p className="font-bold group-hover:text-primary transition-colors">{s.name}</p>
                 <p className="text-xs text-muted-foreground">{s.email}</p>
@@ -525,7 +514,7 @@ export function AuthStudio() {
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                     s.active
-                      ? "bg-primary/15 text-primary border border-primary/30"
+                      ? "bg-primary-soft text-primary border border-primary-border"
                       : "bg-muted text-muted-foreground border border-border/50"
                   }`}
                 >
@@ -539,7 +528,7 @@ export function AuthStudio() {
                 <Button
                   size="sm"
                   variant="outline"
-                  className="h-8 rounded-xl text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10"
+                  className="h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10"
                   onClick={() => setPendingRevoke(s.id)}
                 >
                   <Trash2 className="size-3.5 mr-1" /> Revoke
@@ -563,13 +552,13 @@ export function AuthStudio() {
           }
         >
           {accounts.map((a) => (
-            <tr key={a.id} className="transition-colors hover:bg-primary/5 group">
+            <tr key={a.id} className="transition-colors hover:bg-primary-soft group">
               <td className="px-6 py-4 font-semibold text-foreground">
                 <p className="font-bold group-hover:text-primary transition-colors">{a.name}</p>
                 <p className="text-xs text-muted-foreground">{a.email}</p>
               </td>
               <td className="px-6 py-4 text-xs font-bold capitalize">
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary border border-primary/20">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-bold text-primary border border-primary-border">
                   {a.providerId}
                 </span>
               </td>
@@ -595,7 +584,7 @@ export function AuthStudio() {
       ) : (
         <div className="space-y-4">
           {expiredCodes > 0 && (
-            <div className="flex items-center justify-between gap-4 rounded-2xl border border-primary/30 bg-primary/10 p-4 backdrop-blur-md">
+            <div className="flex items-center justify-between gap-4 rounded-2xl border border-primary-border bg-primary-soft p-4">
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <ShieldAlert className="size-4" />
                 <span>
@@ -606,7 +595,7 @@ export function AuthStudio() {
                 size="sm"
                 variant="outline"
                 disabled={busy}
-                className="h-8 rounded-xl border-primary/30 text-xs font-bold text-primary hover:bg-primary/20"
+                className="h-8 border-primary-border text-xs text-primary hover:bg-primary-muted"
                 onClick={async () => {
                   setBusy(true);
                   try {
@@ -638,7 +627,7 @@ export function AuthStudio() {
             }
           >
             {codes.map((v) => (
-              <tr key={v.id} className="transition-colors hover:bg-primary/5 group">
+              <tr key={v.id} className="transition-colors hover:bg-primary-soft group">
                 <td className="px-6 py-4 text-xs font-bold text-foreground">
                   {v.identifier}
                 </td>
@@ -646,7 +635,7 @@ export function AuthStudio() {
                   <span
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                       v.active
-                        ? "bg-primary/15 text-primary border border-primary/30"
+                        ? "bg-primary-soft text-primary border border-primary-border"
                         : "bg-muted text-muted-foreground border border-border/50"
                     }`}
                   >
@@ -663,7 +652,7 @@ export function AuthStudio() {
                   <Button
                     size="sm"
                     variant="outline"
-                    className="h-8 rounded-xl text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10"
+                    className="h-8 text-xs border-destructive/30 text-destructive hover:bg-destructive/10"
                     onClick={async () => {
                       await api(`/admin/auth/verifications/${v.id}`, { method: "DELETE" });
                       toast.success("Code removed");
@@ -725,10 +714,10 @@ function StudioTable({
   const rows = Array.isArray(children) ? children : [children];
   const hasRows = rows.filter(Boolean).length > 0;
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xl">
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card ">
       <div className="overflow-x-auto pb-16 sm:pb-0 touch-pan-x no-scrollbar">
         <table className="w-full text-left text-xs sm:text-sm">
-          <thead className="border-b border-border/60 bg-muted/60 text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <thead className="border-b border-border/60 bg-muted/60 text-[11px] sm:text-xs font-semibold text-muted-foreground">
             <tr>{head}</tr>
           </thead>
           <tbody className="divide-y divide-border/40">
@@ -760,10 +749,10 @@ function StatMini({
   hint?: string;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-md transition-all duration-300 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5">
+    <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-5 transition-colors duration-200 hover:border-primary-border ">
       <div className="flex items-center justify-between mb-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</span>
-        <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20 group-hover:scale-110 transition-transform">
+        <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+        <div className="flex size-9 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border transition-transform">
           <Icon className="size-4" />
         </div>
       </div>

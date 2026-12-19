@@ -1,8 +1,7 @@
 "use client";
 
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export function Dialog({
@@ -17,6 +16,20 @@ export function Dialog({
   /** Up to 768px instead of 512px (previews, larger forms). */
   wide?: boolean;
 }) {
+  // Escape closes, and the page behind stays put while the dialog is open.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onOpenChange(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
   if (!open || typeof document === "undefined") return null;
 
   // Rendered at the end of <body>: inside a panel with a blur (backdrop-filter) or a
@@ -24,7 +37,7 @@ export function Dialog({
   return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto p-4 sm:p-6">
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-scrim/45"
         onClick={() => onOpenChange(false)}
       />
       <div className={cn("relative z-10 w-full", wide ? "max-w-3xl" : "max-w-lg")}>{children}</div>
@@ -45,7 +58,7 @@ export function DialogContent({
       role="dialog"
       aria-modal="true"
       className={cn(
-        "relative w-full rounded-2xl border border-border bg-card p-6 shadow-2xl transition-all",
+        "relative w-full rounded-2xl border border-border bg-card p-6 shadow-2xl transition-colors",
         className,
       )}
     >

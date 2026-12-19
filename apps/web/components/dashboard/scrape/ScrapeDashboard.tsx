@@ -277,14 +277,14 @@ export function ScrapeDashboard() {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4 rounded-2xl border border-border/60 bg-card/60 p-5">
+      <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h3 className="font-display text-lg font-bold">Sites to scrape</h3>
             <p className="text-sm text-muted-foreground">Superadmin only. A run walks these sites one by one.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" className="rounded-xl" onClick={() => setImporting(true)}>
+            <Button variant="outline" onClick={() => setImporting(true)}>
               <FileUp className="size-4" /> Import
             </Button>
             <ScrapeButton busy={Boolean(activeId)} disabled={siteList.length === 0} onClick={() => void scrapeAll()} />
@@ -294,12 +294,12 @@ export function ScrapeDashboard() {
         <div className="flex flex-col gap-3 md:flex-row">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Site name" className="h-11 rounded-xl md:max-w-xs" />
           <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-11 flex-1 rounded-xl" />
-          <Button className="h-11 rounded-xl" disabled={!name.trim() || !baseUrl.trim()} onClick={() => void addSite()}>
+          <Button className="h-11" disabled={!name.trim() || !baseUrl.trim()} onClick={() => void addSite()}>
             <Plus className="mr-1 size-4" /> Add site
           </Button>
         </div>
         {sites.isError ? (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+          <p className="rounded-xl border border-amber/25 bg-amber/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
             {sites.error instanceof Error
               ? sites.error.message
               : "The scraper is not reachable. Start it (with Ollama and the page fetcher), or check its address in System settings → Scraper."}
@@ -318,7 +318,7 @@ export function ScrapeDashboard() {
               const width = run ? runPercent(run) : 0;
               const counts = run && run.status !== "error" ? runCounts(run) : null;
               return (
-                <li key={site.id} className={running ? "bg-primary/5 px-4 py-3" : "px-4 py-3"}>
+                <li key={site.id} className={running ? "bg-primary-soft px-4 py-3" : "px-4 py-3"}>
                   <div className="flex items-center gap-3">
                     <button type="button" className="min-w-0 flex-1 text-left text-foreground" onClick={() => setSiteId(site.id)}>
                       <span className="flex items-center gap-2 font-semibold">
@@ -327,10 +327,10 @@ export function ScrapeDashboard() {
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">{site.baseUrl}</span>
                     </button>
-                    <Button size="sm" className="rounded-xl" disabled={Boolean(activeId)} onClick={() => void scrapeOne(site)}>
+                    <Button size="sm" disabled={Boolean(activeId)} onClick={() => void scrapeOne(site)}>
                       <Radar className="size-3.5" /> Scrape
                     </Button>
-                    <Button size="sm" variant="outline" className="rounded-xl text-destructive" disabled={running} onClick={() => void removeSite(site.id)}>
+                    <Button size="sm" variant="outline" className="text-destructive" disabled={running} onClick={() => void removeSite(site.id)}>
                       <Trash2 className="size-3.5" />
                     </Button>
                   </div>
@@ -338,7 +338,7 @@ export function ScrapeDashboard() {
                     <div className="mt-3 space-y-1.5">
                       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                         <div
-                          className={run.status === "error" ? "h-full bg-destructive transition-all" : "h-full bg-primary transition-all"}
+                          className={run.status === "error" ? "h-full bg-destructive transition-colors" : "h-full bg-primary transition-colors"}
                           style={{ width: `${width}%` }}
                         />
                       </div>
@@ -364,7 +364,7 @@ export function ScrapeDashboard() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-display text-lg font-bold">{selected ? `Scraped from ${selected.name}` : "Final catalogue"}</h3>
           <div className="flex gap-2">
-            <Button size="sm" variant={siteId === "all" ? "primary" : "outline"} className="rounded-xl" onClick={() => setSiteId("all")}>
+            <Button size="sm" variant={siteId === "all" ? "primary" : "outline"} onClick={() => setSiteId("all")}>
               Final table
             </Button>
             {siteList.map((site) => (
@@ -372,7 +372,6 @@ export function ScrapeDashboard() {
                 key={site.id}
                 size="sm"
                 variant={siteId === site.id ? "primary" : "outline"}
-                className="rounded-xl"
                 onClick={() => setSiteId(site.id)}
               >
                 {site.name}
@@ -435,7 +434,7 @@ export function ScrapeDashboard() {
 
 function Fact({ label, value }: { label: string; value?: string | null }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2 py-0.5 text-[11px]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background px-2 py-0.5 text-[11px]">
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium text-foreground">{value || "—"}</span>
     </span>
@@ -471,7 +470,7 @@ function GroupedCatalogue({
         // Only categories that have scholarships get a box; empty ones are skipped.
         if (items.length === 0) return null;
         return (
-          <section key={name} className={`overflow-hidden rounded-2xl border border-border/60 border-l-4 bg-card/60 ${ACCENTS[index % ACCENTS.length]}`}>
+          <section key={name} className={`overflow-hidden rounded-2xl border border-border/60 border-l-4 bg-card ${ACCENTS[index % ACCENTS.length]}`}>
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
               <div>
                 <h4 className="font-display font-bold">{name}</h4>
@@ -480,7 +479,7 @@ function GroupedCatalogue({
               <Button
                 size="sm"
                 variant="outline"
-                className="rounded-xl text-destructive"
+                className="text-destructive"
                 onClick={() => onDeleteGroup(items.map((row) => row.id))}
               >
                 <Trash2 className="size-3.5" /> Delete all
@@ -508,10 +507,10 @@ function GroupedCatalogue({
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">
-                    <Button size="sm" variant="outline" className="rounded-xl" onClick={() => onEdit(row)}>
+                    <Button size="sm" variant="outline" onClick={() => onEdit(row)}>
                       <Pencil className="size-3.5" />
                     </Button>
-                    <Button size="sm" variant="outline" className="rounded-xl text-destructive" onClick={() => onDelete(row.id)}>
+                    <Button size="sm" variant="outline" className="text-destructive" onClick={() => onDelete(row.id)}>
                       <Trash2 className="size-3.5" />
                     </Button>
                   </div>

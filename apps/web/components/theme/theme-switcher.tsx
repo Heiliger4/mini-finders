@@ -68,7 +68,7 @@ export function ThemeSwitcher({ className, align = "right" }: { className?: stri
   }, []);
 
   if (!mounted) {
-    return <span className={cn("size-9 rounded-full border border-border/80 bg-background/50", className)} />;
+    return <span className={cn("block size-10", className)} />;
   }
 
   const TriggerIcon = resolvedTheme === "dark" ? Moon : Sun;
@@ -76,16 +76,14 @@ export function ThemeSwitcher({ className, align = "right" }: { className?: stri
   return (
     <div ref={box} className={cn("relative", className)}>
       <motion.button
-        whileHover={{ scale: 1.08, rotate: open ? 0 : 15 }}
-        whileTap={{ scale: 0.92 }}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="grid size-9 cursor-pointer place-items-center rounded-full border border-border/80 bg-background/90 text-foreground shadow-sm backdrop-blur-md transition-all duration-300 hover:border-primary hover:bg-primary/15 hover:text-foreground hover:shadow-md hover:shadow-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/20"
+        className="grid size-10 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label={`Appearance, ${resolvedTheme} mode`}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <TriggerIcon className="size-4 transition-transform duration-300" />
+        <TriggerIcon className="size-4 transition-transform duration-200" />
       </motion.button>
 
       {mounted && open && coords && createPortal(
@@ -95,7 +93,7 @@ export function ThemeSwitcher({ className, align = "right" }: { className?: stri
             initial={{ opacity: 0, scale: 0.95, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -6 }}
-            transition={{ type: "spring", stiffness: 450, damping: 25 }}
+            transition={{ duration: 0.14 }}
             role="listbox"
             style={{
               position: "fixed",
@@ -103,22 +101,15 @@ export function ThemeSwitcher({ className, align = "right" }: { className?: stri
               left: coords.left !== undefined ? `${coords.left}px` : undefined,
               right: coords.right !== undefined ? `${coords.right}px` : undefined,
             }}
-            className="z-[9999] w-48 overflow-hidden rounded-2xl border border-border/80 bg-popover/98 p-1.5 shadow-2xl backdrop-blur-2xl"
+            className="z-[9999] w-44 overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-xl"
           >
-            <div className="px-2.5 py-1.5 border-b border-border/40 mb-1">
-              <p className="text-[10px] font-extrabold uppercase tracking-widest text-muted-foreground">
-                Appearance
-              </p>
-            </div>
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col">
               {OPTIONS.map((o) => {
                 const isSelected = theme === o.id;
                 const Icon = o.icon;
                 return (
                   <motion.button
                     key={o.id}
-                    whileHover={{ x: 2 }}
-                    whileTap={{ scale: 0.97 }}
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => {
@@ -126,27 +117,22 @@ export function ThemeSwitcher({ className, align = "right" }: { className?: stri
                       setOpen(false);
                     }}
                     className={cn(
-                      "group flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.98]",
+                      "group flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm font-medium transition-colors",
                       isSelected
-                        ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                        ? "bg-primary text-primary-foreground shadow-sm "
                         : "text-foreground/80 hover:bg-accent hover:text-foreground",
                     )}
                   >
                     <div className="flex items-center gap-2.5">
-                      <span className={cn(
-                        "grid size-6 place-items-center rounded-lg transition-transform duration-300 group-hover:scale-110",
-                        isSelected ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground group-hover:text-primary"
-                      )}>
-                        <Icon className="size-3.5" />
-                      </span>
+                      <Icon className="size-4" />
                       <span>{o.label}</span>
                     </div>
 
                     <div className="flex items-center gap-1.5">
                       {o.id === "system" && !isSelected && (
-                        <span className="text-[10px] font-medium text-muted-foreground/70 uppercase">{systemTheme}</span>
+                        <span className="text-[11px] font-medium text-muted-foreground/70">{systemTheme}</span>
                       )}
-                      {isSelected && <Check className="size-3.5 text-primary-foreground" />}
+                      {isSelected && <Check className="size-4" />}
                     </div>
                   </motion.button>
                 );

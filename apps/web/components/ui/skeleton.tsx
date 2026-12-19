@@ -76,7 +76,7 @@ export function DetailSkeleton() {
   return (
     <div className="page-shell space-y-6 py-10">
       <Skeleton className="h-4 w-48" />
-      <Skeleton className="aspect-[16/7] w-full rounded-[1.8rem]" />
+      <Skeleton className="aspect-[16/7] w-full rounded-2xl" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-3">
           <Skeleton className="h-8 w-3/4" />

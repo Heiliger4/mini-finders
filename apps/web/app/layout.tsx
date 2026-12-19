@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 // Fonts ship with the app (npm @fontsource) instead of next/font/google, which fetches them
 // from Google during the build and broke builds on Vercel.
 import "@fontsource-variable/inter";
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/source-serif-4/opsz.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
 
@@ -125,15 +125,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: jsonLdText(jsonLd) }}
         />
       </head>
-      <body className="min-h-full bg-background font-sans text-foreground selection:bg-primary/20">
-        {/* Global Single Extra Large Squares Grid Pattern */}
-        <div className="pointer-events-none fixed inset-0 z-[-2] bg-[linear-gradient(to_right,#8080801a_1px,transparent_1px),linear-gradient(to_bottom,#8080801a_1px,transparent_1px)] bg-[size:120px_120px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] dark:bg-[linear-gradient(to_right,#ffffff15_1px,transparent_1px),linear-gradient(to_bottom,#ffffff15_1px,transparent_1px)]" />
-        
-        {/* Premium iOS-style ambient mesh background */}
-        <div className="pointer-events-none fixed inset-0 z-[-1] overflow-hidden bg-transparent">
-          <div className="absolute -left-[10%] -top-[10%] h-[40%] w-[40%] rounded-full bg-primary/5 blur-[120px] dark:bg-primary/10" />
-          <div className="absolute -bottom-[10%] -right-[10%] h-[40%] w-[40%] rounded-full bg-sky-500/5 blur-[120px] dark:bg-teal-500/10" />
-        </div>
+      <body className="min-h-full bg-background font-sans text-foreground">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

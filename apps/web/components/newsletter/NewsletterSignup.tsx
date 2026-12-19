@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BellRing, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -30,7 +30,7 @@ export function useNewsletterSubscribe() {
       });
       markNewsletterSubscribed();
       setDone(true);
-      toast.success(res.message || "You're in! Scholarship alerts are on their way.");
+      toast.success(res.message || "You're subscribed. Watch your inbox.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       if (/already subscribed/i.test(message)) {
@@ -55,49 +55,35 @@ export function NewsletterSignup({ layout = "stacked", className }: { layout?: "
   const wide = layout === "wide";
 
   return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-[2rem] border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-background shadow-sm",
-        wide ? "p-8 md:p-12" : "p-8",
-        className,
-      )}
-    >
-      <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-primary/15 blur-[70px]" />
-      <div className={cn("relative z-10", wide && "grid items-center gap-8 md:grid-cols-[1fr_minmax(0,420px)]")}>
-        <div>
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <BellRing className="size-6" />
-          </span>
-          <h2 className={cn("mt-5 font-display font-extrabold tracking-tight", wide ? "text-2xl md:text-3xl" : "text-lg")}>
-            Never miss a scholarship deadline!
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Get fully funded scholarships, fellowships and opportunities delivered to your inbox, free.
-          </p>
-        </div>
-
-        {done ? (
-          <p className={cn("flex items-center gap-2 text-sm font-semibold text-primary", !wide && "mt-5")}>
-            <CheckCircle2 className="size-5" /> You&apos;re subscribed. Watch your inbox.
-          </p>
-        ) : (
-          <form onSubmit={subscribe} className={cn("space-y-3", !wide && "mt-5")}>
-            <Input
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="Enter your email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="h-11 bg-background"
-            />
-            <Button type="submit" disabled={busy} className="h-11 w-full font-bold">
-              {busy ? "Subscribing…" : "Get Free Scholarship Alerts"}
-            </Button>
-            <p className="text-center text-xs text-muted-foreground">No spam. Unsubscribe anytime.</p>
-          </form>
-        )}
+    <div className={cn(!wide && "rounded-xl border border-border bg-card p-6", wide && "grid items-center gap-8 md:grid-cols-2 md:gap-16", className)}>
+      <div>
+        <h2 className={wide ? "heading-section" : "text-base font-semibold"}>New scholarships, once a week</h2>
+        <p className={cn("mt-2 leading-relaxed text-muted-foreground", wide ? "text-[15px]" : "text-sm")}>
+          New awards and the deadlines coming up, by email. Free, and you can unsubscribe whenever you like.
+        </p>
       </div>
+
+      {done ? (
+        <p role="status" className={cn("flex items-center gap-2 text-sm font-semibold text-emerald", !wide && "mt-5")}>
+          <CheckCircle2 className="size-5" /> You&apos;re subscribed. Watch your inbox.
+        </p>
+      ) : (
+        <form onSubmit={subscribe} className={cn("flex gap-2.5", wide ? "flex-col sm:flex-row" : "mt-5 flex-col")}>
+          <Input
+            type="email"
+            required
+            autoComplete="email"
+            aria-label="Email address"
+            placeholder="you@email.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={wide ? "h-12 text-base" : "h-11"}
+          />
+          <Button type="submit" disabled={busy} size={wide ? "lg" : "md"} className={wide ? "" : "h-11 w-full"}>
+            {busy ? "Subscribing…" : "Subscribe"}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }

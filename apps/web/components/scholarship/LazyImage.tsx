@@ -43,7 +43,7 @@ export function LazyImage({
   }, [src]);
 
   if (!current || failed) {
-    return <div className={cn("h-full w-full bg-gradient-to-br from-primary/25 via-muted to-gold/20", className)} />;
+    return <div className={cn("h-full w-full bg-band", className)} />;
   }
 
   const optimized = optimizeCoverUrl(current);

@@ -4,35 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SubscribersSection } from "./SubscribersSection";
 import { Pie, PieChart, ResponsiveContainer, Tooltip, Cell } from "recharts";
-import {
-  Bot,
-  Bookmark,
-  Briefcase,
-  Crown,
-  GraduationCap,
-  History,
-  ImageIcon,
-  Search,
-  Sparkles,
-  Sprout,
-  Star,
-  Zap,
-  Eye,
-  Globe,
-  Award,
-  Trash2,
-  Pencil,
-  Plus,
-  X,
-  Check,
-  Flame,
-  Rocket,
-  Gem,
-  ShieldCheck,
-  Layers,
-  Trophy,
-  KeyRound,
-} from "lucide-react";
+import { Bot, Bookmark, Briefcase, Crown, GraduationCap, History, ImageIcon, Search, Sparkles, Sprout, Star, Zap, Trash2, Pencil, Plus, X, Flame, Rocket, Gem, ShieldCheck, Layers, Trophy, KeyRound } from "lucide-react";
 import { FREE_PLAN, PLANS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -202,28 +174,28 @@ function Users() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search users by name or email..."
-            className="pl-10 h-11 rounded-xl border-border/60 bg-card/60 backdrop-blur-md focus:border-primary focus:ring-primary/20"
+            className="pl-10 h-11 rounded-xl border-border/60 bg-card focus:border-primary focus:ring-primary/20"
           />
         </div>
-        <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-primary backdrop-blur-md">
+        <div className="flex items-center gap-2 rounded-xl border border-primary-border bg-primary-soft px-3.5 py-2 text-xs font-semibold text-primary">
           <Crown className="size-4" />
           <span>Total Registered: <strong className="text-primary font-bold">{list.data?.length ?? 0}</strong></span>
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground">
-        Admins configure the product and hold root platform privileges. Everyone else displays Free, Basic, Pro, or Premium plans which can be granted instantly.
+        Administrators do not hold a plan. For everyone else you can change the plan here.
       </p>
 
       {list.isLoading ? (
         <TableSkeleton rows={8} />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/60 backdrop-blur-md shadow-xl">
+        <div className="overflow-hidden rounded-2xl border border-border/60 bg-card ">
           <div className="overflow-x-auto pb-16 sm:pb-0 touch-pan-x no-scrollbar">
             <table className="w-full text-left text-xs sm:text-sm min-w-[480px] sm:min-w-[760px]">
-              <thead className="border-b border-border/60 bg-muted/60 text-[9px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <thead className="border-b border-border/60 bg-muted/60 text-[11px] sm:text-xs font-semibold text-muted-foreground">
                 <tr>
-                  <th className="sticky left-0 z-20 bg-muted/95 backdrop-blur-md px-2 py-2 sm:px-6 sm:py-4 border-r border-border/40 shadow-xs min-w-[110px] sm:min-w-0">User</th>
+                  <th className="sticky left-0 z-20 bg-muted/95 px-2 py-2 sm:px-6 sm:py-4 border-r border-border/40 shadow-xs min-w-[110px] sm:min-w-0">User</th>
                   <th className="px-1.5 py-2 sm:px-6 sm:py-4">Email</th>
                   <th className="px-1.5 py-2 sm:px-6 sm:py-4">System Role</th>
                   <th className="px-1.5 py-2 sm:px-6 sm:py-4">Account Status</th>
@@ -242,10 +214,10 @@ function Users() {
                   const initial = (u.full_name ?? u.email ?? "U")[0].toUpperCase();
 
                   return (
-                    <tr key={u.id} className="transition-colors hover:bg-primary/5 group">
-                      <td className="sticky left-0 z-10 bg-card/95 backdrop-blur-md px-2 py-1.5 sm:px-6 sm:py-4 font-semibold text-foreground border-r border-border/40 shadow-xs min-w-[110px] sm:min-w-0">
+                    <tr key={u.id} className="transition-colors hover:bg-primary-soft group">
+                      <td className="sticky left-0 z-10 bg-card px-2 py-1.5 sm:px-6 sm:py-4 font-semibold text-foreground border-r border-border/40 shadow-xs min-w-[110px] sm:min-w-0">
                         <div className="flex items-center gap-1.5 sm:gap-3">
-                          <div className="relative flex size-7 sm:size-10 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-gradient-to-tr from-emerald-600 via-teal-600 to-cyan-500 text-white font-black text-[9px] sm:text-xs border border-emerald-500/30 shadow-md overflow-hidden">
+                          <div className="relative flex size-7 sm:size-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[11px] sm:text-sm overflow-hidden">
                             {u.avatar_url ? (
                               <img
                                 src={getAvatarUrl(u.avatar_url)!}
@@ -257,7 +229,7 @@ function Users() {
                                 className="size-full object-cover"
                               />
                             ) : (
-                              <span className="font-display font-black tracking-wider text-white drop-shadow-xs">{initial}</span>
+                              <span className="font-semibold text-primary">{initial}</span>
                             )}
                           </div>
                           <div className="min-w-0">
@@ -266,17 +238,16 @@ function Users() {
                                 {u.full_name || "Unnamed User"}
                               </p>
                               {isTargetSuperAdmin && (
-                                <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-500/40 bg-purple-500/10 px-1 py-0.1 text-[7px] sm:text-[9px] font-black text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40 shrink-0">
-                                  <Sparkles className="size-2 sm:size-2.5 fill-purple-500/30 text-purple-600 dark:text-purple-300" />
+                                <span className="inline-flex items-center gap-0.5 rounded-full bg-primary-soft px-1 py-0.1 text-[11px] sm:text-[11px] font-black text-primary shrink-0">
                                   Root
                                 </span>
                               )}
                             </div>
-                            <span className="text-[9px] sm:text-[11px] text-muted-foreground block truncate max-w-[85px] sm:max-w-none">ID: {u.id.slice(0, 6)}…</span>
+                            <span className="text-[11px] sm:text-[11px] text-muted-foreground block truncate max-w-[85px] sm:max-w-none">ID: {u.id.slice(0, 6)}…</span>
                           </div>
                         </div>
                       </td>
-                      <td className="px-1.5 py-1.5 sm:px-6 sm:py-4 text-[10px] sm:text-xs font-medium text-muted-foreground max-w-[110px] sm:max-w-none truncate">
+                      <td className="px-1.5 py-1.5 sm:px-6 sm:py-4 text-[11px] sm:text-xs font-medium text-muted-foreground max-w-[110px] sm:max-w-none truncate">
                         {u.email}
                       </td>
                       <td className="px-1.5 py-1.5 sm:px-6 sm:py-4">
@@ -284,7 +255,7 @@ function Users() {
                           value={selectedRole}
                           disabled={isTargetSuperAdmin && !isMeSuperAdmin}
                           onChange={(e) => setDraftRole((d) => ({ ...d, [u.id]: e.target.value }))}
-                          className="h-7 sm:h-8 w-26 sm:w-36 rounded-lg sm:rounded-xl text-[10px] sm:text-xs border-border/60 bg-background/50 px-1.5"
+                          className="h-7 sm:h-8 w-26 sm:w-36 rounded-lg sm:rounded-xl text-[11px] sm:text-xs border-border/60 bg-background/50 px-1.5"
                         >
                           <option value="user">User</option>
                           <option value="manager">Manager</option>
@@ -295,12 +266,12 @@ function Users() {
                       <td className="px-1.5 py-1.5 sm:px-6 sm:py-4">
                         <div className="flex items-center gap-1">
                           {u.status === "disabled" ? (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-destructive/15 text-destructive border border-destructive/30 px-1.5 py-0.2 text-[9px] sm:text-xs font-bold shrink-0">
-                              ● Disabled
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-destructive/15 text-destructive border border-destructive/30 px-1.5 py-0.2 text-[11px] sm:text-xs font-bold shrink-0">
+                              Disabled
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 px-1.5 py-0.2 text-[9px] sm:text-xs font-bold shrink-0">
-                              ● Active
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald/10 text-emerald px-1.5 py-0.2 text-[11px] sm:text-xs font-bold shrink-0">
+                              Active
                             </span>
                           )}
                           <Button
@@ -308,9 +279,9 @@ function Users() {
                             variant="outline"
                             disabled={busy || (isTargetSuperAdmin && !isMeSuperAdmin)}
                             title={isTargetSuperAdmin && !isMeSuperAdmin ? "Super Admin status can only be managed by Super Admins" : "Toggle account active status"}
-                            className={`h-5.5 sm:h-6.5 px-1 sm:px-1.5 text-[9px] sm:text-[11px] font-bold rounded transition-all shrink-0 ${
+                            className={`h-5.5 sm:h-6.5 px-1 sm:px-1.5 text-[11px] sm:text-[11px] font-bold rounded transition-colors shrink-0 ${
                               u.status === "disabled"
-                                ? "border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/10"
+                                ? "border-emerald/25 text-emerald hover:bg-emerald/10"
                                 : "border-destructive/40 text-destructive hover:bg-destructive/10"
                             }`}
                             onClick={() => void toggleStatus(u.id, u.status)}
@@ -321,12 +292,11 @@ function Users() {
                       </td>
                       <td className="px-1.5 py-1.5 sm:px-6 sm:py-4">
                         {isTargetSuperAdmin ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-purple-500/40 bg-purple-500/10 px-1.5 py-0.2 text-[9px] sm:text-xs font-black text-purple-700 dark:bg-purple-500/20 dark:text-purple-300 dark:border-purple-500/40 shadow-xs shrink-0">
-                            <Sparkles className="size-2 sm:size-2.5 fill-purple-500/30 text-purple-600 dark:text-purple-300" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-1.5 py-0.2 text-[11px] sm:text-xs font-black text-primary shadow-xs shrink-0">
                             Super Admin
                           </span>
                         ) : isAdminRow ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-1.5 py-0.2 text-[9px] sm:text-xs font-bold text-primary border border-primary/20 shrink-0">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-1.5 py-0.2 text-[11px] sm:text-xs font-bold text-primary border border-primary-border shrink-0">
                             Root / Admin
                           </span>
                         ) : (
@@ -334,7 +304,7 @@ function Users() {
                             <Select
                               value={selectedPlan}
                               onChange={(e) => setDraftPlan((d) => ({ ...d, [u.id]: e.target.value }))}
-                              className="h-7 sm:h-8 w-24 sm:w-32 rounded-lg sm:rounded-xl text-[10px] sm:text-xs border-border/60 bg-background/50 px-1.5"
+                              className="h-7 sm:h-8 w-24 sm:w-32 rounded-lg sm:rounded-xl text-[11px] sm:text-xs border-border/60 bg-background/50 px-1.5"
                             >
                               <option value="free">Free</option>
                               <option value="basic">Basic</option>
@@ -342,7 +312,7 @@ function Users() {
                               <option value="premium">Premium</option>
                             </Select>
                             {u.planProvider === "admin" && (
-                              <span className="text-[8px] sm:text-[10px] font-semibold text-primary">Granted by Admin</span>
+                              <span className="text-[11px] sm:text-[11px] font-semibold text-primary">Granted by Admin</span>
                             )}
                           </div>
                         )}
@@ -353,7 +323,7 @@ function Users() {
                             <Button
                               size="sm"
                               disabled={busy || (isTargetSuperAdmin && !isMeSuperAdmin)}
-                              className="h-6.5 sm:h-7.5 px-2 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold bg-primary text-primary-foreground shadow-md shadow-primary/20 hover:scale-[1.02] animate-in fade-in zoom-in-95 duration-150"
+                              className="h-6.5 sm:h-7.5 px-2 sm:rounded-xl text-[11px] sm:text-xs animate-in fade-in zoom-in-95"
                               onClick={() => {
                                 if (selectedRole === "admin" || selectedRole === "super_admin") setPromote({ id: u.id, role: selectedRole });
                                 else void saveRole(u.id, selectedRole);
@@ -367,7 +337,7 @@ function Users() {
                               size="sm"
                               variant="outline"
                               disabled={busy}
-                              className="h-6.5 sm:h-7.5 px-2 rounded-lg sm:rounded-xl text-[9px] sm:text-xs font-bold border-primary/40 text-primary hover:bg-primary/10 animate-in fade-in zoom-in-95 duration-150"
+                              className="h-6.5 sm:h-7.5 px-2 sm:rounded-xl text-[11px] sm:text-xs border-primary-border text-primary hover:bg-primary-soft animate-in fade-in zoom-in-95"
                               onClick={() =>
                                 setMovePlan({ id: u.id, plan: selectedPlan, name: u.full_name || u.email })
                               }
@@ -379,7 +349,7 @@ function Users() {
                             size="sm"
                             variant="ghost"
                             disabled={busy || (isTargetSuperAdmin && !isMeSuperAdmin)}
-                            className="h-6.5 w-6.5 sm:h-7.5 sm:w-7.5 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg sm:rounded-xl transition-colors cursor-pointer disabled:opacity-20 shrink-0"
+                            className="h-6.5 w-6.5 sm:h-7.5 sm:w-7.5 p-0 text-muted-foreground hover:text-destructive hover:bg-destructive/10 sm:rounded-xl disabled:opacity-20 shrink-0"
                             title={isTargetSuperAdmin && !isMeSuperAdmin ? "Super Admin accounts can only be deleted by Super Admins" : "Delete user permanently"}
                             onClick={() => setDeleteTarget({ id: u.id, name: u.full_name || u.email })}
                           >
@@ -462,10 +432,10 @@ type PlanRow = {
 };
 
 const PLAN_CARDS = [
-  { id: "free", name: FREE_PLAN.name, usd: FREE_PLAN.usd, Icon: Sprout, bar: "bg-primary/30", chip: "bg-primary/10 text-primary border border-primary/20" },
-  { id: "basic", name: PLANS[0].name, usd: PLANS[0].usd, Icon: Star, bar: "bg-primary/60", chip: "bg-primary/15 text-primary border border-primary/25" },
-  { id: "pro", name: PLANS[1].name, usd: PLANS[1].usd, Icon: Zap, bar: "bg-primary/80", chip: "bg-primary/20 text-primary border border-primary/30" },
-  { id: "premium", name: PLANS[2].name, usd: PLANS[2].usd, Icon: Crown, bar: "bg-primary shadow-sm shadow-primary/30", chip: "bg-primary text-primary-foreground font-bold" },
+  { id: "free", name: FREE_PLAN.name, usd: FREE_PLAN.usd, Icon: Sprout, bar: "bg-primary-muted", chip: "bg-primary-soft text-primary border border-primary-border" },
+  { id: "basic", name: PLANS[0].name, usd: PLANS[0].usd, Icon: Star, bar: "bg-primary/60", chip: "bg-primary-soft text-primary border border-primary-border" },
+  { id: "pro", name: PLANS[1].name, usd: PLANS[1].usd, Icon: Zap, bar: "bg-primary/80", chip: "bg-primary-muted text-primary border border-primary-border" },
+  { id: "premium", name: PLANS[2].name, usd: PLANS[2].usd, Icon: Crown, bar: "bg-primary shadow-sm ", chip: "bg-primary text-primary-foreground font-bold" },
 ] as const;
 
 const CUSTOM_ICONS = [Flame, Rocket, Gem, Trophy, ShieldCheck, Layers];
@@ -489,15 +459,15 @@ const FEATURE_ROWS: Array<{
   Icon: typeof Bot;
   tone: string;
 }> = [
-  { key: "chat", label: "AI advisor", hint: "chats per day", limitKey: "chatPerDay", Icon: Bot, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "chat", label: "Chat history limit", hint: "max saved chat threads", limitKey: "chatHistoryLimit", Icon: History, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "saves", label: "Saved scholarships", hint: "saved listings", limitKey: "saveLimit", Icon: Bookmark, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "applications", label: "Application tracker", hint: "tracked apps", limitKey: "trackerLimit", Icon: Briefcase, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "professors", label: "Professor tracker", hint: "CRM contacts", limitKey: "professorLimit", Icon: GraduationCap, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "aiArticles", label: "AI articles", Icon: Sparkles, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "aiImages", label: "AI images", Icon: ImageIcon, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "resumeChat", label: "Resume chat", Icon: Bot, tone: "bg-primary/10 text-primary border border-primary/20" },
-  { key: "ownApiChat", label: "Own OpenRouter key", hint: "user pays for their own chat key", Icon: KeyRound, tone: "bg-primary/10 text-primary border border-primary/20" },
+  { key: "chat", label: "AI advisor", hint: "chats per day", limitKey: "chatPerDay", Icon: Bot, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "chat", label: "Chat history limit", hint: "max saved chat threads", limitKey: "chatHistoryLimit", Icon: History, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "saves", label: "Saved scholarships", hint: "saved listings", limitKey: "saveLimit", Icon: Bookmark, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "applications", label: "Application tracker", hint: "tracked apps", limitKey: "trackerLimit", Icon: Briefcase, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "professors", label: "Professor tracker", hint: "CRM contacts", limitKey: "professorLimit", Icon: GraduationCap, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "aiArticles", label: "AI articles", Icon: Sparkles, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "aiImages", label: "AI images", Icon: ImageIcon, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "resumeChat", label: "Resume chat", Icon: Bot, tone: "bg-primary-soft text-primary border border-primary-border" },
+  { key: "ownApiChat", label: "Own OpenRouter key", hint: "user pays for their own chat key", Icon: KeyRound, tone: "bg-primary-soft text-primary border border-primary-border" },
 ];
 
 function PlanFeatures() {
@@ -666,11 +636,7 @@ function PlanFeatures() {
       {/* Header Banner */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-3xl border border-border/80 bg-card p-6 shadow-sm">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary mb-2">
-            <Crown className="size-3.5" />
-            <span>SUBSCRIPTION & TIER CONFIGURATION</span>
-          </div>
-          <h3 className="text-xl font-bold text-foreground">Plan pricing & feature matrix</h3>
+          <h3 className="text-xl font-bold text-foreground">Prices and limits</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Configure prices (USD & ETB), Polar checkout product IDs, feature toggles, and usage caps per subscription tier.
           </p>
@@ -683,7 +649,7 @@ function PlanFeatures() {
               setNewPlanDraft({ id: "", name: "", tagline: "", usd: 29, etb: 3500, polarProductId: "", popular: false });
               setIsAddingPlan(true);
             }}
-            className="h-10 rounded-xl px-4 text-xs font-bold bg-primary/15 text-primary hover:bg-primary/25 border border-primary/30 transition-all shadow-sm gap-1.5 cursor-pointer"
+            className="h-10 rounded-xl px-4 text-xs font-bold bg-primary-soft text-primary hover:bg-primary-muted border border-primary-border transition-colors shadow-sm gap-1.5 cursor-pointer"
           >
             <Plus className="size-4" /> Add Plan
           </Button>
@@ -694,7 +660,7 @@ function PlanFeatures() {
               size="sm"
               onClick={() => setDraft({})}
               disabled={busy}
-              className="h-10 rounded-xl border-border/60 text-xs font-semibold text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              className="h-10 rounded-xl border-border/60 text-xs font-semibold text-muted-foreground hover:border-primary-border hover:text-foreground"
             >
               Discard Changes
             </Button>
@@ -703,9 +669,9 @@ function PlanFeatures() {
             size="sm"
             onClick={() => void save(dirtyIds)}
             disabled={busy || !dirtyIds.length}
-            className={`h-10 rounded-xl px-6 text-xs font-bold transition-all shadow-lg active:scale-95 ${
+            className={`h-10 rounded-xl px-6 text-xs font-bold transition-colors shadow-lg  ${
               dirtyIds.length
-                ? "bg-primary text-primary-foreground shadow-primary/25 hover:scale-[1.02]"
+                ? "bg-primary text-primary-foreground  "
                 : "opacity-40"
             }`}
           >
@@ -723,7 +689,7 @@ function PlanFeatures() {
             usd: row.usd ?? 0,
             Icon: getPlanIcon(row.id),
             bar: "bg-primary/60",
-            chip: "bg-primary/15 text-primary border border-primary/25",
+            chip: "bg-primary-soft text-primary border border-primary-border",
           };
           const Icon = getPlanIcon(row.id);
           const isPopular = row.id === popularPlanId;
@@ -733,14 +699,14 @@ function PlanFeatures() {
             <div
               key={row.id}
               className={cn(
-                "min-w-0 rounded-3xl border p-5 shadow-xl backdrop-blur-md flex flex-col justify-between relative group transition-all",
+                "min-w-0 rounded-3xl border p-5 flex flex-col justify-between relative group transition-colors",
                 isPopular
-                  ? "border-primary bg-gradient-to-b from-primary/15 via-card to-card ring-1 ring-primary/50 shadow-2xl shadow-primary/20"
-                  : "border-border/70 bg-card/80 hover:border-primary/40",
+                  ? "border-primary bg-card ring-1 ring-primary"
+                  : "border-border/70 bg-card hover:border-primary-border",
               )}
             >
               {isPopular && (
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary/40 bg-primary px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-primary-foreground shadow-md">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-primary-border bg-primary px-3 py-0.5 text-[11px] font-extrabold text-primary-foreground shadow-md">
                   MOST POPULAR
                 </span>
               )}
@@ -760,7 +726,7 @@ function PlanFeatures() {
                         setEditingPlan(row);
                         setModalDraft({ ...row });
                       }}
-                      className="grid size-8 place-items-center rounded-xl bg-muted/80 hover:bg-primary/20 text-muted-foreground hover:text-primary border border-border/50 transition-colors cursor-pointer"
+                      className="grid size-8 place-items-center rounded-xl bg-muted/80 hover:bg-primary-muted text-muted-foreground hover:text-primary border border-border/50 transition-colors cursor-pointer"
                     >
                       <Pencil className="size-3.5" />
                     </button>
@@ -816,7 +782,7 @@ function PlanFeatures() {
                   {row.id !== "free" && (
                     <div className="flex items-center justify-between gap-2 pt-0.5">
                       <span className="text-muted-foreground shrink-0">Polar ID:</span>
-                      <span className="font-mono text-[10px] text-primary/80 truncate max-w-[130px]" title={row.polarProductId ?? "Unset"}>
+                      <span className="font-mono text-[11px] text-primary/80 truncate max-w-[130px]" title={row.polarProductId ?? "Unset"}>
                         {row.polarProductId || "Unset"}
                       </span>
                     </div>
@@ -833,12 +799,12 @@ function PlanFeatures() {
       </div>
 
       {/* 2. Original Feature Entitlements & Usage Caps Matrix Table */}
-      <div className="overflow-hidden rounded-3xl border border-border/60 bg-card/60 backdrop-blur-xl shadow-xl">
+      <div className="overflow-hidden rounded-3xl border border-border/60 bg-card ">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[920px] text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-border/60 bg-muted/60">
-                <th className="sticky left-0 z-20 w-[240px] px-6 py-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground bg-muted/90 backdrop-blur-md">
+                <th className="sticky left-0 z-20 w-[240px] px-6 py-4 text-xs font-semibold text-muted-foreground bg-muted/90">
                   Feature / Capability
                 </th>
                 {rows.map((row) => {
@@ -848,7 +814,7 @@ function PlanFeatures() {
                     usd: row.usd ?? 0,
                     Icon: getPlanIcon(row.id),
                     bar: "bg-primary/60",
-                    chip: "bg-primary/15 text-primary border border-primary/25",
+                    chip: "bg-primary-soft text-primary border border-primary-border",
                   };
                   const Icon = getPlanIcon(row.id);
                   const selected = focus === row.id;
@@ -860,7 +826,7 @@ function PlanFeatures() {
                         onClick={() => setFocus(row.id)}
                         className={cn(
                           "flex w-full flex-col items-center gap-2 px-4 py-4 transition-colors cursor-pointer",
-                          selected ? "bg-primary/10" : "hover:bg-primary/5",
+                          selected ? "bg-primary-soft" : "hover:bg-primary-soft",
                         )}
                       >
                         <span className={cn("h-1 w-full rounded-full", cardMeta.bar)} />
@@ -887,11 +853,11 @@ function PlanFeatures() {
                 const Icon = feature.Icon;
                 const stripe = index % 2 === 1;
                 return (
-                  <tr key={feature.limitKey || feature.key} className="transition-colors hover:bg-primary/5">
+                  <tr key={feature.limitKey || feature.key} className="transition-colors hover:bg-primary-soft">
                     <td
                       className={cn(
-                        "sticky left-0 z-10 px-6 py-4 backdrop-blur-md border-r border-border/40",
-                        stripe ? "bg-background/70" : "bg-card/70",
+                        "sticky left-0 z-10 px-6 py-4 border-r border-border/40",
+                        stripe ? "bg-background" : "bg-card",
                       )}
                     >
                       <div className="flex items-center gap-3">
@@ -914,7 +880,7 @@ function PlanFeatures() {
                           key={`${row.id}-${feature.key}`}
                           className={cn(
                             "px-6 py-5 align-middle border-l border-border/40 text-center min-w-[200px]",
-                            selected ? "bg-primary/5" : stripe ? "bg-background/20" : "",
+                            selected ? "bg-primary-soft" : stripe ? "bg-background/20" : "",
                           )}
                         >
                           <div className="flex flex-col items-center justify-center gap-3 py-1">
@@ -928,22 +894,22 @@ function PlanFeatures() {
                             >
                               <div
                                 className={cn(
-                                  "relative h-6 w-11 shrink-0 rounded-full transition-all duration-300 ease-in-out p-0.5",
-                                  enabled ? "bg-primary shadow-md shadow-primary/30" : "bg-muted/90 border border-border/80",
+                                  "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ease-in-out p-0.5",
+                                  enabled ? "bg-primary shadow-md " : "bg-muted/90 border border-border/80",
                                 )}
                               >
                                 <div
                                   className={cn(
-                                    "size-5 rounded-full bg-white shadow-md transition-transform duration-300 ease-in-out",
+                                    "size-5 rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out",
                                     enabled ? "translate-x-5" : "translate-x-0",
                                   )}
                                 />
                               </div>
                               <span
                                 className={cn(
-                                  "inline-flex items-center justify-center rounded-lg px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider transition-all min-w-[38px]",
+                                  "inline-flex items-center justify-center rounded-lg px-2.5 py-0.5 text-[11px] font-extrabold transition-colors min-w-[38px]",
                                   enabled
-                                    ? "bg-primary/15 text-primary border border-primary/30"
+                                    ? "bg-primary-soft text-primary border border-primary-border"
                                     : "bg-muted/80 text-muted-foreground border border-border/60",
                                 )}
                               >
@@ -956,7 +922,7 @@ function PlanFeatures() {
                               <div className="flex flex-col items-center gap-1.5 w-full max-w-[140px]">
                                 {unlimited ? (
                                   <div className="flex flex-col items-center gap-1">
-                                    <span className="inline-flex items-center gap-1 rounded-xl bg-primary/15 px-3 py-1 text-xs font-extrabold text-primary border border-primary/30 shadow-xs">
+                                    <span className="inline-flex items-center gap-1 rounded-xl bg-primary-soft px-3 py-1 text-xs font-extrabold text-primary border border-primary-border shadow-xs">
                                       <Sparkles className="size-3 shrink-0" />
                                       Unlimited
                                     </span>
@@ -973,7 +939,7 @@ function PlanFeatures() {
                                     <Input
                                       type="number"
                                       min={0}
-                                      className="h-8 w-20 px-2 text-center text-xs font-extrabold rounded-xl border-border/80 bg-background/80 focus:border-primary focus:ring-1 focus:ring-primary"
+                                      className="h-8 w-20 px-2 text-center text-xs font-extrabold rounded-xl border-border/80 bg-background focus:border-primary focus:ring-1 focus:ring-primary"
                                       value={limit ?? 0}
                                       onChange={(e) => patch(row.id, { [feature.limitKey!]: Number(e.target.value) } as Partial<PlanRow>)}
                                     />
@@ -1002,11 +968,11 @@ function PlanFeatures() {
 
       {/* Edit Plan Modal */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-3xl border border-border/80 bg-card p-6 shadow-2xl space-y-5 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
+          <div className="w-full max-w-xl rounded-3xl border border-border/80 bg-card p-6 space-y-5 my-8">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary font-bold">
+                <div className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary font-bold">
                   <Pencil className="size-4" />
                 </div>
                 <div>
@@ -1079,7 +1045,7 @@ function PlanFeatures() {
                 />
               </div>
 
-              <div className="sm:col-span-2 flex items-center justify-between rounded-2xl border border-primary/20 bg-primary/5 p-4 mt-1">
+              <div className="sm:col-span-2 flex items-center justify-between rounded-2xl border border-primary-border bg-primary-soft p-4 mt-1">
                 <div>
                   <p className="font-bold text-foreground text-xs">Most Popular Plan</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -1095,9 +1061,9 @@ function PlanFeatures() {
                     setModalDraft((d) => ({ ...d, popular: !currentPopular }));
                   }}
                   className={cn(
-                    "relative h-6 w-11 shrink-0 rounded-full transition-all duration-200 p-0.5 cursor-pointer",
+                    "relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 p-0.5 cursor-pointer",
                     (modalDraft.popular ?? editingPlan.popular ?? (editingPlan.id === popularPlanId))
-                      ? "bg-primary shadow-md shadow-primary/30"
+                      ? "bg-primary shadow-md "
                       : "bg-muted/90 border border-border/80",
                   )}
                 >
@@ -1136,11 +1102,11 @@ function PlanFeatures() {
 
       {/* Add Plan Modal */}
       {isAddingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-4 overflow-y-auto">
-          <div className="w-full max-w-xl rounded-3xl border border-border/80 bg-card p-6 shadow-2xl space-y-5 my-8">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 overflow-y-auto">
+          <div className="w-full max-w-xl rounded-3xl border border-border/80 bg-card p-6 space-y-5 my-8">
             <div className="flex items-center justify-between border-b border-border/60 pb-4">
               <div className="flex items-center gap-2.5">
-                <div className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary font-bold">
+                <div className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary font-bold">
                   <Plus className="size-4" />
                 </div>
                 <div>
@@ -1220,7 +1186,7 @@ function PlanFeatures() {
                 />
               </div>
 
-              <div className="sm:col-span-2 flex items-center justify-between rounded-2xl border border-primary/20 bg-primary/5 p-4 mt-1">
+              <div className="sm:col-span-2 flex items-center justify-between rounded-2xl border border-primary-border bg-primary-soft p-4 mt-1">
                 <div>
                   <p className="font-bold text-foreground text-xs">Mark as Most Popular Plan</p>
                   <p className="text-[11px] text-muted-foreground">Highlight this plan on public pricing with top badge and green glow.</p>
@@ -1231,8 +1197,8 @@ function PlanFeatures() {
                   aria-checked={newPlanDraft.popular}
                   onClick={() => setNewPlanDraft((d) => ({ ...d, popular: !d.popular }))}
                   className={cn(
-                    "relative h-6 w-11 shrink-0 rounded-full transition-all p-0.5 cursor-pointer",
-                    newPlanDraft.popular ? "bg-primary shadow-md shadow-primary/30" : "bg-muted/90 border border-border/80",
+                    "relative h-6 w-11 shrink-0 rounded-full transition-colors p-0.5 cursor-pointer",
+                    newPlanDraft.popular ? "bg-primary shadow-md " : "bg-muted/90 border border-border/80",
                   )}
                 >
                   <div

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { usePathname, useSearchParams } from "@/lib/navigation";
 import {
   BarChart3,
@@ -10,9 +11,11 @@ import {
   CreditCard,
   GraduationCap,
   LayoutDashboard,
+  Mail,
   Megaphone,
   Menu,
   PenLine,
+  Search,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -21,9 +24,8 @@ import {
   X,
 } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
-import { m as motion } from "framer-motion";
 import { BrandMark, Wordmark } from "@/components/brand/Wordmark";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
@@ -32,9 +34,10 @@ import { cn } from "@/lib/cn";
 import { canViewTab } from "@/lib/permissions";
 
 const LINKS = [
-  { href: "/find", label: "Browse" },
+  { href: "/find", label: "Scholarships" },
   { href: "/guides", label: "Guides" },
   { href: "/creators", label: "Creators" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];
@@ -48,18 +51,12 @@ function GuestAuthLinks({
 }) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <Link
-        href="/auth"
-        onClick={onNavigate}
-        className="rounded-full border border-border/70 bg-background/80 px-3.5 py-1.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:border-border hover:bg-muted hover:text-foreground"
-      >
+      <ButtonLink href="/auth" onClick={onNavigate} variant="ghost" size="sm" className="text-foreground">
         Sign in
-      </Link>
-      <Link href="/auth?mode=signup" onClick={onNavigate}>
-        <Button size="sm" className="rounded-full px-5 font-bold shadow-md shadow-primary/20 text-sm">
-          Sign up
-        </Button>
-      </Link>
+      </ButtonLink>
+      <ButtonLink href="/auth?mode=signup" onClick={onNavigate} size="sm">
+        Create account
+      </ButtonLink>
     </div>
   );
 }
@@ -88,7 +85,10 @@ function NavbarInner() {
   const { me } = useAuth();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const router = useRouter();
   const dash = path.startsWith("/dashboard");
+  // Home and the catalogue have their own search box.
+  const showSearch = !dash && path !== "/" && path !== "/find";
   const currentDashTab = searchParams.get("tab") || "overview";
 
   // Close the mobile menu when the URL changes. Keyed on the query string, not the
@@ -100,8 +100,9 @@ function NavbarInner() {
   }, [path, query]);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 4);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -109,8 +110,11 @@ function NavbarInner() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
@@ -121,23 +125,23 @@ function NavbarInner() {
   const dashboardGroups = [
     {
       id: "workspace",
-      label: "WORKSPACE",
+      label: "Workspace",
       items: [
         { id: "overview", label: "Dashboard", icon: DASH_ICONS.overview },
-        ...(feats?.chat !== false ? [{ id: "ai", label: "AI Companion", icon: Sparkles }] : []),
+        ...(feats?.chat !== false ? [{ id: "ai", label: "AI advisor", icon: Sparkles }] : []),
       ],
     },
     {
       id: "tools",
-      label: "WORK",
+      label: "Work",
       items: [
         { id: "tracker", label: "Tracker", icon: Briefcase },
-        ...(feats?.saves !== false ? [{ id: "saved", label: "Saved Scholarships", icon: DASH_ICONS.saved }] : []),
+        ...(feats?.saves !== false ? [{ id: "saved", label: "Saved scholarships", icon: DASH_ICONS.saved }] : []),
       ],
     },
     {
       id: "account",
-      label: "ACCOUNT",
+      label: "Account",
       items: [
         { id: "profile", label: "Profile", icon: DASH_ICONS.profile },
         ...(!admin ? [{ id: "billing", label: "Billing", icon: DASH_ICONS.billing }] : []),
@@ -147,8 +151,8 @@ function NavbarInner() {
       ? [
           {
             id: "staff",
-            label: "STAFF",
-            items: [{ id: "manager", label: "Manager Tools", icon: DASH_ICONS.manager }],
+            label: "Staff",
+            items: [{ id: "manager", label: "Manager tools", icon: DASH_ICONS.manager }],
           },
         ]
       : []),
@@ -156,28 +160,29 @@ function NavbarInner() {
       ? [
           {
             id: "people",
-            label: "PEOPLE",
+            label: "People",
             items: [
-              { id: "users", label: "Users & Account Roles", icon: DASH_ICONS.users },
-              { id: "roles", label: "Roles & Permissions", icon: DASH_ICONS.roles },
-              { id: "auth", label: "Auth Studio", icon: DASH_ICONS.auth },
+              { id: "users", label: "Users & roles", icon: DASH_ICONS.users },
+              { id: "roles", label: "Roles & permissions", icon: DASH_ICONS.roles },
+              { id: "auth", label: "Auth studio", icon: DASH_ICONS.auth },
             ],
           },
           {
             id: "catalogue",
-            label: "CATALOGUE",
+            label: "Catalogue",
             items: [
               { id: "scholarships", label: "Scrape studio", icon: DASH_ICONS.scholarships },
-              { id: "system-settings", label: "System Settings", icon: DASH_ICONS["system-settings"] },
+              { id: "system-settings", label: "System settings", icon: DASH_ICONS["system-settings"] },
             ],
           },
           {
             id: "monetization",
-            label: "BUSINESS",
+            label: "Business",
             items: [
-              { id: "plans", label: "Plan Features", icon: DASH_ICONS.plans },
-              { id: "ads", label: "Ads Management", icon: DASH_ICONS.ads },
-              { id: "traffic", label: "Traffic Insights", icon: DASH_ICONS.traffic },
+              { id: "plans", label: "Plan features", icon: DASH_ICONS.plans },
+              { id: "ads", label: "Ads manager", icon: DASH_ICONS.ads },
+              { id: "traffic", label: "Traffic analytics", icon: DASH_ICONS.traffic },
+              { id: "subscribers", label: "Newsletter subscribers", icon: Mail },
             ],
           },
         ]
@@ -192,78 +197,83 @@ function NavbarInner() {
     <>
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-50 w-full transition-all duration-500",
-        dash
-          ? "border-b border-border/40 bg-background/80 backdrop-blur-2xl"
-          : scrolled
-            ? "md:top-4 md:px-4"
-            : "border-b border-white/10 bg-white/5 backdrop-blur-[50px] backdrop-saturate-[3] dark:border-white/5 dark:bg-black/10",
-        !dash && "max-md:border-b max-md:border-white/10 max-md:bg-background/85 max-md:backdrop-blur-2xl",
+        "fixed inset-x-0 top-0 z-50 w-full border-b bg-background transition-[border-color,box-shadow] duration-200",
+        scrolled || dash || open ? "border-border" : "border-transparent",
+        scrolled && !dash && "shadow-sm",
       )}
     >
       <div
         className={cn(
-          "mx-auto flex h-[var(--nav-h)] w-full max-w-5xl items-center justify-between gap-3 px-4 transition-all duration-500 sm:gap-6 sm:px-6",
-          dash
-            ? "max-w-none"
-            : scrolled
-                ? "md:rounded-full md:border md:border-white/20 md:bg-white/10 md:shadow-[0_8px_30px_rgb(0,0,0,0.12)] md:backdrop-blur-[40px] md:backdrop-saturate-[3] dark:md:border-white/10 dark:md:bg-black/20"
-                : "rounded-none border-transparent bg-transparent",
+          "flex h-[var(--nav-h)] items-center gap-8",
+          dash ? "w-full px-4 sm:px-6" : "page-shell",
         )}
       >
-        <Link href="/" className="group flex min-w-0 shrink-0 items-center gap-2.5 transition-transform active:scale-95 sm:gap-3">
-          <BrandMark className="size-9 rounded-[0.8rem] text-sm shadow-sm transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
-          <Wordmark className="text-xl sm:text-2xl" />
+        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="Finders home">
+          <BrandMark className="size-8" />
+          <Wordmark className="text-[1.375rem]" />
         </Link>
 
-        <nav className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 lg:flex">
-          {dash ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/8 px-4 py-1.5">
-              <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-              <span className="font-display text-sm font-extrabold tracking-wide text-foreground">Dashboard</span>
-            </span>
-          ) : (
-            LINKS.map((l) => {
-              const active = path === l.href || path.startsWith(`${l.href}/`);
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  className={cn(
-                    "group relative rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 active:scale-95 cursor-pointer",
-                    active
-                      ? "text-primary-foreground font-extrabold shadow-md shadow-primary/25"
-                      : "text-foreground hover:bg-white/10 hover:text-foreground hover:-translate-y-0.5",
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="activeNavIndicator"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                      className="absolute inset-0 -z-10 rounded-full bg-primary shadow-md shadow-primary/20"
-                    />
-                  )}
-                  <span className="relative z-10">{l.label}</span>
-                </Link>
-              );
-            })
-          )}
+        <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
+          {LINKS.map((l) => {
+            const active = path === l.href || path.startsWith(`${l.href}/`) || (l.href === "/find" && path.startsWith("/scholarship/"));
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex h-[var(--nav-h)] items-center px-3 text-[15px] font-medium transition-colors",
+                  "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-200",
+                  active ? "text-foreground after:scale-x-100" : "text-muted-foreground after:scale-x-0 hover:text-foreground",
+                )}
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-          <div className="hidden items-center gap-2 lg:flex">
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          {showSearch && (
+            <form
+              role="search"
+              className="relative hidden xl:block"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
+                router.push(q ? `/find?q=${encodeURIComponent(q)}` : "/find");
+              }}
+            >
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                name="q"
+                type="text"
+                aria-label="Search scholarships"
+                placeholder="Search scholarships"
+                className="h-9 w-52 rounded-lg border border-transparent bg-muted pl-9 pr-3 text-sm outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted-foreground hover:border-input focus:border-primary focus:bg-background focus:ring-3 focus:ring-primary/15"
+              />
+            </form>
+          )}
+          <div className="hidden items-center gap-1 lg:flex">
             <ThemeSwitcher />
             {me ? <NotificationBell /> : null}
           </div>
           {me ? (
-            <UserButton />
+            <>
+              {!dash && (
+                <ButtonLink href="/dashboard" variant="outline" size="sm" className="hidden lg:inline-flex">
+                  Dashboard
+                </ButtonLink>
+              )}
+              <UserButton />
+            </>
           ) : (
             <GuestAuthLinks className="hidden lg:flex" />
           )}
 
           <button
             type="button"
-            className="grid size-10 cursor-pointer place-items-center rounded-full border border-border/50 bg-card text-foreground shadow-sm transition-all hover:bg-muted active:scale-95 lg:hidden"
+            className="grid size-10 cursor-pointer place-items-center rounded-lg text-foreground transition-colors hover:bg-muted lg:hidden"
             onClick={() => setOpen((v) => !v)}
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -274,13 +284,13 @@ function NavbarInner() {
       </div>
 
       {open && (
-        <div className="absolute inset-x-3 top-[calc(var(--nav-h)+0.5rem)] max-h-[min(82vh,calc(100dvh-var(--nav-h)-1rem))] overflow-y-auto rounded-[1.75rem] border border-border/60 bg-background/95 p-5 shadow-2xl backdrop-blur-2xl sm:inset-x-4 lg:hidden no-scrollbar">
-          <div className="mb-4 flex items-center justify-between border-b border-border/40 pb-4">
-            <div className="flex items-center gap-3">
+        <div className="absolute inset-x-0 top-[var(--nav-h)] h-[calc(100dvh-var(--nav-h))] overflow-y-auto border-t border-border bg-background px-4 pb-10 pt-4 sm:px-6 lg:hidden no-scrollbar">
+          <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
+            <span className="px-3 text-[15px] text-muted-foreground">Appearance</span>
+            <div className="flex items-center gap-1">
               <ThemeSwitcher align="left" />
               {me ? <NotificationBell align="left" /> : null}
             </div>
-            {!me && <GuestAuthLinks onNavigate={() => setOpen(false)} />}
           </div>
 
           {dash && me ? (
@@ -291,11 +301,11 @@ function NavbarInner() {
                   <div key={group.id} className="space-y-1">
                     <button
                       type="button"
-                      onClick={() => setOpenGroups((g) => ({ ...g, [group.id]: !g[group.id] }))}
-                      className="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground/80 hover:text-foreground cursor-pointer"
+                      onClick={() => setOpenGroups((g) => ({ ...g, [group.id]: g[group.id] === false }))}
+                      className="flex w-full items-center justify-between px-3 py-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground cursor-pointer"
                     >
                       <span>{group.label}</span>
-                      <ChevronDown className={cn("size-3.5 transition-transform duration-300 opacity-70", isFolded && "-rotate-90")} />
+                      <ChevronDown className={cn("size-3.5 transition-transform duration-200 opacity-70", isFolded && "-rotate-90")} />
                     </button>
                     {!isFolded && (
                       <nav className="flex flex-col gap-1">
@@ -308,9 +318,9 @@ function NavbarInner() {
                               href={`/dashboard?tab=${item.id}`}
                               onClick={() => setOpen(false)}
                               className={cn(
-                                "flex items-center gap-3 rounded-[1.25rem] px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-95",
+                                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors ",
                                 active
-                                  ? "bg-primary text-primary-foreground font-bold shadow-sm shadow-primary/20"
+                                  ? "bg-primary text-primary-foreground font-bold shadow-sm "
                                   : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground",
                               )}
                             >
@@ -328,8 +338,8 @@ function NavbarInner() {
               <div className="h-px w-full bg-border/40" />
 
               <div>
-                <p className="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-muted-foreground/80">
-                  Site Navigation
+                <p className="px-3 mb-2 text-[13px] font-medium text-muted-foreground">
+                  Site
                 </p>
                 <nav className="flex flex-col gap-1">
                   {LINKS.map((l) => {
@@ -340,8 +350,8 @@ function NavbarInner() {
                         href={l.href}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "group relative rounded-[1.25rem] px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-95",
-                          active ? "bg-primary/10 text-primary font-bold" : "text-foreground hover:bg-muted hover:text-foreground",
+                          "group relative rounded-2xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ",
+                          active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
                         {l.label}
@@ -352,7 +362,7 @@ function NavbarInner() {
               </div>
             </div>
           ) : (
-            <nav className="flex flex-col gap-1">
+            <nav aria-label="Main" className="flex flex-col gap-1">
               {LINKS.map((l) => {
                 const active = path === l.href || path.startsWith(`${l.href}/`);
                 return (
@@ -361,21 +371,31 @@ function NavbarInner() {
                     href={l.href}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "group relative rounded-[1.5rem] px-5 py-3 text-sm font-semibold transition-all duration-300 active:scale-95",
-                      active ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20" : "text-foreground hover:bg-muted hover:text-foreground",
+                      "group relative rounded-2xl px-5 py-3 text-sm font-semibold transition-colors duration-200 ",
+                      active ? "bg-primary text-primary-foreground shadow-sm " : "text-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {l.label}
                   </Link>
                 );
               })}
+              {!me && (
+                <div className="mt-6 grid gap-3 border-t border-border pt-6">
+                  <ButtonLink href="/auth?mode=signup" onClick={() => setOpen(false)} size="lg">
+                    Create account
+                  </ButtonLink>
+                  <ButtonLink href="/auth" onClick={() => setOpen(false)} variant="outline" size="lg">
+                    Sign in
+                  </ButtonLink>
+                </div>
+              )}
               {me && !dash && (
                 <>
                   <div className="my-2 h-px w-full bg-border/40" />
                   <Link
                     href="/dashboard"
                     onClick={() => setOpen(false)}
-                    className="rounded-[1.5rem] bg-primary/10 px-5 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary/20"
+                    className="rounded-lg px-3 py-3 text-base font-medium text-primary transition-colors hover:bg-primary-soft"
                   >
                     Dashboard
                   </Link>
@@ -396,13 +416,12 @@ export function Navbar() {
     <Suspense
       fallback={
         <>
-          <header className="fixed inset-x-0 top-0 z-50 h-[var(--nav-h)] border-b border-border/40 bg-background/80 backdrop-blur-2xl">
-            <div className="mx-auto flex h-[var(--nav-h)] w-full max-w-5xl items-center justify-between px-4 sm:px-6">
-              <Link href="/" className="flex items-center gap-2.5">
-                <BrandMark className="size-9 rounded-[0.8rem] text-sm" />
-                <Wordmark className="text-xl sm:text-2xl" />
+          <header className="fixed inset-x-0 top-0 z-50 h-[var(--nav-h)] border-b border-transparent bg-background">
+            <div className="page-shell flex h-[var(--nav-h)] items-center justify-between">
+              <Link href="/" className="flex items-center gap-2.5" aria-label="Finders home">
+                <BrandMark className="size-8" />
+                <Wordmark className="text-[1.375rem]" />
               </Link>
-              <GuestAuthLinks />
             </div>
           </header>
           <div className="h-[var(--nav-h)] shrink-0" aria-hidden />

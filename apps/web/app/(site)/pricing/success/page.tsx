@@ -1,11 +1,10 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "@/lib/navigation";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Clock, Loader2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/components/providers/auth-provider";
 
 export default function PricingSuccessPage() {
@@ -53,23 +52,19 @@ function SuccessInner() {
       {status === "loading" ? (
         <Loader2 className="size-10 animate-spin text-primary" />
       ) : (
-        <CheckCircle2 className="size-12 text-emerald" />
+        status === "ok" ? <CheckCircle2 className="size-12 text-emerald" /> : <Clock className="size-12 text-amber" />
       )}
-      <h1 className="mt-4 font-display text-3xl font-bold">
-        {status === "ok" ? "You're subscribed" : status === "loading" ? "Confirming payment" : "Payment received"}
+      <h1 className="mt-4 heading-page">
+        {status === "ok" ? "You're subscribed" : status === "loading" ? "Confirming payment" : "We are confirming your payment"}
       </h1>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="lede mt-4 max-w-lg text-muted-foreground">
         {status === "ok"
           ? "Your plan features are active. The advisor, saves, and tracker now use your new limits."
-          : "If features do not update in a few seconds, refresh the dashboard. Webhooks may still be catching up."}
+          : "This can take a minute. Your plan updates on its own once the payment provider confirms. If it does not, contact us with your receipt."}
       </p>
       <div className="mt-8 flex gap-3">
-        <Link href="/dashboard">
-          <Button>Go to dashboard</Button>
-        </Link>
-        <Link href="/find">
-          <Button variant="outline">Find scholarships</Button>
-        </Link>
+        <ButtonLink href="/dashboard">Go to dashboard</ButtonLink>
+        <ButtonLink href="/find" variant="outline">Browse scholarships</ButtonLink>
       </div>
     </div>
   );

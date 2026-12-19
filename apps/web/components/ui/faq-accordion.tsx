@@ -1,61 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { useId, useState, type ReactNode } from "react";
+import { Plus } from "lucide-react";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { cn } from "@/lib/cn";
 
 export type FaqItem = { q: string; a: string };
 
-export function FaqAccordion({ title, items }: { title: string; items: FaqItem[] }) {
+export function FaqAccordion({ title, description, items }: { title: string; description?: ReactNode; items: FaqItem[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const baseId = useId();
 
   if (!items.length) return null;
 
   return (
-    <div className="mx-auto max-w-3xl faq-rail">
-      <div className="text-center">
-        <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">{title}</h2>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+      <div>
+        <h2 className="heading-section">{title}</h2>
+        {description && <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
       </div>
-      <div className="mt-10 space-y-3">
+      <div className="border-t border-border">
         {items.map((item, idx) => {
           const isOpen = openIndex === idx;
+          const panelId = `${baseId}-${idx}`;
           return (
-            <div
-              key={item.q}
-              className={cn(
-                "group overflow-hidden rounded-2xl border transition-all duration-300",
-                isOpen
-                  ? "border-primary/50 bg-card shadow-lg ring-1 ring-primary/20"
-                  : "border-border/40 bg-background/60 shadow-sm hover:border-primary/30 hover:bg-card/80",
-              )}
-            >
-              <button
-                type="button"
-                onClick={() => setOpenIndex(isOpen ? null : idx)}
-                className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left text-sm font-semibold transition-colors hover:text-primary md:p-6 md:text-base"
-                aria-expanded={isOpen}
-              >
-                <span className={cn("transition-colors", isOpen && "text-primary font-bold")}>{item.q}</span>
-                <ChevronDown
-                  className={cn(
-                    "size-5 shrink-0 text-muted-foreground transition-transform duration-300 group-hover:text-primary",
-                    isOpen && "rotate-180 text-primary",
-                  )}
-                />
-              </button>
+            <div key={item.q} className="border-b border-border">
+              <h3>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  className="flex w-full cursor-pointer items-center justify-between gap-6 py-5 text-left text-base font-semibold text-foreground transition-colors hover:text-primary"
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                >
+                  <span>{item.q}</span>
+                  <Plus
+                    className={cn("size-5 shrink-0 text-muted-foreground transition-transform duration-200", isOpen && "rotate-45")}
+                  />
+                </button>
+              </h3>
               <AnimatePresence initial={false}>
                 {isOpen && (
                   <motion.div
                     key="content"
+                    id={panelId}
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
                   >
-                    <div className="border-t border-border/30 px-5 pb-5 pt-3 md:px-6 md:pb-6 md:pt-4">
-                      <p className="text-sm leading-relaxed text-muted-foreground">{item.a}</p>
-                    </div>
+                    <p className="max-w-2xl pb-6 text-[15px] leading-relaxed text-muted-foreground">{item.a}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
