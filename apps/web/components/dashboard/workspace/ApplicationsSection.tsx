@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertCircle, Calendar, CheckCircle2, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Sparkles, Trash2, X, MessageSquare } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Trash2, X, MessageSquare, Search, CalendarClock, Briefcase, Trophy, ArrowUpDown, Hourglass, DollarSign } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -16,11 +16,12 @@ import {
 import { api } from "@/lib/api";
 import type { ProfessorContact, TrackerRow } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { TableSkeleton } from "@/components/ui/skeleton";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { cn } from "@/lib/cn";
+import { daysUntil } from "@/lib/scholarship";
+import { ApplicationsList } from "./ApplicationsList";
 import { ExtendedNotesData, PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "./application-helpers";
 import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
 
@@ -91,6 +92,12 @@ interface FormErrors {
   essay_url?: string;
 }
 
+/** Still open and due within 30 days. */
+function closingSoon(row: TrackerRow) {
+  const days = daysUntil(row.deadline);
+  return days != null && days >= 0 && days <= 30 && row.status !== "accepted" && row.status !== "rejected";
+}
+
 export function ApplicationsSection() {
   const qc = useQueryClient();
   const [view, setView] = useState<"board" | "list">("board");
@@ -148,18 +155,63 @@ export function ApplicationsSection() {
     return TRACKER_STATUSES.map((s) => ({ id: s, label: STATUS_CONFIG[s]?.label || s }));
   }, [appDef]);
 
+  // Search, filters and sorting apply to both the board and the list.
+  const [query, setQuery] = useState("");
+  const [priority, setPriority] = useState("all");
+  const [sort, setSort] = useState<"added" | "deadline" | "title" | "priority">("added");
+  const [stage, setStage] = useState("all");
+  const [dueSoon, setDueSoon] = useState(false);
+
+  const all = useMemo(() => list.data ?? [], [list.data]);
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const rank: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 };
+    const rows = all.filter((row) => {
+      if (q && !`${row.scholarship_title} ${parseNotes(row.notes).target_term ?? ""}`.toLowerCase().includes(q)) return false;
+      if (priority !== "all" && (row.priority ?? "medium") !== priority) return false;
+      if (dueSoon && !closingSoon(row)) return false;
+      return true;
+    });
+    if (sort === "deadline") {
+      // Soonest first; closed and undated ones go last.
+      const key = (r: TrackerRow) => {
+        const d = daysUntil(r.deadline);
+        return d == null || d < 0 ? Number.MAX_SAFE_INTEGER : d;
+      };
+      rows.sort((x, y) => key(x) - key(y));
+    } else if (sort === "title") rows.sort((x, y) => x.scholarship_title.localeCompare(y.scholarship_title));
+    else if (sort === "priority") rows.sort((x, y) => (rank[x.priority ?? "medium"] ?? 2) - (rank[y.priority ?? "medium"] ?? 2));
+    return rows;
+  }, [all, query, priority, dueSoon, sort]);
+
   const grouped = useMemo(() => {
     const map: Record<string, TrackerRow[]> = {};
     for (const opt of availableStatusOptions) {
       map[opt.id] = [];
     }
-    for (const row of list.data ?? []) {
+    for (const row of visible) {
       const key = row.status || availableStatusOptions[0]?.id || "interested";
       if (!map[key]) map[key] = [];
       map[key].push(row);
     }
     return map;
-  }, [list.data, availableStatusOptions]);
+  }, [visible, availableStatusOptions]);
+
+  const listRows = useMemo(() => (stage === "all" ? visible : visible.filter((r) => r.status === stage)), [visible, stage]);
+  const narrowed = Boolean(query.trim()) || priority !== "all" || dueSoon || stage !== "all";
+  const clearFilters = () => {
+    setQuery("");
+    setPriority("all");
+    setDueSoon(false);
+    setStage("all");
+  };
+  const stats = {
+    total: all.length,
+    soon: all.filter(closingSoon).length,
+    active: all.filter((r) => !["interested", "accepted", "rejected"].includes(r.status)).length,
+    accepted: all.filter((r) => r.status === "accepted").length,
+  };
 
   function startCreate() {
     setEditing(null);
@@ -303,40 +355,142 @@ export function ApplicationsSection() {
 
   return (
     <div className="space-y-6">
-      {/* Clean Toolbar Bar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
-        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shrink-0">
-            <Sparkles className="size-3.5" />
-            <span>Tracked: <strong>{list.data?.length ?? 0}</strong></span>
-          </span>
+      {/* Summary */}
+      {all.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {(
+            [
+              { label: "Tracked", value: stats.total, icon: Briefcase, tone: "text-primary bg-primary-soft", onClick: clearFilters },
+              { label: "Closing in 30 days", value: stats.soon, icon: CalendarClock, tone: "text-amber-600 bg-amber-500/10 dark:text-amber-400", onClick: () => setDueSoon((v) => !v), active: dueSoon },
+              { label: "In progress", value: stats.active, icon: Hourglass, tone: "text-blue-600 bg-blue-500/10 dark:text-blue-400" },
+              { label: "Accepted", value: stats.accepted, icon: Trophy, tone: "text-emerald-600 bg-emerald-500/10 dark:text-emerald-400" },
+            ] as Array<{ label: string; value: number; icon: React.ElementType; tone: string; onClick?: () => void; active?: boolean }>
+          ).map(({ label, value, icon: Icon, tone, onClick, active }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={onClick}
+              disabled={!onClick}
+              aria-pressed={onClick ? Boolean(active) : undefined}
+              className={cn(
+                "flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors disabled:cursor-default",
+                onClick && "cursor-pointer hover:border-primary/50",
+                active ? "border-primary ring-2 ring-primary/20" : "border-border",
+              )}
+            >
+              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone)}>
+                <Icon className="size-5" />
+              </span>
+              <span>
+                <span className="block text-2xl font-semibold leading-none tabular-nums">{value}</span>
+                <span className="mt-1 block text-xs text-muted-foreground">{label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
-          <div className="flex rounded-2xl border border-border/60 bg-card p-1 shadow-sm">
-            <button
-              onClick={() => setView("board")}
-              className={cn(
-                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
-                view === "board" ? "bg-primary text-primary-foreground shadow-sm " : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Kanban className="size-3.5" /> Board
+      {/* Toolbar */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search your applications"
+            aria-label="Search your applications"
+            className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-10 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-primary/15"
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
+              <X className="size-4" />
             </button>
-            <button
-              onClick={() => setView("list")}
-              className={cn(
-                "flex items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-bold transition-colors cursor-pointer",
-                view === "list" ? "bg-primary text-primary-foreground shadow-sm " : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <LayoutList className="size-3.5" /> List
-            </button>
-          </div>
+          )}
         </div>
 
-        <Button size="sm" onClick={startCreate} className="h-10 w-full sm:w-auto px-5">
-          <Plus className="size-4" /> Add Application
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={priority}
+            onChange={(e) => setPriority(e.target.value)}
+            aria-label="Filter by priority"
+            className="h-11 cursor-pointer rounded-xl border border-input bg-card px-3 text-sm outline-none focus:border-primary"
+          >
+            <option value="all">Any priority</option>
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {p[0].toUpperCase() + p.slice(1)} priority
+              </option>
+            ))}
+          </select>
+
+          <label className="relative inline-flex items-center">
+            <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+              aria-label="Sort applications"
+              className="h-11 cursor-pointer rounded-xl border border-input bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
+            >
+              <option value="added">Newest first</option>
+              <option value="deadline">Deadline: soonest</option>
+              <option value="priority">Priority</option>
+              <option value="title">Title A to Z</option>
+            </select>
+          </label>
+
+          <div className="flex rounded-xl border border-border bg-card p-1">
+            {(
+              [
+                ["board", "Board", Kanban],
+                ["list", "List", LayoutList],
+              ] as const
+            ).map(([id, label, Icon]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setView(id)}
+                aria-pressed={view === id}
+                className={cn(
+                  "flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
+                  view === id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="size-4" /> {label}
+              </button>
+            ))}
+          </div>
+
+          <Button size="sm" onClick={startCreate} className="h-11 px-5">
+            <Plus className="size-4" /> Add application
+          </Button>
+        </div>
       </div>
+
+      {/* Stage chips (list view) */}
+      {view === "list" && all.length > 0 && (
+        <div className="-mt-2 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter by stage">
+          {[{ id: "all", label: "All" }, ...availableStatusOptions].map((opt: { id: string; label: string }) => {
+            const count = opt.id === "all" ? visible.length : visible.filter((r) => r.status === opt.id).length;
+            const on = stage === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => setStage(opt.id)}
+                className={cn(
+                  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors",
+                  on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
+                )}
+              >
+                {opt.label}
+                <span className={cn("rounded-full px-1.5 text-xs font-semibold tabular-nums", on ? "bg-primary-foreground/20" : "bg-muted")}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* IN-PAGE TRACKER FORM CONTAINER (NO MODAL OVERLAY) */}
       {open && (
@@ -344,7 +498,7 @@ export function ApplicationsSection() {
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
               <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
-                <Sparkles className="size-4" />
+                <Briefcase className="size-4" />
               </span>
               <div>
                 <h3 className="font-display text-lg font-extrabold text-foreground">{editing ? "Edit College Application" : "Track New Application"}</h3>
@@ -364,8 +518,8 @@ export function ApplicationsSection() {
           {/* Sub-section Tab Buttons Row */}
           <div className="flex flex-wrap items-center gap-2 border-b border-border/40 pb-3">
             {configuredTabs.map((tabLabel) => {
-              let Icon = Sparkles;
-              if (tabLabel.includes("Basic")) Icon = Sparkles;
+              let Icon = Briefcase;
+              if (tabLabel.includes("Basic")) Icon = DollarSign;
               else if (tabLabel.includes("Timeline") || tabLabel.includes("Dates")) Icon = Calendar;
               else if (tabLabel.includes("Essay") || tabLabel.includes("Doc")) Icon = FileText;
               else if (tabLabel.includes("Checklist") || tabLabel.includes("Links")) Icon = FileCheck;
@@ -819,117 +973,16 @@ export function ApplicationsSection() {
           })}
         </div>
       ) : (
-        /* DETAILED LIST TABLE VIEW */
-        <div className="rounded-3xl border border-border/60 bg-card ">
-          <div className="overflow-x-auto min-h-[340px] pb-12">
-            <table className="w-full text-left text-sm border-collapse">
-              <thead>
-                <tr className="border-b border-border/60 bg-muted/60 text-xs font-bold text-muted-foreground">
-                  <th className="px-6 py-4">Application Title</th>
-                  <th className="px-4 py-4">Status & Priority</th>
-                  <th className="px-4 py-4">Deadline</th>
-                  <th className="px-4 py-4">Funding Amount</th>
-                  <th className="px-4 py-4">Essay & Docs</th>
-                  <th className="px-4 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/40">
-                {(list.data ?? []).map((row) => {
-                  const ext = parseNotes(row.notes);
-                  const hasValidDoc = ext.essay_url && isValidUrl(ext.essay_url);
-
-                  return (
-                    <tr
-                      key={row.id}
-                      onClick={() => openDetail(row)}
-                      className="transition-colors hover:bg-primary-soft cursor-pointer"
-                    >
-                      <td className="px-6 py-4">
-                        <span className="font-bold text-foreground hover:text-primary text-left text-sm">
-                          {row.scholarship_title}
-                        </span>
-                        {ext.target_term && <p className="text-[11px] text-muted-foreground font-medium">{ext.target_term}</p>}
-                      </td>
-
-                      <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex flex-col gap-1.5">
-                          <Select
-                            value={row.status}
-                            onChange={(e) => void patch(row.id, { status: e.target.value })}
-                            className="h-8 text-xs font-bold rounded-xl"
-                          >
-                            {availableStatusOptions.map((opt: { id: string; label: string }) => (
-                              <option key={opt.id} value={opt.id}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </Select>
-                          <Badge tone={PRIORITY_TONE[row.priority ?? "medium"]} className="w-fit">
-                            {row.priority ?? "medium"}
-                          </Badge>
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-4">
-                        <DeadlineBadge deadline={row.deadline} />
-                      </td>
-
-                      <td className="px-4 py-4 font-bold text-foreground">
-                        {row.amount || <span className="text-muted-foreground font-normal text-xs">—</span>}
-                      </td>
-
-                      <td className="px-4 py-4" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex flex-col gap-1 text-xs">
-                          {hasValidDoc ? (
-                            <a
-                              href={normalizeUrl(ext.essay_url!)}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 font-bold text-primary hover:underline cursor-pointer"
-                            >
-                              <FileText className="size-3.5" /> Google Doc ↗
-                            </a>
-                          ) : (
-                            <span className="text-muted-foreground text-[11px] font-bold">
-                              Essay: {row.essay_status?.replaceAll("_", " ") || "None"}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-
-                      <td className="px-4 py-4 text-right" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              startEdit(row);
-                            }}
-                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-primary-border hover:text-primary transition-colors cursor-pointer"
-                            title="Edit Application"
-                          >
-                            <Pencil className="size-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setDeleteConfirmRow(row);
-                            }}
-                            className="grid size-8 place-items-center rounded-xl border border-border/60 bg-muted/50 text-muted-foreground hover:border-urgent/40 hover:text-urgent transition-colors cursor-pointer"
-                            title="Delete Application"
-                          >
-                            <Trash2 className="size-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <ApplicationsList
+          rows={listRows}
+          stages={availableStatusOptions}
+          filtered={narrowed}
+          onClear={clearFilters}
+          onOpen={openDetail}
+          onEdit={startEdit}
+          onDelete={setDeleteConfirmRow}
+          onStage={(row, status) => void patch(row.id, { status })}
+        />
       )}
 
       {/* CONFIRM DELETE DIALOG */}

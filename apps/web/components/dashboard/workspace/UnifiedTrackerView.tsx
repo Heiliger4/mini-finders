@@ -1,7 +1,7 @@
 import { SelectField, CustomSelect } from "@/components/ui/custom-select";
 
 import { useEffect, useState } from "react";
-import { Plus, Briefcase, GraduationCap, Layers, Sparkles, Trash2, Pencil } from "lucide-react";
+import { Plus, Briefcase, GraduationCap, Layers, Trash2, Pencil } from "lucide-react";
 import { ApplicationsSection } from "./ApplicationsSection";
 import { ProfessorsSection } from "./ProfessorsSection";
 import { LinkPreviewCard, type LinkItem } from "./LinkPreviewCard";
@@ -641,7 +641,7 @@ function EntryDetailModal({
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-center gap-3">
             <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
-              <Sparkles className="size-5" />
+              <Layers className="size-5" />
             </div>
             <div>
               <DialogTitle className="font-display text-xl font-extrabold text-foreground">{entry.title}</DialogTitle>
