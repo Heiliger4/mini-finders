@@ -45,7 +45,7 @@ function Flap({ text, animate, className }: { text: string; animate: boolean; cl
         <span
           key={i}
           aria-hidden
-          className="relative grid h-9 w-[1.45rem] place-items-center rounded-[5px] bg-foreground font-mono text-xl font-bold text-background shadow-sm before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-background/30"
+          className="relative grid h-8 w-[1.3rem] place-items-center rounded-[5px] bg-foreground font-mono text-lg font-bold text-background shadow-sm before:absolute before:inset-x-0 before:top-1/2 before:h-px before:bg-background/30"
         >
           {ch === " " ? "" : ch}
         </span>
@@ -91,55 +91,46 @@ export function BoardingPass({ className }: { className?: string }) {
     <div className={cn("[perspective:900px]", className)}>
       <div
         ref={ref}
-        className="relative w-[17.5rem] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl transition-transform duration-200 [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] sm:w-[19rem]"
+        className="relative flex w-full max-w-[34rem] flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xl transition-transform duration-200 [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] sm:flex-row"
       >
-        <div className="flex items-center justify-between bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-foreground">
-          <span>Finders Airways</span>
-          <span>Boarding pass</span>
-        </div>
-        <div className="px-4 pb-3 pt-4">
-          <div className="flex items-end justify-between gap-2">
+        <div className="min-w-0 flex-1 px-4 pb-3.5 pt-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Finders Airways · Boarding pass</p>
+          <div className="mt-2.5 flex items-center gap-3">
             <div>
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">From</p>
               <Flap text={t.fc} animate={!still} />
+              <p className="mt-1.5 truncate text-xs font-medium">{t.from}</p>
             </div>
-            <span aria-hidden className="mb-2 text-xl text-primary">✈</span>
-            <div className="text-right">
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">To</p>
+            <span aria-hidden className="mb-4 text-lg text-primary">✈</span>
+            <div>
               <Flap text={t.tc} animate={!still} />
+              <p className="mt-1.5 truncate text-xs font-medium">{t.to}</p>
             </div>
           </div>
-          <div className="mt-3 flex justify-between text-[13px]">
-            <span className="min-w-0 truncate font-medium">{t.from}</span>
-            <span className="min-w-0 truncate font-medium">{t.to}</span>
+        </div>
+
+        <div className="relative flex items-center gap-5 border-t border-dashed border-border px-4 py-3 sm:min-w-[10.5rem] sm:flex-col sm:items-start sm:justify-center sm:gap-2.5 sm:border-l sm:border-t-0">
+          <span aria-hidden className="absolute -top-2 left-1/2 size-4 -translate-x-1/2 rounded-full bg-canvas sm:left-0 sm:top-[-0.5rem] sm:-translate-x-1/2" />
+          <span aria-hidden className="absolute -bottom-2 left-1/2 hidden size-4 -translate-x-1/2 rounded-full bg-canvas sm:left-0 sm:block" />
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Level</p>
+            <p className="mt-0.5 text-xs font-semibold">{t.level}</p>
           </div>
-          <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-dashed border-border pt-3 text-xs">
-            <div>
-              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">Passenger</dt>
-              <dd className="mt-0.5 font-semibold">You</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">Level</dt>
-              <dd className="mt-0.5 truncate font-semibold">{t.level}</dd>
-            </div>
-            <div>
-              <dt className="text-[10px] uppercase tracking-widest text-muted-foreground">Fare</dt>
-              <dd className="mt-0.5 font-semibold text-primary">Funded</dd>
-            </div>
-          </dl>
-          <div aria-hidden className="mt-3 flex h-7 items-stretch gap-[2px]">
-            {BARS.map((w, n) => (
-              <span key={n} className="rounded-[1px] bg-foreground/80" style={{ width: w * 1.5 }} />
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-muted-foreground">Fare</p>
+            <p className="mt-0.5 text-xs font-semibold text-primary">Funded</p>
+          </div>
+          <div aria-hidden className="ml-auto flex h-6 items-stretch gap-[2px] sm:ml-0">
+            {BARS.slice(0, 20).map((w, n) => (
+              <span key={n} className="rounded-[1px] bg-foreground/80" style={{ width: w }} />
             ))}
           </div>
         </div>
-        <span aria-hidden className="absolute -left-2 top-[3.4rem] size-4 rounded-full bg-canvas" />
-        <span aria-hidden className="absolute -right-2 top-[3.4rem] size-4 rounded-full bg-canvas" />
+
         {!still && (
           <span
             key={i}
             aria-hidden
-            className="boarding-stamp pointer-events-none absolute bottom-9 right-3 rounded-md border-[3px] border-emerald-600 px-2.5 py-0.5 text-lg font-black uppercase tracking-[0.18em] text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
+            className="boarding-stamp pointer-events-none absolute right-4 top-3 rounded-md border-[3px] border-emerald-600 bg-card/70 px-2 py-0.5 text-sm font-black uppercase tracking-[0.18em] text-emerald-600 dark:border-emerald-400 dark:text-emerald-400"
           >
             Awarded
           </span>

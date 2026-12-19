@@ -193,6 +193,10 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
           <span className="aurora-blob -left-[6%] bottom-[-30%] size-[28rem] bg-[hsl(190_90%_55%/0.2)] [animation-delay:-6s]" />
           <span className="aurora-blob right-[-8%] top-[30%] size-[24rem] bg-[hsl(280_80%_65%/0.16)] [animation-delay:-11s]" />
         </div>
+        <div aria-hidden className="hero-glint pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          <span className="hero-glint-beam" />
+          <span className="hero-glint-beam hero-glint-thin" />
+        </div>
         <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
           <div className="relative z-10 min-w-0">
             <h1 className="heading-hero">
@@ -246,11 +250,12 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
                 </Link>
               ))}
             </div>
+
+            <BoardingPass className="mt-8" />
           </div>
 
           <div className="relative mx-auto mt-6 w-full max-w-[440px] lg:mt-0 lg:max-w-none">
             <HeroGlobe className="lg:-ml-[2%] lg:w-[112%] lg:max-w-none" />
-            <BoardingPass className="absolute -bottom-2 left-0 z-10 max-sm:scale-90 max-sm:origin-bottom-left lg:bottom-[2%] lg:left-auto lg:right-[0%]" />
             {closing.data?.items.slice(0, 2).map((s, i) => (
               <Link
                 key={s.id}

@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ExternalLink, FileText, Pencil, SearchX, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, Pencil, SearchX, Trash2 } from "lucide-react";
 import type { TrackerRow } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { Badge } from "@/components/ui/card";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "./application-helpers";
 
@@ -38,25 +39,16 @@ function Progress({ row }: { row: TrackerRow }) {
   );
 }
 
-/** A native select drawn as a coloured stage pill, so changing the stage is one click. */
+/** The stage as a coloured pill that opens a styled menu, so changing it is two clicks. */
 function StagePill({ row, options, onChange }: { row: TrackerRow; options: StageOption[]; onChange: (status: string) => void }) {
   const tone = STATUS_CONFIG[row.status as keyof typeof STATUS_CONFIG]?.badgeColor ?? FALLBACK_TONE;
   return (
-    <span className="relative inline-flex">
-      <select
-        value={row.status}
-        onChange={(e) => onChange(e.target.value)}
-        aria-label={`Stage for ${row.scholarship_title}`}
-        className={cn("h-8 cursor-pointer appearance-none rounded-full border py-0 pl-3 pr-7 text-xs font-bold outline-none transition-shadow focus-visible:ring-2 focus-visible:ring-primary/40", tone)}
-      >
-        {options.map((o) => (
-          <option key={o.id} value={o.id} className="bg-card text-foreground">
-            {o.label}
-          </option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 size-3.5 -translate-y-1/2 opacity-70" />
-    </span>
+    <CustomSelect
+      value={row.status}
+      onChange={onChange}
+      options={options.map((o) => ({ label: o.label, value: o.id }))}
+      className={cn("h-8 rounded-full border px-3 text-xs font-bold hover:brightness-95", tone)}
+    />
   );
 }
 

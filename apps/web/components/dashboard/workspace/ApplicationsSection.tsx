@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/card";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { cn } from "@/lib/cn";
 import { daysUntil } from "@/lib/scholarship";
+import { CustomSelect } from "@/components/ui/custom-select";
 import { ApplicationsList } from "./ApplicationsList";
 import { ExtendedNotesData, PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "./application-helpers";
 import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
@@ -409,34 +410,30 @@ export function ApplicationsSection() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
+          <CustomSelect
             value={priority}
-            onChange={(e) => setPriority(e.target.value)}
-            aria-label="Filter by priority"
-            className="h-11 cursor-pointer rounded-xl border border-input bg-card px-3 text-sm outline-none focus:border-primary"
-          >
-            <option value="all">Any priority</option>
-            {PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {p[0].toUpperCase() + p.slice(1)} priority
-              </option>
-            ))}
-          </select>
+            onChange={setPriority}
+            options={[
+              { label: "Any priority", value: "all" },
+              ...PRIORITIES.map((p) => ({ label: `${p[0].toUpperCase()}${p.slice(1)} priority`, value: p })),
+            ]}
+            className="h-11 rounded-xl border border-input bg-card px-3.5 hover:border-primary/50"
+          />
 
-          <label className="relative inline-flex items-center">
-            <ArrowUpDown className="pointer-events-none absolute left-3 size-4 text-muted-foreground" />
-            <select
+          <div className="relative">
+            <ArrowUpDown className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
+            <CustomSelect
               value={sort}
-              onChange={(e) => setSort(e.target.value as typeof sort)}
-              aria-label="Sort applications"
-              className="h-11 cursor-pointer rounded-xl border border-input bg-card pl-9 pr-3 text-sm outline-none focus:border-primary"
-            >
-              <option value="added">Newest first</option>
-              <option value="deadline">Deadline: soonest</option>
-              <option value="priority">Priority</option>
-              <option value="title">Title A to Z</option>
-            </select>
-          </label>
+              onChange={(v) => setSort(v as typeof sort)}
+              options={[
+                { label: "Newest first", value: "added" },
+                { label: "Deadline: soonest", value: "deadline" },
+                { label: "Priority", value: "priority" },
+                { label: "Title A to Z", value: "title" },
+              ]}
+              className="h-11 rounded-xl border border-input bg-card pl-10 pr-3.5 hover:border-primary/50"
+            />
+          </div>
 
           <div className="flex rounded-xl border border-border bg-card p-1">
             {(

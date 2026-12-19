@@ -25,7 +25,37 @@ const ROUTES: [keyof typeof CITY, keyof typeof CITY][] = [
   ["delhi", "sydney"], ["dhaka", "tokyo"], ["jakarta", "seoul"], ["saopaulo", "newyork"], ["bogota", "boston"], ["lagos", "zurich"],
 ];
 
-const DOTS: Vec[] = LAND_ROWS.flatMap(([lat, ...lons]) => lons.map((lon) => toVec(lat / 10, lon / 10)));
+// Rough centres of countries (or parts of the biggest ones). Each land dot belongs to its
+// nearest centre, which splits the land into country-sized regions that blink on their own.
+const SEEDS: [number, number][] = [
+  [39, -98], [58, -105], [23, -102], [64, -150], [72, -42], [-10, -52], [-34, -64], [4, -73], [-10, -75], [-33, -71], [8, -66],
+  [54, -2], [46, 2], [51, 10], [40, -4], [42, 12], [52, 20], [49, 31], [62, 15], [39, 35], [56, 40], [62, 95], [58, 135], [48, 68],
+  [27, 30], [9, 8], [9, 40], [0, 38], [-3, 23], [-29, 24], [28, 3], [27, 17], [15, 30], [-6, 35], [-12, 18], [14, -2], [-19, 47],
+  [24, 45], [32, 53], [22, 79], [30, 70], [35, 103], [36, 88], [47, 103], [36, 138], [36, 128], [16, 106], [-2, 117], [12, 122],
+  [-25, 122], [-26, 145], [-41, 173], [40, 66],
+];
+const SEED_VECS = SEEDS.map(([lat, lon]) => toVec(lat, lon));
+
+type GlobeDot = { v: Vec; region: number; edge: boolean };
+const DOTS: GlobeDot[] = LAND_ROWS.flatMap(([lat, ...lons]) =>
+  lons.map((lon): GlobeDot => {
+    const v = toVec(lat / 10, lon / 10);
+    let best = -2;
+    let second = -2;
+    let region = 0;
+    SEED_VECS.forEach((c, i) => {
+      const d = v[0] * c[0] + v[1] * c[1] + v[2] * c[2];
+      if (d > best) {
+        second = best;
+        best = d;
+        region = i;
+      } else if (d > second) second = d;
+    });
+    // Close to the next region over: a border dot.
+    return { v, region, edge: best - second < 0.012 };
+  }),
+);
+const REGIONS = SEEDS.length;
 const STEPS = 56;
 
 const ARCS = ROUTES.map(([from, to], i) => {
@@ -81,6 +111,8 @@ export function HeroGlobe({ className }: { className?: string }) {
 
     let size = 0;
     let colors = { primary: "", dot: "", lit: "", sea: "", rim: "", card: "", warm: "", star: "", ink: "" };
+    // One tint per region, and a brighter one for the dots along its border.
+    let fills: { inner: string[]; edge: string[] } = { inner: [], edge: [] };
     const readColors = () => {
       const css = getComputedStyle(document.documentElement);
       const v = (name: string) => css.getPropertyValue(name).trim().split(/\s+/).join(", ");
@@ -95,6 +127,11 @@ export function HeroGlobe({ className }: { className?: string }) {
         warm: dark ? "42, 100%, 68%" : "32, 96%, 52%",
         star: dark ? "210, 100%, 90%" : "218, 70%, 55%",
         ink: dark ? "210, 40%, 96%" : "222, 47%, 14%",
+      };
+      const dk = dark;
+      fills = {
+        inner: Array.from({ length: REGIONS }, (_, r) => `hsla(${206 + ((r * 29) % 40)}, ${dk ? 85 : 62}%, ${dk ? 72 : 46}%, `),
+        edge: Array.from({ length: REGIONS }, (_, r) => `hsla(${206 + ((r * 29) % 40)}, ${dk ? 95 : 78}%, ${dk ? 84 : 34}%, `),
       };
     };
 
@@ -213,13 +250,31 @@ export function HeroGlobe({ className }: { className?: string }) {
       ctx.fill();
 
       const dot = Math.max(0.8, size / 520);
-      for (const p of DOTS) {
-        const [x, y, z] = project(p);
+      // Each country pulses at its own pace and phase: its dots swell and brighten together, then
+      // shrink and dim, so the globe breathes unevenly instead of flashing in step.
+      const waves = Array.from({ length: REGIONS }, (_, r) =>
+        still ? 0.7 : 0.5 + 0.5 * Math.sin(time * (1.3 + (r % 7) * 0.25) + r * 1.9),
+      );
+      for (let n = 0; n < DOTS.length; n++) {
+        const d = DOTS[n];
+        const [x, y, z] = project(d.v);
         if (z <= 0.02) continue;
         const l = Math.max(0, light(x, y, z));
-        ctx.fillStyle = `hsla(${colors.dot}, ${(0.2 + z * 0.46 + l * 0.28).toFixed(2)})`;
+        const base = 0.2 + z * 0.46 + l * 0.28;
+        const w = waves[d.region];
+        let alpha = base * (0.18 + 0.95 * w);
+        let radius = dot * (0.65 + z * 0.5) * (0.72 + 0.6 * w);
+        let fill = fills.inner[d.region];
+        if (d.edge) {
+          // Border dots pulse faster and larger, which draws each country's outline.
+          const pulse = still ? 0.8 : 0.5 + 0.5 * Math.sin(time * 3.1 + d.region * 0.7);
+          alpha = Math.min(1, base * (0.5 + 1.1 * pulse) + 0.12);
+          radius = dot * (0.65 + z * 0.5) * (1.05 + 0.7 * pulse);
+          fill = fills.edge[d.region];
+        }
+        ctx.fillStyle = `${fill}${alpha.toFixed(2)})`;
         ctx.beginPath();
-        ctx.arc(x, y, dot * (0.65 + z * 0.5), 0, Math.PI * 2);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
