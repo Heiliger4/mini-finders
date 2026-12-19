@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import fs from "node:fs";
 import path from "node:path";
-import { getAppUrl } from "@/lib/url";
 
 // Link-preview cards (WhatsApp, Telegram, LinkedIn, X, Facebook). One drawing for the
 // whole site: the brand, a large title, and up to three facts.
@@ -54,10 +53,7 @@ export function ogCard({
 }) {
   const heading = clip(title, 110);
   const size = heading.length > 80 ? 52 : heading.length > 50 ? 62 : 76;
-  const host = getAppUrl().replace(/^https?:\/\//, "");
   const loaded = fonts();
-  // Long facts need the whole row; the preview shows the address under the card anyway.
-  const room = facts.reduce((n, f) => n + Math.max(Math.min(f.value.length, 28), f.label.length) + 4, 0) < 52;
 
   return new ImageResponse(
     (
@@ -108,7 +104,6 @@ export function ogCard({
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", fontSize: 24, color: "#45536e" }}>{room ? host : ""}</div>
         </div>
       </div>
     ),
