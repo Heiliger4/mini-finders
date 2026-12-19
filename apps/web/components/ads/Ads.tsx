@@ -21,7 +21,8 @@ function track(adId: string, eventType: "impression" | "click", path: string) {
   }).catch(() => {});
 }
 
-export function AdSlider({ placement }: { placement: string }) {
+/** Rotating ad. `large` is the wide banner used high on the home page. */
+export function AdSlider({ placement, large = false }: { placement: string; large?: boolean }) {
   const { data = [] } = useAds(placement);
   const path = usePathname();
   const [i, setI] = useState(0);
@@ -39,6 +40,42 @@ export function AdSlider({ placement }: { placement: string }) {
   }, [data.length]);
 
   if (!ad) return null;
+  if (large) {
+    return (
+      <div className="relative overflow-hidden rounded-2xl border border-band-border bg-band text-band-foreground">
+        <a href={ad.link_url || "#"} onClick={() => track(ad.id, "click", path)} className="group grid sm:grid-cols-[1.1fr_1fr]">
+          <span className="order-2 flex flex-col items-start justify-center p-6 sm:order-1 sm:p-10 lg:p-12">
+            <span className="text-[13px] text-band-muted">Promoted</span>
+            <span className="mt-2 text-balance font-serif text-[1.625rem] font-medium leading-tight tracking-[-0.015em] sm:text-3xl lg:text-4xl">{ad.title}</span>
+            {ad.description && <span className="mt-3 max-w-md text-[15px] leading-relaxed text-band-muted">{ad.description}</span>}
+            <span className="mt-6 inline-flex items-center gap-2 text-[15px] font-semibold text-primary underline-offset-4 group-hover:underline">
+              Learn more <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </span>
+          {ad.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img decoding="async" src={ad.image_url} alt="" className="order-1 h-48 w-full object-cover sm:order-2 sm:h-full sm:max-h-80 sm:min-h-64" />
+          )}
+        </a>
+        {data.length > 1 && (
+          <div className="absolute bottom-4 right-4 flex gap-1 rounded-full bg-black/45 px-2 py-1">
+            {data.map((item, idx) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setI(idx)}
+                aria-label={`Show promotion ${idx + 1} of ${data.length}`}
+                aria-current={idx === i}
+                className="grid h-5 cursor-pointer place-items-center px-1"
+              >
+                <span className={`block h-1.5 rounded-full transition-[width] ${idx === i ? "w-5 bg-white" : "w-1.5 bg-white/55"}`} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <AdStrip ad={ad} onClick={() => track(ad.id, "click", path)}>
       {data.length > 1 && (

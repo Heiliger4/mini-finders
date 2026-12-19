@@ -402,7 +402,7 @@ export function AiSection() {
               <History className="size-4" /> Chats ({sessions.length})
             </Button>
 
-            {(historyLimit < 100 || chatPerDay < 100) && (
+            {(isDailyLimitReached || isHistoryLimitReached) && (
               <ButtonLink href="/pricing" size="sm" variant="outline" className="hidden sm:inline-flex">
                 Upgrade plan
               </ButtonLink>

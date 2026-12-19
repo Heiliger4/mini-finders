@@ -287,8 +287,12 @@ export function HomePageClient() {
         </section>
       )}
 
+      <section aria-label="Promoted" className="page-shell pt-10 empty:hidden md:pt-14">
+        <AdSlider placement="home-hero" large />
+      </section>
+
       {(featured.isLoading || featuredItems.length > 0) && (
-        <section className="page-shell py-16 md:py-24">
+        <section className="page-shell py-16 md:py-20">
           <SectionHeading
             title="Most viewed, fully funded"
             description="The open awards other applicants look at most."
@@ -303,9 +307,6 @@ export function HomePageClient() {
               ))}
             </div>
           )}
-          <div className="mt-10 empty:hidden">
-            <AdSlider placement="home-hero" />
-          </div>
         </section>
       )}
 

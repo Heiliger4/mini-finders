@@ -8,6 +8,7 @@ import {
   BookOpen,
   Briefcase,
   ChevronDown,
+  Compass,
   CreditCard,
   GraduationCap,
   LayoutDashboard,
@@ -29,18 +30,22 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { useAuth } from "@/components/providers/auth-provider";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { NavLinks, QUICK_SEARCHES } from "@/components/layout/NavLinks";
 import { UserButton } from "@/components/layout/UserButton";
 import { cn } from "@/lib/cn";
 import { canViewTab } from "@/lib/permissions";
 
 const LINKS = [
-  { href: "/find", label: "Scholarships" },
-  { href: "/guides", label: "Guides" },
-  { href: "/creators", label: "Creators" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+  { href: "/find", label: "Scholarships", icon: GraduationCap },
+  { href: "/guides", label: "Guides", icon: BookOpen },
+  { href: "/creators", label: "Creators", icon: Users },
+  { href: "/about", label: "About", icon: Compass },
+  { href: "/contact", label: "Contact", icon: Mail },
 ];
+
+function isActive(path: string, href: string) {
+  return path === href || path.startsWith(`${href}/`) || (href === "/find" && path.startsWith("/scholarship/"));
+}
 
 function GuestAuthLinks({
   onNavigate,
@@ -51,10 +56,10 @@ function GuestAuthLinks({
 }) {
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <ButtonLink href="/auth" onClick={onNavigate} variant="ghost" size="sm" className="text-foreground">
+      <ButtonLink href="/auth" onClick={onNavigate} variant="ghost" className="rounded-xl px-3.5 text-foreground">
         Sign in
       </ButtonLink>
-      <ButtonLink href="/auth?mode=signup" onClick={onNavigate} size="sm">
+      <ButtonLink href="/auth?mode=signup" onClick={onNavigate} className="nav-cta rounded-xl">
         Create account
       </ButtonLink>
     </div>
@@ -144,7 +149,7 @@ function NavbarInner() {
       label: "Account",
       items: [
         { id: "profile", label: "Profile", icon: DASH_ICONS.profile },
-        ...(!admin ? [{ id: "billing", label: "Billing", icon: DASH_ICONS.billing }] : []),
+        ...(!admin && me?.plan && me.plan !== "free" ? [{ id: "billing", label: "Billing", icon: DASH_ICONS.billing }] : []),
       ],
     },
     ...(staff
@@ -195,49 +200,28 @@ function NavbarInner() {
 
   return (
     <>
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 w-full border-b bg-background transition-[border-color,box-shadow] duration-200",
-        scrolled || dash || open ? "border-border" : "border-transparent",
-        scrolled && !dash && "shadow-sm",
-      )}
-    >
+    <header className={cn("fixed inset-x-0 top-0 z-50", !dash && "px-3 pt-3 sm:px-5")}>
       <div
         className={cn(
-          "flex h-[var(--nav-h)] items-center gap-8",
-          dash ? "w-full px-4 sm:px-6" : "page-shell",
+          "nav-bar flex items-center gap-3",
+          dash
+            ? "h-[var(--nav-h)] border-b border-border px-4 sm:px-6"
+            : "mx-auto h-[3.75rem] max-w-[81rem] rounded-2xl border border-border pl-3 pr-2 sm:pl-4 sm:pr-2.5",
+          !dash && (scrolled || open) && "nav-bar-raised",
         )}
       >
-        <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5" aria-label="Finders home">
-          <BrandMark className="size-8" />
-          <Wordmark className="text-[1.375rem]" />
+        <Link href="/" className="group/brand flex min-w-0 shrink-0 items-center gap-2.5 rounded-lg" aria-label="Finders home">
+          <BrandMark className="size-9" />
+          <Wordmark className="text-2xl" />
         </Link>
 
-        <nav aria-label="Main" className="hidden min-w-0 flex-1 items-center gap-1 lg:flex">
-          {LINKS.map((l) => {
-            const active = path === l.href || path.startsWith(`${l.href}/`) || (l.href === "/find" && path.startsWith("/scholarship/"));
-            return (
-              <Link
-                key={l.href}
-                href={l.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "relative flex h-[var(--nav-h)] items-center px-3 text-[15px] font-medium transition-colors",
-                  "after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:origin-left after:bg-primary after:transition-transform after:duration-200",
-                  active ? "text-foreground after:scale-x-100" : "text-muted-foreground after:scale-x-0 hover:text-foreground",
-                )}
-              >
-                {l.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <NavLinks path={path} className={cn("hidden lg:flex", dash ? "ml-4" : "ml-3 xl:ml-6")} />
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           {showSearch && (
             <form
               role="search"
-              className="relative hidden xl:block"
+              className="relative mr-1 hidden xl:block"
               onSubmit={(e) => {
                 e.preventDefault();
                 const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
@@ -250,7 +234,7 @@ function NavbarInner() {
                 type="text"
                 aria-label="Search scholarships"
                 placeholder="Search scholarships"
-                className="h-9 w-52 rounded-lg border border-transparent bg-muted pl-9 pr-3 text-sm outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted-foreground hover:border-input focus:border-primary focus:bg-background focus:ring-3 focus:ring-primary/15"
+                className="h-10 w-52 rounded-xl border border-transparent bg-muted pl-9 pr-3 text-sm outline-none transition-[border-color,background-color,box-shadow] placeholder:text-muted-foreground hover:border-input focus:border-primary focus:bg-background focus:ring-3 focus:ring-primary/15"
               />
             </form>
           )}
@@ -261,7 +245,7 @@ function NavbarInner() {
           {me ? (
             <>
               {!dash && (
-                <ButtonLink href="/dashboard" variant="outline" size="sm" className="hidden lg:inline-flex">
+                <ButtonLink href="/dashboard" variant="outline" className="mr-1 hidden rounded-xl lg:inline-flex">
                   Dashboard
                 </ButtonLink>
               )}
@@ -284,7 +268,14 @@ function NavbarInner() {
       </div>
 
       {open && (
-        <div className="absolute inset-x-0 top-[var(--nav-h)] h-[calc(100dvh-var(--nav-h))] overflow-y-auto border-t border-border bg-background px-4 pb-10 pt-4 sm:px-6 lg:hidden no-scrollbar">
+        <div
+          className={cn(
+            "nav-panel-in overflow-y-auto border border-border bg-popover p-4 shadow-2xl lg:hidden no-scrollbar",
+            dash
+              ? "h-[calc(100dvh-var(--nav-h))] border-x-0 border-b-0"
+              : "mx-auto mt-2 max-h-[calc(100dvh-5.75rem)] max-w-[81rem] rounded-2xl",
+          )}
+        >
           <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
             <span className="px-3 text-[15px] text-muted-foreground">Appearance</span>
             <div className="flex items-center gap-1">
@@ -320,7 +311,7 @@ function NavbarInner() {
                               className={cn(
                                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors ",
                                 active
-                                  ? "bg-primary text-primary-foreground font-bold shadow-sm "
+                                  ? "bg-primary-soft text-primary"
                                   : "text-foreground/80 hover:bg-foreground/5 hover:text-foreground",
                               )}
                             >
@@ -343,14 +334,14 @@ function NavbarInner() {
                 </p>
                 <nav className="flex flex-col gap-1">
                   {LINKS.map((l) => {
-                    const active = path === l.href || path.startsWith(`${l.href}/`);
+                    const active = isActive(path, l.href);
                     return (
                       <Link
                         key={l.href}
                         href={l.href}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "group relative rounded-2xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200 ",
+                          "rounded-lg px-3 py-2.5 text-[15px] font-medium transition-colors",
                           active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted hover:text-foreground",
                         )}
                       >
@@ -364,23 +355,42 @@ function NavbarInner() {
           ) : (
             <nav aria-label="Main" className="flex flex-col gap-1">
               {LINKS.map((l) => {
-                const active = path === l.href || path.startsWith(`${l.href}/`);
+                const active = isActive(path, l.href);
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
                     onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "group relative rounded-2xl px-5 py-3 text-sm font-semibold transition-colors duration-200 ",
-                      active ? "bg-primary text-primary-foreground shadow-sm " : "text-foreground hover:bg-muted hover:text-foreground",
+                      "flex items-center gap-3.5 rounded-xl p-2.5 text-[17px] font-medium transition-colors",
+                      active ? "bg-primary-soft text-primary" : "text-foreground hover:bg-muted",
                     )}
                   >
+                    <span className={cn("grid size-10 place-items-center rounded-lg", active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
+                      <l.icon className="size-5" />
+                    </span>
                     {l.label}
                   </Link>
                 );
               })}
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="px-2.5 text-[13px] text-muted-foreground">Quick searches</p>
+                <div className="mt-2.5 flex flex-wrap gap-2 px-2.5">
+                  {QUICK_SEARCHES.map((q) => (
+                    <Link
+                      key={q.href}
+                      href={q.href}
+                      onClick={() => setOpen(false)}
+                      className="rounded-lg border border-input px-3 py-2 text-sm font-medium transition-colors hover:border-foreground/40 hover:bg-muted"
+                    >
+                      {q.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
               {!me && (
-                <div className="mt-6 grid gap-3 border-t border-border pt-6">
+                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4">
                   <ButtonLink href="/auth?mode=signup" onClick={() => setOpen(false)} size="lg">
                     Create account
                   </ButtonLink>
@@ -406,7 +416,7 @@ function NavbarInner() {
         </div>
       )}
     </header>
-    <div className="h-[var(--nav-h)] shrink-0" aria-hidden />
+    <div className={cn("shrink-0", dash ? "h-[var(--nav-h)]" : "h-[5.25rem] bg-canvas")} aria-hidden />
     </>
   );
 }
@@ -416,15 +426,15 @@ export function Navbar() {
     <Suspense
       fallback={
         <>
-          <header className="fixed inset-x-0 top-0 z-50 h-[var(--nav-h)] border-b border-transparent bg-background">
-            <div className="page-shell flex h-[var(--nav-h)] items-center justify-between">
+          <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+            <div className="nav-bar mx-auto flex h-[3.75rem] max-w-[81rem] items-center rounded-2xl border border-border pl-3 sm:pl-4">
               <Link href="/" className="flex items-center gap-2.5" aria-label="Finders home">
-                <BrandMark className="size-8" />
-                <Wordmark className="text-[1.375rem]" />
+                <BrandMark className="size-9" />
+                <Wordmark className="text-2xl" />
               </Link>
             </div>
           </header>
-          <div className="h-[var(--nav-h)] shrink-0" aria-hidden />
+          <div className="h-[5.25rem] shrink-0 bg-canvas" aria-hidden />
         </>
       }
     >

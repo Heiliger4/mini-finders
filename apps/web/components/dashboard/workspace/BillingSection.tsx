@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { Check, CreditCard, Loader2, Sparkles, Wallet } from "lucide-react";
 import { toast } from "sonner";
@@ -158,13 +157,6 @@ export function BillingSection() {
         ))}
       </div>
       <PlanCompareTable current={plan} />
-      <p className="text-center text-sm text-muted-foreground">
-        Compare every feature on the{" "}
-        <Link href="/pricing" className="font-semibold text-primary">
-          pricing page
-        </Link>
-        .
-      </p>
     </div>
   );
 }

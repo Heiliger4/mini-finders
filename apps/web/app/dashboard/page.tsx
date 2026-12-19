@@ -189,7 +189,8 @@ export default function DashboardPage() {
       label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
-        ...(!admin ? [{ id: "billing" as const, label: "Billing" }] : []),
+        // Only for people who have a plan to manage. Others meet plans when they reach a limit.
+        ...(!admin && me.plan && me.plan !== "free" ? [{ id: "billing" as const, label: "Billing" }] : []),
       ],
     },
     ...(staff

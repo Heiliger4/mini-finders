@@ -57,7 +57,7 @@
   --scrim: 221 40% 14%;
   --page-gutter: 1.25rem;
   --page-max: 80rem;
-  --nav-h: 4.25rem;
+  --nav-h: 4.5rem;
 }
 
 /* Glossy black: deep neutral surfaces with a cool sheen, and a bright blue that reads on them.
@@ -101,6 +101,44 @@
   --band-muted: 216 18% 72%;
   --band-border: 218 26% 21%;
   --scrim: 224 40% 2%;
+}
+
+/* The floating nav: frosted, with a lit top edge, and lifted once the page scrolls. */
+@layer components {
+  .nav-bar {
+    background-color: hsl(var(--background) / 0.82);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.7), 0 1px 2px hsl(var(--shadow) / 0.04);
+    transition: box-shadow 0.25s ease, background-color 0.25s ease;
+  }
+  .nav-bar-raised {
+    background-color: hsl(var(--background) / 0.92);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.8), 0 2px 4px hsl(var(--shadow) / 0.04), 0 16px 32px -16px hsl(var(--shadow) / 0.24);
+  }
+  .dark .nav-bar {
+    background-color: hsl(223 26% 9% / 0.8);
+    background-image: linear-gradient(180deg, hsl(212 70% 85% / 0.08), transparent 60%);
+    box-shadow: inset 0 1px 0 hsl(212 80% 90% / 0.16), 0 16px 32px -16px hsl(0 0% 0% / 0.8);
+  }
+  .nav-cta {
+    background-image: linear-gradient(180deg, hsl(0 0% 100% / 0.2), hsl(0 0% 100% / 0) 60%);
+    box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.28), 0 6px 14px -6px hsl(var(--primary) / 0.55);
+  }
+  .nav-panel-in {
+    animation: nav-panel-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .brand-star {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .group\/brand:hover .brand-star {
+    transform: rotate(90deg) scale(1.12);
+  }
+}
+
+@keyframes nav-panel-in {
+  from { opacity: 0; transform: translateY(-6px); }
 }
 
 /* Dark gloss: a lit top edge and a soft fall of light on raised surfaces. Background

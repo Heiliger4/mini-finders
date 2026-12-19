@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: "Pricing & Subscription Plans — Pro Student Toolkit",
   description:
     "Explore transparent pricing plans for Finders. Unlock AI-guided application drafting, expanded scholarship shortlists, and deadline tracking.",
+  // Reached from the plan-limit screen, not from menus or search engines.
+  robots: { index: false, follow: true },
   alternates: {
     canonical: "/pricing",
   },
