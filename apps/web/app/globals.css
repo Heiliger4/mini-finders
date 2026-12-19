@@ -140,33 +140,24 @@
   .hero-float { animation: hero-float 7s ease-in-out infinite; }
   .ticker-track { animation: ticker 70s linear infinite; }
   .ticker:is(:hover, :focus-within) .ticker-track { animation-play-state: paused; }
-  /* Giant outlined name drawn behind the footer's text, edge to edge. */
-  .footer-name {
-    container-type: inline-size;
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: grid;
-    align-items: center;
-    padding-inline: 1.5%;
-    pointer-events: none;
-    user-select: none;
-  }
+  /* Giant outlined name at the foot of every page. Each letter fills in under the pointer. */
+  .footer-name { container-type: inline-size; }
   .footer-name > span {
     display: flex;
     justify-content: space-between;
-    font: 800 23.6cqw/0.8 var(--font-sans);
+    font: 800 23.4cqw/0.8 var(--font-sans);
     letter-spacing: -0.05em;
+    user-select: none;
   }
   .footer-name i {
     font-style: normal;
-    color: transparent;
-    -webkit-text-stroke: 1.5px hsl(var(--primary) / 0.2);
+    color: hsl(var(--band));
+    -webkit-text-stroke: 3px hsl(var(--primary) / 0.5);
+    paint-order: stroke fill;
+    transition: color 0.7s ease;
   }
-  .dark .footer-name i { -webkit-text-stroke-color: hsl(var(--primary) / 0.24); }
-  @media (max-width: 1023px) {
-    .footer-name { align-items: end; padding-bottom: 1.25rem; }
-  }
+  .footer-name i:hover { color: hsl(var(--primary)); transition-duration: 0.1s; }
+  .dark .footer-name i { -webkit-text-stroke-color: hsl(var(--primary) / 0.55); }
   @media (prefers-reduced-motion: reduce) {
     .hero-float, .ticker-track { animation: none !important; }
     .ticker { overflow-x: auto; }

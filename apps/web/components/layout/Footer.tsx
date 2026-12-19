@@ -32,15 +32,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative isolate overflow-hidden bg-band text-band-foreground">
-      <div className="footer-name" aria-hidden>
-        <span>
-          {[..."FINDERS"].map((letter, i) => (
-            <i key={i}>{letter}</i>
-          ))}
-        </span>
-      </div>
-      <div className="page-shell py-14 md:py-20">
+    <footer className="overflow-hidden bg-band text-band-foreground">
+      <div className="page-shell pt-14 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)]">
           <div>
             <Link href="/" className="inline-flex items-center gap-2.5" aria-label="Finders home">
@@ -104,6 +97,13 @@ export function Footer() {
               </a>
             </span>
           </div>
+        </div>
+        <div className="footer-name pb-[1.5%] pt-12 md:pt-16" aria-hidden>
+          <span>
+            {[..."FINDERS"].map((letter, i) => (
+              <i key={i}>{letter}</i>
+            ))}
+          </span>
         </div>
       </div>
     </footer>
