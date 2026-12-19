@@ -160,10 +160,8 @@
   }
   .footer-name i {
     font-style: normal;
-    /* Opaque fill + stroke painted first hides the overlapping inner contours of the variable font. */
-    color: hsl(var(--band));
-    -webkit-text-stroke: 3px hsl(var(--primary) / 0.2);
-    paint-order: stroke fill;
+    color: transparent;
+    -webkit-text-stroke: 1.5px hsl(var(--primary) / 0.2);
   }
   .dark .footer-name i { -webkit-text-stroke-color: hsl(var(--primary) / 0.24); }
   @media (max-width: 1023px) {
