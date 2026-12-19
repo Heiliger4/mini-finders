@@ -4,7 +4,7 @@ import { use, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Calendar, CheckCircle2, DollarSign, FileText, GraduationCap, Link2, StickyNote } from "lucide-react";
+import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, DollarSign, FileText, GraduationCap, Link2, StickyNote } from "lucide-react";
 import { TRACKER_STATUSES } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { ProfessorContact, TrackerRow } from "@/lib/types";
@@ -42,6 +42,46 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+type Pager = { prev: TrackerRow | null; next: TrackerRow | null; at: number; total: number; stage: string };
+
+function TopBar({ pager }: { pager: Pager }) {
+  const step = "inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-sm font-medium transition-colors";
+  const on = "hover:border-primary hover:text-primary";
+  const off = "pointer-events-none opacity-40";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Link href={BACK} className={cn(step, on)}>
+        <ArrowLeft className="size-4" /> Back to the tracker
+      </Link>
+      {pager.total > 1 && (
+        <nav aria-label="Applications in this stage" className="flex items-center gap-2">
+          <span className="hidden text-sm text-muted-foreground sm:inline">
+            {pager.at + 1} of {pager.total} in {pager.stage}
+          </span>
+          <Link
+            href={pager.prev ? `/dashboard/applications/${pager.prev.id}` : "#"}
+            aria-disabled={!pager.prev}
+            tabIndex={pager.prev ? undefined : -1}
+            title={pager.prev?.scholarship_title}
+            className={cn(step, pager.prev ? on : off)}
+          >
+            <ArrowLeft className="size-4" /> Previous
+          </Link>
+          <Link
+            href={pager.next ? `/dashboard/applications/${pager.next.id}` : "#"}
+            aria-disabled={!pager.next}
+            tabIndex={pager.next ? undefined : -1}
+            title={pager.next?.scholarship_title}
+            className={cn(step, pager.next ? on : off)}
+          >
+            Next <ArrowRight className="size-4" />
+          </Link>
+        </nav>
+      )}
+    </div>
+  );
+}
+
 // One application on its own page: every date, amount, status and link the tracker holds for it.
 export default function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -62,6 +102,21 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
   });
 
   const row = list.data?.find((r) => r.id === id);
+
+  // Left and right arrow keys step between applications.
+  useEffect(() => {
+    if (!row || !list.data) return;
+    const same = list.data.filter((r) => r.status === row.status);
+    const i = same.findIndex((r) => r.id === row.id);
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+      const go = e.key === "ArrowLeft" ? same[i - 1] : e.key === "ArrowRight" ? same[i + 1] : null;
+      if (go) router.push(`/dashboard/applications/${go.id}`);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [row, list.data, router]);
   const ext = useMemo(() => parseNotes(row?.notes), [row?.notes]);
 
   if (loading || !signedIn || list.isLoading) return <ParticleLoader label="Opening your application" />;
@@ -87,6 +142,13 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
   const statusLabel = custom?.label || STATUS_CONFIG[row.status as (typeof TRACKER_STATUSES)[number]]?.label || row.status;
   const tone = STATUS_CONFIG[row.status as (typeof TRACKER_STATUSES)[number]]?.badgeColor ?? "bg-primary-soft text-primary border-primary-border";
 
+  // Previous and next walk the same stage, in the order the board shows it.
+  const siblings = (list.data ?? []).filter((r) => r.status === row.status);
+  const at = siblings.findIndex((r) => r.id === row.id);
+  const prev = at > 0 ? siblings[at - 1] : null;
+  const next = at >= 0 && at < siblings.length - 1 ? siblings[at + 1] : null;
+  const pager = { prev, next, at, total: siblings.length, stage: statusLabel };
+
   const checklist = ext.checklist ? Object.entries(ext.checklist) : [];
   const professor = row.professor_id ? professors.data?.find((p) => p.id === row.professor_id) : null;
   const links = [
@@ -97,11 +159,9 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
 
   return (
     <main className="page-shell py-8 sm:py-10">
-      <Link href={BACK} className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="size-4" /> Back to the tracker
-      </Link>
+      <TopBar pager={pager} />
 
-      <header className="mt-5 flex flex-col gap-4 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
+      <header className="mt-6 flex flex-col gap-4 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn("rounded-full border px-3 py-0.5 text-xs font-bold", tone)}>{statusLabel}</span>
@@ -200,6 +260,10 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{ext.user_notes}</p>
           </Section>
         )}
+      </div>
+
+      <div className="mt-8 border-t border-border pt-6">
+        <TopBar pager={pager} />
       </div>
     </main>
   );
