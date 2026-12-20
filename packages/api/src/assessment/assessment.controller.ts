@@ -27,6 +27,21 @@ export class AssessmentController {
     return { ok: true };
   }
 
+  @Get("plan")
+  async plan(@Req() req: Req) {
+    return { plan: (await this.prisma.careerPlan.findUnique({ where: { user_id: req.authUser.id } }))?.data ?? null };
+  }
+
+  @Limit(60)
+  @Put("plan")
+  async savePlan(@Body() body: Record<string, unknown>, @Req() req: Req) {
+    const short = (v: unknown) => (typeof v === "string" ? v.slice(0, 60) : "");
+    const data = { career: short(body.career), stage: short(body.stage), abroad: body.abroad === true, done: (Array.isArray(body.done) ? body.done : []).filter((x): x is string => typeof x === "string").slice(0, 80).map((x) => x.slice(0, 60)) };
+    const user_id = req.authUser.id;
+    await this.prisma.careerPlan.upsert({ where: { user_id }, create: { user_id, data }, update: { data } });
+    return { ok: true };
+  }
+
   @Delete()
   async remove(@Req() req: Req) {
     await this.prisma.assessment.deleteMany({ where: { user_id: req.authUser.id } });

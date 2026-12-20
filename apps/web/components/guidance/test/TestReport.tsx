@@ -14,7 +14,7 @@ import { fieldGuide } from "@/lib/fields";
 const type = (id: string) => RIASEC.find((t) => t.id === id)!;
 const listed = (words: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(words);
 
-export function TestReport({ answers, onAgain, savedToAccount }: { answers: Answers; onAgain: () => void; savedToAccount: boolean }) {
+export function TestReport({ answers, onAgain, savedToAccount, shared }: { answers: Answers; onAgain: () => void; savedToAccount: boolean; /** Taken in a class or team, or opened by its owner: whose report it is, and who can see it. */ shared?: { name: string | null; note: string; again: string; links?: boolean } }) {
   const { me } = useAuth();
   const r = useMemo(() => scoreTest(answers), [answers]);
   const [first, second, third] = r.code.map(type);
@@ -27,7 +27,7 @@ export function TestReport({ answers, onAgain, savedToAccount }: { answers: Answ
         <div aria-hidden className="guide-grid absolute inset-0" />
         <div className="page-shell relative grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
           <div>
-            <p className="text-[17px] text-muted-foreground">{me?.profile?.given_name || me?.profile?.full_name?.split(" ")[0] ? `${me.profile.given_name || me.profile.full_name!.split(" ")[0]}, you are mostly` : "You are mostly"}</p>
+            <p className="text-[17px] text-muted-foreground">{shared ? (shared.name ? `${shared.name}, you are mostly` : "You are mostly") : me?.profile?.given_name || me?.profile?.full_name?.split(" ")[0] ? `${me.profile.given_name || me.profile.full_name!.split(" ")[0]}, you are mostly` : "You are mostly"}</p>
             <h1 className="mt-2 font-serif text-[clamp(2.75rem,6vw,4.75rem)] font-medium leading-[1] tracking-[-0.03em]">
               <span style={{ color: first.color }} className="report-word">{first.name.toLowerCase()}</span>,<br />
               <span style={{ color: second.color }} className="report-word">{second.name.toLowerCase()}</span> and<br />
@@ -36,10 +36,10 @@ export function TestReport({ answers, onAgain, savedToAccount }: { answers: Answ
             <p className="lede mt-6 max-w-lg">{first.does} {second.does}</p>
             <div className="mt-8 flex flex-wrap gap-3 print:hidden">
               <Button size="lg" onClick={() => window.print()}><Printer className="size-4" /> Print or save as PDF</Button>
-              <Button size="lg" variant="outline" onClick={onAgain}><RotateCcw className="size-4" /> Take it again</Button>
+              <Button size="lg" variant="outline" onClick={onAgain}><RotateCcw className="size-4" /> {shared?.again ?? "Take it again"}</Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground print:hidden">
-              {savedToAccount ? "Saved to your account. Only you can see it." : <>Kept in this browser only. <Link href="/auth?mode=signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link> to keep it.</>}
+              {shared ? shared.note : savedToAccount ? "Saved to your account. Only you can see it." : <>Kept in this browser only. <Link href="/auth?mode=signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link> to keep it.</>}
             </p>
           </div>
           <div className="mx-auto w-full max-w-md">

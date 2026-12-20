@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { usePathname, useSearchParams } from "@/lib/navigation";
 import {
   BarChart3,
-  Award, BookOpen, CalendarDays, HeartHandshake, Landmark, MessageCircle,
+  Award, BookOpen, CalendarDays, HeartHandshake, Landmark, Laptop, LibraryBig, MessageCircle,
   Briefcase,
   Feather,
   ChevronDown,
@@ -44,6 +44,10 @@ const LINKS = [
   { href: "/guides", label: "Guides", icon: BookOpen },
   { href: "/student-guidance", label: "Student guidance", icon: School },
   { href: "/professional-guidance", label: "Professional guidance", icon: Briefcase },
+  { href: "/careers", label: "Career library", icon: LibraryBig },
+  { href: "/universities", label: "University shortlist", icon: Landmark },
+  { href: "/programmes", label: "Online degrees and programmes", icon: Laptop },
+  { href: "/for-schools", label: "For schools", icon: School },
   { href: "/build-profile", label: "Build profile", icon: Award },
   { href: "/counsellors", label: "Counsellors", icon: Users },
   { href: "/about", label: "About", icon: Compass },

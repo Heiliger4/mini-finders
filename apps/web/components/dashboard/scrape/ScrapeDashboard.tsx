@@ -293,7 +293,7 @@ export function ScrapeDashboard() {
         <ImportDialog open={importing} onOpenChange={setImporting} />
         <div className="flex flex-col gap-3 md:flex-row">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Site name" className="h-11 rounded-xl md:max-w-xs" />
-          <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-11 flex-1 rounded-xl" />
+          <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-11 shrink-0 rounded-xl md:shrink md:flex-1" />
           <Button className="h-11" disabled={!name.trim() || !baseUrl.trim()} onClick={() => void addSite()}>
             <Plus className="mr-1 size-4" /> Add site
           </Button>

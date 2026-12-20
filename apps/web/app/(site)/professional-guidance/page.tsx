@@ -41,12 +41,14 @@ export default function ProfessionalGuidancePage() {
     <GuidancePage
       title="Your next move, with a plan"
       lead="For graduates and people already working: a new field, a better job, or a funded degree that values your experience."
-      doorsTitle="Four ways forward"
+      doorsTitle="Six ways forward"
       doors={[
         { title: "Change direction", body: "See what you already carry, three jobs within reach, and whether you need a degree.", href: "/guidance/change-direction", art: <span className="mx-auto block w-80"><OverlapVisual /></span> },
         { title: "Find a job", body: "Check your CV in your browser, write a headline and see where to look.", href: "/guidance/find-a-job", art: <span className="block scale-[0.68]"><CvVisual /></span> },
         { title: "Funded study", body: "Slide your years of work and see which scholarships you meet.", href: "/guidance/funded-study", art: <span className="mx-auto block w-80"><YearsVisual /></span> },
         { title: "Fellowships", body: "What they are, the four kinds, and which are open now.", href: "/guidance/fellowships", art: <span className="mx-auto block w-80"><CircleVisual /></span> },
+        { title: "Career audit", body: "Twelve questions, two minutes, and the three things to do first.", href: "/guidance/career-audit", art: <AuditArt /> },
+        { title: "Study while you work", body: "Online degrees and programmes for professionals, with the real price of each.", href: "/programmes", art: <PriceArt /> },
       ]}
       stages={STAGES}
       audience={["graduates"]}
@@ -61,5 +63,23 @@ export default function ProfessionalGuidancePage() {
         ],
       }}
     />
+  );
+}
+
+/** Four parts of a career, one of them short. */
+function AuditArt() {
+  return (
+    <span aria-hidden className="mx-auto block w-72 space-y-4">
+      {([["Direction", 80, "#1949c8"], ["Skills", 62, "#0f766e"], ["Proof", 22, "#b4232f"], ["People", 50, "#c2571b"]] as const).map(([t, n, c]) => <span key={t} className="block"><span className="text-[16px] font-semibold">{t}</span><span className="mt-1.5 block h-4 rounded-full bg-border"><span className="block h-full rounded-full" style={{ width: `${n}%`, background: c }} /></span></span>)}
+    </span>
+  );
+}
+
+/** What three programmes cost. */
+function PriceArt() {
+  return (
+    <span aria-hidden className="mx-auto block w-80 divide-y divide-border rounded-xl border border-border bg-background px-5 shadow-md">
+      {[["Master's in computer science, Texas", "$10,000"], ["Policy courses, MIT", "from $250"], ["Start-up programme, Tony Elumelu", "Free"]].map(([t, n]) => <span key={t} className="flex items-center justify-between gap-5 py-4 text-[15px]"><span className="leading-snug">{t}</span><strong className="whitespace-nowrap text-lg text-primary">{n}</strong></span>)}
+    </span>
   );
 }

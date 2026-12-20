@@ -28,13 +28,18 @@ export function FieldExplorer() {
 
   return (
     <div ref={box} className="scroll-mt-[calc(var(--nav-h)+1.5rem)]">
-      <div role="group" aria-label="Stream" className="inline-flex rounded-xl border border-border bg-card p-1">
-        {STREAMS.map(([value, text]) => (
-          <button key={value} type="button" aria-pressed={stream === value} onClick={() => setStream(value)} className={cn("h-10 cursor-pointer rounded-lg px-4 text-[15px] font-medium transition-colors max-sm:px-3 max-sm:text-sm", stream === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{text}</button>
-        ))}
-      </div>
-      <div className="mt-6 grid overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <ul className="flex overflow-x-auto border-border max-lg:border-b lg:flex-col lg:border-r">
+      <div className="grid overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <div className="min-w-0 border-border max-lg:border-b lg:border-r">
+          <fieldset className="border-b border-border px-5 py-5 lg:px-6">
+            <legend className="sr-only">Stream</legend>
+            <p aria-hidden className="mb-3 text-sm font-semibold">Stream</p>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 lg:flex-col">
+              {STREAMS.map(([value, text]) => (
+                <label key={value} className="flex cursor-pointer items-center gap-3 text-[15px]"><input type="radio" name="stream" checked={stream === value} onChange={() => setStream(value)} className="size-4 accent-[hsl(var(--primary))]" /> {text}</label>
+              ))}
+            </div>
+          </fieldset>
+        <ul className="flex overflow-x-auto lg:flex-col">
           {list.map((x) => (
             <li key={x.id} className="shrink-0 border-border lg:border-b lg:last:border-b-0">
               <button type="button" aria-current={f.id === x.id} onClick={() => setId(x.id)} className={cn("flex w-full cursor-pointer items-center justify-between gap-4 whitespace-nowrap px-5 py-4 text-left text-[16px] font-medium transition-colors lg:whitespace-normal lg:px-6", f.id === x.id ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
@@ -43,6 +48,7 @@ export function FieldExplorer() {
             </li>
           ))}
         </ul>
+        </div>
         <article key={f.id} className="guide-rise p-6 md:p-10">
           <h3 className="font-serif text-4xl font-medium tracking-[-0.02em]">{label(f.id)}</h3>
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed">{f.study}</p>

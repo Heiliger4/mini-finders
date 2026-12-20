@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, Header, NotFoundException, Param, Patch, Post, Query, Req } from "@nestjs/common";
-import { PROFILE_FIELDS, PROFILE_FORMATS, PROFILE_KINDS, PROFILE_STAGES } from "@finders/shared";
+import { PROFILE_FIELDS, PROFILE_FORMATS, PROFILE_KINDS, PROFILE_STAGES, PROGRAMME_KINDS } from "@finders/shared";
 import { Prisma, PrismaClient, type ProfileOpportunity } from "@prisma/client";
 import { Public, Roles } from "../common/decorators";
 import { PUBLIC_CACHE } from "../common/limits";
@@ -70,6 +70,7 @@ export class ProfileOpportunitiesController {
     const q = query.q?.trim();
     const where: Where = {
       published: true,
+      kind: query.set === "programmes" ? { in: PROGRAMME_KINDS } : { notIn: PROGRAMME_KINDS },
       AND: [
         { OR: [{ deadline: null }, { deadline: { gte: today } }] },
         q ? { OR: (["title", "provider", "summary"] as const).map((f) => ({ [f]: { contains: q, mode: "insensitive" as const } })) } : {},

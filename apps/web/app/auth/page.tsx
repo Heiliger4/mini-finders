@@ -33,6 +33,9 @@ function AuthPageInner() {
   const { me, loading, refresh } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
+  // Where to go afterwards. Only a page of this site: another address would be a trap.
+  const wanted = searchParams.get("next") ?? "";
+  const after = /^\/[a-z0-9]/i.test(wanted) ? wanted : "/dashboard";
   const [mode, setMode] = useState<"login" | "signup" | "forgot">(
     searchParams.get("mode") === "signup" ? "signup" : "login",
   );
@@ -72,7 +75,7 @@ function AuthPageInner() {
     if (loading) return;
     if (me) {
       toast.info("You're already logged in.");
-      router.replace("/dashboard");
+      router.replace(after);
       return;
     }
     if (searchParams.get("mode") === "signup") setMode("signup");
@@ -85,13 +88,13 @@ function AuthPageInner() {
     const url = new URL(window.location.href);
     url.searchParams.delete("error");
     window.history.replaceState({}, "", `${url.pathname}${url.search}`);
-  }, [me, loading, router, searchParams]);
+  }, [me, loading, router, searchParams, after]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (me) {
       toast.info("You're already logged in.");
-      router.replace("/dashboard");
+      router.replace(after);
       return;
     }
     if (!validate()) return;
@@ -116,7 +119,7 @@ function AuthPageInner() {
         }
         toast.success("Account created successfully!");
         await refresh();
-        window.location.href = "/dashboard";
+        window.location.href = after;
       } else {
         const res = await authClient.signIn.email({ email, password });
         if (res.error) {
@@ -124,7 +127,7 @@ function AuthPageInner() {
         }
         toast.success("Welcome back!");
         await refresh();
-        window.location.href = "/dashboard";
+        window.location.href = after;
       }
     } catch (err) {
       const msg = err instanceof Error && err.message?.trim() ? err.message : "Something went wrong. Please try again.";
@@ -137,7 +140,7 @@ function AuthPageInner() {
   async function google() {
     if (me) {
       toast.info("You're already logged in.");
-      router.replace("/dashboard");
+      router.replace(after);
       return;
     }
     if (googleBusy) return;
@@ -146,7 +149,7 @@ function AuthPageInner() {
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: `${origin}/dashboard`,
+        callbackURL: `${origin}${after}`,
         errorCallbackURL: `${origin}/auth`,
       });
       if (res.error) {

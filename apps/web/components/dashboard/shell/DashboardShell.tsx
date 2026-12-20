@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Feather, BarChart3, BookOpen, CalendarDays, HeartHandshake,
+import { Feather, Plane, School, BarChart3, BookOpen, CalendarDays, HeartHandshake,
   Star, MessageCircle, Bookmark, Briefcase, ChevronDown, CreditCard, GraduationCap, KeyRound, LayoutDashboard, Layers, Megaphone, PanelLeftClose, PanelLeftOpen, PenLine, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, Users, Mail } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -18,6 +18,9 @@ export type DashTab =
   | "messages"
   | "sessions"
   | "my-reviews"
+  | "admission"
+  | "groups"
+  | "test-orgs"
   | "counsellor"
   | "community"
   | "onboarding"
@@ -53,6 +56,9 @@ const ICONS = {
   onboarding: HeartHandshake,
   reviews: Star,
   "my-reviews": Star,
+  admission: Plane,
+  groups: School,
+  "test-orgs": School,
   knowledge: Feather,
   users: Users,
   roles: ShieldCheck,

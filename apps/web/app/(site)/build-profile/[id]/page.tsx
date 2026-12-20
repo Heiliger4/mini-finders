@@ -3,7 +3,7 @@ import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { PROFILE_FIELDS, PROFILE_STAGES, type ProfileItem } from "@finders/shared";
+import { PROFILE_FIELDS, PROFILE_STAGES, PROGRAMME_KINDS, type ProfileItem } from "@finders/shared";
 import { formatOf, kindOf, OpportunityCard } from "@/components/profile/OpportunityCard";
 import { buttonStyles } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
@@ -63,8 +63,8 @@ export default async function OpportunityPage({ params }: Props) {
     <article>
       <header className="border-b border-border bg-canvas">
         <div className="page-shell py-8 md:py-12">
-          <Link href="/build-profile" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-            <ArrowLeft className="size-4" /> All opportunities
+          <Link href={PROGRAMME_KINDS.includes(item.kind) ? "/programmes" : "/build-profile"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <ArrowLeft className="size-4" /> {PROGRAMME_KINDS.includes(item.kind) ? "All programmes" : "All opportunities"}
           </Link>
           <p className="mt-6 text-sm text-muted-foreground">
             <span className="font-medium text-primary">{kindOf(item)}</span> · {item.provider}

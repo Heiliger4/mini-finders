@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, MapPin, Star } from "lucide-react";
+import { Award, CalendarDays, MapPin, Star } from "lucide-react";
 import { COUNSEL_TOPICS, type CounsellorInfo, type HelpFields } from "@finders/shared";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
@@ -17,11 +17,13 @@ export type Person = {
   followerCount: number;
   postCount: number;
   scholarshipCount?: number;
+  /** Code of the Finders course certificate. */
+  certificate?: string | null;
   rating?: { average: number; count: number } | null;
 };
 
 /** A counsellor in a list: who they are, what they help with, Book and Message. */
-export function CounsellorCard({ person: { id, profile, counsellor, rating } }: { person: Person }) {
+export function CounsellorCard({ person: { id, profile, counsellor, rating, certificate } }: { person: Person }) {
   const c = counsellor!;
   const name = profile?.full_name ?? "Counsellor";
   return (
@@ -35,6 +37,7 @@ export function CounsellorCard({ person: { id, profile, counsellor, rating } }: 
             </Link>
           </h3>
           {c.credentials && <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{c.credentials}</p>}
+          {certificate && <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-emerald"><Award className="size-3.5" /> Finished our training</p>}
           {rating && (
             <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium">
               <Star className="size-3.5 fill-[#f5a623] text-[#f5a623]" /> {rating.average.toFixed(1)}

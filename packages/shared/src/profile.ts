@@ -5,7 +5,11 @@ export const PROFILE_KINDS = [
   { id: "internship", label: "Internships", one: "Internship" },
   { id: "certificate", label: "Free certificates", one: "Certificate" },
   { id: "competition", label: "Competitions", one: "Competition" },
+  { id: "degree", label: "Online degrees", one: "Online degree" },
+  { id: "executive", label: "For professionals", one: "Professional programme" },
 ] as const;
+/** Shown on /programmes. Every other kind is on /build-profile. */
+export const PROGRAMME_KINDS: string[] = ["degree", "executive"];
 
 export const PROFILE_STAGES = [
   { id: "hs-natural", label: "High school, natural stream" },

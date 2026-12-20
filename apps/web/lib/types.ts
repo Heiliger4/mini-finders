@@ -164,6 +164,7 @@ export type Me = {
   isAdmin: boolean;
   isManager: boolean;
   isCounsellor?: boolean;
+  hasTestOrg?: boolean;
   /** Signed in with a temporary password and has not replaced it yet. */
   mustChangePassword?: boolean;
   /** May post under their own name, besides any community they are on the team of. */

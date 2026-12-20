@@ -3,7 +3,7 @@
 import { useParams } from "@/lib/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
-import { CalendarDays } from "lucide-react";
+import { Award, CalendarDays } from "lucide-react";
 import { COUNSEL_AUDIENCES, COUNSEL_TOPICS, type CounsellorInfo } from "@finders/shared";
 import { CalBooking } from "@/components/counsellors/CalBooking";
 import { FollowButton } from "@/components/counsellors/FollowButton";
@@ -39,7 +39,7 @@ export default function ManagerProfilePage() {
   const m = useQuery({
     queryKey: ["manager", userId],
     queryFn: () =>
-      api<{ id: string; profile: Profile; counsellor: CounsellorInfo | null; followerCount: number; postCount: number; scholarshipCount: number }>(
+      api<{ id: string; profile: Profile; counsellor: CounsellorInfo | null; certificate?: string | null; followerCount: number; postCount: number; scholarshipCount: number }>(
         `/managers/${userId}`,
       ),
   });
@@ -96,6 +96,7 @@ export default function ManagerProfilePage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {[c?.credentials, c?.city || profile.country, !c && profile.field_of_study].filter(Boolean).join(" · ")}
                 </p>
+                {m.data.certificate && <Link href={`/certificates/${m.data.certificate}`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-emerald underline-offset-4 hover:underline"><Award className="size-4" /> Finished the Finders counsellor training</Link>}
                 {c && <p className="mt-4 text-lg leading-relaxed">{c.headline}</p>}
                 {profile.bio && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
               </div>

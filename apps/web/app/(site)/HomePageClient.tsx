@@ -526,7 +526,7 @@ function NewsletterBand() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@email.com"
-                className="h-12 min-w-0 flex-1 rounded-lg border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus:border-primary focus:ring-3 focus:ring-primary/15"
+                className="h-12 w-full min-w-0 shrink-0 sm:w-auto sm:shrink sm:flex-1 rounded-lg border border-input bg-card px-4 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/80 focus:border-primary focus:ring-3 focus:ring-primary/15"
               />
               <Button type="submit" size="lg" disabled={busy}>
                 {busy ? "Subscribing…" : "Subscribe"}

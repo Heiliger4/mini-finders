@@ -114,8 +114,9 @@ export class MeController {
     }
 
     const teams = (req.memberships ?? []).map((m) => m.community_id);
-    const [counsellor, communities] = await Promise.all([
+    const [counsellor, testOrgs, communities] = await Promise.all([
       this.prisma.counsellorProfile.findUnique({ where: { user_id: req.authUser.id }, select: { user_id: true } }),
+      this.prisma.testOrg.count({ where: { owner_id: req.authUser.id } }),
       this.prisma.profile.findMany({ where: { id: { in: teams } }, select: { id: true, full_name: true, avatar_url: true } }),
     ]);
     const permissions = await this.rolesService.getUserPermissions((req.roles ?? []) as AppRole[]);
@@ -142,6 +143,7 @@ export class MeController {
       isAdmin: isAdmin(req.roles),
       isManager: isManager(req.roles),
       isCounsellor: Boolean(counsellor),
+      hasTestOrg: testOrgs > 0,
       mustChangePassword: Boolean(user?.mustChangePassword),
       postsAsSelf: Boolean(req.postsAsSelf),
       communities: (req.memberships ?? []).map((m) => {

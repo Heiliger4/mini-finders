@@ -64,6 +64,11 @@ model User {
   counsellorBookings    CounsellorBooking[]
   background            StudentBackground?
   assessment            Assessment?
+  careerPlan            CareerPlan?
+  testOrgs              TestOrg[]
+  training              TrainingResult?
+  admissionCases        AdmissionCase[]        @relation("CaseStudent")
+  admissionHelps        AdmissionCase[]        @relation("CaseHelper")
   reviewsWritten        Review[]               @relation("ReviewAuthor")
   reviewsReceived       Review[]               @relation("ReviewCounsellor")
 
@@ -390,6 +395,106 @@ model Assessment {
   user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("assessments")
+}
+
+// A student's roadmap: the career they chose, where they are now and the steps they ticked.
+model CareerPlan {
+  user_id    String   @id
+  data       Json
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("career_plans")
+}
+
+// A school, a company or anyone who gives the career test under their own name and logo.
+model TestOrg {
+  id         String      @id @default(uuid())
+  owner_id   String
+  // school | company | brand
+  kind       String      @db.VarChar(10)
+  name       String      @db.VarChar(120)
+  city       String?     @db.VarChar(80)
+  website    String?     @db.VarChar(300)
+  about      String      @db.VarChar(1000)
+  logo_url   String?     @db.VarChar(1000)
+  color      String?     @db.VarChar(7)
+  // pending | approved | declined
+  status     String      @default("pending") @db.VarChar(10)
+  created_at DateTime    @default(now())
+  owner      User        @relation(fields: [owner_id], references: [id], onDelete: Cascade)
+  groups     TestGroup[]
+
+  @@index([owner_id])
+  @@index([status])
+  @@map("test_orgs")
+}
+
+// A class or a team. People open it with its code, without an account.
+model TestGroup {
+  id         String        @id @default(uuid())
+  org_id     String
+  name       String        @db.VarChar(80)
+  code       String        @unique @db.VarChar(12)
+  open       Boolean       @default(true)
+  created_at DateTime      @default(now())
+  org        TestOrg       @relation(fields: [org_id], references: [id], onDelete: Cascade)
+  results    GroupResult[]
+
+  @@index([org_id])
+  @@map("test_groups")
+}
+
+model GroupResult {
+  id         String    @id @default(uuid())
+  group_id   String
+  // Empty for a company: a manager sees the team, never one person.
+  name       String?   @db.VarChar(80)
+  answers    Json
+  created_at DateTime  @default(now())
+  group      TestGroup @relation(fields: [group_id], references: [id], onDelete: Cascade)
+
+  @@index([group_id])
+  @@map("group_results")
+}
+
+// Counsellor training: the modules someone passed, and their certificate once all are done.
+model TrainingResult {
+  user_id   String    @id
+  passed    String[]  @default([])
+  code      String?   @unique @db.VarChar(12)
+  name      String?   @db.VarChar(120)
+  issued_at DateTime?
+  user      User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("training_results")
+}
+
+// A student who asked for help applying to universities, and the counsellor who helps.
+model AdmissionCase {
+  id           String   @id @default(uuid())
+  user_id      String
+  helper_id    String?
+  level        String   @db.VarChar(20)
+  field        String   @db.VarChar(20)
+  intake       String   @db.VarChar(40)
+  budget       String?  @db.VarChar(120)
+  about        String   @db.VarChar(2000)
+  // [{ name, url, status }]
+  universities Json
+  // What the helper wants the student to do next.
+  note         String?  @db.VarChar(2000)
+  // new | active | done | closed
+  status       String   @default("new") @db.VarChar(10)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+  user         User     @relation("CaseStudent", fields: [user_id], references: [id], onDelete: Cascade)
+  helper       User?    @relation("CaseHelper", fields: [helper_id], references: [id], onDelete: SetNull)
+
+  @@index([user_id])
+  @@index([helper_id])
+  @@index([status])
+  @@map("admission_cases")
 }
 
 // What an admin gave Quill to read about a fund: a file, a web page, a guide or pasted text.

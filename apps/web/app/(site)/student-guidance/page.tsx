@@ -13,6 +13,7 @@ const STAGES: Stage[] = [
     body: "You have time, and that is your advantage. Choose a direction, then start doing things that show it.",
     steps: [
       { label: "Choose your field", note: "Nine departments from the inside.", href: "/guidance/choose-a-field" },
+      { label: "Career library", note: "45 careers: a normal day, and how to get there.", href: "/careers" },
       { label: "Natural stream", note: "Competitions, courses and volunteering that fit.", href: "/build-profile?stage=hs-natural" },
       { label: "Social stream", note: "Competitions, courses and volunteering that fit.", href: "/build-profile?stage=hs-social" },
       { label: "Study abroad after Grade 12", note: "Scholarships for a first degree.", href: "/find?type=undergraduate" },
@@ -35,6 +36,7 @@ const STAGES: Stage[] = [
       { label: "Read how your fund works", note: "Guides written from the official pages, with videos.", href: "/guides" },
       { label: "Find open scholarships", note: "Sorted by the nearest deadline.", href: "/find?funding=full&sort=deadline" },
       { label: "Essays and interviews", note: "Build a story and practise out loud.", href: "/guidance/essays-and-interviews" },
+      { label: "Get help with applications", note: "A counsellor goes through it with you.", href: "/admission-help" },
       { label: "Make a month-by-month plan", note: "Tests, papers, visa and flight.", href: "/guidance/study-abroad" },
     ],
   },
@@ -51,6 +53,8 @@ export default function StudentGuidancePage() {
         { title: "Study abroad", body: "Pick a start date and get your own plan, month by month, with a paper checklist.", href: "/guidance/study-abroad", art: <span className="block scale-[0.74]"><PassVisual /></span> },
         { title: "Essays and interviews", body: "Turn weak sentences into strong ones, then answer the panel against the clock.", href: "/guidance/essays-and-interviews", art: <span className="block scale-[0.72]"><DraftVisual /></span> },
         { title: "Build your profile", body: "Volunteering, internships, free certificates and competitions for your stream or department.", href: "/build-profile", art: <ProfileArt /> },
+        { title: "Career roadmap", body: "Choose a career and see your next fifteen years, with steps you can tick.", href: "/guidance/roadmap", art: <RoadArt /> },
+        { title: "University shortlist", body: "Your scores and budget against the real numbers of 1,080 universities.", href: "/universities", art: <ShortArt /> },
       ]}
       stages={STAGES}
       audience={["high-school", "university"]}
@@ -78,6 +82,24 @@ function ProfileArt() {
           <span><span className="block text-sm text-muted-foreground">{k}</span><span className="block text-[15px] font-semibold">{v}</span></span>
         </span>
       ))}
+    </span>
+  );
+}
+
+/** The middle of a roadmap. */
+function RoadArt() {
+  return (
+    <span aria-hidden className="mx-auto block w-72 border-l-[3px] border-primary/30 pl-7">
+      {[["2027", "Get in"], ["2031", "First real job"], ["2033", "A funded master's"], ["2041", "Lead"]].map(([y, t], i) => <span key={y} className="relative block pb-5 last:pb-0"><span className={`absolute -left-[37px] top-1 size-4 rounded-full border-[3px] border-background ${i === 0 ? "bg-primary" : "bg-primary/40"}`} /><span className="block font-serif text-2xl font-medium leading-none text-primary">{y}</span><span className="text-[16px] font-semibold">{t}</span></span>)}
+    </span>
+  );
+}
+
+/** Three universities, three chances. */
+function ShortArt() {
+  return (
+    <span aria-hidden className="mx-auto block w-80 divide-y divide-border rounded-xl border border-border bg-background px-5 shadow-md">
+      {[["Good chance", 82, "#15803d"], ["Possible", 54, "#1949c8"], ["Hard to get in", 11, "#c2571b"]].map(([t, n, c]) => <span key={t} className="block py-3.5"><span className="flex justify-between text-[15px] font-semibold"><span>{t}</span><span>{n}%</span></span><span className="mt-2 block h-2.5 rounded-full bg-border"><span className="block h-full rounded-full" style={{ width: `${n}%`, background: c as string }} /></span></span>)}
     </span>
   );
 }

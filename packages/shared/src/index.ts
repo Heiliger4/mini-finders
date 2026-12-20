@@ -8,3 +8,4 @@ export * from "./counsellors.js";
 export * from "./videos.js";
 export * from "./quill.js";
 export * from "./assessment.js";
+export * from "./admission.js";

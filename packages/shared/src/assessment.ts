@@ -195,3 +195,36 @@ export function scoreTest({ interests, style }: Answers): TestResult {
     flat: spread < 0.3,
   };
 }
+
+/** A company sees a team's averages only from this many people, so nobody can be picked out. */
+export const TEAM_MINIMUM = 5;
+export type GroupSummary = {
+  people: number;
+  /** Average percentile for each interest, in RIASEC order. */
+  interests: number[];
+  styles: { id: StyleId; score: number; low: number; mid: number; high: number }[];
+  /** How many people have each field in their first three, most first. */
+  fields: { id: string; label: string; people: number }[];
+  streams: { natural: number; social: number; either: number };
+  motives: { id: string; label: string; people: number }[];
+};
+
+/** A class or a team as a whole. */
+export function summarise(list: Answers[]): GroupSummary {
+  const results = list.map(scoreTest);
+  const count = <T>(items: T[], test: (item: T) => boolean) => items.filter(test).length;
+  return {
+    people: list.length,
+    interests: TYPES.map((_, i) => (results.length ? Math.round(average(results.map((r) => r.interests[i].percentile))) : 0)),
+    styles: STYLES.map(({ id }, i) => ({
+      id,
+      score: results.length ? average(results.map((r) => r.styles[i].score)) : 0,
+      low: count(results, (r) => r.styles[i].level === "low"),
+      mid: count(results, (r) => r.styles[i].level === "mid"),
+      high: count(results, (r) => r.styles[i].level === "high"),
+    })),
+    fields: PROFILE_FIELDS.map((f) => ({ id: f.id as string, label: f.label as string, people: count(results, (r) => r.fields.slice(0, 3).some((x) => x.id === f.id)) })).sort((a, b) => b.people - a.people),
+    streams: { natural: count(results, (r) => r.stream === "natural"), social: count(results, (r) => r.stream === "social"), either: count(results, (r) => r.stream === "either") },
+    motives: MOTIVES.map((m) => ({ id: m.id as string, label: m.label as string, people: count(list, (a) => a.motives.includes(m.id)) })).sort((a, b) => b.people - a.people),
+  };
+}

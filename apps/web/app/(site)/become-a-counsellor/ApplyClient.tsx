@@ -54,7 +54,7 @@ export function ApplyClient() {
             </li>
           ))}
         </ul>
-        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">We check every application by hand before a profile goes public.</p>
+        <p className="mt-5 text-sm leading-relaxed text-muted-foreground">We check every application by hand before a profile goes public. New to this? Our <Link href="/counsellor-training" className="font-medium text-primary underline-offset-4 hover:underline">free training</Link> takes just over an hour and puts a mark on your page.</p>
       </section>
 
       <section aria-label="Application">

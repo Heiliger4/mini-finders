@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
-import { ArrowRight, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, Gauge, Landmark, Laptop, LibraryBig, Milestone, School, Stamp, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,8 +38,11 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
     href: "/student-guidance",
     entries: [
       { label: "Choose a field", note: "Stream, department, degree", href: "/guidance/choose-a-field", icon: Compass },
-      { label: "Build your profile", note: "Internships, certificates", href: "/build-profile", icon: Award },
+      { label: "Career library", note: "45 careers from the inside", href: "/careers", icon: LibraryBig },
+      { label: "Career roadmap", note: "Your next 15 years", href: "/guidance/roadmap", icon: Milestone },
+      { label: "University shortlist", note: "Where you could get in", href: "/universities", icon: Landmark },
       { label: "Study abroad", note: "Your plan, month by month", href: "/guidance/study-abroad", icon: Plane },
+      { label: "Admission help", note: "Apply with a counsellor", href: "/admission-help", icon: HeartHandshake },
       { label: "Essays and interviews", note: "Practise with a timer", href: "/guidance/essays-and-interviews", icon: PenLine },
     ],
   },
@@ -47,20 +50,26 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
     title: "Professional guidance",
     href: "/professional-guidance",
     entries: [
+      { label: "Career audit", note: "Twelve honest questions", href: "/guidance/career-audit", icon: Gauge },
       { label: "Change direction", note: "Plan your next field", href: "/guidance/change-direction", icon: Route },
       { label: "Find a job", note: "CV check, LinkedIn, boards", href: "/guidance/find-a-job", icon: Briefcase },
+      { label: "Online degrees", note: "Study from home, real prices", href: "/programmes?kind=degree", icon: Laptop },
+      { label: "For professionals", note: "Programmes and courses", href: "/programmes?kind=executive", icon: BookOpen },
       { label: "Funded study", note: "Awards that value experience", href: "/guidance/funded-study", icon: GraduationCap },
       { label: "Fellowships", note: "For professionals", href: "/guidance/fellowships", icon: Microscope },
     ],
   },
   {
-    title: "Join us",
+    title: "Work with us",
     href: "/become-a-counsellor",
     entries: [
       { label: "Become a counsellor", note: "Your hours, your price", href: "/become-a-counsellor", icon: HeartHandshake },
+      { label: "Counsellor training", note: "Free, with a certificate", href: "/counsellor-training", icon: Award },
+      { label: "For schools", note: "The test for a whole class", href: "/for-schools", icon: School },
+      { label: "For companies", note: "See how your team works", href: "/for-companies", icon: Building2 },
+      { label: "Your own test", note: "Under your name and logo", href: "/your-own-test", icon: Stamp },
       { label: "Bring your community", note: "Post scholarships and guides", href: "/contact", icon: UsersRound },
       { label: "Student reviews", note: "What others found here", href: "/reviews", icon: Star },
-      { label: "About Finders", note: "Who we are", href: "/about", icon: BookOpen },
     ],
   },
 ];
@@ -70,7 +79,7 @@ const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: 
   { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: "find" },
   { id: "funds", label: "Funds", href: "/funds", match: ["/funds"] },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
-  { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/professional-guidance", "/guidance", "/reviews"], menu: "guidance" },
+  { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/professional-guidance", "/guidance", "/reviews", "/careers", "/universities", "/programmes", "/admission-help", "/for-schools", "/for-companies", "/your-own-test", "/counsellor-training"], menu: "guidance" },
   { id: "build", label: "Build profile", href: "/build-profile", match: ["/build-profile"] },
   { id: "counsellors", label: "Counsellors", href: "/counsellors", match: ["/counsellors", "/become-a-counsellor"] },
 ];

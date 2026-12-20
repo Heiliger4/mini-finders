@@ -13,8 +13,8 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useKept } from "@/lib/use-kept";
 
-type Progress = { interests: number[]; style: number[]; motives: string[]; done: boolean };
-const EMPTY: Progress = { interests: [], style: [], motives: [], done: false };
+export type Progress = { interests: number[]; style: number[]; motives: string[]; done: boolean };
+export const EMPTY: Progress = { interests: [], style: [], motives: [], done: false };
 const ENJOY = ["Dislike", "Slightly dislike", "Neither", "Slightly enjoy", "Enjoy"];
 const AGREE = ["Very unlike me", "Unlike me", "In between", "Like me", "Very like me"];
 const QUESTIONS = INTEREST_ITEMS.length + STYLE_ITEMS.length;
@@ -100,7 +100,7 @@ function Intro({ answered, onStart, onAgain }: { answered: number; onStart: () =
   );
 }
 
-function Questions({ progress: p, onChange, onFinish, onLeave }: { progress: Progress; onChange: (p: Progress) => void; onFinish: (motives: string[]) => void; onLeave: () => void }) {
+export function Questions({ progress: p, onChange, onFinish, onLeave }: { progress: Progress; onChange: (p: Progress) => void; onFinish: (motives: string[]) => void; onLeave: () => void }) {
   const first = p.interests.length < INTEREST_ITEMS.length;
   const second = !first && p.style.length < STYLE_ITEMS.length;
   const number = p.interests.length + p.style.length;
