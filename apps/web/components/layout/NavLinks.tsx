@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
-import { ArrowRight, Award, BookOpen, CalendarClock, ChevronDown, GraduationCap, Microscope, Plane, type LucideIcon } from "lucide-react";
+import { ArrowRight, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,13 +31,48 @@ const SCHOLARSHIP_MENU: Entry[] = [
   { label: "Closing soon", note: "Due in the next 3 months", href: "/find?deadlineMonths=3&sort=deadline", icon: CalendarClock },
 ];
 
-const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: boolean }[] = [
-  { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: true },
+// Grouped by who it is for.
+const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
+  {
+    title: "Student guidance",
+    href: "/student-guidance",
+    entries: [
+      { label: "Choose a field", note: "Stream, department, degree", href: "/guidance/choose-a-field", icon: Compass },
+      { label: "Build your profile", note: "Internships, certificates", href: "/build-profile", icon: Award },
+      { label: "Study abroad", note: "Your plan, month by month", href: "/guidance/study-abroad", icon: Plane },
+      { label: "Essays and interviews", note: "Practise with a timer", href: "/guidance/essays-and-interviews", icon: PenLine },
+    ],
+  },
+  {
+    title: "Professional guidance",
+    href: "/professional-guidance",
+    entries: [
+      { label: "Change direction", note: "Plan your next field", href: "/guidance/change-direction", icon: Route },
+      { label: "Find a job", note: "CV check, LinkedIn, boards", href: "/guidance/find-a-job", icon: Briefcase },
+      { label: "Funded study", note: "Awards that value experience", href: "/guidance/funded-study", icon: GraduationCap },
+      { label: "Fellowships", note: "For professionals", href: "/guidance/fellowships", icon: Microscope },
+    ],
+  },
+  {
+    title: "Join us",
+    href: "/become-a-counsellor",
+    entries: [
+      { label: "Become a counsellor", note: "Your hours, your price", href: "/become-a-counsellor", icon: HeartHandshake },
+      { label: "Bring your community", note: "Post scholarships and guides", href: "/contact", icon: UsersRound },
+      { label: "Student reviews", note: "Read them, or add yours", href: "/reviews", icon: Star },
+      { label: "About Finders", note: "Who we are", href: "/about", icon: BookOpen },
+    ],
+  },
+];
+
+type MenuId = "find" | "guidance";
+const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: MenuId }[] = [
+  { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: "find" },
   { id: "funds", label: "Funds", href: "/funds", match: ["/funds"] },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
+  { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/professional-guidance", "/guidance", "/reviews"], menu: "guidance" },
   { id: "build", label: "Build profile", href: "/build-profile", match: ["/build-profile"] },
   { id: "counsellors", label: "Counsellors", href: "/counsellors", match: ["/counsellors", "/become-a-counsellor"] },
-  { id: "about", label: "About", href: "/about", match: ["/about"] },
 ];
 
 /**
@@ -46,7 +81,7 @@ const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: 
  */
 export function NavLinks({ path, className }: { path: string; className?: string }) {
   const [hovered, setHovered] = useState<string | null>(null);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<MenuId | null>(null);
   const root = useRef<HTMLElement>(null);
   const closing = useRef<number | undefined>(undefined);
 
@@ -58,20 +93,20 @@ export function NavLinks({ path, className }: { path: string; className?: string
   const closeSoon = () => {
     window.clearTimeout(closing.current);
     closing.current = window.setTimeout(() => {
-      setMenu(false);
+      setMenu(null);
       setHovered(null);
     }, 140);
   };
 
   useEffect(() => {
-    setMenu(false);
+    setMenu(null);
     setHovered(null);
   }, [path]);
 
   useEffect(() => {
     if (!menu) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
-    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setMenu(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    const onDown = (e: MouseEvent) => !root.current?.contains(e.target as Node) && setMenu(null);
     window.addEventListener("keydown", onKey);
     window.addEventListener("mousedown", onDown);
     return () => {
@@ -89,18 +124,18 @@ export function NavLinks({ path, className }: { path: string; className?: string
       className={cn("items-center", className)}
       onMouseEnter={keepOpen}
       onMouseLeave={closeSoon}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setMenu(false)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setMenu(null)}
     >
       {ITEMS.map((item) => {
         const active = activeId === item.id;
-        const open = Boolean(item.menu) && menu;
+        const open = Boolean(item.menu) && menu === item.menu;
         return (
           <div
             key={item.id}
             className="relative"
             onMouseEnter={() => {
               setHovered(item.id);
-              setMenu(Boolean(item.menu));
+              setMenu(item.menu ?? null);
             }}
           >
             {highlight === item.id && (
@@ -114,7 +149,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                onClick={() => setMenu(false)}
+                onClick={() => setMenu(null)}
                 className={cn(
                   "flex h-11 items-center whitespace-nowrap rounded-xl text-[15px] font-medium transition-colors",
                   item.menu ? "pl-3 pr-1" : "px-3",
@@ -128,7 +163,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   type="button"
                   aria-label={`${item.label} menu`}
                   aria-expanded={open}
-                  onClick={() => setMenu(!open)}
+                  onClick={() => setMenu(open ? null : (item.menu ?? null))}
                   className={cn("grid h-11 w-7 cursor-pointer place-items-center rounded-lg", active ? "text-primary" : "text-muted-foreground")}
                 >
                   <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
@@ -143,10 +178,10 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute -left-60 top-full z-10 pt-3.5"
+                  className={cn("absolute top-full z-10 pt-3.5", item.menu === "guidance" ? "-left-[25rem]" : "-left-60")}
                 >
                   <div className="overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl">
-                    <ScholarshipsPanel onPick={() => setMenu(false)} />
+                    {item.menu === "guidance" ? <GuidancePanel onPick={() => setMenu(null)} /> : <ScholarshipsPanel onPick={() => setMenu(null)} />}
                   </div>
                 </motion.div>
               )}
@@ -169,6 +204,29 @@ function EntryLink({ entry, onPick }: { entry: Entry; onPick: () => void }) {
         <span className="block text-[13px] text-muted-foreground">{entry.note}</span>
       </span>
     </Link>
+  );
+}
+
+function GuidancePanel({ onPick }: { onPick: () => void }) {
+  return (
+    <div className="w-[860px]">
+    <div className="grid grid-cols-3 divide-x divide-border">
+      {GUIDANCE_MENU.map((column, i) => (
+        <div key={column.title} className={cn("p-4", i === 2 && "bg-band")}>
+          <Link href={column.href} onClick={onPick} className="group flex items-center gap-1.5 px-2.5 pb-2 pt-1 text-[15px] font-semibold text-primary underline-offset-4 hover:underline">
+            {column.title} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          {column.entries.map((entry) => (
+            <EntryLink key={entry.label} entry={entry} onPick={onPick} />
+          ))}
+        </div>
+      ))}
+    </div>
+      <Link href="/guidance/test" onClick={onPick} className="group flex items-center justify-between gap-6 bg-primary px-6 py-4 text-primary-foreground transition-colors hover:bg-primary-hover">
+        <span><span className="font-semibold">Free career test</span><span className="ml-3 text-sm opacity-85">Six minutes. See which fields fit you.</span></span>
+        <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+      </Link>
+    </div>
   );
 }
 

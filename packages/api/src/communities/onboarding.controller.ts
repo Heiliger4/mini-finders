@@ -30,7 +30,7 @@ export class OnboardingController {
     ]);
     return {
       communities: communities.map((c) => ({ ...person(c.user), email: null, active: c.active, members: c._count.members })),
-      counsellors: counsellors.map((c) => ({ ...person(c.user), active: c.published, headline: c.headline, sample: c.is_sample })),
+      counsellors: counsellors.map((c) => ({ ...person(c.user), active: c.published, headline: c.headline })),
       unsorted: unsorted.map(person),
     };
   }

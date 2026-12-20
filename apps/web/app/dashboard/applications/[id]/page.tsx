@@ -13,6 +13,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Badge } from "@/components/ui/card";
 import { ParticleLoader } from "@/components/ui/particle-loader";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
+import { Quill } from "@/components/quill/Quill";
 import { ButtonLink } from "@/components/ui/button-link";
 import { PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "@/components/dashboard/workspace/application-helpers";
 
@@ -178,7 +179,12 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
         )}
       </header>
 
-      <div className="mt-7 grid gap-5 lg:grid-cols-2">
+      <div className="mt-7">
+        {/* Keyed: moving to the next application starts with its own documents. */}
+        <Quill key={row.id} application={row.id} title={row.scholarship_title} />
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Section icon={Calendar} title="Timeline and key dates">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
             <Fact label="Deadline">{date(row.deadline)}</Fact>

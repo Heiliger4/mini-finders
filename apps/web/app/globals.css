@@ -521,3 +521,37 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .err-lens, .err-roll, .err-plug, .err-spark { animation: none; }
 }
+
+/* Guidance pages */
+.guide-grid {
+  background-image: linear-gradient(hsl(var(--primary) / 0.07) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary) / 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(90% 100% at 85% 20%, #000, transparent 72%);
+}
+@keyframes guide-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes test-question { from { opacity: 0; transform: translateX(22px); } }
+@keyframes radar-grow { from { opacity: 0; transform: scale(0.3); } }
+@keyframes report-bar { from { width: 0; } }
+.guide-rise { animation: guide-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.test-question { animation: test-question 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+.radar-shape { animation: radar-grow 0.9s cubic-bezier(0.2, 1.2, 0.3, 1) 0.15s both; }
+.report-bar { animation: report-bar 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+/* The six interest colours are chosen for white. On black they need more light. */
+.dark .report-word { filter: brightness(1.7) saturate(0.85); }
+@media (prefers-reduced-motion: reduce) {
+  .guide-rise, .test-question, .radar-shape, .report-bar { animation: none; }
+}
+@media print {
+  body:has([data-report]) :is(.fixed, footer, [data-sonner-toaster], .print\:hidden) { display: none !important; }
+  body:has([data-report]) .page-shell { padding-block: 14pt; }
+  body:has([data-report]) * { animation: none !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.years-range { appearance: none; height: 8px; border-radius: 99px; background: hsl(0 0% 100% / 0.3); cursor: pointer; }
+.years-range::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 8px solid #0d1730; box-shadow: 0 2px 8px hsl(0 0% 0% / 0.3); }
+.years-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 8px solid #0d1730; }
+.years-range:focus-visible { outline: 2px solid #fff; outline-offset: 10px; }
+@keyframes branch-line { from { stroke-dashoffset: 420; } }
+@keyframes years-bar { from { transform: scaleY(0); } }
+.branch-line { stroke-dasharray: 420; animation: branch-line 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.years-bar { transform-box: fill-box; transform-origin: bottom; animation: years-bar 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .branch-line, .years-bar { animation: none; } }

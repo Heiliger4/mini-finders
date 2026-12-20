@@ -22,6 +22,8 @@ const MessagesSection = dynamic(() => import("@/components/dashboard/workspace/M
 const SessionsSection = dynamic(() => import("@/components/dashboard/workspace/SessionsSection").then((mod) => mod.SessionsSection), { ssr: false, loading: SectionLoading });
 const CounsellorSection = dynamic(() => import("@/components/dashboard/workspace/CounsellorSection").then((mod) => mod.CounsellorSection), { ssr: false, loading: SectionLoading });
 const CommunitySection = dynamic(() => import("@/components/dashboard/workspace/CommunitySection").then((mod) => mod.CommunitySection), { ssr: false, loading: SectionLoading });
+const KnowledgeSection = dynamic(() => import("@/components/dashboard/admin/KnowledgeSection").then((mod) => mod.KnowledgeSection), { ssr: false, loading: SectionLoading });
+const ReviewsAdmin = dynamic(() => import("@/components/dashboard/admin/ReviewsAdmin").then((mod) => mod.ReviewsAdmin), { ssr: false, loading: SectionLoading });
 const OnboardingSection = dynamic(() => import("@/components/dashboard/admin/OnboardingSection").then((mod) => mod.OnboardingSection), { ssr: false, loading: SectionLoading });
 const ManagerSection = dynamic(() => import("@/components/dashboard/workspace/ManagerSection").then((mod) => mod.ManagerSection), { ssr: false, loading: SectionLoading });
 const BillingSection = dynamic(() => import("@/components/dashboard/workspace/BillingSection").then((mod) => mod.BillingSection), { ssr: false, loading: SectionLoading });
@@ -48,6 +50,8 @@ const ALL_TABS: DashTab[] = [
   "counsellor",
   "community",
   "onboarding",
+  "reviews",
+  "knowledge",
   "users",
   "roles",
   "auth",
@@ -72,6 +76,8 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   sessions: { title: "Sessions", subtitle: "Booked through Cal.com, past 30 days and upcoming." },
   counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
   community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
+  knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
+  reviews: { title: "Reviews", subtitle: "Read what students wrote before it is public." },
   onboarding: { title: "Counsellors & communities", subtitle: "Bring in individual counsellors and the communities that post." },
   manager: { title: "Posts", subtitle: "Scholarships, guides and profile opportunities you publish." },
   users: { title: "Users & account roles", subtitle: "Assign roles and manage plans." },
@@ -231,6 +237,7 @@ export default function DashboardPage() {
             items: [
               { id: "users" as const, label: "Users & roles" },
               { id: "onboarding" as const, label: "Onboarding" },
+              { id: "reviews" as const, label: "Reviews" },
               { id: "roles" as const, label: "Roles & permissions" },
               { id: "auth" as const, label: "Auth studio" },
             ],
@@ -240,6 +247,7 @@ export default function DashboardPage() {
             label: "Catalogue",
             items: [
               { id: "scholarships" as const, label: "Scrape studio" },
+              { id: "knowledge" as const, label: "Quill knowledge" },
               { id: "system-settings" as const, label: "System settings" },
             ],
           },
@@ -297,6 +305,8 @@ export default function DashboardPage() {
       {tab === "sessions" && <SessionsSection />}
       {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
       {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}
+      {tab === "knowledge" && (canViewTab(me, "knowledge") ? <KnowledgeSection /> : <AccessDenied />)}
+      {tab === "reviews" && (canViewTab(me, "reviews") ? <ReviewsAdmin /> : <AccessDenied />)}
       {tab === "onboarding" && (canViewTab(me, "onboarding") ? <OnboardingSection /> : <AccessDenied />)}
       {tab === "manager" && (canViewTab(me, "manager") ? <ManagerSection /> : <AccessDenied />)}
       {tab === "roles" && (canViewTab(me, "roles") ? <RoleManagementAdmin /> : <AccessDenied />)}

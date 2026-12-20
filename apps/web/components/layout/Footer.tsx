@@ -9,6 +9,13 @@ const COLUMNS = [
       { href: "/find", label: "Scholarships" },
       { href: "/funds", label: "Funds" },
       { href: "/guides", label: "Guides" },
+    ],
+  },
+  {
+    title: "Guidance",
+    links: [
+      { href: "/student-guidance", label: "For students" },
+      { href: "/professional-guidance", label: "For professionals" },
       { href: "/build-profile", label: "Build your profile" },
       { href: "/counsellors", label: "Counsellors" },
       { href: "/become-a-counsellor", label: "Become a counsellor" },
@@ -18,6 +25,7 @@ const COLUMNS = [
     title: "Company",
     links: [
       { href: "/about", label: "About" },
+      { href: "/reviews", label: "Student reviews" },
       { href: "/contact", label: "Contact" },
       { href: "/dashboard", label: "Dashboard" },
     ],
@@ -60,7 +68,7 @@ export function Footer() {
             </a>
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-4">
             {COLUMNS.map((col) => (
               <div key={col.title}>
                 <h2 className="text-sm font-semibold">{col.title}</h2>

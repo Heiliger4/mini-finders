@@ -13,6 +13,9 @@ import { ContentModule } from "./content/content.module";
 import { CreatorsModule } from "./creators/creators.module";
 import { DestinationsModule } from "./destinations/destinations.module";
 import { CommunitiesModule } from "./communities/communities.module";
+import { AssessmentModule } from "./assessment/assessment.module";
+import { QuillModule } from "./quill/quill.module";
+import { ReviewsModule } from "./reviews/reviews.module";
 import { CounsellorsModule } from "./counsellors/counsellors.module";
 import { FaqsModule } from "./faqs/faqs.module";
 import { ProfileOpportunitiesModule } from "./profile-opportunities/profile-opportunities.module";
@@ -125,6 +128,9 @@ class RootController {
     DestinationsModule,
     CommunitiesModule,
     CounsellorsModule,
+    ReviewsModule,
+    QuillModule,
+    AssessmentModule,
     FaqsModule,
     ProfileOpportunitiesModule,
     AdsModule,

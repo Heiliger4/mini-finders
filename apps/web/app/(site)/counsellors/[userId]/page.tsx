@@ -7,6 +7,8 @@ import { CalendarDays } from "lucide-react";
 import { COUNSEL_AUDIENCES, COUNSEL_TOPICS, type CounsellorInfo } from "@finders/shared";
 import { CalBooking } from "@/components/counsellors/CalBooking";
 import { FollowButton } from "@/components/counsellors/FollowButton";
+import { ReviewButton } from "@/components/reviews/ReviewButton";
+import { ReviewWall, Stars, type ReviewList } from "@/components/reviews/ReviewWall";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
 import { buttonStyles } from "@/components/ui/button";
 import { LabeledSelect, SearchField } from "@/components/ui/search-field";
@@ -94,7 +96,6 @@ export default function ManagerProfilePage() {
                 <p className="mt-2 text-sm text-muted-foreground">
                   {[c?.credentials, c?.city || profile.country, !c && profile.field_of_study].filter(Boolean).join(" · ")}
                 </p>
-                {c?.is_sample && <p className="mt-1 text-xs text-muted-foreground">Sample</p>}
                 {c && <p className="mt-4 text-lg leading-relaxed">{c.headline}</p>}
                 {profile.bio && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
               </div>
@@ -159,6 +160,7 @@ export default function ManagerProfilePage() {
           </section>
         </div>
       )}
+      {c && <CounsellorReviews id={userId} name={profile.full_name ?? "this counsellor"} />}
       <div className="page-shell py-10">
         {tab === "posts" && (
           <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -232,5 +234,25 @@ export default function ManagerProfilePage() {
         )}
       </div>
     </div>
+  );
+}
+
+function CounsellorReviews({ id, name }: { id: string; name: string }) {
+  const q = useQuery({ queryKey: ["reviews", "counsellor", id], queryFn: () => api<ReviewList>(`/reviews?counsellor=${id}&limit=12`) });
+  if (!q.data) return null;
+  const { items, count, average } = q.data;
+  return (
+    <section className="page-shell pt-14">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-10">
+        <div>
+          <h2 className="text-lg font-semibold">Reviews</h2>
+          <p className="mt-1 flex items-center gap-2 text-[15px] text-muted-foreground">
+            {average == null ? "No reviews yet." : <><Stars value={average} /> {average.toFixed(1)} from {count} {count === 1 ? "student" : "students"}</>}
+          </p>
+        </div>
+        <ReviewButton counsellor={{ id, name }} />
+      </div>
+      <ReviewWall items={items} showCounsellor={false} />
+    </section>
   );
 }

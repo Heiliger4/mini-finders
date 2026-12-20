@@ -4,6 +4,8 @@
 export const PUBLIC_AUTHOR = {
   select: {
     id: true,
+    // Set for a community. A paused one has no page to link to.
+    community: { select: { active: true } },
     profile: { select: { id: true, full_name: true, avatar_url: true, bio: true } },
   },
 } as const;

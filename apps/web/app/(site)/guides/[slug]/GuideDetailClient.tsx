@@ -45,6 +45,17 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
 
   const author = p.author?.profile;
 
+  const name = author?.full_name ?? "Finders";
+  const byline = (
+    <>
+      <CreatorAvatar name={name} src={author?.avatar_url} className="size-11 text-base" />
+      <span className="min-w-0">
+        <span className="block font-semibold underline-offset-4 group-hover:underline">{name}</span>
+        {author?.bio && <span className="line-clamp-1 text-[13px] text-muted-foreground">{author.bio}</span>}
+      </span>
+    </>
+  );
+
   return (
     <article>
       <header className="border-b border-border bg-canvas">
@@ -57,16 +68,12 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
             <h1 className="heading-page mt-2">{p.title}</h1>
             {p.excerpt && <p className="lede mt-4">{p.excerpt}</p>}
             <div className="mt-7 flex items-center justify-between gap-4">
-              {p.author ? (
+              {p.author && p.author.community?.active !== false ? (
                 <Link href={`/counsellors/${p.author_id}`} className="group flex min-w-0 items-center gap-3">
-                  <CreatorAvatar name={author?.full_name ?? "Finders"} src={author?.avatar_url} className="size-11 text-base" />
-                  <span className="min-w-0">
-                    <span className="block font-semibold underline-offset-4 group-hover:underline">{author?.full_name ?? "Finders"}</span>
-                    {author?.bio && <span className="line-clamp-1 text-[13px] text-muted-foreground">{author.bio}</span>}
-                  </span>
+                  {byline}
                 </Link>
               ) : (
-                <span />
+                <span className="flex min-w-0 items-center gap-3">{byline}</span>
               )}
               <Button
                 variant="outline"

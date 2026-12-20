@@ -7,6 +7,7 @@ import {
   BarChart3,
   Award, BookOpen, CalendarDays, HeartHandshake, Landmark, MessageCircle,
   Briefcase,
+  Feather,
   ChevronDown,
   Compass,
   CreditCard,
@@ -23,6 +24,8 @@ import {
   UserRound,
   Users,
   X,
+  School,
+  Star,
 } from "lucide-react";
 import { Suspense, useEffect, useState } from "react";
 import { BrandMark, Wordmark } from "@/components/brand/Wordmark";
@@ -39,6 +42,8 @@ const LINKS = [
   { href: "/find", label: "Browse scholarships", icon: GraduationCap },
   { href: "/funds", label: "Funds", icon: Landmark },
   { href: "/guides", label: "Guides", icon: BookOpen },
+  { href: "/student-guidance", label: "Student guidance", icon: School },
+  { href: "/professional-guidance", label: "Professional guidance", icon: Briefcase },
   { href: "/build-profile", label: "Build profile", icon: Award },
   { href: "/counsellors", label: "Counsellors", icon: Users },
   { href: "/about", label: "About", icon: Compass },
@@ -177,6 +182,7 @@ function NavbarInner() {
             items: [
               { id: "users", label: "Users & roles", icon: DASH_ICONS.users },
               { id: "onboarding", label: "Onboarding", icon: HeartHandshake },
+              { id: "reviews", label: "Reviews", icon: Star },
               { id: "roles", label: "Roles & permissions", icon: DASH_ICONS.roles },
               { id: "auth", label: "Auth studio", icon: DASH_ICONS.auth },
             ],
@@ -186,6 +192,7 @@ function NavbarInner() {
             label: "Catalogue",
             items: [
               { id: "scholarships", label: "Scrape studio", icon: DASH_ICONS.scholarships },
+              { id: "knowledge", label: "Quill knowledge", icon: Feather },
               { id: "system-settings", label: "System settings", icon: DASH_ICONS["system-settings"] },
             ],
           },

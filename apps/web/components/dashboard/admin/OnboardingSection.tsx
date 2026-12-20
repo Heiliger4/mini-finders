@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 type Person = { id: string; name: string; email: string | null; avatar: string | null; posts: number; waiting: boolean };
 type Data = {
   communities: (Person & { active: boolean; members: number })[];
-  counsellors: (Person & { active: boolean; headline: string; sample: boolean })[];
+  counsellors: (Person & { active: boolean; headline: string })[];
   unsorted: Person[];
 };
 type Kind = "individual" | "community";

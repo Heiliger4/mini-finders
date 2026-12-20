@@ -22,7 +22,7 @@ function actionFromMethod(method: string): PermissionAction {
 
 export function resourceForPath(path: string): string | null {
   const p = path.split("?")[0];
-  if (p.includes("/admin/onboarding")) return "users";
+  if (p.includes("/admin/onboarding") || p.includes("/admin/reviews")) return "users";
   if (p.includes("/admin/users") || p.includes("/admin/auth")) return "users";
   if (p.includes("/admin/roles")) return "roles";
   if (p.includes("/admin/plans")) return "plans";
@@ -31,6 +31,7 @@ export function resourceForPath(path: string): string | null {
   if (p.includes("/admin/system-settings")) return "system-settings";
   if (p.includes("/admin/scrape")) return "scholarships";
   if (p.includes("/trackers/admin")) return "applications";
+  if (p.includes("/admin/knowledge")) return "scholarships";
   if (p.includes("/admin/scholarships")) return "scholarships";
   if (/\/scholarships(\/|$)/.test(p) && !/\/(view|content|image|related|stats)/.test(p)) {
     return "scholarships";

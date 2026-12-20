@@ -7,6 +7,8 @@ export const COUNSEL_TOPICS = [
   { id: "interview", label: "Interview practice", note: "Mock interviews for panels and embassies." },
   { id: "admission", label: "University admission and visas", note: "Applications, documents and visa steps." },
   { id: "research", label: "PhD and research", note: "Proposals, supervisors and first papers." },
+  { id: "career", label: "Career direction and change", note: "Decide what comes next and how to get there." },
+  { id: "jobs", label: "Job search", note: "CV, LinkedIn and job interviews." },
 ] as const;
 
 export const COUNSEL_AUDIENCES = [
@@ -27,7 +29,8 @@ export type CounsellorFields = {
   city: string | null;
   price_note: string | null;
 };
-export type CounsellorInfo = CounsellorFields & { is_sample: boolean };
+/** What visitors see of a counsellor. */
+export type CounsellorInfo = CounsellorFields;
 
 /** The one Cal.com event every session is booked on. Which counsellor it is for travels with the booking. */
 export const CAL_EVENT = "kiduspaulos/counselor-booking";

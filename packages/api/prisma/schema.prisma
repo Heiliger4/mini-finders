@@ -62,6 +62,10 @@ model User {
   counsellorChats       Conversation[]         @relation("ChatCounsellor")
   sentMessages          DirectMessage[]
   counsellorBookings    CounsellorBooking[]
+  background            StudentBackground?
+  assessment            Assessment?
+  reviewsWritten        Review[]               @relation("ReviewAuthor")
+  reviewsReceived       Review[]               @relation("ReviewCounsellor")
 
   @@unique([email])
   @@map("user")
@@ -310,53 +314,125 @@ model SavedScholarship {
 }
 
 model ApplicationTracker {
-  id                     String            @id @default(uuid())
+  id                     String                @id @default(uuid())
   user_id                String
   scholarship_id         String?
   scholarship_title      String
-  status                 String            @default("interested")
+  status                 String                @default("interested")
   notes                  String?
-  deadline               DateTime?         @db.Date
-  applied_date           DateTime?         @db.Date
-  created_at             DateTime          @default(now())
-  updated_at             DateTime          @updatedAt
-  essay_status           String?           @default("not_started")
-  documents_status       String?           @default("not_started")
-  recommendation_letters String?           @default("not_started")
+  deadline               DateTime?             @db.Date
+  applied_date           DateTime?             @db.Date
+  created_at             DateTime              @default(now())
+  updated_at             DateTime              @updatedAt
+  essay_status           String?               @default("not_started")
+  documents_status       String?               @default("not_started")
+  recommendation_letters String?               @default("not_started")
   application_link       String?
   portal_link            String?
-  interview_date         DateTime?         @db.Date
-  result_date            DateTime?         @db.Date
-  priority               String?           @default("medium")
+  interview_date         DateTime?             @db.Date
+  result_date            DateTime?             @db.Date
+  priority               String?               @default("medium")
   amount                 String?
   professor_id           String?
-  user                   User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  scholarship            Scholarship?      @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
-  professor              ProfessorContact? @relation(fields: [professor_id], references: [id], onDelete: SetNull)
+  // Pasted from the call by the student for Quill: essay questions, word limits.
+  call_notes             String?               @db.Text
+  documents              ApplicationDocument[]
+  user                   User                  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  scholarship            Scholarship?          @relation(fields: [scholarship_id], references: [id], onDelete: Cascade)
+  professor              ProfessorContact?     @relation(fields: [professor_id], references: [id], onDelete: SetNull)
 
   @@index([user_id])
   @@map("application_tracker")
 }
 
+// What Quill wrote for one application, one row per kind (QUILL_KINDS in @finders/shared).
+model ApplicationDocument {
+  id         String             @id @default(uuid())
+  tracker_id String
+  kind       String             @db.VarChar(40)
+  // Markdown.
+  content    String             @db.Text
+  // The version before the last change, for Undo.
+  previous   String?            @db.Text
+  // Claims about the student that the second check could not find in their own facts.
+  doubts     String[]           @default([])
+  created_at DateTime           @default(now())
+  updated_at DateTime           @updatedAt
+  tracker    ApplicationTracker @relation(fields: [tracker_id], references: [id], onDelete: Cascade)
+
+  @@unique([tracker_id, kind])
+  @@map("application_documents")
+}
+
+// What a student tells Quill about themselves, once, for all their applications.
+model StudentBackground {
+  user_id    String   @id
+  education  String   @default("") @db.Text
+  experience String   @default("") @db.Text
+  activities String   @default("") @db.Text
+  skills     String   @default("") @db.Text
+  goals      String   @default("") @db.Text
+  // The words of a CV they uploaded. The file itself is not kept.
+  cv_name    String?  @db.VarChar(200)
+  cv_text    String?  @db.Text
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("student_backgrounds")
+}
+
+// A student's answers to the career test.
+model Assessment {
+  user_id    String   @id
+  // Answers in @finders/shared (assessment.ts).
+  answers    Json
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("assessments")
+}
+
+// What an admin gave Quill to read about a fund: a file, a web page, a guide or pasted text.
+model FundKnowledge {
+  id         String    @id @default(uuid())
+  // A slug from FUNDS in @finders/shared, or "all".
+  fund       String    @db.VarChar(40)
+  // file | link | guide | text
+  kind       String    @db.VarChar(10)
+  title      String    @db.VarChar(200)
+  url        String?
+  guide_id   String?
+  // The words. Empty for a guide, which is read fresh each time.
+  content    String    @db.Text
+  added_by   String
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  guide      BlogPost? @relation(fields: [guide_id], references: [id], onDelete: Cascade)
+
+  @@index([fund])
+  @@map("fund_knowledge")
+}
+
 model BlogPost {
-  id              String   @id @default(uuid())
+  id              String          @id @default(uuid())
   title           String
-  slug            String   @unique
+  slug            String          @unique
   content         String
   excerpt         String?
   cover_image_url String?
-  category        String   @default("guide")
+  category        String          @default("guide")
   // The one video a guide could have before `videos`. funds:import moves it there.
   youtube_url     String?
   // Shown at the end of the guide, in this order: [{ id, title, note? }].
-  videos          Json     @default("[]")
+  videos          Json            @default("[]")
   author_id       String
-  published       Boolean? @default(false)
+  published       Boolean?        @default(false)
   // The major funds this guide is about (slugs from FUNDS in @finders/shared).
-  funds           String[] @default([])
-  created_at      DateTime @default(now())
-  updated_at      DateTime @updatedAt
-  author          User     @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  funds           String[]        @default([])
+  created_at      DateTime        @default(now())
+  updated_at      DateTime        @updatedAt
+  author          User            @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  knowledge       FundKnowledge[]
 
   @@index([published, created_at])
   @@map("blog_posts")
@@ -403,8 +479,6 @@ model CounsellorProfile {
   city        String?  @db.VarChar(80)
   price_note  String?  @db.VarChar(120)
   published   Boolean  @default(true)
-  // Made up, for looking at the design. Never on the live site.
-  is_sample   Boolean  @default(false)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
   user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
@@ -541,6 +615,34 @@ model CounsellorBooking {
   @@index([counsellor_id, starts_at])
   @@index([attendee_email, starts_at])
   @@map("counsellor_bookings")
+}
+
+// What a student says about a counsellor, or about Finders when counsellor_id is empty.
+// Public only once an admin has approved it.
+model Review {
+  id            String    @id @default(uuid())
+  // Empty for a testimonial an admin received and entered, which has author_name instead.
+  author_id     String?
+  author_name   String?   @db.VarChar(120)
+  // Where an entered one can be checked: a post, a comment, a video.
+  source_url    String?
+  counsellor_id String?
+  rating        Int
+  body          String    @db.VarChar(600)
+  // Who they are, in their own words: "Master's student in Ghent".
+  about         String?   @db.VarChar(120)
+  // pending | approved | declined
+  status        String    @default("pending") @db.VarChar(20)
+  reviewed_at   DateTime?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  author        User?     @relation("ReviewAuthor", fields: [author_id], references: [id], onDelete: Cascade)
+  counsellor    User?     @relation("ReviewCounsellor", fields: [counsellor_id], references: [id], onDelete: Cascade)
+
+  @@unique([author_id, counsellor_id])
+  @@index([status, created_at])
+  @@index([counsellor_id, status])
+  @@map("reviews")
 }
 
 model Destination {

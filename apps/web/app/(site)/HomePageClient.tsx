@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import type { BlogPost, Scholarship } from "@/lib/types";
 import { cleanCountry, cleanTitle, daysUntil } from "@/lib/scholarship";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ButtonLink } from "@/components/ui/button-link";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
@@ -473,6 +474,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
       ) : null}
 
       <VideoSection videos={videos} />
+      <ReviewsSection />
 
       <section className="border-t border-border">
         <div className="page-shell py-16 md:py-24">

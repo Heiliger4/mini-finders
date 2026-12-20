@@ -3,9 +3,10 @@ import { ArrowRight } from "lucide-react";
 import { SectionHeading } from "@/components/layout/PageHeader";
 
 const SERVICES = [
+  { title: "Student guidance", body: "What to do next, from choosing a stream to packing for a master's abroad.", href: "/student-guidance", action: "Start here" },
+  { title: "Professional guidance", body: "Change direction, find a job, or win funding that values your experience.", href: "/professional-guidance", action: "Start here" },
   { title: "Talk to a counsellor", body: "Book a session with someone who has done it, in your own language.", href: "/counsellors", action: "Find a counsellor" },
   { title: "Build your profile", body: "Volunteering, internships and free certificates for your stream or department.", href: "/build-profile", action: "See opportunities" },
-  { title: "Follow a guide", body: "How each fund works, with videos, real amounts and the dates that matter.", href: "/guides", action: "Read the guides" },
 ];
 
 /** What Finders offers besides the list of scholarships. */
@@ -13,8 +14,8 @@ export function ServicesSection() {
   return (
     <section className="border-b border-border bg-canvas">
       <div className="page-shell py-16 md:py-20">
-        <SectionHeading title="Get ready, not only listed" description="Finding a scholarship is the start. These help you win it." />
-        <ul className="grid gap-4 md:grid-cols-3">
+        <SectionHeading title="More than a list of scholarships" description="Finding a scholarship is the start. These help you win it." />
+        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {SERVICES.map((s) => (
             <li key={s.href}>
               <Link href={s.href} className="group flex h-full flex-col rounded-xl border border-border bg-card p-6 transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">

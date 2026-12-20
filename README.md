@@ -137,6 +137,35 @@ rather not use Neon/R2 while developing or want to run the scraper locally.
 | `pnpm funds:collect` / `pnpm funds:import` | Refresh the major funds' programmes, then load them |
 | `pnpm scraper` | Standalone scraper worker (not for Vercel) |
 
+## Quill, the writing helper
+
+Each tracked application (`/dashboard/applications/:id`) has Quill: motivation letter, CV, essays, plans, emails and
+interview practice, downloadable as Word or PDF.
+
+- **Key:** set `GEMINI_API_KEY`, or `OPENROUTER_API_KEY` to use any other maker. The model names are
+  `OPENROUTER_CHAT_MODEL` and `OPENROUTER_TEXT_MODEL`. One file talks to the AI: `src/openrouter/openrouter.service.ts`.
+- **What it reads:** the listing, what admins attach per fund in **Dashboard → Quill knowledge** (file, link, guide or
+  text), the published guides of that fund, and the student's facts, CV and LinkedIn. See `src/quill/quill.sources.ts`.
+- **Rules it follows** are in `src/quill/quill.prompt.ts`: it may not invent facts, and leaves `[brackets]` for gaps.
+- Only the student can open their drafts. Files are read for their words and not kept.
+
+## Career test
+
+`/guidance/test` is free and needs no account. Questions, norms and scoring are in `packages/shared/src/assessment.ts`,
+with their sources: the public domain RIASEC Markers and Mini-IPIP, and norms from 94,383 public answers. Signed-in
+students keep their answers in `assessments`; everyone else keeps them in the browser.
+
+## Guidance and reviews
+
+- Each topic in the Guidance menu has its own page in `app/(site)/guidance/`, with a tool from
+  `components/guidance/tools/`. What each department is like is in `lib/fields.ts`.
+- **Dashboard → Reviews** can also publish words a student sent elsewhere, with their permission.
+
+- `/student-guidance` and `/professional-guidance` are in `components/guidance/GuidancePage.tsx`; each step links to a
+  real list.
+- Any signed-in user can write one review of Finders and one of each counsellor. Nothing is public until an admin
+  approves it in **Dashboard → Reviews**, which also shows whether the two ever talked. Editing sends it back.
+
 ## Error pages
 
 - 404: `components/layout/NotFoundArt.tsx`. 500: `components/errors/ErrorScreen.tsx`, used by each `error.tsx`,

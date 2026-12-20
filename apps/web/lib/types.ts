@@ -90,7 +90,7 @@ export type BlogPost = {
   author_id: string;
   published: boolean | null;
   created_at: string;
-  author?: { id: string; profile?: Profile | null } | null;
+  author?: { id: string; profile?: Profile | null; community?: { active: boolean } | null } | null;
 };
 
 export type Ad = {

@@ -16,6 +16,8 @@ const TAB_RESOURCE: Record<string, string> = {
   saved: "saved",
   manager: "manager",
   onboarding: "users",
+  reviews: "users",
+  knowledge: "scholarships",
   users: "users",
   auth: "users",
   roles: "roles",
