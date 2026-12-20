@@ -1,6 +1,6 @@
 "use client";
 
-import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS, type CounsellorFields as Fields } from "@finders/shared";
+import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS, type CounsellorFields as Fields, type HelpFields } from "@finders/shared";
 import { cn } from "@/lib/cn";
 import { Input, Label } from "@/components/ui/input";
 
@@ -21,14 +21,23 @@ export function CounsellorFieldset({ value, onChange }: { value: Fields; onChang
           <Input type="number" min={0} max={60} value={value.years ?? ""} onChange={(e) => onChange({ years: e.target.value ? Number(e.target.value) : null })} />
         </Row>
       </div>
-      <Chips label="Topics" options={COUNSEL_TOPICS} value={value.topics} onChange={(topics) => onChange({ topics })} />
-      <Chips label="Who you work with" options={COUNSEL_AUDIENCES} value={value.audiences} onChange={(audiences) => onChange({ audiences })} />
-      <Chips label="Languages" options={COUNSEL_LANGUAGES.map((l) => ({ id: l, label: l }))} value={value.languages} onChange={(languages) => onChange({ languages })} />
+      <HelpChips value={value} onChange={onChange} who="Who you work with" />
       <div className="grid gap-4 sm:grid-cols-2">
         <Row label="City"><Input maxLength={80} placeholder="Addis Ababa" value={value.city ?? ""} onChange={(e) => onChange({ city: e.target.value })} /></Row>
         <Row label="Price"><Input maxLength={120} placeholder="First 20 minutes free, then 500 ETB an hour" value={value.price_note ?? ""} onChange={(e) => onChange({ price_note: e.target.value })} /></Row>
       </div>
     </div>
+  );
+}
+
+/** Topics, audiences and languages: the choices visitors filter by. */
+export function HelpChips({ value, onChange, who }: { value: HelpFields; onChange: (next: Partial<HelpFields>) => void; who: string }) {
+  return (
+    <>
+      <Chips label="Topics" options={COUNSEL_TOPICS} value={value.topics} onChange={(topics) => onChange({ topics })} />
+      <Chips label={who} options={COUNSEL_AUDIENCES} value={value.audiences} onChange={(audiences) => onChange({ audiences })} />
+      <Chips label="Languages" options={COUNSEL_LANGUAGES.map((l) => ({ id: l, label: l }))} value={value.languages} onChange={(languages) => onChange({ languages })} />
+    </>
   );
 }
 

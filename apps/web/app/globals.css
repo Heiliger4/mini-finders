@@ -555,3 +555,14 @@ body {
 .branch-line { stroke-dasharray: 420; animation: branch-line 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .years-bar { transform-box: fill-box; transform-origin: bottom; animation: years-bar 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) { .branch-line, .years-bar { animation: none; } }
+
+/* Reviews in one moving row, from edge to edge, fading out at both sides. */
+@keyframes review-drift { to { transform: translateX(-50%); } }
+.review-row { overflow: hidden; padding-block: 4px; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.review-track { display: flex; width: max-content; animation: review-drift 60s linear infinite; }
+.review-row:is(:hover, :focus-within) .review-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .review-row { overflow-x: auto; }
+  .review-track { animation: none; }
+  .review-track > ul + ul { display: none; }
+}

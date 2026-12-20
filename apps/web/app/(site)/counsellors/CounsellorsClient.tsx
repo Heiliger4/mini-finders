@@ -5,13 +5,13 @@ import { useQuery } from "@tanstack/react-query";
 import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS } from "@finders/shared";
 import { useSearchParams } from "@/lib/navigation";
 import { api } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { RichAdBanner } from "@/components/ads/Ads";
-import { chipsOf, FilterLayout, toggled } from "@/components/find/FilterLayout";
+import { chipsOf, FilterLayout, NoResults, toggled } from "@/components/find/FilterLayout";
 import { Checks, Section } from "@/components/find/FindFilters";
 import { FollowButton } from "@/components/counsellors/FollowButton";
 import { CounsellorCard, type Person } from "@/components/counsellors/CounsellorCard";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
-import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { CreatorCardSkeleton } from "@/components/ui/skeleton";
 
@@ -31,6 +31,7 @@ const NONE: Record<Group, string[]> = { topics: [], audiences: [], languages: []
 
 export function CounsellorsClient() {
   const sp = useSearchParams();
+  const [show, setShow] = useState<"individuals" | "communities">(() => (sp.get("show") === "communities" ? "communities" : "individuals"));
   const [q, setQ] = useState("");
   const [picks, setPicks] = useState<Record<Group, string[]>>(() => {
     const read = (key: string) => (sp.get(key) ?? "").split(",").filter(Boolean);
@@ -40,11 +41,19 @@ export function CounsellorsClient() {
   const people = (list.data ?? []).filter((p) => p.counsellor);
   const organisations = (list.data ?? []).filter((p) => !p.counsellor && p.postCount + (p.scholarshipCount ?? 0) > 0);
   const term = q.trim().toLowerCase();
-  const passes = ({ profile, counsellor: c }: Person, skip?: Group) =>
-    Boolean(c) &&
-    (!term || `${profile?.full_name} ${c!.headline} ${c!.credentials} ${c!.city} ${profile?.country}`.toLowerCase().includes(term)) &&
-    GROUPS.every(({ key }) => key === skip || !picks[key].length || picks[key].some((v) => c![key].includes(v)));
-  const shown = people.filter((p) => passes(p));
+  const communities = show === "communities";
+  // The same filters and search for both. Only the list they work on changes.
+  const everyone = communities ? organisations : people;
+  const help = (p: Person) => p.counsellor ?? p.community;
+  const passes = (p: Person, skip?: Group) => {
+    const { profile, counsellor: c } = p;
+    const words = c ? `${c.headline} ${c.credentials} ${c.city}` : profile?.bio;
+    return (
+      (!term || `${profile?.full_name} ${words} ${profile?.country}`.toLowerCase().includes(term)) &&
+      GROUPS.every(({ key }) => key === skip || !picks[key].length || picks[key].some((v) => help(p)?.[key].includes(v)))
+    );
+  };
+  const shown = everyone.filter((p) => passes(p));
   const toggle = (key: Group) => (id: string) => setPicks((p) => ({ ...p, [key]: toggled(p[key], id) }));
   const clear = () => {
     setQ("");
@@ -53,77 +62,84 @@ export function CounsellorsClient() {
 
   return (
     <div className="page-shell py-8 md:py-10">
-      {list.isSuccess && !people.length ? (
-        <div className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
-          <p className="text-lg font-semibold">Our first counsellors are joining soon</p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-            We check each person before they appear here. Until then, our guides answer the common questions.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            <ButtonLink href="/guides">Read the guides</ButtonLink>
-            <ButtonLink href="/become-a-counsellor" variant="outline">
-              Apply to be one
-            </ButtonLink>
+      <div role="group" aria-label="Who to show" className="mb-8 inline-flex rounded-xl border border-border bg-card p-1 max-sm:flex">
+        {(
+          [
+            ["individuals", "Individuals", people.length],
+            ["communities", "Communities", organisations.length],
+          ] as const
+        ).map(([id, label, count]) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={show === id}
+            onClick={() => setShow(id)}
+            className={cn(
+              "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-semibold transition-colors max-sm:flex-1 max-sm:px-3",
+              show === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {label}
+            {list.isSuccess && <span className={cn("text-[13px] font-medium tabular-nums", show === id ? "opacity-80" : "opacity-70")}>{count}</span>}
+          </button>
+        ))}
+      </div>
+
+      <FilterLayout
+        filters={GROUPS.map((g) => (
+          <Section key={g.key} title={g.title}>
+            <Checks
+              options={g.options}
+              counts={
+                list.data &&
+                Object.fromEntries(g.options.map((o) => [o.id, everyone.filter((p) => passes(p, g.key) && help(p)?.[g.key].includes(o.id)).length]))
+              }
+              chosen={picks[g.key]}
+              onToggle={toggle(g.key)}
+            />
+          </Section>
+        ))}
+        chips={GROUPS.flatMap((g) => chipsOf(g.options, picks[g.key], toggle(g.key)))}
+        onClear={clear}
+        search={{
+          value: q,
+          onChange: setQ,
+          label: communities ? "Search communities" : "Search counsellors",
+          placeholder: communities ? "Search by name or country" : "Search by name, city or degree",
+        }}
+        count={shown.length}
+        noun={communities ? ["community", "communities"] : ["counsellor", "counsellors"]}
+        status={list.isLoading ? "Loading\u2026" : undefined}
+      >
+        {list.isLoading ? (
+          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <CreatorCardSkeleton key={i} />
+            ))}
           </div>
-        </div>
-      ) : (
-        <FilterLayout
-          filters={GROUPS.map((g) => (
-            <Section key={g.key} title={g.title}>
-              <Checks
-                options={g.options}
-                counts={
-                  list.data &&
-                  Object.fromEntries(g.options.map((o) => [o.id, people.filter((p) => passes(p, g.key) && p.counsellor![g.key].includes(o.id)).length]))
-                }
-                chosen={picks[g.key]}
-                onToggle={toggle(g.key)}
-              />
-            </Section>
-          ))}
-          chips={GROUPS.flatMap((g) => chipsOf(g.options, picks[g.key], toggle(g.key)))}
-          onClear={clear}
-          search={{ value: q, onChange: setQ, label: "Search counsellors", placeholder: "Search by name, city or degree" }}
-          count={shown.length}
-          noun={["counsellor", "counsellors"]}
-          status={list.isLoading ? "Loading\u2026" : undefined}
-        >
-          {list.isLoading ? (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <CreatorCardSkeleton key={i} />
-              ))}
-            </div>
-          ) : shown.length ? (
-            <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {shown.map((p) => (
-                <li key={p.id}>
-                  <CounsellorCard person={p} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
-              <p className="text-lg font-semibold">
-                {list.isError
-                  ? "We couldn\u2019t load the counsellors"
-                  : people.length
-                    ? "No counsellor matches these choices"
-                    : "Our first counsellors are joining soon"}
-              </p>
-              {list.isError || people.length ? (
-                <Button className="mt-5" onClick={() => (list.isError ? void list.refetch() : clear())}>
-                  {list.isError ? "Try again" : "Clear choices"}
-                </Button>
-              ) : (
-                <ButtonLink href="/become-a-counsellor" className="mt-5">
-                  Apply to be one
-                </ButtonLink>
-              )}
-            </div>
-          )}
-        </FilterLayout>
-      )}
+        ) : shown.length ? (
+          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            {shown.map((p) => (
+              <li key={p.id}>{communities ? <OrganisationCard org={p} /> : <CounsellorCard person={p} />}</li>
+            ))}
+          </ul>
+        ) : (
+          <NoResults
+            title={
+              list.isError
+                ? "We couldn\u2019t load this list"
+                : everyone.length
+                  ? `No ${communities ? "community" : "counsellor"} matches these choices`
+                  : communities
+                    ? "Our first communities are joining soon"
+                    : "Our first counsellors are joining soon"
+            }
+            body={list.isError || everyone.length ? undefined : "We check each one before it appears here."}
+            action={list.isError ? "Try again" : everyone.length ? "Clear choices" : undefined}
+            onClick={() => (list.isError ? void list.refetch() : clear())}
+          />
+        )}
+      </FilterLayout>
 
       <section className="mt-16 border-t border-border pt-12">
         <h2 className="heading-section">How it works</h2>
@@ -138,20 +154,6 @@ export function CounsellorsClient() {
           ))}
         </ol>
       </section>
-
-      {organisations.length > 0 && (
-        <section className="mt-16">
-          <h2 className="heading-section">Organisations to follow</h2>
-          <p className="mt-2 text-[15px] text-muted-foreground">They publish scholarships and guides on Finders.</p>
-          <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {organisations.map((o) => (
-              <li key={o.id}>
-                <OrganisationCard org={o} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div className="mt-12 empty:hidden">
         <RichAdBanner placement="creators-top" />

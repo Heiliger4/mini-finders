@@ -517,6 +517,11 @@ model CounsellorApplication {
 // which nobody signs in to: its admins use their own logins and post in its name.
 model Community {
   user_id    String            @id
+  // What it helps with, for whom and in which languages: the same choices as a counsellor, so one
+  // set of filters works for both.
+  topics     String[]          @default([])
+  audiences  String[]          @default([])
+  languages  String[]          @default([])
   active     Boolean           @default(true)
   created_by String?
   created_at DateTime          @default(now())

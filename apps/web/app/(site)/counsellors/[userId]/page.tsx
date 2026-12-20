@@ -7,7 +7,6 @@ import { CalendarDays } from "lucide-react";
 import { COUNSEL_AUDIENCES, COUNSEL_TOPICS, type CounsellorInfo } from "@finders/shared";
 import { CalBooking } from "@/components/counsellors/CalBooking";
 import { FollowButton } from "@/components/counsellors/FollowButton";
-import { ReviewButton } from "@/components/reviews/ReviewButton";
 import { ReviewWall, Stars, type ReviewList } from "@/components/reviews/ReviewWall";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
 import { buttonStyles } from "@/components/ui/button";
@@ -20,6 +19,7 @@ import { CustomSelect } from "@/components/ui/custom-select";
 import { GuideCard } from "@/components/guides/GuideCard";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import type { BlogPost, Profile, Scholarship } from "@/lib/types";
+import Link from "next/link";
 import { useState } from "react";
 
 import { NotFoundArt } from "@/components/layout/NotFoundArt";
@@ -250,7 +250,7 @@ function CounsellorReviews({ id, name }: { id: string; name: string }) {
             {average == null ? "No reviews yet." : <><Stars value={average} /> {average.toFixed(1)} from {count} {count === 1 ? "student" : "students"}</>}
           </p>
         </div>
-        <ReviewButton counsellor={{ id, name }} />
+        <Link href={`/dashboard?tab=my-reviews&counsellor=${id}`} className="text-[15px] font-semibold text-primary underline-offset-4 hover:underline">Met {name}? Write about it</Link>
       </div>
       <ReviewWall items={items} showCounsellor={false} />
     </section>

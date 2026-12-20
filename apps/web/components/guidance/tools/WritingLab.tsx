@@ -115,23 +115,23 @@ export function InterviewPractice() {
   };
   const size = 2 * Math.PI * 52;
   return (
-    <div className="grid overflow-hidden rounded-2xl bg-[#0d1730] text-white md:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="grid overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:grid-cols-[minmax(0,1fr)_18rem]">
       <div className="flex min-h-80 flex-col p-7 md:p-11">
-        <p className="text-[15px] text-white/65">The panel asks</p>
+        <p className="text-[15px] text-muted-foreground">The panel asks</p>
         <p key={i} aria-live="polite" className="guide-rise mt-4 text-balance font-serif text-[clamp(1.9rem,4vw,3rem)] font-medium leading-[1.14] tracking-[-0.015em]">{ASKED[i].q}</p>
         <div className="mt-auto pt-9">
-          {shown ? <p className="max-w-xl border-l-2 border-[#ffc65c] pl-5 text-[16px] leading-relaxed text-white/90">{ASKED[i].test}</p> : <button type="button" onClick={() => setShown(true)} className="cursor-pointer text-[16px] font-semibold text-[#9cc4ff] underline-offset-4 hover:underline">What are they checking?</button>}
+          {shown ? <p className="max-w-xl border-l-2 border-primary pl-5 text-[16px] leading-relaxed">{ASKED[i].test}</p> : <button type="button" onClick={() => setShown(true)} className="cursor-pointer text-[16px] font-semibold text-primary underline-offset-4 hover:underline">What are they checking?</button>}
         </div>
       </div>
-      <div className="flex flex-col items-center justify-center gap-6 bg-white/[0.06] p-8">
+      <div className="flex flex-col items-center justify-center gap-6 border-border bg-canvas p-8 max-md:border-t md:border-l">
         <div className="relative grid size-36 place-items-center">
-          <svg aria-hidden viewBox="0 0 120 120" className="absolute inset-0 -rotate-90"><circle cx="60" cy="60" r="52" fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="7" /><circle cx="60" cy="60" r="52" fill="none" stroke={left <= 15 ? "#ffc65c" : "#7fb2ff"} strokeWidth="7" strokeLinecap="round" strokeDasharray={size} strokeDashoffset={size * (1 - left / LIMIT)} className="transition-[stroke-dashoffset] duration-1000 ease-linear" /></svg>
+          <svg aria-hidden viewBox="0 0 120 120" className="absolute inset-0 -rotate-90"><circle cx="60" cy="60" r="52" fill="none" className="stroke-border" strokeWidth="7" /><circle cx="60" cy="60" r="52" fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray={size} strokeDashoffset={size * (1 - left / LIMIT)} className={cn("transition-[stroke-dashoffset] duration-1000 ease-linear", left <= 15 ? "stroke-[#f0a93b]" : "stroke-primary")} /></svg>
           <p role="timer" className="font-serif text-4xl font-medium tabular-nums">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</p>
         </div>
-        <p role="status" className="min-h-6 text-center text-[15px] text-white/75">{over ? "Time. Stop, even in the middle." : running ? "Say it out loud." : left < LIMIT ? "Paused" : "90 seconds"}</p>
+        <p role="status" className="min-h-6 text-center text-[15px] text-muted-foreground">{over ? "Time. Stop, even in the middle." : running ? "Say it out loud." : left < LIMIT ? "Paused" : "90 seconds"}</p>
         <div className="flex gap-2.5">
-          <Button size="lg" disabled={over} onClick={() => setRunning(!running)} className="bg-white text-[#0d1730] hover:bg-white/90 active:bg-white/80">{running && !over ? <><Pause className="size-4" /> Pause</> : <><Play className="size-4" /> Start</>}</Button>
-          <Button size="lg" variant="outline" onClick={next} aria-label="Another question" className="border-white/30 bg-transparent text-white hover:border-white hover:bg-white/10"><Shuffle className="size-4" /></Button>
+          <Button size="lg" disabled={over} onClick={() => setRunning(!running)}>{running && !over ? <><Pause className="size-4" /> Pause</> : <><Play className="size-4" /> Start</>}</Button>
+          <Button size="lg" variant="outline" onClick={next} aria-label="Another question"><Shuffle className="size-4" /></Button>
         </div>
       </div>
     </div>

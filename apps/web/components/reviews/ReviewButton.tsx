@@ -35,12 +35,9 @@ export function ReviewButton({ counsellor, size, variant = "outline" }: { counse
   }
   return (
     <>
-      <span className="inline-flex flex-col items-start gap-2 md:items-end">
-        <Button size={size} variant={variant} disabled={Boolean(me) && mine.isLoading} onClick={start}>
-          {has ? "Change your review" : "Write a review"}
-        </Button>
-        {mine.data?.review?.status === "pending" && <span className="text-sm text-muted-foreground">Yours is waiting for our approval.</span>}
-      </span>
+      <Button size={size} variant={variant} disabled={Boolean(me) && mine.isLoading} onClick={start}>
+        {has ? "Change your review" : "Write a review"}
+      </Button>
       {open && mine.data && <ReviewForm counsellor={counsellor} before={mine.data.review} onClose={() => setOpen(false)} />}
     </>
   );

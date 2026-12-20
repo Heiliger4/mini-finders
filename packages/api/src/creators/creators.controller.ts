@@ -31,7 +31,7 @@ export class CreatorsController {
     // Counsellors, communities, and managers from before those two existed.
     const [users, ratings] = await Promise.all([this.prisma.user.findMany({
       where: { OR: [{ counsellor: { published: true } }, { community: { active: true } }, { community: null, counsellor: null, roles: { some: { role: "manager" }, none: { role: { in: ["admin", "super_admin"] } } } }] },
-      include: { profile: true, counsellor: COUNSELLOR, _count: { select: { followers: true, blogs: { where: { published: true } }, authoredScholarships: true } } },
+      include: { profile: true, counsellor: COUNSELLOR, community: { select: { topics: true, audiences: true, languages: true } }, _count: { select: { followers: true, blogs: { where: { published: true } }, authoredScholarships: true } } },
     }), this.prisma.review.groupBy({ by: ["counsellor_id"], where: { status: "approved", counsellor_id: { not: null } }, _avg: { rating: true }, _count: { _all: true } })]);
     const rating = new Map(ratings.map((r) => [r.counsellor_id, { average: r._avg.rating ?? 0, count: r._count._all }]));
     return users
@@ -39,6 +39,7 @@ export class CreatorsController {
         id: u.id,
         profile: u.profile,
         counsellor: shown(u.counsellor),
+        community: u.community,
         followerCount: u._count.followers,
         postCount: u._count.blogs,
         scholarshipCount: u._count.authoredScholarships,

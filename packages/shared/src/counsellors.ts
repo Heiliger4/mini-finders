@@ -34,3 +34,13 @@ export type CounsellorInfo = CounsellorFields;
 
 /** The one Cal.com event every session is booked on. Which counsellor it is for travels with the booking. */
 export const CAL_EVENT = "kiduspaulos/counselor-booking";
+
+/** What a counsellor or a community helps with, for whom, and in which languages. */
+export type HelpFields = Pick<CounsellorFields, "topics" | "audiences" | "languages">;
+const keep = (allowed: readonly string[], value: unknown) => allowed.filter((id) => Array.isArray(value) && value.includes(id));
+/** Only known choices, in the order of our lists. */
+export const readHelp = (body: Record<string, unknown>): HelpFields => ({
+  topics: keep(COUNSEL_TOPICS.map((t) => t.id), body.topics),
+  audiences: keep(COUNSEL_AUDIENCES.map((a) => a.id), body.audiences),
+  languages: keep(COUNSEL_LANGUAGES, body.languages),
+});

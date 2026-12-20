@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { CalendarDays, MapPin, Star } from "lucide-react";
-import { COUNSEL_TOPICS, type CounsellorInfo } from "@finders/shared";
+import { COUNSEL_TOPICS, type CounsellorInfo, type HelpFields } from "@finders/shared";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -12,6 +12,8 @@ export type Person = {
   id: string;
   profile: Profile | null;
   counsellor: CounsellorInfo | null;
+  /** For a community: what it helps with. */
+  community?: HelpFields | null;
   followerCount: number;
   postCount: number;
   scholarshipCount?: number;

@@ -59,7 +59,7 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
     entries: [
       { label: "Become a counsellor", note: "Your hours, your price", href: "/become-a-counsellor", icon: HeartHandshake },
       { label: "Bring your community", note: "Post scholarships and guides", href: "/contact", icon: UsersRound },
-      { label: "Student reviews", note: "Read them, or add yours", href: "/reviews", icon: Star },
+      { label: "Student reviews", note: "What others found here", href: "/reviews", icon: Star },
       { label: "About Finders", note: "Who we are", href: "/about", icon: BookOpen },
     ],
   },

@@ -1,5 +1,6 @@
-// Test accounts, with messages and bookings, to try every role on your own machine. None of them
-// appear on the public pages.
+// Test accounts, with messages, bookings and reviews, to try every role on your own machine. The
+// reviews are invented, to see the finished design. They must never be published as real ones: on
+// the live site, reviews come from students, or from an admin who has the person's permission.
 // These people do not exist, so this refuses to run against a database that is not local.
 //   DATABASE_URL=postgresql://...localhost... pnpm --filter @finders/api samples:seed
 import { hashPassword } from "better-auth/crypto";
@@ -45,9 +46,7 @@ async function main() {
     const user = await person(id, name, [], bio, `/samples/${name.toLowerCase()}.svg`);
     // Individuals meet students. They do not post.
     await prisma.userRole.deleteMany({ where: { user_id: user.id, role: "manager" } });
-    // Hidden: the public pages show only real people. Press Activate in Dashboard, Onboarding to
-    // see one in place.
-    const data = { ...c, published: false };
+    const data = { ...c, published: true };
     await prisma.counsellorProfile.upsert({ where: { user_id: user.id }, create: { ...data, user_id: user.id }, update: data });
   }
   const selam = `00000000-0000-4000-8000-000000005101`;
@@ -55,9 +54,9 @@ async function main() {
   const applicant = await person("21", "Yonas Bekele", [], undefined, "/samples/applicant.svg", "applicant");
   const admin = await person("22", "Henok Girma", ["admin", "super_admin"], undefined, "/samples/admin.svg", "admin");
 
-  await person("23", "Saron Alemu", ["admin"], undefined, "/samples/abdi.svg", "staff");
+  const staff = await person("23", "Saron Alemu", ["admin"], undefined, "/samples/abdi.svg", "staff");
   // From before communities and individuals: shows up under "Managers to sort".
-  await person("24", "Natnael Desta", ["manager"], undefined, "/samples/dawit.svg", "manager");
+  const manager = await person("24", "Natnael Desta", ["manager"], undefined, "/samples/dawit.svg", "manager");
 
   const chat = await prisma.conversation.upsert({ where: { student_id_counsellor_id: { student_id: student.id, counsellor_id: selam } }, create: { student_id: student.id, counsellor_id: selam }, update: {} });
   if (!(await prisma.directMessage.count({ where: { conversation_id: chat.id } }))) {
@@ -97,6 +96,17 @@ async function main() {
   if (community)
     for (const [user_id, role] of [[marta.id, "owner"], [bereket.id, "editor"]] as const)
       await prisma.communityMember.upsert({ where: { community_id_user_id: { community_id: community.user_id, user_id } }, create: { community_id: community.user_id, user_id, role, added_by: admin.id }, update: {} });
+
+  const reviews = [
+    [student.id, 5, "I had ten browser tabs open and still missed deadlines. Here I filtered by Belgium, public health and open now, and there were four left. I am applying to two of them.", "Nursing student, Addis Ababa"],
+    [applicant.id, 5, "The Chevening guide told me about the 2,800 hours. I counted mine that evening and I was 300 short. Better to learn that now than after three months of essays.", "Health officer, Hawassa"],
+    [bereket.id, 4, "Good that each guide says where the rule comes from. I checked two of them myself and they were right. I would like more listings for mechanical engineering.", "Mechanical engineer, Mekelle"],
+    [marta.id, 5, "My younger sister did the career test and we talked for two hours after it. It put health and teaching at the top. She had only told us about engineering.", "Teacher, Bahir Dar"],
+    [manager.id, 4, "The tracker is simple, which is why I use it. Five applications, every date in one place. The interview timer is harder than it looks.", "Economics graduate, Adama"],
+    [staff.id, 5, "I thought Eiffel was something I apply for. It is the university that sends your name. That one sentence saved me a wasted year.", "Architecture student, Jimma"],
+  ] as const;
+  for (const [author_id, rating, body, about] of reviews)
+    if (!(await prisma.review.count({ where: { author_id, counsellor_id: null } }))) await prisma.review.create({ data: { author_id, rating, body, about, status: "approved" } });
 
   console.log(`Samples are in. Sign in with the password ${PASSWORD} as:\n  student     ${student.email}\n  counsellor  sample.selam@sample.invalid\n  community   ${marta.email} (owner), ${bereket.email} (editor)\n  admin       ${admin.email}`);
 }

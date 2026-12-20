@@ -30,7 +30,7 @@ export function ReviewsClient() {
           <CompactPagination page={page} pages={Math.max(1, Math.ceil(count / 12))} onChange={setPage} total={count} pageSize={12} />
         </>
       ) : (
-        <NoResults title="No reviews yet" body="Be the first to say how Finders helped you." />
+        <NoResults title="No reviews yet" body="They will appear here when students write them." />
       )}
     </div>
   );

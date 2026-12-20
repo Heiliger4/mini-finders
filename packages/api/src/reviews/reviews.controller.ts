@@ -51,6 +51,13 @@ export class ReviewsController {
     return { review: review && { rating: review.rating, body: review.body, about: review.about, status: review.status } };
   }
 
+  /** Everything I wrote, for my dashboard. */
+  @Get("reviews/written")
+  async written(@Req() req: Req) {
+    const rows = await this.prisma.review.findMany({ where: { author_id: req.authUser.id }, orderBy: { created_at: "desc" }, include: { counsellor: NAME } });
+    return rows.map((r) => ({ counsellor: r.counsellor && { id: r.counsellor_id, name: nameOf(r.counsellor) }, rating: r.rating, body: r.body, status: r.status }));
+  }
+
   @Limit(10)
   @Put("reviews")
   async save(@Body() body: Record<string, unknown>, @Req() req: Req) {

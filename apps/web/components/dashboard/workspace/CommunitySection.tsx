@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/components/providers/auth-provider";
-import { Row } from "@/components/counsellors/CounsellorFields";
+import { HelpChips, Row } from "@/components/counsellors/CounsellorFields";
 import { LoginDetails, type Login } from "@/components/dashboard/admin/LoginDetails";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import { CompactPagination } from "@/components/scholarship/CompactPagination";
@@ -19,7 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 
 type Member = { id: string; name: string; email: string; avatar: string | null; role: "owner" | "editor"; waiting: boolean; me: boolean };
-type Community = { id: string; active: boolean; name: string; bio: string | null; country: string | null; avatar_url: string | null; canManage: boolean; members: Member[] };
+type Community = { id: string; active: boolean; name: string; bio: string | null; country: string | null; avatar_url: string | null; topics: string[]; audiences: string[]; languages: string[]; canManage: boolean; members: Member[] };
 type Change = { id: string; actor_id: string; actor_name: string; action: string; entity: string; title: string; changes: Record<string, [string | null, string | null]> | null; created_at: string };
 
 export function CommunitySection() {
@@ -58,7 +58,7 @@ export function CommunityPanel({ id }: { id: string }) {
 }
 
 function Details({ community: c, onChanged }: { community: Community; onChanged: () => Promise<unknown> }) {
-  const [form, setForm] = useState({ name: c.name, bio: c.bio ?? "", country: c.country ?? "", avatar_url: c.avatar_url ?? "" });
+  const [form, setForm] = useState({ name: c.name, bio: c.bio ?? "", country: c.country ?? "", avatar_url: c.avatar_url ?? "", topics: c.topics, audiences: c.audiences, languages: c.languages });
   const [busy, setBusy] = useState(false);
   const run = async (work: () => Promise<unknown>) => {
     setBusy(true);
@@ -113,6 +113,10 @@ function Details({ community: c, onChanged }: { community: Community; onChanged:
         <Row label="Name"><Input required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></Row>
         <Row label="Country"><Input maxLength={80} value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></Row>
         <Row label="About" wide><Textarea rows={3} maxLength={1000} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Row>
+      </div>
+      <div className="mt-6 space-y-5 border-t border-border pt-5">
+        <p className="text-sm text-muted-foreground">Students use these to find you on the Counsellors page.</p>
+        <HelpChips value={form} onChange={(next) => setForm((f) => ({ ...f, ...next }))} who="Who you help" />
       </div>
       <Button type="submit" className="mt-5" disabled={busy}>{busy ? "Saving…" : "Save page"}</Button>
     </form>

@@ -38,21 +38,21 @@ export function Band({ id, title, lead, tone = "plain", children }: { id?: strin
   );
 }
 
-/** The end of every guidance page: three real next steps on the dark band. */
+/** The end of every guidance page: three real next steps. */
 export function NextSteps({ title, steps }: { title: string; steps: { label: string; note: string; href: string }[] }) {
   return (
-    <section className="bg-[#0d1730] text-white">
+    <section className="border-t border-border">
       <div className="page-shell grid gap-10 py-16 md:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)] lg:gap-16">
         <h2 className="text-balance font-serif text-[clamp(2rem,3.6vw,2.75rem)] font-medium leading-[1.1] tracking-[-0.02em]">{title}</h2>
-        <ol className="border-t border-white/15">
+        <ol className="border-t border-border">
           {steps.map((s) => (
-            <li key={s.href + s.label} className="border-b border-white/15">
+            <li key={s.href + s.label} className="border-b border-border">
               <Link href={s.href} className="group flex items-center justify-between gap-6 py-6">
                 <span>
-                  <span className="block text-xl font-semibold tracking-[-0.01em]">{s.label}</span>
-                  <span className="mt-1 block text-[15px] text-white/70">{s.note}</span>
+                  <span className="block text-xl font-semibold tracking-[-0.01em] transition-colors group-hover:text-primary">{s.label}</span>
+                  <span className="mt-1 block text-[15px] text-muted-foreground">{s.note}</span>
                 </span>
-                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/25 transition-colors group-hover:border-white group-hover:bg-white group-hover:text-[#0d1730]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full border border-primary-border bg-primary-soft text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground">
                   <ArrowRight className="size-5" />
                 </span>
               </Link>

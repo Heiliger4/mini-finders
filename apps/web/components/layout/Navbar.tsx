@@ -158,6 +158,7 @@ function NavbarInner() {
       label: "Account",
       items: [
         { id: "profile", label: "Profile", icon: DASH_ICONS.profile },
+        { id: "my-reviews", label: "Your reviews", icon: Star },
         { id: "counsellor", label: "Counsellor profile", icon: HeartHandshake },
         ...(!admin && me?.plan && me.plan !== "free" ? [{ id: "billing", label: "Billing", icon: DASH_ICONS.billing }] : []),
       ],

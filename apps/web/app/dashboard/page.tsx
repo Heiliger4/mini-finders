@@ -19,6 +19,7 @@ const OverviewSection = dynamic(() => import("@/components/dashboard/workspace/O
 const ProfileSection = dynamic(() => import("@/components/dashboard/workspace/ProfileSection").then((mod) => mod.ProfileSection), { ssr: false, loading: SectionLoading });
 const SavedSection = dynamic(() => import("@/components/dashboard/workspace/SavedSection").then((mod) => mod.SavedSection), { ssr: false, loading: SectionLoading });
 const MessagesSection = dynamic(() => import("@/components/dashboard/workspace/MessagesSection").then((mod) => mod.MessagesSection), { ssr: false, loading: SectionLoading });
+const MyReviewsSection = dynamic(() => import("@/components/dashboard/workspace/MyReviewsSection").then((mod) => mod.MyReviewsSection), { ssr: false, loading: SectionLoading });
 const SessionsSection = dynamic(() => import("@/components/dashboard/workspace/SessionsSection").then((mod) => mod.SessionsSection), { ssr: false, loading: SectionLoading });
 const CounsellorSection = dynamic(() => import("@/components/dashboard/workspace/CounsellorSection").then((mod) => mod.CounsellorSection), { ssr: false, loading: SectionLoading });
 const CommunitySection = dynamic(() => import("@/components/dashboard/workspace/CommunitySection").then((mod) => mod.CommunitySection), { ssr: false, loading: SectionLoading });
@@ -47,6 +48,7 @@ const ALL_TABS: DashTab[] = [
   "manager",
   "messages",
   "sessions",
+  "my-reviews",
   "counsellor",
   "community",
   "onboarding",
@@ -77,6 +79,7 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
   community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
   knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
+  "my-reviews": { title: "Your reviews", subtitle: "Tell other students what helped you." },
   reviews: { title: "Reviews", subtitle: "Read what students wrote before it is public." },
   onboarding: { title: "Counsellors & communities", subtitle: "Bring in individual counsellors and the communities that post." },
   manager: { title: "Posts", subtitle: "Scholarships, guides and profile opportunities you publish." },
@@ -212,6 +215,7 @@ export default function DashboardPage() {
       label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
+        { id: "my-reviews" as const, label: "Your reviews" },
         { id: "counsellor" as const, label: "Counsellor profile" },
         // Only for people who have a plan to manage. Others meet plans when they reach a limit.
         ...(!admin && me.plan && me.plan !== "free" ? [{ id: "billing" as const, label: "Billing" }] : []),
@@ -302,6 +306,7 @@ export default function DashboardPage() {
       {tab === "saved" && (feats.saves === false ? <Locked name="Saved scholarships" /> : canViewTab(me, "saved") ? <SavedSection /> : <AccessDenied />)}
       {tab === "billing" && <BillingSection />}
       {tab === "messages" && <MessagesSection />}
+      {tab === "my-reviews" && <MyReviewsSection />}
       {tab === "sessions" && <SessionsSection />}
       {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
       {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}

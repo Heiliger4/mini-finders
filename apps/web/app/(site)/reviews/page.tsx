@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { ReviewButton } from "@/components/reviews/ReviewButton";
 import { DEFAULT_OG } from "@/lib/seo";
 import { ReviewsClient } from "./ReviewsClient";
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = { title, description, alternates: { canonical:
 export default function ReviewsPage() {
   return (
     <>
-      <PageHeader title="What students say" description="Anyone with a free account can write one. We read each review before it appears here." aside={<ReviewButton size="lg" variant="primary" />} />
+      <PageHeader title="What students say" description={<>Written by people with a Finders account, and read by us before they appear. You can write yours in <Link href="/dashboard?tab=my-reviews" className="font-medium text-primary underline underline-offset-4">your dashboard</Link>.</>} />
       <ReviewsClient />
     </>
   );

@@ -1,4 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, Req } from "@nestjs/common";
+import { readHelp } from "@finders/shared";
 import { PrismaClient } from "@prisma/client";
 import { isAdmin } from "../common/roles";
 import { parsePage } from "../common/util";
@@ -42,6 +43,9 @@ export class CommunitiesController {
       bio: p?.bio ?? null,
       country: p?.country ?? null,
       avatar_url: p?.avatar_url ?? null,
+      topics: row.topics,
+      audiences: row.audiences,
+      languages: row.languages,
       canManage: this.manages(id, req),
       members: row.members.map(({ user: u, role, created_at }) => ({ id: u.id, name: u.profile?.full_name || u.name, email: u.email, avatar: u.profile?.avatar_url || u.image, role, created_at, waiting: u.mustChangePassword, me: u.id === req.authUser.id })),
     };
@@ -54,10 +58,11 @@ export class CommunitiesController {
     if (!full_name) throw new BadRequestException("Enter the community's name.");
     const avatar_url = text(body.avatar_url, 1000);
     if (avatar_url && !/^(https:\/\/|\/)/.test(avatar_url)) throw new BadRequestException("Upload the logo again.");
-    const before = await this.prisma.profile.findUniqueOrThrow({ where: { id } });
+    const [profile, community] = await Promise.all([this.prisma.profile.findUniqueOrThrow({ where: { id } }), this.prisma.community.findUniqueOrThrow({ where: { user_id: id } })]);
+    const help = readHelp(body);
     const data = { full_name, bio: text(body.bio, 1000), country: text(body.country, 80), avatar_url };
-    const [row] = await this.prisma.$transaction([this.prisma.profile.update({ where: { id }, data }), this.prisma.user.update({ where: { id }, data: { name: full_name } })]);
-    const changes = changedFields(before, row, Object.keys(data));
+    const [row, , after] = await this.prisma.$transaction([this.prisma.profile.update({ where: { id }, data }), this.prisma.user.update({ where: { id }, data: { name: full_name } }), this.prisma.community.update({ where: { user_id: id }, data: help })]);
+    const changes = changedFields({ ...profile, ...readHelp(community) }, { ...row, ...readHelp(after) }, [...Object.keys(data), ...Object.keys(help)]);
     if (changes) await this.history.add(req, { owner_id: id, action: "edited", entity: "community", entity_id: id, title: full_name, changes });
     return { ok: true };
   }

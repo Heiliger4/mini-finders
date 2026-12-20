@@ -17,6 +17,7 @@ export type DashTab =
   | "manager"
   | "messages"
   | "sessions"
+  | "my-reviews"
   | "counsellor"
   | "community"
   | "onboarding"
@@ -51,6 +52,7 @@ const ICONS = {
   community: Users,
   onboarding: HeartHandshake,
   reviews: Star,
+  "my-reviews": Star,
   knowledge: Feather,
   users: Users,
   roles: ShieldCheck,

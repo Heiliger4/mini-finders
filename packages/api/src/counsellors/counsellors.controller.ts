@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, HttpCode, NotFoundException, Param, Post, Put, Req } from "@nestjs/common";
-import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS } from "@finders/shared";
+import { readHelp } from "@finders/shared";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { findOrCreateLogin, readEmail } from "../auth/temporary-login";
 import { OptionalAuth, Public, Roles } from "../common/decorators";
@@ -10,13 +10,10 @@ import { readCalBooking, validCalSignature } from "./cal-webhook";
 type Req = { authUser: { id: string; email?: string; emailVerified?: boolean }; roles?: string[] };
 
 const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
-// In the order of the list, not the order they were ticked.
-const pick = (allowed: readonly string[], v: unknown) => allowed.filter((x) => Array.isArray(v) && v.includes(x));
 
 export function readFields(body: Record<string, unknown>) {
   const headline = text(body.headline, 160);
-  const topics = pick(COUNSEL_TOPICS.map((t) => t.id), body.topics);
-  const languages = pick(COUNSEL_LANGUAGES, body.languages);
+  const { topics, audiences, languages } = readHelp(body);
   if (!headline) throw new BadRequestException("Write one line on what you help with.");
   if (!topics.length || !languages.length) throw new BadRequestException("Choose at least one topic and one language.");
   const years = Math.floor(Number(body.years));
@@ -24,7 +21,7 @@ export function readFields(body: Record<string, unknown>) {
     headline,
     topics,
     languages,
-    audiences: pick(COUNSEL_AUDIENCES.map((a) => a.id), body.audiences),
+    audiences,
     credentials: text(body.credentials, 200),
     years: years > 0 && years < 70 ? years : null,
     city: text(body.city, 80),
