@@ -9,10 +9,16 @@ import {
   Req,
   UnauthorizedException,
 } from "@nestjs/common";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { Public } from "../common/decorators";
 import { isManager } from "../common/roles";
 import { stillOpen } from "../scholarships/scholarships.service";
+
+// What visitors see of a counsellor profile.
+const COUNSELLOR = {
+  select: { headline: true, credentials: true, years: true, topics: true, audiences: true, languages: true, city: true, price_note: true, is_sample: true, published: true },
+} satisfies Prisma.User$counsellorArgs;
+const shown = <T extends { published: boolean }>(c: T | null) => (c?.published ? c : null);
 
 @Controller()
 export class CreatorsController {
@@ -22,26 +28,19 @@ export class CreatorsController {
   @Get("creators")
   @Header("Cache-Control", PUBLIC_CACHE)
   async list() {
-    const managers = await this.prisma.userRole.findMany({
-      where: { role: "manager" },
-      include: {
-        user: {
-          include: {
-            profile: true,
-            roles: true,
-            _count: { select: { followers: true, blogs: true, authoredScholarships: true } },
-          },
-        },
-      },
+    // Counsellors, communities, and managers from before those two existed.
+    const users = await this.prisma.user.findMany({
+      where: { OR: [{ counsellor: { published: true } }, { community: { active: true } }, { community: null, counsellor: null, roles: { some: { role: "manager" }, none: { role: { in: ["admin", "super_admin"] } } } }] },
+      include: { profile: true, counsellor: COUNSELLOR, _count: { select: { followers: true, blogs: { where: { published: true } }, authoredScholarships: true } } },
     });
-    return managers
-      .filter((m) => !m.user.roles.some((r) => r.role === "admin"))
-      .map((m) => ({
-        id: m.user.id,
-        profile: m.user.profile,
-        followerCount: m.user._count.followers,
-        postCount: m.user._count.blogs,
-        scholarshipCount: m.user._count.authoredScholarships,
+    return users
+      .map((u) => ({
+        id: u.id,
+        profile: u.profile,
+        counsellor: shown(u.counsellor),
+        followerCount: u._count.followers,
+        postCount: u._count.blogs,
+        scholarshipCount: u._count.authoredScholarships,
       }))
       .sort((a, b) => b.followerCount - a.followerCount);
   }
@@ -51,14 +50,15 @@ export class CreatorsController {
   async profile(@Param("userId") userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { profile: true, roles: true, _count: { select: { followers: true, blogs: true } } },
+      include: { profile: true, roles: true, counsellor: COUNSELLOR, community: { select: { active: true } }, _count: { select: { followers: true, blogs: { where: { published: true } } } } },
     });
     const roles = user?.roles.map((r) => r.role) ?? [];
-    if (!user || !isManager(roles)) throw new NotFoundException("Manager not found");
+    if (!user || !(user.counsellor?.published || user.community?.active || (!user.counsellor && !user.community && isManager(roles)))) throw new NotFoundException("Manager not found");
     const scholarships = await this.prisma.scholarship.count({ where: { author_id: userId } });
     return {
       id: user.id,
       profile: user.profile,
+      counsellor: shown(user.counsellor),
       roles,
       followerCount: user._count.followers,
       postCount: user._count.blogs,

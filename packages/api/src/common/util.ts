@@ -63,3 +63,6 @@ export function slugify(value: string) {
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 }
+
+/** "a,b" from the address of a filtered page. At most 50 choices. */
+export const csv = (value?: string) => [...new Set((value ?? "").split(",").map((v) => v.trim()).filter(Boolean))].slice(0, 50);

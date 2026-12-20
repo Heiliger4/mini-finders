@@ -9,7 +9,8 @@ import { Reflector } from "@nestjs/core";
 import { PrismaClient } from "@prisma/client";
 import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingHttpHeaders } from "node:http";
-import { IS_PUBLIC, OPTIONAL_AUTH, ROLES_KEY } from "../common/tokens";
+import { isManager } from "../common/roles";
+import { BEFORE_PASSWORD, IS_PUBLIC, OPTIONAL_AUTH, ROLES_KEY } from "../common/tokens";
 import { auth } from "./auth";
 import { readSessionToken, SessionSecurityService } from "./session-security.service";
 
@@ -84,7 +85,7 @@ export class SessionGuard implements CanActivate {
       // Status and roles in one round trip instead of two.
       const dbUser = await this.prisma.user.findUnique({
         where: { id: userId },
-        select: { status: true, roles: { select: { role: true } } },
+        select: { status: true, mustChangePassword: true, roles: { select: { role: true } }, memberships: { where: { community: { active: true } }, orderBy: { created_at: "asc" }, select: { community_id: true, role: true } } },
       });
       if (!dbUser) {
         req.roles = [];
@@ -95,6 +96,9 @@ export class SessionGuard implements CanActivate {
         await this.sessions.revokeUserSessions(userId, "disabled");
         this.sessions.clearSessionCookie(ctx.switchToHttp().getResponse());
         throw new UnauthorizedException("Your account has been disabled.");
+      }
+      if (dbUser.mustChangePassword && !isPublic && !optional && !this.reflector.getAllAndOverride<boolean>(BEFORE_PASSWORD, [ctx.getHandler(), ctx.getClass()])) {
+        throw new ForbiddenException("Choose your own password first.");
       }
       let roles = dbUser.roles;
       if (roles.length === 0) {
@@ -118,6 +122,11 @@ export class SessionGuard implements CanActivate {
       }
       req.authUser = session.user;
       req.roles = roles.map((r) => r.role);
+      // Someone on a community's team may use the posting tools, in its name only. Whether
+      // they may also post as themselves depends on the roles they hold on their own.
+      req.postsAsSelf = isManager(req.roles);
+      req.memberships = dbUser.memberships;
+      if (dbUser.memberships.length && !req.postsAsSelf) req.roles.push("manager");
 
       if (presentedToken) {
         const res = ctx.switchToHttp().getResponse();

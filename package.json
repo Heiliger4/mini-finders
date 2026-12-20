@@ -15,6 +15,9 @@
     "db:generate": "dotenv -e .env -- pnpm --filter @finders/api exec prisma generate",
     "db:push": "dotenv -e .env -- pnpm --filter @finders/api exec prisma db push",
     "db:seed": "dotenv -e .env -- pnpm --filter @finders/api exec prisma db seed",
+    "funds:collect": "pnpm --filter @finders/api funds:collect",
+    "funds:import": "dotenv -e .env -- pnpm --filter @finders/api funds:import",
+    "profile:seed": "dotenv -e .env -- pnpm --filter @finders/api profile:seed",
     "db:studio": "dotenv -e .env -- pnpm --filter @finders/api exec prisma studio",
     "scraper": "dotenv -e .env -- pnpm --filter @finders/api start:scraper"
   },

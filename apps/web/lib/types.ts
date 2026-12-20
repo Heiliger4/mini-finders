@@ -1,3 +1,4 @@
+import type { VideoItem } from "@finders/shared";
 export type Profile = {
   id: string;
   full_name: string | null;
@@ -68,6 +69,7 @@ export type Scholarship = {
   funding_type?: string | null;
   monthly_stipend?: string | null;
   host_university?: string | null;
+  fund?: string | null;
   author_id: string | null;
   created_at: string;
   author?: { id: string; profile?: Profile | null } | null;
@@ -83,7 +85,8 @@ export type BlogPost = {
   excerpt: string | null;
   cover_image_url: string | null;
   category: string;
-  youtube_url: string | null;
+  funds?: string[];
+  videos?: VideoItem[];
   author_id: string;
   published: boolean | null;
   created_at: string;
@@ -160,6 +163,12 @@ export type Me = {
   isSuperAdmin?: boolean;
   isAdmin: boolean;
   isManager: boolean;
+  isCounsellor?: boolean;
+  /** Signed in with a temporary password and has not replaced it yet. */
+  mustChangePassword?: boolean;
+  /** May post under their own name, besides any community they are on the team of. */
+  postsAsSelf?: boolean;
+  communities?: { id: string; name: string; avatar: string | null; role: "owner" | "editor" }[];
   plan: "free" | "basic" | "pro" | "premium" | null;
   features: {
     chat: boolean;

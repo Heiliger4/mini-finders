@@ -10,11 +10,11 @@ import { ArrowLeft, ArrowRight, Share2 } from "lucide-react";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { formatCategory } from "@finders/shared";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
 import { AdSlider } from "@/components/ads/Ads";
-import { youtubeId } from "@/lib/scholarship";
 import { Button } from "@/components/ui/button";
+import { VideoGrid } from "@/components/ui/video-grid";
 import { ParticleLoader } from "@/components/ui/particle-loader";
 
 export function GuideDetailClient({ slug, initialData }: { slug: string; initialData?: BlogPost | null }) {
@@ -29,7 +29,9 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
     enabled: Boolean(q.data),
   });
 
-  if (q.isError) {
+  if (q.isError && !q.data) {
+    // Only a real "not found" says so. Anything else is the error page, with Try again.
+    if (!(q.error instanceof ApiError && q.error.status === 404)) throw q.error;
     return (
       <div className="page-shell py-20 text-center">
         <h1 className="heading-section">We can&apos;t find this guide</h1>
@@ -40,7 +42,6 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
   if (!q.data) return <ParticleLoader label="Opening this guide" />;
   const p = q.data;
   const html = p.content.includes("<") ? sanitizeContentHtml(p.content) : p.content.replace(/\n/g, "<br/>");
-  const yt = youtubeId(p.youtube_url);
 
   const author = p.author?.profile;
 
@@ -57,7 +58,7 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
             {p.excerpt && <p className="lede mt-4">{p.excerpt}</p>}
             <div className="mt-7 flex items-center justify-between gap-4">
               {p.author ? (
-                <Link href={`/manager/${p.author_id}`} className="group flex min-w-0 items-center gap-3">
+                <Link href={`/counsellors/${p.author_id}`} className="group flex min-w-0 items-center gap-3">
                   <CreatorAvatar name={author?.full_name ?? "Finders"} src={author?.avatar_url} className="size-11 text-base" />
                   <span className="min-w-0">
                     <span className="block font-semibold underline-offset-4 group-hover:underline">{author?.full_name ?? "Finders"}</span>
@@ -84,14 +85,18 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
 
       <div className="page-shell py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
-          {/* Every guide gets a cover: its own, or a stock photo if it has none or the link is dead. */}
           <div className="relative aspect-[16/8] w-full overflow-hidden rounded-xl border border-border bg-muted">
             <LazyImage src={p.cover_image_url || stockCover(p.id)} alt="" fallbackId={p.id} priority sizes="(max-width: 800px) 100vw, 768px" />
           </div>
-          {yt && (
-            <iframe className="mt-8 aspect-video w-full rounded-xl border border-border" src={`https://www.youtube.com/embed/${yt}`} title={`Video for ${p.title}`} allowFullScreen />
-          )}
           <div className="prose-finders mt-10" dangerouslySetInnerHTML={{ __html: html }} />
+          {p.videos?.length ? (
+            <section className="mt-14 border-t border-border pt-10">
+              <h2 className="heading-section">{p.videos.length === 1 ? "Watch the video" : "Watch the videos"}</h2>
+              <div className="mt-6">
+                <VideoGrid videos={p.videos} />
+              </div>
+            </section>
+          ) : null}
           <div className="mt-12 empty:hidden">
             <AdSlider placement="guide-detail" />
           </div>

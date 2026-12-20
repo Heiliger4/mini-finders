@@ -1,5 +1,6 @@
 import { ownStorageHosts, safeFetch, UnsafeUrlError } from "../common/safe-fetch";
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -14,7 +15,9 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { Response } from "express";
-import { Public } from "../common/decorators";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
+import { BeforePasswordChange, Public } from "../common/decorators";
+import { Limit } from "../common/limits";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { imageUpload } from "../common/upload";
 import { PrismaClient, AppRole } from "@prisma/client";
@@ -22,7 +25,7 @@ import { isAdmin, isManager, isSuperAdmin } from "../common/roles";
 import { FeaturesService } from "../billing/features.service";
 import { StorageService } from "../storage/storage.service";
 import { RolesService } from "../roles/roles.service";
-import { SessionSecurityService } from "../auth/session-security.service";
+import { readSessionToken, SessionSecurityService } from "../auth/session-security.service";
 
 const PROXY_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"]);
 
@@ -78,8 +81,9 @@ export class MeController {
     }
   }
 
+  @BeforePasswordChange()
   @Get()
-  async me(@Req() req: { authUser: { id: string }; roles: string[] }) {
+  async me(@Req() req: { authUser: { id: string }; roles: string[]; postsAsSelf?: boolean; memberships?: Array<{ community_id: string; role: string }> }) {
     let [user, profile, entitlements, subscription] = await Promise.all([
       this.prisma.user.findUnique({ where: { id: req.authUser.id } }),
       this.prisma.profile.findUnique({ where: { id: req.authUser.id } }),
@@ -109,6 +113,11 @@ export class MeController {
       }).catch(() => null);
     }
 
+    const teams = (req.memberships ?? []).map((m) => m.community_id);
+    const [counsellor, communities] = await Promise.all([
+      this.prisma.counsellorProfile.findUnique({ where: { user_id: req.authUser.id }, select: { user_id: true } }),
+      this.prisma.profile.findMany({ where: { id: { in: teams } }, select: { id: true, full_name: true, avatar_url: true } }),
+    ]);
     const permissions = await this.rolesService.getUserPermissions((req.roles ?? []) as AppRole[]);
 
     return {
@@ -132,6 +141,13 @@ export class MeController {
       isSuperAdmin: isSuperAdmin(req.roles),
       isAdmin: isAdmin(req.roles),
       isManager: isManager(req.roles),
+      isCounsellor: Boolean(counsellor),
+      mustChangePassword: Boolean(user?.mustChangePassword),
+      postsAsSelf: Boolean(req.postsAsSelf),
+      communities: (req.memberships ?? []).map((m) => {
+        const c = communities.find((p) => p.id === m.community_id);
+        return { id: m.community_id, name: c?.full_name ?? "Community", avatar: c?.avatar_url ?? null, role: m.role };
+      }),
       plan: isAdmin(req.roles) ? null : entitlements.plan,
       features: entitlements,
       subscription: isAdmin(req.roles) ? null : subscription,
@@ -202,6 +218,28 @@ export class MeController {
       data: { image: url },
     });
     return updatedProfile;
+  }
+
+  // First sign-in with a temporary password. Anyone else changes theirs through the email link.
+  @BeforePasswordChange()
+  @Limit(10)
+  @Post("first-password")
+  async firstPassword(@Req() req: { authUser: { id: string }; headers: { cookie?: string } }, @Body() body: { password?: string }) {
+    const id = req.authUser.id;
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8 || password.length > 128) throw new BadRequestException("Use 8 to 128 characters.");
+    const user = await this.prisma.user.findUnique({ where: { id }, select: { mustChangePassword: true, accounts: { where: { providerId: "credential" }, select: { id: true, password: true } } } });
+    if (!user?.mustChangePassword) throw new BadRequestException("You already chose your password.");
+    const account = user.accounts[0];
+    if (account?.password && (await verifyPassword({ hash: account.password, password }))) throw new BadRequestException("Choose a password that is different from the temporary one.");
+    const hash = await hashPassword(password);
+    await this.prisma.$transaction([
+      this.prisma.account.updateMany({ where: { userId: id, providerId: "credential" }, data: { password: hash } }),
+      this.prisma.user.update({ where: { id }, data: { mustChangePassword: false } }),
+    ]);
+    // Whoever else has used the temporary password is signed out.
+    await this.sessions.revokeUserSessions(id, "password_changed", readSessionToken(req.headers.cookie) ?? undefined);
+    return { ok: true };
   }
 
   @Post("password-reset")

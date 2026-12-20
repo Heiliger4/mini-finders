@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { GuidesClient } from "./GuidesClient";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -19,5 +21,9 @@ export const metadata: Metadata = {
 };
 
 export default function GuidesPage() {
-  return <GuidesClient />;
+  return (
+    <Suspense fallback={<PageHeader title="Guides" description="Practical advice on essays, interviews, documents, and studying in each country." />}>
+      <GuidesClient />
+    </Suspense>
+  );
 }

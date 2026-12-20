@@ -20,38 +20,48 @@ enum AppRole {
 }
 
 model User {
-  id                   String               @id
-  name                 String
-  email                String
-  emailVerified        Boolean              @default(false)
-  image                String?
-  givenName            String?
-  familyName           String?
-  locale               String?
-  hostedDomain         String?
-  status               String               @default("active")
-  createdAt            DateTime             @default(now())
-  updatedAt            DateTime             @updatedAt
-  sessions             Session[]
-  accounts             Account[]
-  profile              Profile?
-  roles                UserRole[]
-  saved                SavedScholarship[]
-  tracker              ApplicationTracker[]
-  blogs                BlogPost[]
-  authoredScholarships Scholarship[]        @relation("ScholarshipAuthor")
-  following            ManagerFollow[]      @relation("Follower")
-  followers            ManagerFollow[]      @relation("Manager")
-  pageViews            PageView[]
-  scholarshipViews     ScholarshipView[]
-  adEvents             AdEvent[]
-  subscriptions        Subscription[]
-  payments             Payment[]
-  chatUsage            ChatUsage[]
-  professors           ProfessorContact[]
-  aiSetting            UserAiSetting?
-  linkedInConnection   LinkedInConnection?
-  customTrackers       CustomTrackerData[]
+  id                    String                 @id
+  name                  String
+  email                 String
+  emailVerified         Boolean                @default(false)
+  image                 String?
+  givenName             String?
+  familyName            String?
+  locale                String?
+  hostedDomain          String?
+  // Set when an admin creates the account. Nothing else works until the person picks a password.
+  mustChangePassword    Boolean                @default(false)
+  status                String                 @default("active")
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  sessions              Session[]
+  accounts              Account[]
+  profile               Profile?
+  roles                 UserRole[]
+  saved                 SavedScholarship[]
+  tracker               ApplicationTracker[]
+  blogs                 BlogPost[]
+  authoredScholarships  Scholarship[]          @relation("ScholarshipAuthor")
+  following             ManagerFollow[]        @relation("Follower")
+  followers             ManagerFollow[]        @relation("Manager")
+  pageViews             PageView[]
+  scholarshipViews      ScholarshipView[]
+  adEvents              AdEvent[]
+  subscriptions         Subscription[]
+  payments              Payment[]
+  chatUsage             ChatUsage[]
+  professors            ProfessorContact[]
+  aiSetting             UserAiSetting?
+  linkedInConnection    LinkedInConnection?
+  customTrackers        CustomTrackerData[]
+  counsellor            CounsellorProfile?
+  counsellorApplication CounsellorApplication?
+  community             Community?
+  memberships           CommunityMember[]
+  studentChats          Conversation[]         @relation("ChatStudent")
+  counsellorChats       Conversation[]         @relation("ChatCounsellor")
+  sentMessages          DirectMessage[]
+  counsellorBookings    CounsellorBooking[]
 
   @@unique([email])
   @@map("user")
@@ -227,7 +237,9 @@ model Scholarship {
   // False keeps a listing off the public catalogue (Browse, related, stats); it still
   // shows on its author's page. Used for large creator directories.
   in_catalogue             Boolean              @default(true)
-  author                  User?                @relation("ScholarshipAuthor", fields: [author_id], references: [id], onDelete: SetNull)
+  // The major fund this listing belongs to (a slug from FUNDS in @finders/shared), for /find/<slug>.
+  fund                     String?              @db.VarChar(40)
+  author                   User?                @relation("ScholarshipAuthor", fields: [author_id], references: [id], onDelete: SetNull)
   saved                    SavedScholarship[]
   views                    ScholarshipView[]
   tracker                  ApplicationTracker[]
@@ -241,6 +253,7 @@ model Scholarship {
   @@index([created_at])
   @@index([featured])
   @@index([view_count])
+  @@index([fund])
   @@map("scholarships")
 }
 
@@ -333,15 +346,201 @@ model BlogPost {
   excerpt         String?
   cover_image_url String?
   category        String   @default("guide")
+  // The one video a guide could have before `videos`. funds:import moves it there.
   youtube_url     String?
+  // Shown at the end of the guide, in this order: [{ id, title, note? }].
+  videos          Json     @default("[]")
   author_id       String
   published       Boolean? @default(false)
+  // The major funds this guide is about (slugs from FUNDS in @finders/shared).
+  funds           String[] @default([])
   created_at      DateTime @default(now())
   updated_at      DateTime @updatedAt
   author          User     @relation(fields: [author_id], references: [id], onDelete: Cascade)
 
   @@index([published, created_at])
   @@map("blog_posts")
+}
+
+// Volunteering, internships, certificates and competitions on the "Build your profile" page.
+model ProfileOpportunity {
+  id         String    @id @default(uuid())
+  kind       String    @db.VarChar(20)
+  title      String    @db.VarChar(200)
+  provider   String    @db.VarChar(200)
+  summary    String
+  helps      String?
+  url        String
+  // Empty means everyone, or any department. Ids are in @finders/shared (profile.ts).
+  stages     String[]  @default([])
+  fields     String[]  @default([])
+  format     String    @default("online") @db.VarChar(20)
+  location   String?   @db.VarChar(120)
+  cost       String?   @db.VarChar(160)
+  free       Boolean   @default(true)
+  duration   String?   @db.VarChar(120)
+  who        String?
+  deadline   DateTime? @db.Date
+  published  Boolean   @default(true)
+  author_id  String?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  @@index([published, kind])
+  @@map("profile_opportunities")
+}
+
+// A manager's public counsellor profile. One without a published profile is listed as an
+// organisation that posts scholarships and guides.
+model CounsellorProfile {
+  user_id     String   @id
+  headline    String   @db.VarChar(160)
+  credentials String?  @db.VarChar(200)
+  years       Int?
+  topics      String[] @default([])
+  audiences   String[] @default([])
+  languages   String[] @default([])
+  city        String?  @db.VarChar(80)
+  price_note  String?  @db.VarChar(120)
+  published   Boolean  @default(true)
+  // Made up, for looking at the design. Never on the live site.
+  is_sample   Boolean  @default(false)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("counsellor_profiles")
+}
+
+model CounsellorApplication {
+  id          String    @id @default(uuid())
+  // Empty until approval, for someone who applied without an account.
+  user_id     String?   @unique
+  name        String?   @db.VarChar(120)
+  email       String?   @db.VarChar(255)
+  headline    String    @db.VarChar(160)
+  credentials String?   @db.VarChar(200)
+  years       Int?
+  topics      String[]  @default([])
+  audiences   String[]  @default([])
+  languages   String[]  @default([])
+  city        String?   @db.VarChar(80)
+  price_note  String?   @db.VarChar(120)
+  motivation  String
+  proof_url   String?
+  // pending | approved | declined
+  status      String    @default("pending") @db.VarChar(20)
+  created_at  DateTime  @default(now())
+  reviewed_at DateTime?
+  user        User?     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([email])
+  @@map("counsellor_applications")
+}
+
+// A group that posts scholarships and guides. It has a public account of its own (user_id),
+// which nobody signs in to: its admins use their own logins and post in its name.
+model Community {
+  user_id    String            @id
+  active     Boolean           @default(true)
+  created_by String?
+  created_at DateTime          @default(now())
+  user       User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  members    CommunityMember[]
+
+  @@map("communities")
+}
+
+model CommunityMember {
+  community_id String
+  user_id      String
+  // owner: may also manage the team. editor: posts and edits.
+  role         String    @default("editor") @db.VarChar(20)
+  added_by     String?
+  created_at   DateTime  @default(now())
+  community    Community @relation(fields: [community_id], references: [user_id], onDelete: Cascade)
+  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([community_id, user_id])
+  @@index([user_id])
+  @@map("community_members")
+}
+
+// Who changed what. No links to other tables, so the record stays when a post or person is deleted.
+model ChangeLog {
+  id         String   @id @default(uuid())
+  // The public account the post belongs to: a community, or a person posting as themselves.
+  owner_id   String?
+  actor_id   String
+  actor_name String   @db.VarChar(200)
+  // created | edited | deleted | added | removed
+  action     String   @db.VarChar(20)
+  // scholarship | guide | opportunity | member | community
+  entity     String   @db.VarChar(20)
+  entity_id  String?
+  title      String   @db.VarChar(300)
+  // field -> [before, after]
+  changes    Json?
+  created_at DateTime @default(now())
+
+  @@index([owner_id, created_at])
+  @@index([entity_id, created_at])
+  @@map("change_log")
+}
+
+// One conversation for each student and counsellor.
+model Conversation {
+  id            String          @id @default(uuid())
+  student_id    String
+  counsellor_id String
+  created_at    DateTime        @default(now())
+  last_at       DateTime        @default(now())
+  student       User            @relation("ChatStudent", fields: [student_id], references: [id], onDelete: Cascade)
+  counsellor    User            @relation("ChatCounsellor", fields: [counsellor_id], references: [id], onDelete: Cascade)
+  messages      DirectMessage[]
+
+  @@unique([student_id, counsellor_id])
+  @@index([counsellor_id, last_at])
+  @@index([student_id, last_at])
+  @@map("conversations")
+}
+
+model DirectMessage {
+  id              String       @id @default(uuid())
+  conversation_id String
+  sender_id       String
+  body            String
+  read_at         DateTime?
+  created_at      DateTime     @default(now())
+  conversation    Conversation @relation(fields: [conversation_id], references: [id], onDelete: Cascade)
+  sender          User         @relation(fields: [sender_id], references: [id], onDelete: Cascade)
+
+  @@index([conversation_id, created_at])
+  @@map("direct_messages")
+}
+
+// Sessions booked on our Cal.com calendar, sent to us by its webhook.
+model CounsellorBooking {
+  // Cal.com's own booking id.
+  uid            String   @id
+  // Who the student chose. Null when someone booked on Cal.com directly.
+  counsellor_id  String?
+  title          String   @db.VarChar(255)
+  starts_at      DateTime
+  ends_at        DateTime
+  attendee_name  String?  @db.VarChar(200)
+  attendee_email String?  @db.VarChar(255)
+  meeting_url    String?
+  // confirmed | pending | cancelled
+  status         String   @default("confirmed") @db.VarChar(20)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+  counsellor     User?    @relation(fields: [counsellor_id], references: [id], onDelete: SetNull)
+
+  @@index([counsellor_id, starts_at])
+  @@index([attendee_email, starts_at])
+  @@map("counsellor_bookings")
 }
 
 model Destination {
@@ -562,19 +761,19 @@ model NewsletterSubscriber {
 
 // A record of every newsletter sent from the admin dashboard, samples included.
 model NewsletterCampaign {
-  id             String   @id @default(uuid())
-  subject        String
-  body           String
-  is_test        Boolean  @default(false)
-  sent_by_id     String?
-  sent_by_email  String?
+  id            String   @id @default(uuid())
+  subject       String
+  body          String
+  is_test       Boolean  @default(false)
+  sent_by_id    String?
+  sent_by_email String?
   // Who it went to: the sample address, or "all subscribers".
-  audience       String
-  recipients     Int      @default(0)
-  sent           Int      @default(0)
-  failed         Int      @default(0)
-  error          String?
-  created_at     DateTime @default(now())
+  audience      String
+  recipients    Int      @default(0)
+  sent          Int      @default(0)
+  failed        Int      @default(0)
+  error         String?
+  created_at    DateTime @default(now())
 
   @@index([created_at])
   @@map("newsletter_campaigns")

@@ -1,177 +1,248 @@
 "use client";
 
-import type { ReactNode } from "react";
-import {
-  COUNTRIES,
-  REGIONS,
-  SCHOLARSHIP_CATEGORIES,
-  STUDY_LEVELS,
-} from "@finders/shared";
+import { useState, type ReactNode } from "react";
+import { Plus } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { FUNDING_TYPES, OPPORTUNITY_TYPES, WORLD_COUNTRIES, WORLD_REGIONS, fundBySlug } from "@finders/shared";
 import { Label, Select } from "@/components/ui/input";
+import { SearchField } from "@/components/ui/search-field";
+import { CountryFlag } from "@/components/scholarship/CountryFlag";
+import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 export type FindFiltersState = {
   q: string;
-  level: string;
-  funding: string;
-  country: string;
-  region: string;
+  type: string[];
+  funding: string[];
+  region: string[];
+  country: string[];
+  from: string;
+  to: string;
   category: string;
   age: string;
   gpa: string;
   experience: string;
   applicationFee: string;
   featured: boolean;
-  fullOnly: boolean;
   deadlineMonths: number;
 };
+
+type Counts = Record<string, number>;
 
 export function FindFilters({
   value,
   onChange,
-  onClear,
-  activeCount,
-  hideTitle = false,
+  fund,
 }: {
   value: FindFiltersState;
   onChange: (next: Partial<FindFiltersState>) => void;
-  onClear: () => void;
-  activeCount: number;
-  hideTitle?: boolean;
+  /** On a fund's page, filters that cannot narrow its listings are left out. */
+  fund?: string;
 }) {
-  const set = (patch: Partial<FindFiltersState>) => onChange(patch);
+  const facets = useQuery({
+    queryKey: ["facets", fund ?? ""],
+    queryFn: () => api<{ type: Counts; funding: Counts; region: Counts }>(`/scholarships/facets${fund ? `?fund=${fund}` : ""}`),
+    staleTime: 300_000,
+  });
+  const hosts = fundBySlug(fund)?.hosts;
+  const oneCountry = hosts?.length === 1 && hosts[0] !== "Global";
+  const toggle = (key: "type" | "funding" | "region" | "country", id: string) =>
+    onChange({ [key]: value[key].includes(id) ? value[key].filter((v) => v !== id) : [...value[key], id] });
 
   return (
-    <div>
-      {(!hideTitle || activeCount > 0) && (
-        <div className="mb-5 flex h-6 items-center justify-between">
-          {!hideTitle && <h2 className="text-base font-semibold">Filters</h2>}
-          {activeCount > 0 && (
-            <button type="button" onClick={onClear} className="cursor-pointer text-sm font-medium text-primary underline-offset-4 hover:underline">
-              Clear all
-            </button>
-          )}
-        </div>
-      )}
-      <div className="divide-y divide-border">
-        <Section title="Study">
-          <Toggle
-            label="Fully funded only"
-            checked={value.fullOnly}
-            onChange={(fullOnly) => set({ fullOnly, funding: fullOnly ? "full" : value.funding === "full" ? "" : value.funding })}
+    <>
+      <Section title="Opportunity type">
+        <Checks
+          options={OPPORTUNITY_TYPES}
+          counts={facets.data?.type}
+          chosen={value.type}
+          onToggle={(id) => toggle("type", id)}
+          show={6}
+          hideEmpty={Boolean(fund)}
+        />
+      </Section>
+      <Section title="Funding type">
+        <Checks
+          options={FUNDING_TYPES}
+          counts={facets.data?.funding}
+          chosen={value.funding}
+          onToggle={(id) => toggle("funding", id)}
+          hideEmpty={Boolean(fund)}
+        />
+      </Section>
+      {!fund && (
+        <Section title="Region">
+          <Checks
+            options={WORLD_REGIONS.map((r) => ({ id: r, label: r }))}
+            counts={facets.data?.region}
+            chosen={value.region}
+            onToggle={(id) => toggle("region", id)}
           />
-          <Field label="Degree level">
-            <Select value={value.level} onChange={(e) => set({ level: e.target.value })}>
-              <option value="">All levels</option>
-              {STUDY_LEVELS.map((l) => (
-                <option key={l}>{l}</option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Funding type">
-            <Select value={value.funding} onChange={(e) => set({ funding: e.target.value, fullOnly: e.target.value === "full" })}>
-              <option value="">All types</option>
-              <option value="full">Fully funded</option>
-              <option value="partial">Partial</option>
-            </Select>
-          </Field>
-          <Field label="Category">
-            <Select value={value.category} onChange={(e) => set({ category: e.target.value })}>
-              <option value="">All categories</option>
-              {SCHOLARSHIP_CATEGORIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </Select>
-          </Field>
         </Section>
-
-        <Section title="Location">
-          <Field label="Country">
-            <Select value={value.country} onChange={(e) => set({ country: e.target.value })}>
-              <option value="">All countries</option>
-              {COUNTRIES.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </Select>
-          </Field>
-          <Field label="Region">
-            <Select value={value.region} onChange={(e) => set({ region: e.target.value })}>
-              <option value="">All regions</option>
-              {REGIONS.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </Select>
-          </Field>
+      )}
+      {!oneCountry && (
+        <Section title="Host country">
+          <CountryPicker chosen={value.country} onToggle={(name) => toggle("country", name)} only={hosts && hosts[0] !== "Global" ? hosts : undefined} />
         </Section>
-
-        <Section title="Eligibility">
+      )}
+      <Section title="Deadline">
+        <div className="grid grid-cols-2 gap-2.5">
+          <DateField label="From" value={value.from} max={value.to} onChange={(from) => onChange({ from, deadlineMonths: 12 })} />
+          <DateField label="To" value={value.to} min={value.from} onChange={(to) => onChange({ to, deadlineMonths: 12 })} />
+        </div>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">Only shows listings with a stated deadline.</p>
+      </Section>
+      <details className="group py-6" open={Boolean(value.age || value.gpa || value.experience || value.applicationFee) || undefined}>
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold [&::-webkit-details-marker]:hidden">
+          Who can apply
+          <Plus className="size-4 text-muted-foreground transition-transform group-open:rotate-45" />
+        </summary>
+        <div className="mt-4 space-y-4">
           <Field label="Age limit">
-            <Select value={value.age} onChange={(e) => set({ age: e.target.value })}>
+            <Select value={value.age} onChange={(e) => onChange({ age: e.target.value })}>
               <option value="">Any age</option>
-              <option value="18">18+</option>
-              <option value="21">21+</option>
-              <option value="25">25+</option>
-              <option value="30">30+</option>
-              <option value="35">35+</option>
+              {["18", "21", "25", "30", "35"].map((v) => (
+                <option key={v} value={v}>{`${v}+`}</option>
+              ))}
             </Select>
           </Field>
           <Field label="Minimum GPA">
-            <Select value={value.gpa} onChange={(e) => set({ gpa: e.target.value })}>
+            <Select value={value.gpa} onChange={(e) => onChange({ gpa: e.target.value })}>
               <option value="">Any GPA</option>
-              <option value="2.5">2.5+</option>
-              <option value="3.0">3.0+</option>
-              <option value="3.3">3.3+</option>
-              <option value="3.5">3.5+</option>
+              {["2.5", "3.0", "3.3", "3.5"].map((v) => (
+                <option key={v} value={v}>{`${v}+`}</option>
+              ))}
             </Select>
           </Field>
           <Field label="Work experience">
-            <Select value={value.experience} onChange={(e) => set({ experience: e.target.value })}>
+            <Select value={value.experience} onChange={(e) => onChange({ experience: e.target.value })}>
               <option value="">Any experience</option>
               <option value="none">Not required</option>
               <option value="required">Required</option>
             </Select>
           </Field>
           <Field label="Application fee">
-            <Select value={value.applicationFee} onChange={(e) => set({ applicationFee: e.target.value })}>
+            <Select value={value.applicationFee} onChange={(e) => onChange({ applicationFee: e.target.value })}>
               <option value="">Any</option>
               <option value="none">No fee</option>
               <option value="required">Fee required</option>
             </Select>
           </Field>
-        </Section>
+        </div>
+      </details>
+    </>
+  );
+}
 
-        <Section title="More">
-          <Toggle label="Featured only" checked={value.featured} onChange={(featured) => set({ featured })} />
-          <div>
-            <div className="flex justify-between text-[13px]">
-              <label htmlFor="deadline-window" className="text-muted-foreground">
-                Closes within
+/** Tick boxes with how many listings each one holds. A ticked choice always stays in view. */
+export function Checks({
+  options,
+  counts,
+  chosen,
+  onToggle,
+  show = 99,
+  hideEmpty = false,
+}: {
+  options: readonly { id: string; label: string }[];
+  counts?: Counts;
+  chosen: string[];
+  onToggle: (id: string) => void;
+  show?: number;
+  hideEmpty?: boolean;
+}) {
+  const [all, setAll] = useState(false);
+  const usable = options.filter((o) => !hideEmpty || !counts || counts[o.id] > 0 || chosen.includes(o.id));
+  const visible = all ? usable : usable.filter((o, i) => i < show || chosen.includes(o.id));
+  return (
+    <div>
+      <ul className="space-y-0.5">
+        {visible.map((o) => {
+          const empty = counts != null && !counts[o.id] && !chosen.includes(o.id);
+          return (
+            <li key={o.id}>
+              <label
+                className={cn("flex min-h-9 items-center gap-2.5 rounded-md text-sm", empty ? "text-muted-foreground/70" : "cursor-pointer hover:text-primary")}
+              >
+                <input
+                  type="checkbox"
+                  checked={chosen.includes(o.id)}
+                  disabled={empty}
+                  onChange={() => onToggle(o.id)}
+                  className="size-4 shrink-0 cursor-pointer accent-[hsl(var(--primary))] disabled:cursor-default"
+                />
+                <span className="flex-1">{o.label}</span>
+                {counts && <span className="text-[13px] tabular-nums text-muted-foreground">{(counts[o.id] ?? 0).toLocaleString("en-US")}</span>}
               </label>
-              <span className="font-medium text-foreground">
-                {value.deadlineMonths === 12 ? "Any time" : `${value.deadlineMonths} month${value.deadlineMonths === 1 ? "" : "s"}`}
-              </span>
-            </div>
-            <input
-              id="deadline-window"
-              type="range"
-              min={1}
-              max={12}
-              value={value.deadlineMonths}
-              onChange={(e) => set({ deadlineMonths: Number(e.target.value) })}
-              className="mt-2 w-full accent-[hsl(var(--primary))]"
-            />
-          </div>
-        </Section>
-      </div>
+            </li>
+          );
+        })}
+      </ul>
+      {usable.length > show && (
+        <button
+          type="button"
+          onClick={() => setAll(!all)}
+          className="mt-2 cursor-pointer text-[13px] font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {all ? "Show fewer" : `Show ${usable.length - show} more`}
+        </button>
+      )}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** A searchable list of every country, with flags. Chosen ones move to the top. */
+export function CountryPicker({ chosen, onToggle, only }: { chosen: string[]; onToggle: (name: string) => void; only?: string[] }) {
+  const [q, setQ] = useState("");
+  const term = q.trim().toLowerCase();
+  const pool = only ? WORLD_COUNTRIES.filter((c) => only.includes(c.name)) : WORLD_COUNTRIES;
+  const found = pool.filter((c) => !chosen.includes(c.name) && (!term || c.name.toLowerCase().includes(term)));
+  const row = (name: string) => (
+    <li key={name}>
+      <label className="flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-1 text-sm hover:text-primary">
+        <input
+          type="checkbox"
+          checked={chosen.includes(name)}
+          onChange={() => onToggle(name)}
+          className="size-4 shrink-0 cursor-pointer accent-[hsl(var(--primary))]"
+        />
+        <CountryFlag country={name} className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover" />
+        <span className="truncate">{name}</span>
+      </label>
+    </li>
+  );
   return (
-    <fieldset className="space-y-4 py-6 first:pt-0 last:pb-0">
-      <legend className="float-left mb-4 w-full text-sm font-semibold text-foreground">{title}</legend>
-      <div className="clear-both space-y-4">{children}</div>
+    <div>
+      {pool.length > 8 && <SearchField value={q} onChange={setQ} label="Search country" placeholder="Search country" />}
+      <ul className={cn("max-h-60 overflow-y-auto [scrollbar-width:thin]", pool.length > 8 && "mt-2")}>
+        {chosen.map(row)}
+        {found.map((c) => row(c.name))}
+      </ul>
+      {found.length === 0 && term && <p className="mt-2 text-[13px] text-muted-foreground">No country called “{q.trim()}”.</p>}
+    </div>
+  );
+}
+
+function DateField({ label, value, onChange, min, max }: { label: string; value: string; onChange: (v: string) => void; min?: string; max?: string }) {
+  return (
+    <label className="block min-w-0 text-[13px] text-muted-foreground">
+      {label}
+      <input
+        type="date"
+        value={value}
+        min={min || undefined}
+        max={max || undefined}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1.5 h-10 w-full min-w-0 rounded-lg border border-input bg-card px-2 text-[13px] text-foreground outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-primary/15 dark:[color-scheme:dark]"
+      />
+    </label>
+  );
+}
+
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <fieldset className="min-w-0 space-y-4 py-6 first:pt-0 last:pb-0">
+      <legend className="float-left mb-3 w-full text-sm font-semibold text-foreground">{title}</legend>
+      <div className="clear-both space-y-3">{children}</div>
     </fieldset>
   );
 }
@@ -182,35 +253,5 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
       <Label className="mb-1.5 text-[13px] font-normal text-muted-foreground">{label}</Label>
       {children}
     </div>
-  );
-}
-
-function Toggle({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (next: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={() => onChange(!checked)}
-      className="flex w-full cursor-pointer items-center justify-between rounded-md text-left text-sm text-foreground"
-    >
-      {label}
-      <span className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-input")}>
-        <span
-          className={cn(
-            "absolute left-0.5 top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
-            checked && "translate-x-4",
-          )}
-        />
-      </span>
-    </button>
   );
 }

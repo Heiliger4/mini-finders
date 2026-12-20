@@ -12,7 +12,10 @@ import { ChatModule } from "./chat/chat.module";
 import { ContentModule } from "./content/content.module";
 import { CreatorsModule } from "./creators/creators.module";
 import { DestinationsModule } from "./destinations/destinations.module";
+import { CommunitiesModule } from "./communities/communities.module";
+import { CounsellorsModule } from "./counsellors/counsellors.module";
 import { FaqsModule } from "./faqs/faqs.module";
+import { ProfileOpportunitiesModule } from "./profile-opportunities/profile-opportunities.module";
 import { OpenRouterModule } from "./openrouter/openrouter.module";
 import { ImagesModule } from "./images/images.module";
 import { MaintenanceModule } from "./maintenance/maintenance.module";
@@ -120,7 +123,10 @@ class RootController {
     BlogsModule,
     CreatorsModule,
     DestinationsModule,
+    CommunitiesModule,
+    CounsellorsModule,
     FaqsModule,
+    ProfileOpportunitiesModule,
     AdsModule,
     AnalyticsModule,
     AdminUsersModule,

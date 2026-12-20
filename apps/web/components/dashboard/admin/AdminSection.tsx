@@ -258,7 +258,7 @@ function Users() {
                           className="h-7 sm:h-8 w-26 sm:w-36 rounded-lg sm:rounded-xl text-[11px] sm:text-xs border-border/60 bg-background/50 px-1.5"
                         >
                           <option value="user">User</option>
-                          <option value="manager">Manager</option>
+                          {u.roles.includes("manager") && <option value="manager">Manager (sort in Counsellors &amp; communities)</option>}
                           <option value="admin">Admin</option>
                           <option value="super_admin" disabled={!isMeSuperAdmin}>Super Admin</option>
                         </Select>

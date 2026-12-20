@@ -131,6 +131,10 @@ export const auth = betterAuth({
       await sendPasswordResetEmail(user.email, url);
     },
     resetPasswordTokenExpiresIn: 60 * 60,
+    // A password chosen through the email link also replaces a temporary one.
+    onPasswordReset: async ({ user }) => {
+      await prisma.user.updateMany({ where: { id: user.id, mustChangePassword: true }, data: { mustChangePassword: false } });
+    },
   },
   user: {
     additionalFields: {

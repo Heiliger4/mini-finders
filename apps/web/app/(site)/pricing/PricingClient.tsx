@@ -19,7 +19,7 @@ import { FaqAccordion } from "@/components/ui/faq-accordion";
 const FAQS = [
   {
     q: "Do I need a paid plan to browse scholarships?",
-    a: "No. The live catalogue, filters, guides, creators, and official apply links stay free. You can open any listing, share it, and start a small shortlist without paying. A plan only raises workspace limits: how many advisor chats you get per day, how many scholarships you can save, how many applications you can track, and extras like resume-aware help.",
+    a: "No. The live catalogue, filters, guides, counsellors, and official apply links stay free. You can open any listing, share it, and start a small shortlist without paying. A plan only raises workspace limits: how many advisor chats you get per day, how many scholarships you can save, how many applications you can track, and extras like resume-aware help.",
   },
   {
     q: "What does a paid plan actually buy?",
@@ -43,7 +43,7 @@ const FAQS = [
   },
   {
     q: "Do I need an account before I pay?",
-    a: "You can browse without one. Create a free account to save listings, track applications, follow creators, and use the advisor. Checkout is tied to that account so the new limits show up in your dashboard right after payment.",
+    a: "You can browse without one. Create a free account to save listings, track applications, follow counsellors, and use the advisor. Checkout is tied to that account so the new limits show up in your dashboard right after payment.",
   },
 ];
 

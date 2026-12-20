@@ -239,7 +239,7 @@ export function TrafficSection() {
         </Panel>
       </div>
 
-      <Panel title="Creators">
+      <Panel title="Counsellors and organisations">
         {creators.isLoading ? (
           <Skeleton className="h-32 w-full" />
         ) : creators.data?.length ? (

@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
+import { FirstPassword } from "@/components/auth/FirstPassword";
 import type { Me } from "@/lib/types";
 
 const AuthContext = createContext<{
@@ -79,7 +80,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signOut,
       }}
     >
-      {children}
+      {/* With a temporary password, choosing a new one comes before every page. */}
+      {q.data?.mustChangePassword ? <FirstPassword /> : children}
     </AuthContext.Provider>
   );
 }

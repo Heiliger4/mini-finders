@@ -32,7 +32,7 @@ const SECTIONS = [
   { id: "home", label: "Home page", match: (v: string) => v.startsWith("home-") },
   { id: "find", label: "Find scholarships", match: (v: string) => v.startsWith("find-") },
   { id: "guides", label: "Guides", match: (v: string) => v.startsWith("guide") },
-  { id: "creators", label: "Creators", match: (v: string) => v.startsWith("creators") },
+  { id: "creators", label: "Counsellors", match: (v: string) => v.startsWith("creators") },
   { id: "scholarship", label: "Scholarship pages", match: (v: string) => v.startsWith("scholarship") },
   { id: "dashboard", label: "Dashboard", match: (v: string) => v === "dashboard" },
   { id: "site", label: "Site-wide", match: (v: string) => v === "sidebar" },

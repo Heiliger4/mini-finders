@@ -1,9 +1,12 @@
 import { LIST_OMIT, PUBLIC_AUTHOR } from "../common/public-shapes";
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, PrismaClient } from "@prisma/client";
+import { FUNDING_TYPES, FUNDS, OPPORTUNITY_TYPES, WORLD_REGIONS, fundOf } from "@finders/shared";
 import { parsePage } from "../common/util";
 import { isSuperAdmin } from "../common/roles";
+import { ownsPost, type Staff } from "../communities/history.service";
 import { scholarshipCover } from "../common/covers";
+import { countryWhere, deadlineWhere, fundingWhere, list, regionWhere, typeWhere } from "./catalogue-filters";
 
 type ListQuery = {
   q?: string;
@@ -23,6 +26,11 @@ type ListQuery = {
   page?: string;
   limit?: string;
   authorId?: string;
+  fund?: string;
+  // Filter panel: ids separated by commas.
+  type?: string;
+  from?: string;
+  to?: string;
 };
 
 // Short names people type for a country, mapped to the name listings store.
@@ -68,7 +76,7 @@ export class ScholarshipsService {
   async list(query: ListQuery) {
     const { page, limit, skip } = parsePage(query.page, query.limit, 6);
     const where = this.buildWhere(query);
-    const orderBy = this.buildSort(query.sort);
+    const orderBy = this.buildPublicSort(query);
     const [items, count] = await this.prisma.$transaction([
       this.prisma.scholarship.findMany({
         where,
@@ -88,13 +96,12 @@ export class ScholarshipsService {
     };
   }
 
-  // The listings a staff member manages from the dashboard. Scraped listings have no
-  // author, so only the super admin sees them; everyone else sees what they posted.
-  async mine(userId: string, roles: string[], query: ListQuery) {
+  // The listings a staff member manages from the dashboard: those of one author, which is
+  // the person or their community. null is every listing, for the super admin. Scraped
+  // listings have no author, so only the super admin sees them.
+  async mine(authorId: string | null, query: ListQuery) {
     const { page, limit, skip } = parsePage(query.page, query.limit, 50);
-    const where: Prisma.ScholarshipWhereInput = isSuperAdmin(roles)
-      ? this.buildWhere(query, true)
-      : { AND: [this.buildWhere(query, true), { author_id: userId }] };
+    const where: Prisma.ScholarshipWhereInput = authorId ? { AND: [this.buildWhere(query, true), { author_id: authorId }] } : this.buildWhere(query, true);
     const [items, count] = await this.prisma.$transaction([
       this.prisma.scholarship.findMany({
         where,
@@ -114,13 +121,13 @@ export class ScholarshipsService {
     };
   }
 
-  // Only the author may change a listing. Scraped listings belong to no one, so
-  // the super admin is the only one who can touch them.
-  async assertCanEdit(id: string, userId: string, roles: string[] = []) {
-    const row = await this.prisma.scholarship.findUnique({ where: { id }, select: { author_id: true } });
+  // The listing, if this person may change it: it is theirs or their community's. Scraped
+  // listings belong to no one, so the super admin is the only one who can touch them.
+  async editable(id: string, req: Staff) {
+    const row = await this.prisma.scholarship.findUnique({ where: { id } });
     if (!row) throw new NotFoundException("Scholarship not found");
-    if (isSuperAdmin(roles)) return;
-    if (!row.author_id || row.author_id !== userId) throw new ForbiddenException();
+    if (!isSuperAdmin(req.roles) && !ownsPost(req, row.author_id)) throw new ForbiddenException();
+    return row;
   }
 
   async stats() {
@@ -140,6 +147,32 @@ export class ScholarshipsService {
       countries: countries.length,
       views: viewAgg._sum.view_count ?? 0,
     };
+  }
+
+  // How many listings each choice in the filter panel would show, for the whole catalogue or
+  // one fund.
+  async facets(fund?: string) {
+    const base = this.buildWhere(fund ? { fund } : {});
+    const count = (where: Prisma.ScholarshipWhereInput | null) => this.prisma.scholarship.count({ where: { AND: [base, where ?? {}] } });
+    const each = (ids: readonly string[], where: (ids: string[]) => Prisma.ScholarshipWhereInput | null) =>
+      Promise.all(ids.map(async (id) => [id, await count(where([id]))] as const)).then((rows) => Object.fromEntries(rows) as Record<string, number>);
+    const [type, funding, region] = [
+      await each(OPPORTUNITY_TYPES.map((t) => t.id), typeWhere),
+      await each(FUNDING_TYPES.map((t) => t.id), fundingWhere),
+      await each(WORLD_REGIONS, regionWhere),
+    ];
+    return { type, funding, region };
+  }
+
+  // How many open listings each major fund has, for the home page cards.
+  async funds() {
+    const rows = await this.prisma.scholarship.groupBy({
+      by: ["fund"],
+      where: { fund: { in: FUNDS.map((f) => f.slug) }, ...stillOpen() },
+      _count: { _all: true },
+    });
+    const counts = new Map(rows.map((row) => [row.fund, row._count._all]));
+    return FUNDS.map((f) => ({ slug: f.slug, count: counts.get(f.slug) ?? 0 }));
   }
 
   async byId(id: string, userId?: string) {
@@ -177,7 +210,7 @@ export class ScholarshipsService {
 
   create(data: Prisma.ScholarshipUncheckedCreateInput) {
     return this.prisma.scholarship.create({
-      data: { ...data, source_site: data.source_site ?? "Manual (Manager)" },
+      data: { ...data, source_site: data.source_site ?? "Manual (Manager)", fund: data.fund ?? fundOf(data) },
     });
   }
 
@@ -206,10 +239,12 @@ export class ScholarshipsService {
   }
 
   async upsertByTitle(data: Prisma.ScholarshipUncheckedCreateInput) {
+    const fund = data.fund ?? fundOf(data);
     return this.prisma.scholarship.upsert({
       where: { title: data.title },
-      create: data,
-      update: { ...data, last_updated: new Date() },
+      create: { ...data, fund },
+      // A listing already filed under a fund stays there when this source does not name it.
+      update: { ...data, ...(fund ? { fund } : {}), last_updated: new Date() },
     });
   }
 
@@ -224,19 +259,26 @@ export class ScholarshipsService {
           { country: { contains: countryTerm(q), mode: "insensitive" } },
           { host_university: { contains: q, mode: "insensitive" } },
           { fields_of_study: { contains: q, mode: "insensitive" } },
+          // On a fund's page the summary holds what tells its programmes apart.
+          ...(query.fund ? [{ short_summary: { contains: countryTerm(q), mode: "insensitive" as const } }] : []),
         ],
       });
     }
-    if (query.level) AND.push({ study_level: query.level });
-    if (query.region) AND.push({ region: query.region });
-    if (query.country?.trim()) {
-      AND.push({ country: { contains: countryTerm(query.country), mode: "insensitive" } });
+    if (query.fund) AND.push({ fund: query.fund });
+    if (query.level) {
+      // Older links ask for one level by name.
+      const id = { Undergraduate: "undergraduate", Masters: "masters", PhD: "phd", Postdoc: "postdoc" }[query.level];
+      AND.push((id && typeWhere([id])) || { study_level: query.level });
     }
     if (query.category) AND.push({ category: query.category });
-    if (query.fullyFunded === "true" || query.funding === "full") {
-      AND.push({ fully_funded: true });
-    } else if (query.funding === "partial") {
-      AND.push({ fully_funded: false });
+    for (const where of [
+      typeWhere(list(query.type)),
+      fundingWhere(query.fullyFunded === "true" ? ["full"] : list(query.funding)),
+      regionWhere(list(query.region)),
+      countryWhere(list(query.country)),
+      deadlineWhere(query.from, query.to),
+    ]) {
+      if (where) AND.push(where);
     }
     const months = Number(query.deadlineMonths);
     if (months > 0 && months < 12) {
@@ -248,7 +290,9 @@ export class ScholarshipsService {
     // A creator's page shows everything they posted; the public catalogue skips
     // listings kept off it (see in_catalogue).
     if (query.authorId) AND.push({ author_id: query.authorId });
-    else if (!includeHidden) AND.push({ in_catalogue: true });
+    // A fund's page also shows listings kept off the mixed catalogue, such as the
+    // directory of Chinese universities that take CSC applicants.
+    else if (!includeHidden && !query.fund) AND.push({ in_catalogue: true });
     // Management views list closed calls too, so their owners can update the deadline.
     if (!includeHidden) AND.push(stillOpen());
     const gpa = Number(query.gpa);
@@ -297,6 +341,14 @@ export class ScholarshipsService {
       });
     }
     return AND.length ? { AND } : {};
+  }
+
+  // Importing a fund adds hundreds of listings at once. In the mixed catalogue, sorted by
+  // newest, they come after everything else so they do not bury it. Their own page has them first.
+  private buildPublicSort(query: ListQuery): Prisma.ScholarshipOrderByWithRelationInput[] {
+    const sort = this.buildSort(query.sort);
+    if (query.fund) return query.sort && query.sort !== "created_at" ? [sort, { title: "asc" }] : [{ created_at: "desc" }, { title: "asc" }];
+    return "created_at" in sort ? [{ fund: { sort: "asc", nulls: "first" } }, sort] : [sort];
   }
 
   private buildSort(sort?: string): Prisma.ScholarshipOrderByWithRelationInput {

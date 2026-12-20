@@ -10,6 +10,10 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "start:standalone": "node dist/main",
     "start:scraper": "node dist/services/scrape/scraper-main.js",
+    "funds:collect": "ts-node prisma/funds/collect.ts",
+    "funds:import": "ts-node prisma/funds/import.ts",
+    "profile:seed": "ts-node prisma/seed-profile.ts",
+    "samples:seed": "ts-node prisma/seed-samples.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest"
   },

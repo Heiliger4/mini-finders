@@ -75,7 +75,7 @@ export class NotificationsController {
     if (follows.length > 0) {
       const since = new Date(now - NEW_POST_DAYS * DAY);
       const followedAt = new Map(follows.map((f) => [f.manager_id, f.created_at]));
-      const names = new Map(follows.map((f) => [f.manager_id, f.manager.profile?.full_name || f.manager.name || "A creator you follow"]));
+      const names = new Map(follows.map((f) => [f.manager_id, f.manager.profile?.full_name || f.manager.name || "Someone you follow"]));
       const ids = [...followedAt.keys()];
       const [scholarships, guides] = await Promise.all([
         this.prisma.scholarship.findMany({
@@ -114,7 +114,7 @@ export class NotificationsController {
               id: `posts-${kind}-${authorId}-${list[0].id}`,
               title: `${name} posted ${list.length} new ${kind === "guide" ? "guides" : "opportunities"}`,
               body: list.slice(0, 2).map((r) => r.title).join(", ") + ", and more",
-              href: `/manager/${authorId}`,
+              href: `/counsellors/${authorId}`,
               tone: "primary",
               created_at: list[0].created_at.toISOString(),
             });
@@ -135,7 +135,23 @@ export class NotificationsController {
       posts.sort((a, b) => b.created_at.localeCompare(a.created_at));
     }
 
-    // Closest deadlines first, then the newest posts.
-    return [...deadlines, ...posts.slice(0, 20)];
+    // Unread messages first: a person is waiting for an answer.
+    const chats = await this.prisma.conversation.findMany({
+      where: { OR: [{ student_id: userId }, { counsellor_id: userId }], messages: { some: { read_at: null, sender_id: { not: userId } } } },
+      orderBy: { last_at: "desc" },
+      take: 10,
+      include: { messages: { where: { read_at: null, sender_id: { not: userId } }, orderBy: { created_at: "desc" }, take: 1, include: { sender: { select: { name: true, profile: { select: { full_name: true } } } } } } },
+    });
+    const unread: Item[] = chats.map(({ id, messages: [m] }) => ({
+      id: `message-${m.id}`,
+      title: `New message from ${m.sender.profile?.full_name || m.sender.name}`,
+      body: m.body.slice(0, 120),
+      href: `/dashboard?tab=messages&c=${id}`,
+      tone: "primary",
+      created_at: m.created_at.toISOString(),
+    }));
+
+    // Then the closest deadlines, then the newest posts.
+    return [...unread, ...deadlines, ...posts.slice(0, 20)];
   }
 }

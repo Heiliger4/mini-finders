@@ -17,6 +17,8 @@ import { Limit, PUBLIC_CACHE } from "../common/limits";
 import { ScholarshipsService } from "./scholarships.service";
 import { ContentService } from "../content/content.service";
 import { ImagesService } from "../images/images.service";
+import { isSuperAdmin } from "../common/roles";
+import { authorFor, changedFields, HistoryService, type Staff } from "../communities/history.service";
 
 @Controller("scholarships")
 export class ScholarshipsController {
@@ -24,6 +26,7 @@ export class ScholarshipsController {
     private readonly scholarships: ScholarshipsService,
     private readonly content: ContentService,
     private readonly images: ImagesService,
+    private readonly history: HistoryService,
   ) {}
 
   @Public()
@@ -40,10 +43,24 @@ export class ScholarshipsController {
     return this.scholarships.stats();
   }
 
+  @Public()
+  @Get("funds")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  funds() {
+    return this.scholarships.funds();
+  }
+
+  @Public()
+  @Get("facets")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  facets(@Query("fund") fund?: string) {
+    return this.scholarships.facets(fund);
+  }
+
   @Roles("manager")
   @Get("mine")
-  mine(@Query() query: Record<string, string>, @Req() req: { authUser: { id: string }; roles?: string[] }) {
-    return this.scholarships.mine(req.authUser.id, req.roles ?? [], query);
+  mine(@Query() query: Record<string, string>, @Req() req: Staff) {
+    return this.scholarships.mine(query.community || !isSuperAdmin(req.roles) ? authorFor(req, query.community) : null, query);
   }
 
   @Public()
@@ -65,30 +82,30 @@ export class ScholarshipsController {
 
   @Roles("manager")
   @Post()
-  create(@Body() body: Record<string, unknown>, @Req() req: { authUser: { id: string } }) {
-    return this.scholarships.create({
-      ...withoutProtected(body),
-      author_id: req.authUser.id,
-      source_site: "Manual (Manager)",
-    } as never);
+  async create(@Body() { community_id, ...body }: Record<string, unknown>, @Req() req: Staff) {
+    const author_id = authorFor(req, community_id);
+    const row = await this.scholarships.create({ ...withoutProtected(body), author_id, source_site: "Manual (Manager)" } as never);
+    await this.history.add(req, { owner_id: author_id, action: "created", entity: "scholarship", entity_id: row.id, title: row.title });
+    return row;
   }
 
   @Roles("manager")
   @Patch(":id")
-  async update(
-    @Param("id") id: string,
-    @Body() body: Record<string, unknown>,
-    @Req() req: { authUser: { id: string }; roles?: string[] },
-  ) {
-    await this.scholarships.assertCanEdit(id, req.authUser.id, req.roles);
-    return this.scholarships.update(id, withoutProtected(body) as never);
+  async update(@Param("id") id: string, @Body() { community_id: _, ...body }: Record<string, unknown>, @Req() req: Staff) {
+    const before = await this.scholarships.editable(id, req);
+    const row = await this.scholarships.update(id, withoutProtected(body) as never);
+    const changes = changedFields(before, row, Object.keys(body));
+    if (changes) await this.history.add(req, { owner_id: row.author_id, action: "edited", entity: "scholarship", entity_id: id, title: row.title, changes });
+    return row;
   }
 
   @Roles("manager")
   @Delete(":id")
-  async remove(@Param("id") id: string, @Req() req: { authUser: { id: string }; roles?: string[] }) {
-    await this.scholarships.assertCanEdit(id, req.authUser.id, req.roles);
-    return this.scholarships.remove(id);
+  async remove(@Param("id") id: string, @Req() req: Staff) {
+    await this.scholarships.editable(id, req);
+    const row = await this.scholarships.remove(id);
+    await this.history.add(req, { owner_id: row.author_id, action: "deleted", entity: "scholarship", entity_id: id, title: row.title });
+    return row;
   }
 
   @Public()

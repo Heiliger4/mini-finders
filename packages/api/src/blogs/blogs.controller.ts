@@ -15,16 +15,28 @@ import {
   Query,
   Req,
 } from "@nestjs/common";
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
+import { FUND_SLUGS, fundsOfGuide, MAX_GUIDE_VIDEOS } from "@finders/shared";
 import { Public, Roles } from "../common/decorators";
-import { parsePage, slugify } from "../common/util";
+import { csv, parsePage, slugify } from "../common/util";
+import { readVideos } from "../common/youtube";
 import { ContentService } from "../content/content.service";
+import { authorFor, changedFields, HistoryService, ownsPost, type Staff } from "../communities/history.service";
+
+const pickFunds = (value: unknown) => {
+  const funds = Array.isArray(value) ? value.filter((f): f is string => FUND_SLUGS.includes(f as string)) : [];
+  return funds.length ? funds : null;
+};
+
+const textMatch = (q?: string): Prisma.BlogPostWhereInput =>
+  q ? { OR: (["title", "excerpt", "content"] as const).map((field) => ({ [field]: { contains: q, mode: "insensitive" } })) } : {};
 
 @Controller()
 export class BlogsController {
   constructor(
     private readonly prisma: PrismaClient,
     private readonly contentService: ContentService,
+    private readonly history: HistoryService,
   ) {}
 
   @Public()
@@ -36,20 +48,19 @@ export class BlogsController {
     @Query("page") page?: string,
     @Query("limit") limit?: string,
     @Query("sort") sort?: string,
+    @Query("fund") fund?: string,
   ) {
     const p = parsePage(page, limit, 9);
+    const funds = csv(fund);
+    const categories = csv(category);
     const where = {
       published: true,
-      ...(q
-        ? {
-            OR: [
-              { title: { contains: q, mode: "insensitive" as const } },
-              { excerpt: { contains: q, mode: "insensitive" as const } },
-              { content: { contains: q, mode: "insensitive" as const } },
-            ],
-          }
-        : {}),
-      ...(category ? { category } : {}),
+      AND: [
+        textMatch(q),
+        categories.length ? { category: { in: categories } } : {},
+        // "general": guides that are not about one fund.
+        funds.length ? { OR: [{ funds: { hasSome: funds } }, ...(funds.includes("general") ? [{ funds: { isEmpty: true } }] : [])] } : {},
+      ],
     };
     const orderBy =
       sort === "title" ? { title: "asc" as const } : sort === "oldest" ? { created_at: "asc" as const } : { created_at: "desc" as const };
@@ -60,12 +71,28 @@ export class BlogsController {
         skip: p.skip,
         take: p.limit,
         // Cards show the title and excerpt; the article body is only needed on its own page.
-        omit: { content: true },
+        omit: { content: true, videos: true },
         include: { author: PUBLIC_AUTHOR },
       }),
       this.prisma.blogPost.count({ where }),
     ]);
     return { items, count, page: p.page, limit: p.limit };
+  }
+
+  // How many guides each filter choice would show, given the choices in the other group.
+  @Public()
+  @Get("blogs/facets")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  async facets(@Query("q") q?: string, @Query("category") category?: string, @Query("fund") fund?: string) {
+    const rows = await this.prisma.blogPost.findMany({ where: { published: true, ...textMatch(q) }, select: { category: true, funds: true } });
+    const [categories, funds] = [csv(category), csv(fund)];
+    const out = { category: {} as Record<string, number>, fund: {} as Record<string, number> };
+    for (const row of rows) {
+      const about = row.funds.length ? row.funds : ["general"];
+      if (!funds.length || about.some((f) => funds.includes(f))) out.category[row.category] = (out.category[row.category] ?? 0) + 1;
+      if (!categories.length || categories.includes(row.category)) for (const f of about) out.fund[f] = (out.fund[f] ?? 0) + 1;
+    }
+    return out;
   }
 
   @Public()
@@ -100,9 +127,9 @@ export class BlogsController {
 
   @Roles("manager")
   @Get("me/blogs")
-  mine(@Req() req: { authUser: { id: string } }) {
+  mine(@Req() req: Staff, @Query("community") community?: string) {
     return this.prisma.blogPost.findMany({
-      where: { author_id: req.authUser.id },
+      where: { author_id: authorFor(req, community) },
       orderBy: { created_at: "desc" },
     });
   }
@@ -118,9 +145,10 @@ export class BlogsController {
 
   @Roles("manager")
   @Post("blogs")
-  create(@Req() req: { authUser: { id: string } }, @Body() body: Record<string, unknown>) {
+  async create(@Req() req: Staff, @Body() body: Record<string, unknown>) {
     const title = String(body.title ?? "");
-    return this.prisma.blogPost.create({
+    const author_id = authorFor(req, body.community_id);
+    const row = await this.prisma.blogPost.create({
       data: {
         title,
         slug: `${slugify(title)}-${Date.now()}`,
@@ -128,34 +156,43 @@ export class BlogsController {
         excerpt: (body.excerpt as string) ?? null,
         cover_image_url: (body.cover_image_url as string) ?? null,
         category: (body.category as string) ?? "guide",
-        youtube_url: (body.youtube_url as string) ?? null,
-        author_id: req.authUser.id,
+        videos: await readVideos(body.videos, MAX_GUIDE_VIDEOS),
+        author_id,
+        // Chosen in the editor, or worked out from the title when left empty.
+        funds: pickFunds(body.funds) ?? fundsOfGuide({ title, excerpt: (body.excerpt as string) ?? null }),
         published: Boolean(body.published),
       },
     });
+    await this.history.add(req, { owner_id: author_id, action: "created", entity: "guide", entity_id: row.id, title });
+    return row;
   }
 
   @Roles("manager")
   @Patch("blogs/:id")
-  async update(
-    @Req() req: { authUser: { id: string }; roles?: string[] },
-    @Param("id") id: string,
-    @Body() body: Record<string, unknown>,
-  ) {
-    await this.assertAuthor(id, req.authUser.id, req.roles);
-    return this.prisma.blogPost.update({ where: { id }, data: withoutProtected(body) as never });
+  async update(@Req() req: Staff, @Param("id") id: string, @Body() { community_id: _, ...body }: Record<string, unknown>) {
+    const before = await this.editable(id, req);
+    const row = await this.prisma.blogPost.update({
+      where: { id },
+      data: { ...withoutProtected(body), ...("funds" in body ? { funds: pickFunds(body.funds) ?? [] } : {}), ...("videos" in body ? { videos: await readVideos(body.videos, MAX_GUIDE_VIDEOS) } : {}) } as never,
+    });
+    const changes = changedFields(before, row, Object.keys(body));
+    if (changes) await this.history.add(req, { owner_id: row.author_id, action: "edited", entity: "guide", entity_id: id, title: row.title, changes });
+    return row;
   }
 
   @Roles("manager")
   @Delete("blogs/:id")
-  async remove(@Req() req: { authUser: { id: string }; roles?: string[] }, @Param("id") id: string) {
-    await this.assertAuthor(id, req.authUser.id, req.roles);
-    return this.prisma.blogPost.delete({ where: { id } });
+  async remove(@Req() req: Staff, @Param("id") id: string) {
+    await this.editable(id, req);
+    const row = await this.prisma.blogPost.delete({ where: { id } });
+    await this.history.add(req, { owner_id: row.author_id, action: "deleted", entity: "guide", entity_id: id, title: row.title });
+    return row;
   }
 
-  private async assertAuthor(id: string, userId: string, roles: string[] = []) {
+  private async editable(id: string, req: Staff) {
     const row = await this.prisma.blogPost.findUnique({ where: { id } });
     if (!row) throw new NotFoundException();
-    if (!isAdmin(roles) && row.author_id !== userId) throw new ForbiddenException();
+    if (!isAdmin(req.roles) && !ownsPost(req, row.author_id)) throw new ForbiddenException();
+    return row;
   }
 }

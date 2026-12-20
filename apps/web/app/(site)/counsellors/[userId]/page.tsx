@@ -1,11 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useParams } from "@/lib/navigation";
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { api, ApiError } from "@/lib/api";
+import { CalendarDays } from "lucide-react";
+import { COUNSEL_AUDIENCES, COUNSEL_TOPICS, type CounsellorInfo } from "@finders/shared";
+import { CalBooking } from "@/components/counsellors/CalBooking";
+import { FollowButton } from "@/components/counsellors/FollowButton";
+import { MessageButton } from "@/components/counsellors/MessageDialog";
+import { buttonStyles } from "@/components/ui/button";
 import { LabeledSelect, SearchField } from "@/components/ui/search-field";
 import { cn } from "@/lib/cn";
 import { ParticleLoader } from "@/components/ui/particle-loader";
@@ -14,7 +17,6 @@ import { CompactPagination } from "@/components/scholarship/CompactPagination";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { GuideCard } from "@/components/guides/GuideCard";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
-import { useAuth } from "@/components/providers/auth-provider";
 import type { BlogPost, Profile, Scholarship } from "@/lib/types";
 import { useState } from "react";
 
@@ -31,14 +33,11 @@ const SORTS = [
 
 export default function ManagerProfilePage() {
   const { userId } = useParams<{ userId: string }>();
-  const { me } = useAuth();
-  const router = useRouter();
-  const qc = useQueryClient();
-  const [tab, setTab] = useState<"posts" | "scholarships" | "followers">("scholarships");
+  const [picked, setTab] = useState<"posts" | "scholarships" | "followers" | null>(null);
   const m = useQuery({
     queryKey: ["manager", userId],
     queryFn: () =>
-      api<{ id: string; profile: Profile; followerCount: number; postCount: number; scholarshipCount: number }>(
+      api<{ id: string; profile: Profile; counsellor: CounsellorInfo | null; followerCount: number; postCount: number; scholarshipCount: number }>(
         `/managers/${userId}`,
       ),
   });
@@ -66,25 +65,22 @@ export default function ManagerProfilePage() {
     queryKey: ["mfollowers", userId],
     queryFn: () => api<Array<Profile | null>>(`/managers/${userId}/followers`),
   });
-  const following = useQuery({
-    queryKey: ["following"],
-    queryFn: () => api<string[]>("/me/following"),
-    enabled: Boolean(me),
-  });
-
-  if (m.isError) {
+  if (m.isError && !m.data) {
+    // Only a real "not found" says so. Anything else is the error page, with Try again.
+    if (!(m.error instanceof ApiError && m.error.status === 404)) throw m.error;
     return <NotFoundArt />;
   }
-  if (!m.data) return <ParticleLoader label="Opening this creator" />;
-
-  const isFollowing = following.data?.includes(userId);
+  if (!m.data) return <ParticleLoader label="Opening this profile" />;
 
   const profile = m.data.profile;
-  const tabs = [
+  const c = m.data.counsellor;
+  // A counsellor's page leads with help and booking, so empty lists are left out of it.
+  const tabs = ([
     { id: "scholarships", label: "Scholarships", count: m.data.scholarshipCount },
     { id: "posts", label: "Guides", count: m.data.postCount },
     { id: "followers", label: "Followers", count: m.data.followerCount },
-  ] as const;
+  ] as const).filter((t) => !c || (t.count > 0 && t.id !== "followers"));
+  const tab = picked ?? (tabs[0]?.id || null);
 
   return (
     <div>
@@ -96,29 +92,20 @@ export default function ManagerProfilePage() {
               <div className="max-w-2xl">
                 <h1 className="heading-page">{profile.full_name}</h1>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  {[profile.country, profile.field_of_study].filter(Boolean).join(" · ")}
+                  {[c?.credentials, c?.city || profile.country, !c && profile.field_of_study].filter(Boolean).join(" · ")}
                 </p>
+                {c?.is_sample && <p className="mt-1 text-xs text-muted-foreground">Sample</p>}
+                {c && <p className="mt-4 text-lg leading-relaxed">{c.headline}</p>}
                 {profile.bio && <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{profile.bio}</p>}
               </div>
             </div>
-            {me ? (
-              <Button
-                variant={isFollowing ? "outline" : "primary"}
-                aria-pressed={Boolean(isFollowing)}
-                onClick={async () => {
-                  await api(`/managers/${userId}/follow`, { method: "POST" });
-                  await qc.invalidateQueries({ queryKey: ["following"] });
-                  await qc.invalidateQueries({ queryKey: ["manager", userId] });
-                  toast.success(isFollowing ? "Unfollowed" : "Following");
-                }}
-              >
-                {isFollowing ? "Following" : "Follow"}
-              </Button>
-            ) : (
-              <Button onClick={() => router.push("/auth")}>Sign in to follow</Button>
-            )}
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+            {c && <a href="#book" className={buttonStyles()}><CalendarDays className="size-4" /> Book a session</a>}
+            {c && <MessageButton id={userId} name={profile.full_name ?? "this counsellor"} />}
+            <FollowButton id={userId} name={profile.full_name ?? "them"} quiet={Boolean(c)} />
+            </div>
           </div>
-          <div role="tablist" aria-label="Published by this creator" className="mt-8 flex gap-7 overflow-x-auto no-scrollbar">
+          <div role="tablist" aria-label="Published by this person" className="mt-8 empty:pb-2 flex gap-7 overflow-x-auto no-scrollbar">
             {tabs.map((t) => (
               <button
                 key={t.id}
@@ -137,9 +124,44 @@ export default function ManagerProfilePage() {
           </div>
         </div>
       </header>
+      {c && (
+        <div className="page-shell grid gap-10 pt-10 xl:grid-cols-[minmax(0,1fr)_50rem] xl:gap-12">
+          <section aria-labelledby="about-help">
+            <h2 id="about-help" className="text-lg font-semibold">How I can help</h2>
+            <ul className="mt-4 border-t border-border">
+              {c.topics.map((id) => COUNSEL_TOPICS.find((t) => t.id === id)).filter((t) => t != null).map((t) => (
+                <li key={t.id} className="border-b border-border py-3.5">
+                  <span className="block font-medium">{t.label}</span>
+                  <span className="block text-sm text-muted-foreground">{t.note}</span>
+                </li>
+              ))}
+            </ul>
+            <dl className="mt-6 space-y-3 text-[15px]">
+              {[
+                ["Works with", c.audiences.map((id) => COUNSEL_AUDIENCES.find((a) => a.id === id)?.label).filter(Boolean).join(", ")],
+                ["Speaks", c.languages.join(", ")],
+                ["Experience", c.years ? `${c.years} ${c.years === 1 ? "year" : "years"}` : ""],
+                ["Price", c.price_note],
+              ].filter(([, v]) => v).map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[6rem_1fr] gap-3">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="font-medium">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-6 text-[13px] leading-relaxed text-muted-foreground">You agree the price and pay the counsellor directly. Nobody can promise you a scholarship, so do not pay anyone who does.</p>
+          </section>
+          <section id="book" aria-labelledby="book-title" className="scroll-mt-[calc(var(--nav-h)+1.5rem)]">
+            <h2 id="book-title" className="text-lg font-semibold">Book a session</h2>
+            <div className="mt-4">
+              <CalBooking counsellor={{ id: userId, name: profile.full_name ?? "this counsellor" }} />
+            </div>
+          </section>
+        </div>
+      )}
       <div className="page-shell py-10">
         {tab === "posts" && (
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {posts.data?.map((p) => (
               <GuideCard key={p.id} post={p} authorName={m.data.profile?.full_name} />
             ))}
@@ -154,7 +176,7 @@ export default function ManagerProfilePage() {
                   setSchQuery(next);
                   setSchPage(1);
                 }}
-                label="Search this creator's scholarships"
+                label="Search these scholarships"
                 placeholder="Search by title, university, or country"
                 className="min-w-full flex-1 sm:min-w-64"
               />

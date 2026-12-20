@@ -76,6 +76,44 @@ straight to Neon and R2. In the GitHub repo, add the secrets `DATABASE_URL`, `DI
 `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` (`https://ACCOUNT_ID.r2.cloudflarestorage.com`),
 `R2_BUCKET`, `R2_PUBLIC_BASE_URL`, and optionally `OPENROUTER_API_KEY`. Run it by hand from the Actions tab.
 
+## Major funds (Erasmus, DAAD, Chevening, CSC, ANSO, VLIR-UOS, Italy and more)
+
+Each fund has a card on the home page and on `/funds`, and its own page at `/find/<slug>` showing only
+its listings. Guides belong to funds too (`blog_posts.funds`), chosen in the guide editor.
+A guide's videos are a list (`blog_posts.videos`), added in the same editor and shown at the end of the guide.
+The funds are defined in `packages/shared/src/funds.ts`. A listing belongs to one through
+`scholarships.fund`, set when it is scraped, posted or imported.
+
+```bash
+pnpm funds:collect            # read the funds' official sites into packages/api/prisma/funds/data
+pnpm funds:collect erasmus    # or one fund
+pnpm funds:import --dry-run   # what would change in the database
+pnpm funds:import             # write it
+```
+
+Collecting needs `pdftotext` (poppler-utils). Importing again updates the same listings. Before the
+first import, run `pnpm db:push` to add the `fund` and `funds` columns. Update each fund's `status` text in
+`funds.ts` when a new round opens; it disappears by itself after its `until` date.
+
+## Counsellors, bookings and messages
+
+- People apply at `/become-a-counsellor`. An admin approves them in **Dashboard → Onboarding**.
+- Applying needs no account. Approving someone, or adding them directly, creates one login with a temporary password,
+  shown to the admin once. They must choose their own password before anything else opens (`User.mustChangePassword`).
+  Someone who already has an account keeps it.
+- Admins also add people there directly. An **individual** is one counsellor, who takes bookings and messages and does
+  not post. A **community** posts scholarships and guides, has any number of admins (owners and editors), and keeps a
+  history of who changed what. Managers from before are listed there to be sorted into one or the other.
+- Every session is booked on one Cal.com event, `CAL_EVENT` in `packages/shared/src/counsellors.ts`. The booking
+  page tags each booking with the counsellor the student chose.
+- To list bookings in **Dashboard → Sessions**: set `CAL_WEBHOOK_SECRET` to a random string (`openssl rand -hex 32`),
+  then in Cal.com add a webhook with the URL `https://YOUR_SITE/api/counsellors/cal-webhook` and the same secret, for
+  booking created, rescheduled and cancelled. Cal.com only calls public https addresses, not localhost.
+- Messages between a student and a counsellor are in **Dashboard → Messages**. New ones are emailed when
+  `RESEND_API_KEY` is set.
+- `pnpm profile:seed` fills `/build-profile` with real opportunities. Post more in **Dashboard → Posts → Profile building**.
+- `pnpm --filter @finders/api samples:seed` adds invented counsellors and a community to a **local** database, to preview the pages.
+
 ## Local services (optional)
 
 `docker/compose.yaml` starts Postgres, MinIO (S3 like R2) and Crawl4AI on your machine, if you would
@@ -96,4 +134,12 @@ rather not use Neon/R2 while developing or want to run the scraper locally.
 | `pnpm db:push` | Apply `schema.prisma` to the database |
 | `pnpm db:seed` | Seed plans, roles and sample data |
 | `pnpm db:studio` | Prisma Studio |
+| `pnpm funds:collect` / `pnpm funds:import` | Refresh the major funds' programmes, then load them |
 | `pnpm scraper` | Standalone scraper worker (not for Vercel) |
+
+## Error pages
+
+- 404: `components/layout/NotFoundArt.tsx`. 500: `components/errors/ErrorScreen.tsx`, used by each `error.tsx`,
+  `global-error.tsx` and `pages/500.tsx`. A tab left open across a deploy reloads itself once.
+- No internet: `OfflineGuard` covers a page that is already open. `public/sw.js` shows `public/offline.html` when a page
+  is opened offline. After editing `offline.html`, change the cache number in `sw.js`.

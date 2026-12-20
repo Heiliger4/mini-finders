@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
+import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/cn";
 
 /** The band at the top of every public page: title, one sentence, and optional actions. */
@@ -29,7 +29,7 @@ export function PageHeader({
   );
 }
 
-/** Heading row above a list or grid, with an optional "see all" link. */
+/** Heading row above a list or grid, with an optional "see all" button. */
 export function SectionHeading({
   title,
   description,
@@ -50,13 +50,10 @@ export function SectionHeading({
         {description && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
       </div>
       {href && (
-        <Link
-          href={href}
-          className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >
+        <ButtonLink href={href} variant="outline" size="lg" className="group border-primary text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground max-sm:w-full">
           {linkLabel}
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-        </Link>
+          <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
+        </ButtonLink>
       )}
     </div>
   );

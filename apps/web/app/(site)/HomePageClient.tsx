@@ -11,11 +11,14 @@ import { api } from "@/lib/api";
 import type { BlogPost, Scholarship } from "@/lib/types";
 import { cleanCountry, cleanTitle, daysUntil } from "@/lib/scholarship";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
+import { ButtonLink } from "@/components/ui/button-link";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { GuideCard } from "@/components/guides/GuideCard";
 import { BoardingPass } from "@/components/home/BoardingPass";
 import { HeroGlobe } from "@/components/home/HeroGlobe";
+import { FundsSection } from "@/components/home/FundsSection";
+import { ServicesSection } from "@/components/home/ServicesSection";
 import { SignupBand } from "@/components/home/SignupBand";
 import { VideoSection } from "@/components/home/VideoSection";
 import type { Video } from "@/lib/youtube";
@@ -41,10 +44,10 @@ const SHORTCUTS = [
 ];
 
 const BROWSE = [
-  { label: "Undergraduate", note: "First degrees and bachelor's awards", href: "/find?level=Undergraduate" },
-  { label: "Master's", note: "Taught and research master's funding", href: "/find?level=Masters" },
-  { label: "PhD", note: "Doctoral positions and studentships", href: "/find?level=PhD" },
-  { label: "Fellowships", note: "Professional and research fellowships", href: "/find?category=Fellowship" },
+  { label: "Undergraduate", note: "First degrees and bachelor's awards", href: "/find?type=undergraduate" },
+  { label: "Master's", note: "Taught and research master's funding", href: "/find?type=masters" },
+  { label: "PhD", note: "Doctoral positions and studentships", href: "/find?type=phd" },
+  { label: "Fellowships", note: "Professional and research fellowships", href: "/find?type=fellowships" },
   { label: "Exchange programmes", note: "Semesters, internships, and summer schools", href: "/find?category=Exchange%20Program" },
   { label: "Fully funded", note: "Tuition and living costs both covered", href: "/find?funding=full" },
 ];
@@ -67,7 +70,7 @@ const PROMISES = [
 const HOME_FAQS: FaqItem[] = [
   {
     q: "Is Finders free to use?",
-    a: "Yes. Searching the catalogue, opening official apply links, reading guides, and following creators is free. Create a free account to save a shortlist and track a handful of applications. Paid plans only raise those workspace limits when you are applying in volume. Apply links are never locked behind a paywall.",
+    a: "Yes. Searching the catalogue, opening official apply links, reading guides, and following counsellors is free. Create a free account to save a shortlist and track a handful of applications. Paid plans only raise those workspace limits when you are applying in volume. Apply links are never locked behind a paywall.",
   },
   {
     q: "How often are scholarships updated?",
@@ -91,7 +94,7 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "I represent a university. Can I post opportunities?",
-    a: "Yes. Contact us to request a manager role. Managers publish scholarships and guides from the dashboard, keep listings current, and see follower counts. Students already searching Finders will see those programmes in Browse and on related cards.",
+    a: "Yes. Contact us to set up a community. Its admins publish scholarships and guides from the dashboard, keep listings current, and see follower counts. Students already searching Finders will see those programmes in Browse and on related cards.",
   },
 ];
 
@@ -350,6 +353,9 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
         </section>
       )}
 
+      <FundsSection />
+      <ServicesSection />
+
       <section aria-label="Promoted" className="page-shell pt-10 empty:hidden md:pt-14">
         <AdSlider placement="home-hero" large />
       </section>
@@ -370,6 +376,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
               ))}
             </div>
           )}
+          <BrowseAll total={stats.data?.total} />
         </section>
       )}
 
@@ -439,6 +446,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
                 ))}
               </div>
             )}
+            <BrowseAll total={stats.data?.total} />
             <div className="mt-10 empty:hidden">
               <RichAdBanner placement="home-after-latest" />
             </div>
@@ -455,7 +463,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
               href="/guides"
               linkLabel="All guides"
             />
-            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {blogs.isLoading
                 ? Array.from({ length: 3 }).map((_, i) => <GuideCardSkeleton key={i} />)
                 : blogs.data?.items.map((b) => <GuideCard key={b.id} post={b} />)}
@@ -526,5 +534,17 @@ function NewsletterBand() {
         )}
       </div>
     </section>
+  );
+}
+
+/** The way into the catalogue, where people finish looking at a row of cards. */
+function BrowseAll({ total }: { total?: number }) {
+  return (
+    <div className="mt-10 flex justify-center">
+      <ButtonLink href="/find" size="lg" className="group h-14 px-8 text-base max-sm:w-full">
+        Browse all {total ? `${total.toLocaleString("en-US")} ` : ""}scholarships
+        <ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" />
+      </ButtonLink>
+    </div>
   );
 }

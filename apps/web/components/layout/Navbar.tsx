@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { usePathname, useSearchParams } from "@/lib/navigation";
 import {
   BarChart3,
-  BookOpen,
+  Award, BookOpen, CalendarDays, HeartHandshake, Landmark, MessageCircle,
   Briefcase,
   ChevronDown,
   Compass,
@@ -36,9 +36,11 @@ import { cn } from "@/lib/cn";
 import { canViewTab } from "@/lib/permissions";
 
 const LINKS = [
-  { href: "/find", label: "Scholarships", icon: GraduationCap },
+  { href: "/find", label: "Browse scholarships", icon: GraduationCap },
+  { href: "/funds", label: "Funds", icon: Landmark },
   { href: "/guides", label: "Guides", icon: BookOpen },
-  { href: "/creators", label: "Creators", icon: Users },
+  { href: "/build-profile", label: "Build profile", icon: Award },
+  { href: "/counsellors", label: "Counsellors", icon: Users },
   { href: "/about", label: "About", icon: Compass },
   { href: "/contact", label: "Contact", icon: Mail },
 ];
@@ -93,7 +95,7 @@ function NavbarInner() {
   const router = useRouter();
   const dash = path.startsWith("/dashboard");
   // Home and the catalogue have their own search box.
-  const showSearch = !dash && path !== "/" && path !== "/find";
+  const showSearch = !dash && path !== "/" && !path.startsWith("/find");
   const currentDashTab = searchParams.get("tab") || "overview";
 
   // Close the mobile menu when the URL changes. Keyed on the query string, not the
@@ -142,6 +144,8 @@ function NavbarInner() {
       items: [
         { id: "tracker", label: "Tracker", icon: Briefcase },
         ...(feats?.saves !== false ? [{ id: "saved", label: "Saved scholarships", icon: DASH_ICONS.saved }] : []),
+        { id: "messages", label: "Messages", icon: MessageCircle },
+        { id: "sessions", label: "Sessions", icon: CalendarDays },
       ],
     },
     {
@@ -149,6 +153,7 @@ function NavbarInner() {
       label: "Account",
       items: [
         { id: "profile", label: "Profile", icon: DASH_ICONS.profile },
+        { id: "counsellor", label: "Counsellor profile", icon: HeartHandshake },
         ...(!admin && me?.plan && me.plan !== "free" ? [{ id: "billing", label: "Billing", icon: DASH_ICONS.billing }] : []),
       ],
     },
@@ -157,7 +162,10 @@ function NavbarInner() {
           {
             id: "staff",
             label: "Staff",
-            items: [{ id: "manager", label: "Manager tools", icon: DASH_ICONS.manager }],
+            items: [
+              { id: "manager", label: "Posts", icon: DASH_ICONS.manager },
+              { id: "community", label: "Community", icon: Users },
+            ],
           },
         ]
       : []),
@@ -168,6 +176,7 @@ function NavbarInner() {
             label: "People",
             items: [
               { id: "users", label: "Users & roles", icon: DASH_ICONS.users },
+              { id: "onboarding", label: "Onboarding", icon: HeartHandshake },
               { id: "roles", label: "Roles & permissions", icon: DASH_ICONS.roles },
               { id: "auth", label: "Auth studio", icon: DASH_ICONS.auth },
             ],

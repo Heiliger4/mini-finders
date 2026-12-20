@@ -1,58 +1,9 @@
-const ISO: Record<string, string> = {
-  Afghanistan: "af",
-  Albania: "al",
-  Algeria: "dz",
-  Argentina: "ar",
-  Armenia: "am",
-  Australia: "au",
-  Austria: "at",
-  Belgium: "be",
-  Brazil: "br",
-  Canada: "ca",
-  China: "cn",
-  Denmark: "dk",
-  Egypt: "eg",
-  Ethiopia: "et",
-  Finland: "fi",
-  France: "fr",
-  Germany: "de",
-  Ghana: "gh",
-  Greece: "gr",
-  India: "in",
-  Indonesia: "id",
-  Ireland: "ie",
-  Italy: "it",
-  Japan: "jp",
-  Kenya: "ke",
-  Malaysia: "my",
-  Mexico: "mx",
-  Netherlands: "nl",
-  "New Zealand": "nz",
-  Nigeria: "ng",
-  Norway: "no",
-  Pakistan: "pk",
-  Poland: "pl",
-  Portugal: "pt",
-  Rwanda: "rw",
-  "Saudi Arabia": "sa",
-  Singapore: "sg",
-  "South Africa": "za",
-  "South Korea": "kr",
-  Spain: "es",
-  Sweden: "se",
-  Switzerland: "ch",
-  Tanzania: "tz",
-  Turkey: "tr",
-  Uganda: "ug",
-  "United Arab Emirates": "ae",
-  "United Kingdom": "gb",
-  "United States": "us",
-  Vietnam: "vn",
-};
+import { findCountry } from "@finders/shared";
 
+/** Two-letter code for the flag. "Europe" gets the EU flag. */
 export function countryCode(name?: string | null) {
-  if (!name) return null;
-  return ISO[cleanCountry(name)] ?? null;
+  const clean = cleanCountry(name);
+  return clean === "Europe" ? "eu" : (findCountry(clean)?.code ?? null);
 }
 
 export function daysUntil(deadline?: string | null) {

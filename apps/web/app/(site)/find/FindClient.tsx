@@ -3,36 +3,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "@/lib/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { AnimatePresence, m as motion } from "framer-motion";
-import { SlidersHorizontal, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarClock } from "lucide-react";
+import Link from "next/link";
+import { FUNDING_TYPES, OPPORTUNITY_TYPES, WORLD_REGIONS, findCountry, fundBySlug, fundStatus } from "@finders/shared";
 import { api } from "@/lib/api";
-import type { Scholarship } from "@/lib/types";
+import type { BlogPost, Scholarship } from "@/lib/types";
+import { GuideCard } from "@/components/guides/GuideCard";
 import { ScholarshipCard, ScholarshipCardSkeleton } from "@/components/scholarship/ScholarshipCard";
+import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { CompactPagination } from "@/components/scholarship/CompactPagination";
 import { AdSlider } from "@/components/ads/Ads";
-import { PageHeader } from "@/components/layout/PageHeader";
-import { LabeledSelect, SearchField } from "@/components/ui/search-field";
+import { PageHeader, SectionHeading } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/auth-provider";
+import { FilterLayout } from "@/components/find/FilterLayout";
 import { FindFilters, type FindFiltersState } from "@/components/find/FindFilters";
-import { CustomSelect } from "@/components/ui/custom-select";
 import { cn } from "@/lib/cn";
 
 const PAGE_SIZE = 12;
 
 const EMPTY: FindFiltersState = {
   q: "",
-  level: "",
-  funding: "",
-  country: "",
-  region: "",
+  type: [],
+  funding: [],
+  region: [],
+  country: [],
+  from: "",
+  to: "",
   category: "",
   age: "",
   gpa: "",
   experience: "",
   applicationFee: "",
   featured: false,
-  fullOnly: false,
   deadlineMonths: 12,
 };
 
@@ -45,23 +48,36 @@ const SORTS = [
 
 type ParamReader = { get: (key: string) => string | null };
 
+const ids = (value: string | null) =>
+  (value ?? "")
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
+const LEVELS: Record<string, string> = { Undergraduate: "undergraduate", Masters: "masters", PhD: "phd", Postdoc: "postdoc" };
+
 /** Filters live in the URL, so a search can be shared, bookmarked, and reached with Back. */
 function readFilters(sp: ParamReader): FindFiltersState {
   const months = Number(sp.get("deadlineMonths"));
-  const funding = sp.get("funding") ?? "";
+  const type = ids(sp.get("type")).filter((id) => OPPORTUNITY_TYPES.some((t) => t.id === id));
+  // Links shared before the filters changed used ?level= and ?region=Americas.
+  const level = LEVELS[sp.get("level") ?? ""];
+  const region = ids(sp.get("region")).flatMap((v) =>
+    v === "Americas" ? ["North America", "South America"] : v === "Oceania" ? ["Australia & Oceania"] : [v],
+  );
   return {
     q: sp.get("q") ?? "",
-    level: sp.get("level") ?? "",
-    funding,
-    country: sp.get("country") ?? "",
-    region: sp.get("region") ?? "",
+    type: level && !type.includes(level) ? [...type, level] : type,
+    funding: ids(sp.get("funding")).filter((id) => FUNDING_TYPES.some((t) => t.id === id)),
+    region: region.filter((v) => (WORLD_REGIONS as readonly string[]).includes(v)),
+    country: [...new Set(ids(sp.get("country")).map((name) => findCountry(name)?.name ?? name))],
+    from: sp.get("from") ?? "",
+    to: sp.get("to") ?? "",
     category: sp.get("category") ?? "",
     age: sp.get("age") ?? "",
     gpa: sp.get("gpa") ?? "",
     experience: sp.get("experience") ?? "",
     applicationFee: sp.get("applicationFee") ?? "",
     featured: sp.get("featured") === "true",
-    fullOnly: funding === "full",
     deadlineMonths: months >= 1 && months <= 12 ? months : 12,
   };
 }
@@ -77,30 +93,27 @@ function toParams(filters: FindFiltersState) {
   const p = new URLSearchParams();
   const q = filters.q.trim();
   if (q) p.set("q", q);
-  if (filters.level) p.set("level", filters.level);
-  if (filters.country) p.set("country", filters.country);
-  if (filters.region) p.set("region", filters.region);
-  if (filters.category) p.set("category", filters.category);
-  if (filters.funding || filters.fullOnly) p.set("funding", filters.fullOnly ? "full" : filters.funding);
-  if (filters.age) p.set("age", filters.age);
-  if (filters.gpa) p.set("gpa", filters.gpa);
-  if (filters.experience) p.set("experience", filters.experience);
-  if (filters.applicationFee) p.set("applicationFee", filters.applicationFee);
+  for (const key of ["type", "funding", "region", "country"] as const) if (filters[key].length) p.set(key, filters[key].join(","));
+  for (const key of ["from", "to", "category", "age", "gpa", "experience", "applicationFee"] as const) if (filters[key]) p.set(key, filters[key]);
   if (filters.featured) p.set("featured", "true");
   if (filters.deadlineMonths < 12) p.set("deadlineMonths", String(filters.deadlineMonths));
   return p;
 }
 
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 /** The filters in use, each with the change that removes it. */
 function activeChips(f: FindFiltersState): { label: string; clear: Partial<FindFiltersState> }[] {
   const chips: { label: string; clear: Partial<FindFiltersState> }[] = [];
   if (f.q.trim()) chips.push({ label: `\u201c${f.q.trim()}\u201d`, clear: { q: "" } });
-  if (f.level) chips.push({ label: f.level, clear: { level: "" } });
-  if (f.fullOnly || f.funding)
-    chips.push({ label: f.fullOnly || f.funding === "full" ? "Fully funded" : "Partial funding", clear: { funding: "", fullOnly: false } });
+  const label = (options: readonly { id: string; label: string }[], id: string) => options.find((o) => o.id === id)?.label ?? id;
+  for (const id of f.type) chips.push({ label: label(OPPORTUNITY_TYPES, id), clear: { type: f.type.filter((v) => v !== id) } });
+  for (const id of f.funding) chips.push({ label: label(FUNDING_TYPES, id), clear: { funding: f.funding.filter((v) => v !== id) } });
+  for (const id of f.region) chips.push({ label: id, clear: { region: f.region.filter((v) => v !== id) } });
+  for (const id of f.country) chips.push({ label: id, clear: { country: f.country.filter((v) => v !== id) } });
+  if (f.from) chips.push({ label: `Closes after ${shortDate(f.from)}`, clear: { from: "" } });
+  if (f.to) chips.push({ label: `Closes before ${shortDate(f.to)}`, clear: { to: "" } });
   if (f.category) chips.push({ label: f.category, clear: { category: "" } });
-  if (f.country) chips.push({ label: f.country, clear: { country: "" } });
-  if (f.region) chips.push({ label: f.region, clear: { region: "" } });
   if (f.age) chips.push({ label: `Age ${f.age}+`, clear: { age: "" } });
   if (f.gpa) chips.push({ label: `GPA ${f.gpa}+`, clear: { gpa: "" } });
   if (f.experience) chips.push({ label: f.experience === "none" ? "No experience needed" : "Experience required", clear: { experience: "" } });
@@ -111,13 +124,15 @@ function activeChips(f: FindFiltersState): { label: string; clear: Partial<FindF
   return chips;
 }
 
-export default function FindClient() {
+export default function FindClient({ fund: slug }: { fund?: string }) {
+  const fund = fundBySlug(slug);
+  const base = fund ? `/find/${fund.slug}` : "/find";
+  const words = fund ? (fund.hosts.length > 1 ? "subject or country" : "subject or university") : "";
   const sp = useSearchParams();
   const { me } = useAuth();
   const [filters, setFilters] = useState<FindFiltersState>(() => readFilters(sp));
   const [sort, setSort] = useState(() => readSort(sp));
   const [page, setPage] = useState(() => readPage(sp));
-  const [open, setOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const patch = (next: Partial<FindFiltersState>) => {
@@ -141,10 +156,10 @@ export default function FindClient() {
     const timer = window.setTimeout(() => {
       if (qs === window.location.search.replace(/^\?/, "")) return;
       written.current = qs;
-      window.history.replaceState(null, "", qs ? `/find?${qs}` : "/find");
+      window.history.replaceState(null, "", qs ? `${base}?${qs}` : base);
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [filters, sort, page]);
+  }, [filters, sort, page, base]);
 
   const urlQuery = sp.toString();
   useEffect(() => {
@@ -155,18 +170,6 @@ export default function FindClient() {
     setSort(readSort(params));
     setPage(readPage(params));
   }, [urlQuery]);
-
-  useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
 
   // Typing should not send a request per letter.
   const [debouncedQ, setDebouncedQ] = useState(filters.q);
@@ -180,8 +183,9 @@ export default function FindClient() {
     p.set("page", String(page));
     p.set("limit", String(PAGE_SIZE));
     p.set("sort", sort);
+    if (slug) p.set("fund", slug);
     return p.toString();
-  }, [filters, debouncedQ, sort, page]);
+  }, [filters, debouncedQ, sort, page, slug]);
 
   const list = useQuery({
     queryKey: ["find", query],
@@ -205,170 +209,147 @@ export default function FindClient() {
 
   return (
     <div>
-      <PageHeader
-        title="Scholarships"
-        description="Filter by country, level, and funding. Each listing shows who can apply, what you need, and the official link."
-      />
+      {fund ? (
+        <FundHeader slug={fund.slug} />
+      ) : (
+        <PageHeader
+          title="Scholarships"
+          description="Filter by country, level, and funding. Each listing shows who can apply, what you need, and the official link."
+        />
+      )}
 
       <div className="page-shell py-8 md:py-10">
-        <div className="grid items-start gap-10 lg:grid-cols-[264px_minmax(0,1fr)]">
-          <aside className="hidden lg:block" aria-label="Filters">
-            <div className="sticky top-[calc(var(--nav-h)+1.5rem)] max-h-[calc(100vh-var(--nav-h)-3rem)] overflow-y-auto pr-3 [scrollbar-width:thin]">
-              <FindFilters value={filters} onChange={patch} onClear={clearAll} activeCount={chips.length} />
-            </div>
-          </aside>
-
-          <div ref={resultsRef} className="min-w-0 scroll-mt-[calc(var(--nav-h)+1.5rem)]">
-            <div className="flex flex-wrap items-center gap-3">
-              <SearchField
-                value={filters.q}
-                onChange={(q) => patch({ q })}
-                label="Search scholarships"
-                placeholder="Search by name, country, or field"
-                className="min-w-full flex-1 sm:min-w-64"
-              />
-              <Button variant="outline" className="h-11 flex-1 sm:flex-none lg:hidden" onClick={() => setOpen(true)}>
-                <SlidersHorizontal className="size-4" /> Filters
-                {chips.length > 0 && (
-                  <span className="grid size-5 place-items-center rounded-full bg-primary text-xs text-primary-foreground">{chips.length}</span>
-                )}
-              </Button>
-              <LabeledSelect label="Sort">
-                <CustomSelect
-                  value={sort}
-                  onChange={(val) => {
-                    setSort(val);
-                    setPage(1);
-                  }}
-                  options={SORTS}
-                />
-              </LabeledSelect>
-            </div>
-
-            <div className="mt-5 flex min-h-8 flex-wrap items-center gap-2">
-              <p className="mr-2 text-sm text-muted-foreground" role="status">
-                {list.isLoading ? (
-                  "Searching\u2026"
-                ) : (
-                  <>
-                    <span className="font-semibold text-foreground">{count.toLocaleString("en-US")}</span>{" "}
-                    {count === 1 ? "scholarship" : "scholarships"}
-                  </>
-                )}
-              </p>
-              {chips.map((c) => (
-                <button
-                  key={c.label}
-                  type="button"
-                  onClick={() => patch(c.clear)}
-                  aria-label={`Remove filter ${c.label}`}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md bg-primary-soft pl-2.5 pr-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary-muted"
-                >
-                  {c.label}
-                  <X className="size-3.5" />
-                </button>
+        <FilterLayout
+          filters={<FindFilters fund={fund?.slug} value={filters} onChange={patch} />}
+          chips={chips.map((c) => ({ label: c.label, clear: () => patch(c.clear) }))}
+          onClear={clearAll}
+          search={{
+            value: filters.q,
+            onChange: (q) => patch({ q }),
+            label: fund ? `Search ${fund.name} opportunities` : "Search scholarships",
+            placeholder: fund ? `Search by ${words}` : "Search by name, country, or field",
+          }}
+          sort={{
+            value: sort,
+            onChange: (val) => {
+              setSort(val);
+              setPage(1);
+            },
+            options: SORTS,
+          }}
+          count={count}
+          noun={["scholarship", "scholarships"]}
+          status={list.isLoading ? "Searching\u2026" : undefined}
+          resultsRef={resultsRef}
+        >
+          {list.isLoading ? (
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              {Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                <ScholarshipCardSkeleton key={i} />
               ))}
-              {chips.length > 1 && (
-                <button
-                  type="button"
-                  onClick={clearAll}
-                  className="cursor-pointer px-1 text-[13px] font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-                >
-                  Clear all
-                </button>
-              )}
             </div>
+          ) : list.isError ? (
+            <div role="alert" className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
+              <p className="text-lg font-semibold">We couldn&apos;t load the catalogue</p>
+              <p className="mt-2 text-sm text-muted-foreground">Check your connection, then try again.</p>
+              <Button className="mt-5" onClick={() => void list.refetch()}>
+                Try again
+              </Button>
+            </div>
+          ) : list.data?.items.length ? (
+            <>
+              <div
+                className={cn("grid gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-3", list.isPlaceholderData && "opacity-50")}
+                aria-busy={list.isPlaceholderData}
+              >
+                {list.data.items.map((s, i) => (
+                  <ScholarshipCard key={s.id} item={s} saved={savedIds.has(s.id)} priority={i < 3} />
+                ))}
+              </div>
+              <CompactPagination page={page} pages={pages} onChange={changePage} total={count} pageSize={PAGE_SIZE} />
+            </>
+          ) : (
+            <div className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
+              <p className="text-lg font-semibold">No scholarships match these filters</p>
+              <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
+                {fund ? `Remove a filter above to see every ${fund.name} listing.` : "Remove a filter above, or start again from the full catalogue."}
+              </p>
+              <Button className="mt-5" onClick={clearAll}>
+                Clear all filters
+              </Button>
+            </div>
+          )}
 
-            <div className="mt-5">
-              {list.isLoading ? (
-                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                  {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-                    <ScholarshipCardSkeleton key={i} />
-                  ))}
-                </div>
-              ) : list.isError ? (
-                <div role="alert" className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
-                  <p className="text-lg font-semibold">We couldn&apos;t load the catalogue</p>
-                  <p className="mt-2 text-sm text-muted-foreground">Check your connection, then try again.</p>
-                  <Button className="mt-5" onClick={() => void list.refetch()}>
-                    Try again
-                  </Button>
-                </div>
-              ) : list.data?.items.length ? (
-                <>
-                  <div
-                    className={cn("grid gap-6 transition-opacity sm:grid-cols-2 xl:grid-cols-3", list.isPlaceholderData && "opacity-50")}
-                    aria-busy={list.isPlaceholderData}
-                  >
-                    {list.data.items.map((s, i) => (
-                      <ScholarshipCard key={s.id} item={s} saved={savedIds.has(s.id)} priority={i < 3} />
-                    ))}
-                  </div>
-                  <CompactPagination page={page} pages={pages} onChange={changePage} total={count} pageSize={PAGE_SIZE} />
-                </>
-              ) : (
-                <div className="rounded-xl border border-border bg-canvas px-6 py-16 text-center">
-                  <p className="text-lg font-semibold">No scholarships match these filters</p>
-                  <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">
-                    Remove a filter above, or start again from the full catalogue.
-                  </p>
-                  <Button className="mt-5" onClick={clearAll}>
-                    Clear all filters
-                  </Button>
-                </div>
-              )}
-            </div>
+          {fund && <FundGuides slug={fund.slug} name={fund.name} />}
 
-            <div className="mt-12 empty:hidden">
-              <AdSlider placement="find-top" />
-            </div>
+          <div className="mt-12 empty:hidden">
+            <AdSlider placement="find-top" />
           </div>
+        </FilterLayout>
+      </div>
+    </div>
+  );
+}
+
+/** Guides about this fund, under its listings. */
+function FundGuides({ slug, name }: { slug: string; name: string }) {
+  const guides = useQuery({ queryKey: ["fund-guides", slug], queryFn: () => api<{ items: BlogPost[]; count: number }>(`/blogs?fund=${slug}&limit=3`) });
+  if (!guides.data?.items.length) return null;
+  return (
+    <section className="mt-16 border-t border-border pt-12">
+      <SectionHeading title={`Guides for ${name}`} href={`/guides?fund=${slug}`} linkLabel={`All ${guides.data.count}`} />
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {guides.data.items.map((post) => (
+          <GuideCard key={post.id} post={post} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** The top of a fund's page: what it is, what it pays, where the round stands, the official site. */
+export function FundHeader({ slug }: { slug: string }) {
+  const fund = fundBySlug(slug);
+  if (!fund) return null;
+  const status = fundStatus(fund);
+  return (
+    <header className="border-b border-border bg-canvas">
+      <div className="page-shell py-8 md:py-12">
+        <Link href="/funds" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <ArrowLeft className="size-4" /> All funds
+        </Link>
+        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
+          <div>
+            <h1 className="heading-page flex items-center gap-4">
+              <CountryFlag country={fund.country} className="h-7 w-10 shrink-0 rounded-[3px] object-cover md:h-8 md:w-11" />
+              {fund.fullName}
+            </h1>
+            <p className="lede mt-4 max-w-2xl">{fund.about}</p>
+            <a
+              href={fund.official}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Official {fund.name} website <ArrowUpRight className="size-4" />
+            </a>
+          </div>
+          <dl className="space-y-4 text-[15px] leading-relaxed">
+            <div>
+              <dt className="font-semibold">What it pays</dt>
+              <dd className="mt-1 text-muted-foreground">{fund.covers}</dd>
+            </div>
+            {status && (
+              <div className="border-t border-border pt-4">
+                <dt className="flex items-center gap-2 font-semibold">
+                  <CalendarClock className="size-4 text-primary" /> Applications
+                </dt>
+                <dd className="mt-1 text-muted-foreground">{status}</dd>
+              </div>
+            )}
+          </dl>
         </div>
       </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[60] lg:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
-          >
-            <button className="absolute inset-0 bg-scrim/45" onClick={() => setOpen(false)} aria-label="Close filters" />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Filters"
-              initial={{ y: 40 }}
-              animate={{ y: 0 }}
-              exit={{ y: 40 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col rounded-t-2xl bg-card shadow-2xl"
-            >
-              <div className="flex items-center justify-between border-b border-border px-5 py-3">
-                <p className="text-base font-semibold">Filters</p>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close"
-                  className="-mr-2 grid size-10 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <X className="size-5" />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
-                <FindFilters value={filters} onChange={patch} onClear={clearAll} activeCount={chips.length} hideTitle />
-              </div>
-              <div className="border-t border-border p-4">
-                <Button size="lg" className="w-full" onClick={() => setOpen(false)}>
-                  Show {count.toLocaleString("en-US")} {count === 1 ? "scholarship" : "scholarships"}
-                </Button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    </header>
   );
 }

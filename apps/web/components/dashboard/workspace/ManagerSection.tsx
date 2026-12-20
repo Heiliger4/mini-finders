@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   BLOG_CATEGORIES,
+  FUNDS,
+  MAX_GUIDE_VIDEOS,
+  type VideoItem,
   SCHOLARSHIP_CATEGORIES,
   STUDY_LEVELS,
   REGIONS,
@@ -12,10 +15,15 @@ import {
   FIELDS_OF_STUDY,
 } from "@finders/shared";
 import { api } from "@/lib/api";
+import { useAuth } from "@/components/providers/auth-provider";
+import { CustomSelect } from "@/components/ui/custom-select";
+import { LabeledSelect } from "@/components/ui/search-field";
 import type { BlogPost, Scholarship } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
+import { VideoListEditor } from "@/components/dashboard/VideoListEditor";
 import { RichTextEditor } from "@/components/editor/RichTextEditor";
+import { ProfileOpportunitiesTab } from "@/components/dashboard/workspace/ProfileOpportunitiesTab";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -44,13 +52,39 @@ function FormField({
   );
 }
 
-export function ManagerSection() {
-  const [tab, setTab] = useState<"blogs" | "opportunities">("blogs");
+/** The community being posted for, or "" for the person's own name. Every tab below reads it. */
+const ActingAs = createContext("");
+const inCommunity = (path: string, community: string) => (community ? `${path}${path.includes("?") ? "&" : "?"}community=${community}` : path);
 
-  const myPosts = useQuery({ queryKey: ["me-blogs"], queryFn: () => api<BlogPost[]>("/me/blogs") });
+export function ManagerSection() {
+  const { me } = useAuth();
+  const teams = me?.communities ?? [];
+  const [acting, setActing] = useState(me?.postsAsSelf ? "" : (teams[0]?.id ?? ""));
+  const name = teams.find((t) => t.id === acting)?.name;
+  return (
+    <ActingAs.Provider value={acting}>
+      {(teams.length > 1 || (teams.length > 0 && me?.postsAsSelf)) && (
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <LabeledSelect label="Posting as">
+            <CustomSelect value={acting} onChange={setActing} options={[...(me?.postsAsSelf ? [{ label: "Yourself", value: "" }] : []), ...teams.map((t) => ({ label: t.name, value: t.id }))]} />
+          </LabeledSelect>
+        </div>
+      )}
+      {teams.length === 1 && !me?.postsAsSelf && <p className="mb-6 text-[15px] text-muted-foreground">You are posting as <span className="font-semibold text-foreground">{name}</span>. Your name is kept in its history.</p>}
+      {/* Keyed, so switching community starts with its own lists and empty forms. */}
+      <Tabs key={acting} />
+    </ActingAs.Provider>
+  );
+}
+
+function Tabs() {
+  const acting = useContext(ActingAs);
+  const [tab, setTab] = useState<"blogs" | "opportunities" | "profile">("blogs");
+
+  const myPosts = useQuery({ queryKey: ["me-blogs", acting], queryFn: () => api<BlogPost[]>(inCommunity("/me/blogs", acting)) });
   const scholarships = useQuery({
-    queryKey: ["mgr-sch"],
-    queryFn: () => api<{ items: Scholarship[]; count: number }>("/scholarships/mine?limit=1"),
+    queryKey: ["mgr-sch", acting],
+    queryFn: () => api<{ items: Scholarship[]; count: number }>(inCommunity("/scholarships/mine?limit=1", acting)),
   });
 
   const postCount = myPosts.data?.length ?? 0;
@@ -91,12 +125,23 @@ export function ManagerSection() {
               {schCount}
             </span>
           </button>
+
+          <button
+            onClick={() => setTab("profile")}
+            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
+              tab === "profile" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
+            }`}
+          >
+            <Award className="size-4" />
+            <span>Profile building</span>
+          </button>
         </div>
       </div>
 
       {/* Tab Contents */}
       {tab === "blogs" && <BlogsManagerTab />}
       {tab === "opportunities" && <OpportunitiesManagerTab />}
+      {tab === "profile" && <ProfileOpportunitiesTab community={acting} />}
     </div>
   );
 }
@@ -105,8 +150,9 @@ export function ManagerSection() {
 /* 1. BLOGS & GUIDES TAB                                         */
 /* ───────────────────────────────────────────────────────────── */
 function BlogsManagerTab() {
+  const acting = useContext(ActingAs);
   const qc = useQueryClient();
-  const list = useQuery({ queryKey: ["me-blogs"], queryFn: () => api<BlogPost[]>("/me/blogs") });
+  const list = useQuery({ queryKey: ["me-blogs", acting], queryFn: () => api<BlogPost[]>(inCommunity("/me/blogs", acting)) });
   const sysSettings = useQuery({
     queryKey: ["system-settings"],
     queryFn: () => api<{ blog_categories: string[] }>("/system-settings"),
@@ -123,8 +169,10 @@ function BlogsManagerTab() {
   const [title, setTitle] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const [category, setCategory] = useState(categories[0] ?? "guide");
+  const [funds, setFunds] = useState<string[]>([]);
   const [content, setContent] = useState("");
   const [cover, setCover] = useState("");
+  const [videos, setVideos] = useState<VideoItem[]>([]);
   const [published, setPublished] = useState(false); // UNCHECKED BY DEFAULT
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPolishing, setIsPolishing] = useState(false);
@@ -135,8 +183,10 @@ function BlogsManagerTab() {
     setTitle("");
     setExcerpt("");
     setCategory(categories[0] ?? "guide");
+    setFunds([]);
     setContent("");
     setCover("");
+    setVideos([]);
     setPublished(false);
     setPlateOpen(true);
   }
@@ -146,8 +196,10 @@ function BlogsManagerTab() {
     setTitle(blog.title);
     setExcerpt(blog.excerpt ?? "");
     setCategory(blog.category ?? categories[0] ?? "guide");
+    setFunds(blog.funds ?? []);
     setContent(blog.content ?? "");
     setCover(blog.cover_image_url ?? "");
+    setVideos(blog.videos ?? []);
     setPublished(Boolean(blog.published));
     setPlateOpen(true);
   }
@@ -190,8 +242,10 @@ function BlogsManagerTab() {
       title: title.trim(),
       excerpt: excerpt.trim() || null,
       category,
+      funds,
       content,
       cover_image_url: cover || null,
+      videos,
       published,
     };
 
@@ -201,13 +255,13 @@ function BlogsManagerTab() {
         await api(`/blogs/${editingId}`, { method: "PATCH", body: JSON.stringify(payload) });
         toast.success("Article updated successfully!");
       } else {
-        await api("/blogs", { method: "POST", body: JSON.stringify(payload) });
+        await api("/blogs", { method: "POST", body: JSON.stringify({ ...payload, community_id: acting || undefined }) });
         toast.success("Article created successfully!");
       }
       setPlateOpen(false);
       await qc.invalidateQueries({ queryKey: ["me-blogs"] });
-    } catch {
-      toast.error("Could not save article.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not save article.");
     } finally {
       setIsSubmitting(false);
     }
@@ -319,6 +373,24 @@ function BlogsManagerTab() {
               </FormField>
             </div>
 
+            <fieldset>
+              <legend className="text-xs font-semibold text-muted-foreground">Funds this guide is about</legend>
+              <p className="mt-1 text-[13px] text-muted-foreground">It appears on those funds&apos; pages. For a new guide, leave empty to work it out from the title.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {FUNDS.map((f) => (
+                  <button
+                    key={f.slug}
+                    type="button"
+                    aria-pressed={funds.includes(f.slug)}
+                    onClick={() => setFunds(funds.includes(f.slug) ? funds.filter((v) => v !== f.slug) : [...funds, f.slug])}
+                    className={`h-9 cursor-pointer rounded-lg border px-3 text-[13px] font-medium transition-colors ${funds.includes(f.slug) ? "border-primary bg-primary-soft text-primary" : "border-input hover:bg-muted"}`}
+                  >
+                    {f.name}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
             {/* Cover Asset Upload */}
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-muted-foreground">Cover Image Asset</Label>
@@ -394,6 +466,12 @@ function BlogsManagerTab() {
 
               <RichTextEditor value={content} onChange={setContent} />
             </div>
+
+            <fieldset>
+              <legend className="text-xs font-semibold text-muted-foreground">Videos</legend>
+              <p className="mb-3 mt-1 text-[13px] text-muted-foreground">They play at the end of the guide, in this order.</p>
+              <VideoListEditor videos={videos} onChange={setVideos} max={MAX_GUIDE_VIDEOS} notes />
+            </fieldset>
 
             {/* Publish Immediately Checkbox (UNCHECKED BY DEFAULT) */}
             <div className="pt-2">
@@ -554,16 +632,17 @@ function BlogsManagerTab() {
 const SCH_PAGE_SIZE = 20;
 
 function OpportunitiesManagerTab() {
+  const acting = useContext(ActingAs);
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   // Searched and paged on the server: a manager can own hundreds of listings.
   const list = useQuery({
-    queryKey: ["mgr-sch", page, search],
+    queryKey: ["mgr-sch", acting, page, search],
     queryFn: () => {
       const p = new URLSearchParams({ page: String(page), limit: String(SCH_PAGE_SIZE), sort: "created_at" });
       if (search.trim()) p.set("q", search.trim());
-      return api<{ items: Scholarship[]; count: number }>(`/scholarships/mine?${p}`);
+      return api<{ items: Scholarship[]; count: number }>(inCommunity(`/scholarships/mine?${p}`, acting));
     },
     placeholderData: keepPreviousData,
   });
@@ -662,7 +741,7 @@ function OpportunitiesManagerTab() {
         await api(`/scholarships/${editingId}`, { method: "PATCH", body: JSON.stringify(form) });
         toast.success("Opportunity updated successfully!");
       } else {
-        await api("/scholarships", { method: "POST", body: JSON.stringify(form) });
+        await api("/scholarships", { method: "POST", body: JSON.stringify({ ...form, community_id: acting || undefined }) });
         toast.success("Scholarship posted successfully!");
       }
       setPlateOpen(false);

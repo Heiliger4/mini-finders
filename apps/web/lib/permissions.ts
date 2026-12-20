@@ -15,6 +15,7 @@ const TAB_RESOURCE: Record<string, string> = {
   professors: "professors",
   saved: "saved",
   manager: "manager",
+  onboarding: "users",
   users: "users",
   auth: "users",
   roles: "roles",
@@ -48,7 +49,9 @@ export function canViewResource(me: Me | null | undefined, resource: string) {
 }
 
 export function canViewTab(me: Me | null | undefined, tab: string) {
-  if (!tab || tab === "ai" || tab === "billing") return true;
+  if (!tab || ["ai", "billing", "messages", "sessions"].includes(tab)) return true;
+  if (tab === "counsellor") return Boolean(me?.isCounsellor);
+  if (tab === "community") return Boolean(me?.communities?.length);
   const resource = TAB_RESOURCE[tab];
   if (resource) return canViewResource(me, resource);
   return canViewResource(me, "applications");

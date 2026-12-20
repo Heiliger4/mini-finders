@@ -23,20 +23,21 @@ export const QUICK_SEARCHES = [
 type Entry = { label: string; note: string; href: string; icon: LucideIcon };
 
 const SCHOLARSHIP_MENU: Entry[] = [
-  { label: "Undergraduate", note: "First degrees", href: "/find?level=Undergraduate", icon: BookOpen },
-  { label: "Master\u2019s", note: "Taught and research", href: "/find?level=Masters", icon: GraduationCap },
-  { label: "PhD", note: "Doctoral funding", href: "/find?level=PhD", icon: Microscope },
-  { label: "Fellowships", note: "Professional and research", href: "/find?category=Fellowship", icon: Award },
+  { label: "Undergraduate", note: "First degrees", href: "/find?type=undergraduate", icon: BookOpen },
+  { label: "Master\u2019s", note: "Taught and research", href: "/find?type=masters", icon: GraduationCap },
+  { label: "PhD", note: "Doctoral funding", href: "/find?type=phd", icon: Microscope },
+  { label: "Fellowships", note: "Professional and research", href: "/find?type=fellowships", icon: Award },
   { label: "Exchange", note: "Semesters and summer schools", href: "/find?category=Exchange%20Program", icon: Plane },
   { label: "Closing soon", note: "Due in the next 3 months", href: "/find?deadlineMonths=3&sort=deadline", icon: CalendarClock },
 ];
 
 const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: boolean }[] = [
-  { id: "find", label: "Scholarships", href: "/find", match: ["/find", "/scholarship"], menu: true },
+  { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: true },
+  { id: "funds", label: "Funds", href: "/funds", match: ["/funds"] },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
-  { id: "creators", label: "Creators", href: "/creators", match: ["/creators", "/manager"] },
+  { id: "build", label: "Build profile", href: "/build-profile", match: ["/build-profile"] },
+  { id: "counsellors", label: "Counsellors", href: "/counsellors", match: ["/counsellors", "/become-a-counsellor"] },
   { id: "about", label: "About", href: "/about", match: ["/about"] },
-  { id: "contact", label: "Contact", href: "/contact", match: ["/contact"] },
 ];
 
 /**
@@ -115,8 +116,8 @@ export function NavLinks({ path, className }: { path: string; className?: string
                 aria-current={active ? "page" : undefined}
                 onClick={() => setMenu(false)}
                 className={cn(
-                  "flex h-11 items-center rounded-xl text-[15px] font-medium transition-colors xl:text-base",
-                  item.menu ? "pl-3 pr-1 xl:pl-4" : "px-3 xl:px-4",
+                  "flex h-11 items-center whitespace-nowrap rounded-xl text-[15px] font-medium transition-colors",
+                  item.menu ? "pl-3 pr-1" : "px-3",
                   active ? "text-primary" : hovered === item.id ? "text-foreground" : "text-foreground/75",
                 )}
               >

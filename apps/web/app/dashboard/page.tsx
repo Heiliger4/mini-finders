@@ -18,6 +18,11 @@ import { canViewTab } from "@/lib/permissions";
 const OverviewSection = dynamic(() => import("@/components/dashboard/workspace/OverviewSection").then((mod) => mod.OverviewSection), { ssr: false, loading: SectionLoading });
 const ProfileSection = dynamic(() => import("@/components/dashboard/workspace/ProfileSection").then((mod) => mod.ProfileSection), { ssr: false, loading: SectionLoading });
 const SavedSection = dynamic(() => import("@/components/dashboard/workspace/SavedSection").then((mod) => mod.SavedSection), { ssr: false, loading: SectionLoading });
+const MessagesSection = dynamic(() => import("@/components/dashboard/workspace/MessagesSection").then((mod) => mod.MessagesSection), { ssr: false, loading: SectionLoading });
+const SessionsSection = dynamic(() => import("@/components/dashboard/workspace/SessionsSection").then((mod) => mod.SessionsSection), { ssr: false, loading: SectionLoading });
+const CounsellorSection = dynamic(() => import("@/components/dashboard/workspace/CounsellorSection").then((mod) => mod.CounsellorSection), { ssr: false, loading: SectionLoading });
+const CommunitySection = dynamic(() => import("@/components/dashboard/workspace/CommunitySection").then((mod) => mod.CommunitySection), { ssr: false, loading: SectionLoading });
+const OnboardingSection = dynamic(() => import("@/components/dashboard/admin/OnboardingSection").then((mod) => mod.OnboardingSection), { ssr: false, loading: SectionLoading });
 const ManagerSection = dynamic(() => import("@/components/dashboard/workspace/ManagerSection").then((mod) => mod.ManagerSection), { ssr: false, loading: SectionLoading });
 const BillingSection = dynamic(() => import("@/components/dashboard/workspace/BillingSection").then((mod) => mod.BillingSection), { ssr: false, loading: SectionLoading });
 const AiSection = dynamic(() => import("@/components/dashboard/ai/AiSection").then((mod) => mod.AiSection), { ssr: false, loading: SectionLoading });
@@ -38,6 +43,11 @@ const ALL_TABS: DashTab[] = [
   "saved",
   "billing",
   "manager",
+  "messages",
+  "sessions",
+  "counsellor",
+  "community",
+  "onboarding",
   "users",
   "roles",
   "auth",
@@ -58,7 +68,12 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   professors: { title: "Professor tracker", subtitle: "Labs, emails, and outreach status in one place." },
   saved: { title: "Saved scholarships", subtitle: "Your shortlist. Move one to the tracker when you start applying." },
   billing: { title: "Billing", subtitle: "Plans, invoices, and what your current tier includes." },
-  manager: { title: "Manager tools", subtitle: "Publish posts and scholarships for your audience." },
+  messages: { title: "Messages", subtitle: "Your conversations with counsellors and students." },
+  sessions: { title: "Sessions", subtitle: "Booked through Cal.com, past 30 days and upcoming." },
+  counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
+  community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
+  onboarding: { title: "Counsellors & communities", subtitle: "Bring in individual counsellors and the communities that post." },
+  manager: { title: "Posts", subtitle: "Scholarships, guides and profile opportunities you publish." },
   users: { title: "Users & account roles", subtitle: "Assign roles and manage plans." },
   roles: { title: "Roles & permissions", subtitle: "Control what each role can view, create, update, and delete across the app." },
   auth: { title: "Auth studio", subtitle: "Users, sessions, providers, and verification codes." },
@@ -182,6 +197,8 @@ export default function DashboardPage() {
       items: [
         { id: "tracker" as const, label: "Tracker" },
         ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved scholarships" }] : []),
+        { id: "messages" as const, label: "Messages" },
+        { id: "sessions" as const, label: "Sessions" },
       ],
     },
     {
@@ -189,6 +206,7 @@ export default function DashboardPage() {
       label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
+        { id: "counsellor" as const, label: "Counsellor profile" },
         // Only for people who have a plan to manage. Others meet plans when they reach a limit.
         ...(!admin && me.plan && me.plan !== "free" ? [{ id: "billing" as const, label: "Billing" }] : []),
       ],
@@ -198,7 +216,10 @@ export default function DashboardPage() {
           {
             id: "staff",
             label: "Staff",
-            items: [{ id: "manager" as const, label: "Manager tools" }],
+            items: [
+              { id: "manager" as const, label: "Posts" },
+              { id: "community" as const, label: "Community" },
+            ],
           },
         ]
       : []),
@@ -209,6 +230,7 @@ export default function DashboardPage() {
             label: "People",
             items: [
               { id: "users" as const, label: "Users & roles" },
+              { id: "onboarding" as const, label: "Onboarding" },
               { id: "roles" as const, label: "Roles & permissions" },
               { id: "auth" as const, label: "Auth studio" },
             ],
@@ -271,6 +293,11 @@ export default function DashboardPage() {
       ))}
       {tab === "saved" && (feats.saves === false ? <Locked name="Saved scholarships" /> : canViewTab(me, "saved") ? <SavedSection /> : <AccessDenied />)}
       {tab === "billing" && <BillingSection />}
+      {tab === "messages" && <MessagesSection />}
+      {tab === "sessions" && <SessionsSection />}
+      {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
+      {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}
+      {tab === "onboarding" && (canViewTab(me, "onboarding") ? <OnboardingSection /> : <AccessDenied />)}
       {tab === "manager" && (canViewTab(me, "manager") ? <ManagerSection /> : <AccessDenied />)}
       {tab === "roles" && (canViewTab(me, "roles") ? <RoleManagementAdmin /> : <AccessDenied />)}
       {ADMIN_TABS.includes(tab) && tab !== "roles" && (canViewTab(me, tab) ? <AdminWorkspace view={tab as AdminView} /> : <AccessDenied />)}

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { api } from "@/lib/api";
 import type { BlogPost, Scholarship } from "@/lib/types";
 
+import { FUND_SLUGS } from "@finders/shared";
 import { getAppUrl } from "@/lib/url";
 
 // Rebuilt at most once an hour, so new scholarships and guides show up without a deploy.
@@ -26,16 +27,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     "",
     "/find",
+    "/funds",
+    ...FUND_SLUGS.map((slug) => `/find/${slug}`),
     "/guides",
     "/about",
     "/contact",
-    "/creators",
+    "/counsellors",
+    "/become-a-counsellor",
+    "/build-profile",
     "/terms",
     "/privacy",
   ].map((route) => ({
     url: `${site}${route}`,
-    changeFrequency: (route === "" || route === "/find" || route === "/guides" ? "daily" : "weekly") as "daily" | "weekly",
-    priority: route === "" ? 1.0 : route === "/find" || route === "/guides" ? 0.9 : 0.7,
+    changeFrequency: (route === "" || route.startsWith("/find") || route === "/guides" ? "daily" : "weekly") as "daily" | "weekly",
+    priority: route === "" ? 1.0 : route.startsWith("/find") || route === "/guides" ? 0.9 : 0.7,
   }));
 
   let scholarshipRoutes: MetadataRoute.Sitemap = [];
@@ -60,5 +65,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   } catch {}
 
-  return [...staticRoutes, ...scholarshipRoutes, ...guideRoutes];
+  let profileRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const items = await all<{ id: string }>("/profile-opportunities");
+    profileRoutes = items.map((o) => ({ url: `${site}/build-profile/${o.id}`, changeFrequency: "weekly" as const, priority: 0.6 }));
+  } catch {}
+
+  return [...staticRoutes, ...scholarshipRoutes, ...guideRoutes, ...profileRoutes];
 }

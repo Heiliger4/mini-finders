@@ -22,6 +22,7 @@ function actionFromMethod(method: string): PermissionAction {
 
 export function resourceForPath(path: string): string | null {
   const p = path.split("?")[0];
+  if (p.includes("/admin/onboarding")) return "users";
   if (p.includes("/admin/users") || p.includes("/admin/auth")) return "users";
   if (p.includes("/admin/roles")) return "roles";
   if (p.includes("/admin/plans")) return "plans";

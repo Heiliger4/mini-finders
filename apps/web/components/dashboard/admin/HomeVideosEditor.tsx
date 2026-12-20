@@ -2,44 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
+import type { VideoItem } from "@finders/shared";
 import { api } from "@/lib/api";
+import { VideoListEditor } from "@/components/dashboard/VideoListEditor";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
-type Row = { id: string; title: string };
-type Setting = { mode: "auto" | "custom"; videos: Row[] };
+type Setting = { mode: "auto" | "custom"; videos: VideoItem[] };
 
 const MAX = 6;
-
-/** Accepts a bare video id or any common YouTube link. */
-function videoId(input: string): string | null {
-  const text = input.trim();
-  if (/^[\w-]{11}$/.test(text)) return text;
-  try {
-    const url = new URL(text.startsWith("http") ? text : `https://${text}`);
-    const host = url.hostname.replace(/^www\.|^m\./, "");
-    const id =
-      host === "youtu.be"
-        ? url.pathname.split("/")[1]
-        : host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")
-          ? (url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/)?.[1])
-          : null;
-    return id && /^[\w-]{11}$/.test(id) ? id : null;
-  } catch {
-    return null;
-  }
-}
 
 // System settings → Videos: which YouTube videos the home page's "Watch before you apply" shows.
 export function HomeVideosEditor() {
   const qc = useQueryClient();
   const query = useQuery({ queryKey: ["home-videos"], queryFn: () => api<Setting>("/system-settings/home-videos") });
   const [mode, setMode] = useState<Setting["mode"]>("auto");
-  const [videos, setVideos] = useState<Row[]>([]);
-  const [link, setLink] = useState("");
+  const [videos, setVideos] = useState<VideoItem[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -50,21 +29,6 @@ export function HomeVideosEditor() {
   }, [query.data]);
 
   const dirty = query.data && (mode !== query.data.mode || JSON.stringify(videos) !== JSON.stringify(query.data.videos));
-
-  function add() {
-    const id = videoId(link);
-    if (!id) return toast.error("That is not a YouTube link or video id.");
-    if (videos.some((v) => v.id === id)) return toast.error("That video is already in the list.");
-    if (videos.length >= MAX) return toast.error(`Pick at most ${MAX} videos.`);
-    setVideos([...videos, { id, title: "" }]);
-    setLink("");
-  }
-
-  function move(i: number, by: -1 | 1) {
-    const next = [...videos];
-    [next[i], next[i + by]] = [next[i + by], next[i]];
-    setVideos(next);
-  }
 
   async function save() {
     setSaving(true);
@@ -122,59 +86,7 @@ export function HomeVideosEditor() {
       </div>
 
       {mode === "custom" && (
-        <div className="space-y-4">
-          <div>
-            <Label htmlFor="home-video-link">Add a video</Label>
-            <div className="mt-1.5 flex gap-2">
-              <Input
-                id="home-video-link"
-                value={link}
-                onChange={(e) => setLink(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
-                placeholder="Paste a YouTube link or video id"
-              />
-              <Button type="button" onClick={add} disabled={!link.trim() || videos.length >= MAX}>
-                <Plus className="size-4" /> Add
-              </Button>
-            </div>
-            <p className="mt-1.5 text-xs text-muted-foreground">Up to {MAX}. Leave a title empty and it is filled in from YouTube when you save.</p>
-          </div>
-
-          {videos.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">No videos yet. Paste a link above.</p>
-          ) : (
-            <ul className="space-y-3">
-              {videos.map((v, i) => (
-                <li key={v.id} className="flex flex-col gap-3 rounded-xl border border-border p-3 sm:flex-row sm:items-center">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`} alt="" className="aspect-video w-full rounded-lg bg-muted object-cover sm:w-40" />
-                  <div className="min-w-0 flex-1">
-                    <Input
-                      value={v.title}
-                      onChange={(e) => setVideos(videos.map((x) => (x.id === v.id ? { ...x, title: e.target.value } : x)))}
-                      placeholder="Title (filled in from YouTube if empty)"
-                      aria-label="Video title"
-                    />
-                    <a href={`https://www.youtube.com/watch?v=${v.id}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
-                      youtube.com/watch?v={v.id}
-                    </a>
-                  </div>
-                  <div className="flex gap-1 sm:flex-col">
-                    <Button type="button" variant="ghost" size="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up">
-                      <ArrowUp className="size-4" />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" disabled={i === videos.length - 1} onClick={() => move(i, 1)} aria-label="Move down">
-                      <ArrowDown className="size-4" />
-                    </Button>
-                    <Button type="button" variant="ghost" size="icon" onClick={() => setVideos(videos.filter((x) => x.id !== v.id))} aria-label="Remove video">
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <VideoListEditor videos={videos} onChange={setVideos} max={MAX} />
       )}
 
       <div className="flex items-center justify-end gap-3 border-t border-border pt-4">

@@ -77,6 +77,8 @@ const nextConfig: NextConfig = {
       { source: "/reset-password", destination: "/auth/reset", permanent: true },
       { source: "/auth/reset-password", destination: "/auth/reset", permanent: true },
       { source: "/scholarships/:id", destination: "/scholarship/:id", permanent: true },
+      { source: "/creators", destination: "/counsellors", permanent: true },
+      { source: "/manager/:userId", destination: "/counsellors/:userId", permanent: true },
       { source: "/guide/:slug", destination: "/guides/:slug", permanent: true },
     ];
   },

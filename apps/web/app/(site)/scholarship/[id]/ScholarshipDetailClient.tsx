@@ -6,8 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
+import { fundBySlug } from "@finders/shared";
 import { ArrowLeft, ArrowUpRight, Bookmark, Check, FolderCheck, FolderPlus, Link2, MessageCircle, Plus, Send, ShieldCheck } from "lucide-react";
-import { api, sessionId } from "@/lib/api";
+import { ApiError, api, sessionId } from "@/lib/api";
 import type { Scholarship } from "@/lib/types";
 import { cleanCountry, cleanTitle, daysUntil, formatDeadline, isAggregateTitle, youtubeId } from "@/lib/scholarship";
 import { Badge } from "@/components/ui/card";
@@ -126,7 +127,9 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
     },
   });
 
-  if (q.isError) {
+  if (q.isError && !q.data) {
+    // Only a real "not found" says so. Anything else is the error page, with Try again.
+    if (!(q.error instanceof ApiError && q.error.status === 404)) throw q.error;
     return (
       <div className="page-shell py-20 text-center">
         <h1 className="heading-section">This scholarship is no longer listed</h1>
@@ -164,6 +167,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
 
   const title = cleanTitle(s.title);
   const country = cleanCountry(s.country);
+  const fund = fundBySlug(s.fund);
   const days = daysUntil(s.deadline);
   const closed = days != null && days < 0;
   const closes = formatDeadline(s.deadline);
@@ -221,8 +225,8 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
       <header className="border-b border-border bg-canvas">
         <div className="page-shell py-8 md:py-12">
           <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
-            <Link href="/find" className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline">
-              <ArrowLeft className="size-4" /> All scholarships
+            <Link href={fund ? `/find/${fund.slug}` : "/find"} className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline">
+              <ArrowLeft className="size-4" /> {fund ? `All ${fund.name} opportunities` : "All scholarships"}
             </Link>
           </nav>
           <h1 className="heading-page mt-6 max-w-4xl">{title}</h1>
@@ -319,7 +323,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
                 {closes ? (
                   <DeadlineBadge deadline={s.deadline} />
                 ) : (
-                  <p className="text-sm text-muted-foreground">Check the official site for dates.</p>
+                  <p className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">{s.important_dates || "Check the official site for dates."}</p>
                 )}
               </div>
               <div className="mt-6 flex flex-col gap-2.5">
@@ -392,7 +396,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
       {related.data?.length ? (
         <section className="border-t border-border bg-canvas">
           <div className="page-shell py-14 md:py-20">
-            <SectionHeading title="Similar scholarships" href="/find" linkLabel="Browse all" />
+            <SectionHeading title="Similar scholarships" href={fund ? `/find/${fund.slug}` : "/find"} linkLabel="Browse all" />
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {related.data.slice(0, 5).map((r) => (
                 <ScholarshipCard key={r.id} item={r} />

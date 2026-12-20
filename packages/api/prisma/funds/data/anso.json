@@ -1,0 +1,81 @@
+{
+ "fund": "anso",
+ "collected_at": "2026-12-20",
+ "sources": [
+  "https://www.anso.org.cn/programmes/talent/scholarship/"
+ ],
+ "rows": [
+  {
+   "provider": "CAS-ANSO",
+   "country": "China",
+   "region": "Asia",
+   "fully_funded": true,
+   "deadline": "2027-02-28",
+   "important_dates": "Open from 17 November 2026. Applicants and referees have until 28 February 2027, Beijing time. USTC and UCAS may use slightly different dates.",
+   "application_procedure": "Apply through the admission system of USTC or UCAS and choose the CAS-ANSO Scholarship. Apply to only one of them: applying to both disqualifies you.",
+   "language_requirement": "Proficient in English or Chinese",
+   "application_link": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "official_website": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "source_url": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "key": "master",
+   "title": "CAS-ANSO Scholarship: Master's",
+   "study_level": "Masters",
+   "category": "Masters",
+   "amount": "3,000 CNY a month",
+   "duration": "Up to 36 months",
+   "short_summary": "A fully funded master's at USTC, UCAS or an institute of the Chinese Academy of Sciences. 100 to 200 places a year.",
+   "description": "The CAS-ANSO Scholarship, formerly the ANSO Scholarship for Young Talents, supports 100 to 200 master's students a year at the University of Science and Technology of China, the University of Chinese Academy of Sciences, and institutes of the Chinese Academy of Sciences.",
+   "benefits": "Tuition waiver, 3,000 CNY a month for up to 36 months, health insurance, and no application fee.",
+   "eligibility": "Born on or after 1 January 1997. You must not hold Chinese citizenship, and you must meet the admission rules for international students at USTC or UCAS. You cannot take up other assignments during the scholarship. Students already doing a master's in China cannot apply for this one."
+  },
+  {
+   "provider": "CAS-ANSO",
+   "country": "China",
+   "region": "Asia",
+   "fully_funded": true,
+   "deadline": "2027-02-28",
+   "important_dates": "Open from 17 November 2026. Applicants and referees have until 28 February 2027, Beijing time. USTC and UCAS may use slightly different dates.",
+   "application_procedure": "Apply through the admission system of USTC or UCAS and choose the CAS-ANSO Scholarship. Apply to only one of them: applying to both disqualifies you.",
+   "language_requirement": "Proficient in English or Chinese",
+   "application_link": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "official_website": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "source_url": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "key": "phd",
+   "title": "CAS-ANSO Scholarship: PhD",
+   "study_level": "PhD",
+   "category": "PhD",
+   "amount": "6,000 to 7,000 CNY a month",
+   "duration": "Up to 48 months",
+   "short_summary": "A fully funded PhD at USTC, UCAS or an institute of the Chinese Academy of Sciences. 300 places a year.",
+   "description": "The CAS-ANSO Scholarship supports 300 PhD students a year at the University of Science and Technology of China, the University of Chinese Academy of Sciences, and institutes of the Chinese Academy of Sciences.",
+   "benefits": "Tuition waiver, 6,000 or 7,000 CNY a month (the higher rate after the university's qualification test) for up to 48 months, health insurance, no application fee, and one international trip to China.",
+   "eligibility": "Born on or after 1 January 1992. You must not hold Chinese citizenship, and you must meet the admission rules for international students at USTC or UCAS. You cannot take up other assignments during the scholarship. Students already doing a PhD in China cannot apply for this one."
+  },
+  {
+   "provider": "CAS-ANSO",
+   "country": "China",
+   "region": "Asia",
+   "fully_funded": true,
+   "deadline": "2027-02-28",
+   "important_dates": "Open from 17 November 2026. Applicants and referees have until 28 February 2027, Beijing time. USTC and UCAS may use slightly different dates.",
+   "application_procedure": "Apply for the CAS-ANSO Scholarship at USTC or UCAS, and tick the box to be considered for the ANSO-CAS-TWAS/UNESCO PhD Scholarship.",
+   "language_requirement": "Proficient in English or Chinese",
+   "application_link": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "official_website": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "source_url": "https://www.anso.org.cn/programmes/talent/scholarship/",
+   "key": "twas-phd",
+   "title": "ANSO-CAS-TWAS/UNESCO PhD Scholarship",
+   "study_level": "PhD",
+   "category": "PhD",
+   "amount": "6,000 to 7,000 CNY a month",
+   "duration": "Up to 48 months",
+   "short_summary": "A branch of the CAS-ANSO PhD scholarship for students from developing countries, with priority for least developed countries and women.",
+   "description": "Part of the CAS-ANSO Scholarship, run with TWAS and UNESCO for PhD students from developing countries. Applicants from least developed countries and women get preference, and some places are kept for climate-related research.",
+   "benefits": "The same as the CAS-ANSO PhD scholarship: tuition, a monthly stipend, health insurance and no application fee, with travel paid by TWAS/UNESCO when you qualify.",
+   "eligibility": "Citizens of developing countries, born on or after 1 January 1992. You must not hold Chinese citizenship, and you must meet the admission rules for international students at USTC or UCAS. You cannot take up other assignments during the scholarship.",
+   "replaces": [
+    "ANSO-CAS-TWAS/UNESCO PhD Scholarship 2026-2027"
+   ]
+  }
+ ]
+}

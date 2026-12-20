@@ -1,0 +1,56 @@
+{
+ "fund": "eiffel",
+ "collected_at": "2026-12-20",
+ "sources": [
+  "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+  "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program"
+ ],
+ "rows": [
+  {
+   "provider": "Campus France",
+   "country": "France",
+   "region": "Europe",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "application_procedure": "You cannot apply to Campus France yourself. Choose a French institution, contact its international office, and ask it to put you forward. Every French higher education institution can submit candidates.",
+   "important_dates": "Institutions must send their candidates to Campus France by 6 January 2027. Each institution closes its own call earlier, often in October to December, so ask yours for its date. Results are due from 12 April 2027.",
+   "fields_of_study": "Biology and health, ecological transition, mathematics and digital, engineering, French history and language, law and politics, economics and management",
+   "application_link": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+   "official_website": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+   "source_url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+   "key": "master",
+   "title": "France Excellence Eiffel Scholarship: Master's",
+   "study_level": "Masters",
+   "category": "Masters",
+   "amount": "€1,200 a month",
+   "duration": "12 to 36 months",
+   "short_summary": "The French foreign ministry's scholarship for top international students entering a master's or engineering degree in France.",
+   "description": "The France Excellence Eiffel programme helps French institutions attract future decision-makers from abroad to their master's degrees. The scholarship lasts up to 12 months when you enter the second year of a master's, 24 months from the first year, and 36 months for an engineering degree.",
+   "benefits": "A monthly allowance of €1,200, plus international and national transport, insurance, help finding housing, and cultural activities. Tuition fees are not covered.",
+   "eligibility": "Applicants from foreign countries, up to 29 years old, put forward by a French higher education institution."
+  },
+  {
+   "provider": "Campus France",
+   "country": "France",
+   "region": "Europe",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "application_procedure": "You cannot apply to Campus France yourself. Choose a French institution, contact its international office, and ask it to put you forward. Every French higher education institution can submit candidates.",
+   "important_dates": "Institutions must send their candidates to Campus France by 6 January 2027. Each institution closes its own call earlier, often in October to December, so ask yours for its date. Results are due from 12 April 2027.",
+   "fields_of_study": "Biology and health, ecological transition, mathematics and digital, engineering, French history and language, law and politics, economics and management",
+   "application_link": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+   "official_website": "https://www.campusfrance.org/en/the-france-excellence-eiffel-scholarship-program",
+   "source_url": "https://www.campusfrance.org/en/france-excellence-eiffel-scholarship-program",
+   "key": "phd",
+   "title": "France Excellence Eiffel Scholarship: PhD",
+   "study_level": "PhD",
+   "category": "PhD",
+   "amount": "€2,000 a month",
+   "duration": "12 to 36 months",
+   "short_summary": "The French foreign ministry's scholarship for international doctoral students in a joint programme between a French institution and one abroad.",
+   "description": "The doctoral part of the France Excellence Eiffel programme supports joint PhDs, with joint supervision or a dual degree, between a French institution and a partner abroad. It starts on 1 September of the year it is awarded.",
+   "benefits": "A monthly stipend of €2,000, plus international and national transport, insurance, help finding housing, and cultural activities. Tuition fees are not covered.",
+   "eligibility": "Applicants from foreign countries, up to 35 years old, put forward by a French higher education institution."
+  }
+ ]
+}

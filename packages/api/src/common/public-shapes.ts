@@ -14,6 +14,6 @@ export const LIST_OMIT = { generated_content: true, field_evidence: true } as co
 
 // Fields a client may never set through an update, whatever it sends in the body.
 export function withoutProtected<T extends Record<string, unknown>>(body: T, extra: string[] = []) {
-  const blocked = new Set(["id", "author_id", "created_at", "view_count", "field_evidence", "needs_review", "in_catalogue", ...extra]);
+  const blocked = new Set(["id", "author_id", "created_at", "view_count", "field_evidence", "needs_review", "in_catalogue", "fund", ...extra]);
   return Object.fromEntries(Object.entries(body ?? {}).filter(([key]) => !blocked.has(key)));
 }

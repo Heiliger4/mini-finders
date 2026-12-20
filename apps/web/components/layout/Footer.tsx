@@ -7,8 +7,11 @@ const COLUMNS = [
     title: "Product",
     links: [
       { href: "/find", label: "Scholarships" },
+      { href: "/funds", label: "Funds" },
       { href: "/guides", label: "Guides" },
-      { href: "/creators", label: "Creators" },
+      { href: "/build-profile", label: "Build your profile" },
+      { href: "/counsellors", label: "Counsellors" },
+      { href: "/become-a-counsellor", label: "Become a counsellor" },
     ],
   },
   {
