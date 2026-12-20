@@ -30,26 +30,3 @@ export async function downloadWord(name: string, markdown: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
-
-/** The browser's print window, where the student chooses "Save as PDF". */
-export function printPdf(name: string, html: string) {
-  const frame = document.createElement("iframe");
-  frame.style.cssText = "position:fixed;width:0;height:0;border:0";
-  document.body.append(frame);
-  const doc = frame.contentDocument!;
-  doc.open();
-  doc.write(`<!doctype html><html lang="en"><head><style>
-    @page { size: A4; margin: 20mm 22mm; } body { font: 11pt/1.5 Calibri, Arial, sans-serif; color: #111; margin: 0; }
-    h1 { font-size: 19pt; margin: 0 0 4pt; } h2 { font-size: 12.5pt; margin: 14pt 0 4pt; border-bottom: .5pt solid #999; padding-bottom: 2pt; } h3 { font-size: 11pt; margin: 8pt 0 2pt; }
-    p { margin: 0 0 8pt; } ul, ol { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; } h1, h2, h3 { break-after: avoid; } li { break-inside: avoid; }
-  </style></head><body>${html}</body></html>`);
-  doc.close();
-  doc.title = name;
-  // Browsers name the PDF after the page that prints.
-  const before = document.title;
-  document.title = name;
-  frame.contentWindow!.onafterprint = () => frame.remove();
-  frame.contentWindow!.focus();
-  frame.contentWindow!.print();
-  document.title = before;
-}

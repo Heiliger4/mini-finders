@@ -6,7 +6,7 @@ import { PROFILE_FIELDS, RIASEC } from "@finders/shared";
 import { Band, NextSteps } from "@/components/guidance/kit";
 import { ButtonLink } from "@/components/ui/button-link";
 import { career, CAREERS, PLACES } from "@/lib/careers";
-import { fieldGuide } from "@/lib/fields";
+import { fieldGuide, inSentence } from "@/lib/fields";
 import { DEFAULT_OG } from "@/lib/seo";
 import { CareerCard } from "../CareersClient";
 
@@ -86,7 +86,7 @@ export default async function CareerPage({ params }: Props) {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{near.map((x) => <li key={x.id}><CareerCard career={x} /></li>)}</ul>
       </Band>
       <NextSteps title="Open the first door" steps={[
-        { label: "Courses, internships and volunteering", note: `Picked for ${field.toLowerCase()}.`, href: `/build-profile?field=${c.field}` },
+        { label: "Courses, internships and volunteering", note: `Picked for ${inSentence(field)}.`, href: `/build-profile?field=${c.field}` },
         { label: "Scholarships", note: "Open now in this field.", href: `/find?q=${f.search}` },
         { label: "See if it fits you", note: "The free career test, about six minutes.", href: "/guidance/test" },
       ]} />

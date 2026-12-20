@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Check, Printer } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { PROFILE_FIELDS, readAnswers, scoreTest, type Answers } from "@finders/shared";
 import { NextSteps } from "@/components/guidance/kit";
+import { PdfButton } from "@/components/pdf/PdfButton";
 import { useAuth } from "@/components/providers/auth-provider";
-import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/custom-select";
 import { api } from "@/lib/api";
 import { career, CAREERS } from "@/lib/careers";
@@ -84,7 +84,7 @@ export function Roadmap() {
           </div>
           {phases.length > 0 && (
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 print:hidden">
-              <Button size="lg" onClick={() => window.print()}><Printer className="size-4" /> Print or save as PDF</Button>
+              <PdfButton make={async () => (await import("@/components/pdf/roadmap")).roadmapPdf({ title: `From today to ${chosen!.name.toLowerCase()}`, name: me?.profile?.full_name ?? null, stage: ROADMAP_STAGES.find((s) => s.id === stage)!.label, phases, done: p.done })} />
               <p role="status" className="text-[15px] text-muted-foreground"><strong className="text-foreground">{done}</strong> of {steps.length} steps done. {me ? "Saved to your account." : "Kept in this browser."}</p>
             </div>
           )}

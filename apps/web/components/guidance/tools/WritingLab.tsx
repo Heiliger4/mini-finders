@@ -70,7 +70,7 @@ export function StarBuilder() {
       <div className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start">
         <div className="rounded-2xl border border-border bg-background p-7 shadow-lg md:p-9">
           <p className="text-[15px] text-muted-foreground">Your story</p>
-          <p className={cn("mt-4 min-h-52 whitespace-pre-line font-serif text-xl leading-relaxed", !story && "text-muted-foreground/70")}>{story || "Fill in the boxes and it builds here. Kept in this browser only."}</p>
+          <p className={cn("mt-4 min-h-52 wrap-anywhere whitespace-pre-line font-serif text-xl leading-relaxed", !story && "text-muted-foreground/70")}>{story || "Fill in the boxes and it builds here. Kept in this browser only."}</p>
           <div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-5">
             <p role="status" className="text-[15px] text-muted-foreground">{words ? `${words} words, about ${Math.max(10, Math.round(words / 2.3 / 5) * 5)} seconds aloud` : "Aim for 80 to 150 words"}</p>
             <Button variant="outline" disabled={!story} onClick={() => void navigator.clipboard.writeText(story).then(() => toast.success("Copied"))}><Copy className="size-4" /> Copy</Button>

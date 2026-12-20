@@ -12,7 +12,6 @@ import { CompactPagination } from "@/components/scholarship/CompactPagination";
 import { OpportunityCard } from "@/components/profile/OpportunityCard";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const PAGE_SIZE = 12;
 // Ids ticked in each group. One group narrows the list, two choices in a group widen it.
 const EMPTY = { kind: [], stage: [], field: [], format: [], free: [] } as Record<Group, string[]>;
 type Group = "kind" | "stage" | "field" | "format" | "free";
@@ -30,6 +29,7 @@ const GROUPS: { key: Group; title: string; options: readonly { id: string; label
 const PROGRAMME_GROUPS: typeof GROUPS = [{ key: "kind", title: "Type", options: PROFILE_KINDS.filter((k) => PROGRAMME_KINDS.includes(k.id)) }, ...GROUPS.filter((g) => ["field", "format", "free"].includes(g.key))];
 
 export function BuildProfileClient({ programmes = false }: { programmes?: boolean }) {
+  const pageSize = programmes ? 9 : 12;
   const path = programmes ? "/programmes" : "/build-profile";
   const sp = useSearchParams();
   const [filters, setFilters] = useState<Filters>(() => ({
@@ -56,7 +56,7 @@ export function BuildProfileClient({ programmes = false }: { programmes?: boolea
 
   const list = useQuery({
     queryKey: ["profile-opportunities", path, query, page],
-    queryFn: () => api<Result>(`/profile-opportunities?${programmes ? "set=programmes&" : ""}${query}${query ? "&" : ""}page=${page}&limit=${PAGE_SIZE}`),
+    queryFn: () => api<Result>(`/profile-opportunities?${programmes ? "set=programmes&" : ""}${query}${query ? "&" : ""}page=${page}&limit=${pageSize}`),
     placeholderData: keepPreviousData,
   });
   const count = list.data?.count ?? 0;
@@ -110,13 +110,13 @@ export function BuildProfileClient({ programmes = false }: { programmes?: boolea
             </ul>
             <CompactPagination
               page={page}
-              pages={Math.max(1, Math.ceil(count / PAGE_SIZE))}
+              pages={Math.max(1, Math.ceil(count / pageSize))}
               onChange={(next) => {
                 setPage(next);
                 top.current?.scrollIntoView({ block: "start" });
               }}
               total={count}
-              pageSize={PAGE_SIZE}
+              pageSize={pageSize}
             />
           </>
         ) : (

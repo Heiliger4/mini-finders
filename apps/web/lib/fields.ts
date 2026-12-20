@@ -27,4 +27,6 @@ export const FIELD_GUIDES: FieldGuide[] = [
   { id: "social", stream: "social", study: "How people think, learn and live together. Interviews, surveys and standing in front of a class.", subjects: ["English", "History", "Geography", "Biology"], jobs: ["Teacher", "Psychologist", "Social worker", "Development officer", "Researcher"], tryIt: "Teach a younger student one hard topic for a month and measure how much improved.", truth: "It is more scientific than people expect. Statistics is part of the degree.", search: "education", types: ["S", "I"] },
   { id: "languages", stream: "social", study: "How to say something well, in words, pictures or sound. You will read a lot, make a lot and be criticised a lot.", subjects: ["English", "Amharic", "Art", "History"], jobs: ["Journalist", "Translator", "Graphic designer", "Film maker", "Communications officer"], tryIt: "Publish one piece a week for a month: a story, a design or a short video.", truth: "What you have made counts more than your grade. Start a portfolio now.", search: "arts", types: ["A", "S"] },
 ];
+/** A department inside a sentence: "computing and IT". */
+export const inSentence = (label: string) => label[0].toLowerCase() + label.slice(1);
 export const fieldGuide = (id: string) => FIELD_GUIDES.find((f) => f.id === id)!;

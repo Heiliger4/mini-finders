@@ -1,6 +1,6 @@
 import { PROFILE_FIELDS } from "@finders/shared";
 import type { Career } from "@/lib/careers";
-import { fieldGuide } from "@/lib/fields";
+import { fieldGuide, inSentence } from "@/lib/fields";
 
 export const ROADMAP_STAGES = [
   { id: "g9", label: "Grade 9 or 10" },
@@ -49,7 +49,7 @@ export function buildRoadmap(c: Career, stage: RoadmapStage, abroad: boolean, st
       { text: abroad ? "Look at funded first degrees abroad. Start a year before you finish." : "Ask two students in the department what surprised them.", href: abroad ? "/find?type=undergraduate" : "/counsellors?audience=high-school" },
     ]);
   if (["g9", "g11", "uni"].includes(stage))
-    add("degree", stage === "uni" ? c.years - 2 : c.years - 1, `Study ${field.toLowerCase()}`, "Good grades, and proof you can do the work.", [
+    add("degree", stage === "uni" ? c.years - 2 : c.years - 1, `Study ${inSentence(field)}`, "Good grades, and proof you can do the work.", [
       { text: c.path },
       { text: `Practise these every term: ${list(c.skills.map((s) => s[0].toLowerCase() + s.slice(1)))}.` },
       { text: "Finish one free certificate a year.", href: `/build-profile?kind=certificate&field=${c.field}` },
@@ -85,7 +85,7 @@ export function buildRoadmap(c: Career, stage: RoadmapStage, abroad: boolean, st
       { text: "Choose a thesis that helps you get the job you want after." },
     ]);
   add("grow", 4, "Become good at one thing", "Be the person others call about one problem.", [
-    { text: `Choose one part of ${field.toLowerCase()} and go deep.` },
+    { text: `Choose one part of ${inSentence(field)} and go deep.` },
     { text: "Check your direction once a year.", href: "/guidance/career-audit" },
     { text: "Teach someone younger. It shows you what you do not know yet." },
     { text: "Ask for work that is slightly too hard for you." },

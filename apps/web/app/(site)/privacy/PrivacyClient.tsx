@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { Printer, Share2, CheckCircle2 } from "lucide-react";
+import { Share2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
+import { PdfButton } from "@/components/pdf/PdfButton";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/layout/PageHeader";
 
@@ -28,11 +29,7 @@ export function PrivacyClient() {
     }
   }
 
-  function handlePrint() {
-    if (typeof window !== "undefined") {
-      window.print();
-    }
-  }
+  const text = useRef<HTMLDivElement>(null);
 
   function scrollToSection(id: string) {
     setActiveSection(id);
@@ -52,9 +49,7 @@ export function PrivacyClient() {
             <Button variant="outline" size="sm" onClick={handleShare}>
               <Share2 className="size-4" /> Copy link
             </Button>
-            <Button variant="outline" size="sm" onClick={handlePrint}>
-              <Printer className="size-4" /> Print
-            </Button>
+            <PdfButton variant="outline" size="sm" make={async () => (await import("@/components/pdf/article")).articlePdf("Privacy policy", "Last updated March 2026", text.current!)} />
           </div>
         }
       >
@@ -86,7 +81,7 @@ export function PrivacyClient() {
           </aside>
 
           {/* Document Content */}
-          <div className="space-y-12">
+          <div ref={text} className="space-y-12">
             <div className="rounded-xl border border-border bg-canvas p-6">
                   <h3 className="text-base font-semibold">Privacy Core Principles</h3>
                   <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">

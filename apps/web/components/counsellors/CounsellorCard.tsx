@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Award, CalendarDays, MapPin, Star } from "lucide-react";
+import { Award, BriefcaseBusiness, CalendarDays, Languages, MapPin, Star } from "lucide-react";
 import { COUNSEL_TOPICS, type CounsellorInfo, type HelpFields } from "@finders/shared";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
@@ -22,64 +22,66 @@ export type Person = {
   rating?: { average: number; count: number } | null;
 };
 
-/** A counsellor in a list: who they are, what they help with, Book and Message. */
+/** A counsellor in a list. Every part has its own fixed place, so cards in a row line up. */
 export function CounsellorCard({ person: { id, profile, counsellor, rating, certificate } }: { person: Person }) {
   const c = counsellor!;
   const name = profile?.full_name ?? "Counsellor";
+  const topics = c.topics.flatMap((t) => COUNSEL_TOPICS.find((x) => x.id === t)?.label ?? []);
+  const facts = [
+    { icon: Languages, label: "Speaks", text: c.languages.join(", ") },
+    { icon: BriefcaseBusiness, label: "Experience", text: c.years ? `${c.years} ${c.years === 1 ? "year" : "years"} of experience` : "" },
+    { icon: MapPin, label: "Lives in", text: c.city },
+  ].filter((f) => f.text);
   return (
-    <article className="relative flex h-full flex-col rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">
-      <div className="flex items-start gap-4">
-        <CreatorAvatar name={name} src={profile?.avatar_url} className="size-14 text-lg" />
-        <div className="min-w-0">
-          <h3 className="text-[17px] font-semibold leading-snug">
-            <Link href={`/counsellors/${id}`} className="after:absolute after:inset-0 after:rounded-xl">
-              {name}
-            </Link>
-          </h3>
-          {c.credentials && <p className="mt-0.5 line-clamp-2 text-[13px] text-muted-foreground">{c.credentials}</p>}
-          {certificate && <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-emerald"><Award className="size-3.5" /> Finished our training</p>}
-          {rating && (
-            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium">
-              <Star className="size-3.5 fill-[#f5a623] text-[#f5a623]" /> {rating.average.toFixed(1)}
-              <span className="font-normal text-muted-foreground">
-                ({rating.count} {rating.count === 1 ? "review" : "reviews"})
-              </span>
-            </p>
-          )}
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">
+      <div className="flex flex-1 flex-col p-6">
+        <div className="flex items-center gap-5">
+          <CreatorAvatar name={name} src={profile?.avatar_url} className="size-20 text-2xl" />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-serif text-2xl font-medium leading-tight tracking-[-0.015em] group-hover:text-primary">
+              <Link href={`/counsellors/${id}`} className="after:absolute after:inset-0 after:rounded-2xl">
+                {name}
+              </Link>
+            </h3>
+            {c.credentials && <p className="mt-1 line-clamp-2 text-sm leading-snug text-muted-foreground">{c.credentials}</p>}
+            {(rating || certificate) && (
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-medium">
+                {rating && (
+                  <span className="flex items-center gap-1.5">
+                    <Star className="size-3.5 fill-[#f5a623] text-[#f5a623]" /> {rating.average.toFixed(1)}
+                    <span className="font-normal text-muted-foreground">
+                      ({rating.count} {rating.count === 1 ? "review" : "reviews"})
+                    </span>
+                  </span>
+                )}
+                {certificate && <span className="flex items-center gap-1.5 text-emerald"><Award className="size-3.5" /> Finished our training</span>}
+              </p>
+            )}
+          </div>
         </div>
-      </div>
-      <p className="mt-4 text-[15px] leading-relaxed">{c.headline}</p>
-      <dl className="mb-5 mt-4 text-[13px]">
-        {[
-          [
-            "Topics",
-            c.topics
-              .map((t) => COUNSEL_TOPICS.find((x) => x.id === t)?.label)
-              .filter(Boolean)
-              .join(", "),
-          ],
-          ["Speaks", c.languages.join(", ")],
-          ["Experience", c.years ? `${c.years} ${c.years === 1 ? "year" : "years"}` : null],
-          ["Price", c.price_note],
-        ]
-          .filter(([, v]) => v)
-          .map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[5rem_1fr] gap-3 border-t border-border py-2">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="font-medium">{v}</dd>
-            </div>
+        <p className="mt-5 line-clamp-3 text-[17px] leading-snug">{c.headline}</p>
+        {topics.length > 0 && (
+          <ul aria-label="Helps with" className="mt-4 flex flex-wrap gap-1.5 text-[13px] font-medium">
+            {topics.slice(0, 3).map((t) => <li key={t} className="rounded-md bg-primary-soft px-2.5 py-1 text-primary">{t}</li>)}
+            {topics.length > 3 && <li className="px-1.5 py-1 text-muted-foreground">and {topics.length - 3} more</li>}
+          </ul>
+        )}
+        <ul className="mt-auto space-y-2 pt-5 text-sm text-muted-foreground">
+          {facts.map(({ icon: Icon, label, text }) => (
+            <li key={label} className="flex items-start gap-2.5">
+              <Icon className="mt-0.5 size-4 shrink-0" aria-hidden /> <span className="sr-only">{label}:</span> {text}
+            </li>
           ))}
-      </dl>
-      {c.city && (
-        <p className="mb-4 flex items-center gap-1.5 text-[13px] text-muted-foreground">
-          <MapPin className="size-3.5" /> {c.city}
-        </p>
-      )}
-      <div className="relative z-10 mt-auto grid grid-cols-2 gap-2.5">
-        <ButtonLink href={`/counsellors/${id}#book`}>
-          <CalendarDays className="size-4" /> Book
-        </ButtonLink>
-        <MessageButton id={id} name={name} />
+        </ul>
+      </div>
+      <div className="border-t border-border bg-canvas px-6 py-4">
+        {c.price_note && <p className="mb-3 line-clamp-2 text-[15px] font-semibold">{c.price_note}</p>}
+        <div className="relative z-10 grid grid-cols-2 gap-2.5">
+          <ButtonLink href={`/counsellors/${id}#book`}>
+            <CalendarDays className="size-4" /> Book
+          </ButtonLink>
+          <MessageButton id={id} name={name} />
+        </div>
       </div>
     </article>
   );

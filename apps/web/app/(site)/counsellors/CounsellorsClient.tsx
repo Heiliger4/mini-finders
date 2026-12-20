@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS } from "@finders/shared";
 import { useSearchParams } from "@/lib/navigation";
@@ -12,6 +13,7 @@ import { Checks, Section } from "@/components/find/FindFilters";
 import { FollowButton } from "@/components/counsellors/FollowButton";
 import { CounsellorCard, type Person } from "@/components/counsellors/CounsellorCard";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
+import { CompactPagination } from "@/components/scholarship/CompactPagination";
 import { ButtonLink } from "@/components/ui/button-link";
 import { CreatorCardSkeleton } from "@/components/ui/skeleton";
 
@@ -27,12 +29,15 @@ const GROUPS = [
   { key: "languages", title: "Language", options: COUNSEL_LANGUAGES.map((l) => ({ id: l, label: l })) },
 ] as const;
 type Group = (typeof GROUPS)[number]["key"];
+const PAGE = 4;
 const NONE: Record<Group, string[]> = { topics: [], audiences: [], languages: [] };
 
 export function CounsellorsClient() {
   const sp = useSearchParams();
   const [show, setShow] = useState<"individuals" | "communities">(() => (sp.get("show") === "communities" ? "communities" : "individuals"));
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
+  const top = useRef<HTMLDivElement>(null);
   const [picks, setPicks] = useState<Record<Group, string[]>>(() => {
     const read = (key: string) => (sp.get(key) ?? "").split(",").filter(Boolean);
     return { topics: read("topic"), audiences: read("audience"), languages: read("language") };
@@ -54,8 +59,14 @@ export function CounsellorsClient() {
     );
   };
   const shown = everyone.filter((p) => passes(p));
-  const toggle = (key: Group) => (id: string) => setPicks((p) => ({ ...p, [key]: toggled(p[key], id) }));
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE));
+  const at = Math.min(page, pages);
+  const toggle = (key: Group) => (id: string) => {
+    setPicks((p) => ({ ...p, [key]: toggled(p[key], id) }));
+    setPage(1);
+  };
   const clear = () => {
+    setPage(1);
     setQ("");
     setPicks(NONE);
   };
@@ -73,7 +84,7 @@ export function CounsellorsClient() {
             key={id}
             type="button"
             aria-pressed={show === id}
-            onClick={() => setShow(id)}
+            onClick={() => { setShow(id); setPage(1); }}
             className={cn(
               "flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-5 text-[15px] font-semibold transition-colors max-sm:flex-1 max-sm:px-3",
               show === id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
@@ -103,26 +114,30 @@ export function CounsellorsClient() {
         onClear={clear}
         search={{
           value: q,
-          onChange: setQ,
+          onChange: (value) => { setQ(value); setPage(1); },
           label: communities ? "Search communities" : "Search counsellors",
           placeholder: communities ? "Search by name or country" : "Search by name, city or degree",
         }}
         count={shown.length}
         noun={communities ? ["community", "communities"] : ["counsellor", "counsellors"]}
+        resultsRef={top}
         status={list.isLoading ? "Loading\u2026" : undefined}
       >
         {list.isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
+          <div className="grid gap-5 md:grid-cols-2">
+            {Array.from({ length: 4 }).map((_, i) => (
               <CreatorCardSkeleton key={i} />
             ))}
           </div>
         ) : shown.length ? (
-          <ul className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {shown.map((p) => (
-              <li key={p.id}>{communities ? <OrganisationCard org={p} /> : <CounsellorCard person={p} />}</li>
-            ))}
-          </ul>
+          <>
+            <ul className="grid gap-5 md:grid-cols-2">
+              {shown.slice((at - 1) * PAGE, at * PAGE).map((p) => (
+                <li key={p.id}>{communities ? <OrganisationCard org={p} /> : <CounsellorCard person={p} />}</li>
+              ))}
+            </ul>
+            <CompactPagination page={at} pages={pages} onChange={(n) => { setPage(n); top.current?.scrollIntoView({ block: "start" }); }} total={shown.length} pageSize={PAGE} />
+          </>
         ) : (
           <NoResults
             title={
@@ -179,20 +194,28 @@ const many = (n: number, one: string) => `${n.toLocaleString("en-US")} ${one}${n
 function OrganisationCard({ org: o }: { org: Person }) {
   const name = o.profile?.full_name ?? "Organisation";
   return (
-    <article className="flex h-full flex-col rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">
-      <CreatorAvatar name={name} src={o.profile?.avatar_url} className="size-14 text-lg" />
-      <h3 className="mt-4 text-[17px] font-semibold leading-snug">{name}</h3>
-      {o.profile?.bio && <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{o.profile.bio}</p>}
-      <ul className="mb-5 mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted-foreground">
-        {[many(o.scholarshipCount ?? 0, "scholarship"), many(o.postCount, "guide"), many(o.followerCount, "follower")].map((t) => (
-          <li key={t}>{t}</li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-wrap gap-2.5 [&>*]:flex-1 [&>*]:whitespace-nowrap">
-        <FollowButton id={o.id} name={name} />
-        <ButtonLink href={`/counsellors/${o.id}`} variant="outline" aria-label={`See details of ${name}`}>
-          See details
-        </ButtonLink>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-primary hover:shadow-lg">
+      <div className="flex-1 p-6">
+        <div className="flex items-center gap-5">
+          <CreatorAvatar name={name} src={o.profile?.avatar_url} className="size-20 text-2xl" />
+          <h3 className="min-w-0 flex-1 font-serif text-2xl font-medium leading-tight tracking-[-0.015em] group-hover:text-primary">
+            <Link href={`/counsellors/${o.id}`} className="after:absolute after:inset-0 after:rounded-2xl">{name}</Link>
+          </h3>
+        </div>
+        {o.profile?.bio && <p className="mt-5 line-clamp-3 text-[16px] leading-relaxed">{o.profile.bio}</p>}
+      </div>
+      <div className="border-t border-border bg-canvas px-6 py-4">
+        <ul className="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+          {[many(o.scholarshipCount ?? 0, "scholarship"), many(o.postCount, "guide"), many(o.followerCount, "follower")].map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <div className="relative z-10 grid grid-cols-2 gap-2.5">
+          <FollowButton id={o.id} name={name} />
+          <ButtonLink href={`/counsellors/${o.id}`} variant="outline" aria-label={`See details of ${name}`}>
+            See details
+          </ButtonLink>
+        </div>
       </div>
     </article>
   );

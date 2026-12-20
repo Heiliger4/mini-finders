@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { ArrowRight, ArrowUpRight, Printer, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, RotateCcw } from "lucide-react";
 import { FIELD_PROFILES, MOTIVES, RIASEC, scoreTest, STYLES, type Answers } from "@finders/shared";
 import { NextSteps } from "@/components/guidance/kit";
 import { Radar } from "@/components/guidance/test/Radar";
+import { PdfButton } from "@/components/pdf/PdfButton";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { fieldGuide } from "@/lib/fields";
+import { fieldGuide, inSentence } from "@/lib/fields";
 
 const type = (id: string) => RIASEC.find((t) => t.id === id)!;
 const listed = (words: string[]) => new Intl.ListFormat("en", { type: "conjunction" }).format(words);
 
-export function TestReport({ answers, onAgain, savedToAccount, shared }: { answers: Answers; onAgain: () => void; savedToAccount: boolean; /** Taken in a class or team, or opened by its owner: whose report it is, and who can see it. */ shared?: { name: string | null; note: string; again: string; links?: boolean } }) {
+export function TestReport({ answers, onAgain, savedToAccount, shared }: { answers: Answers; onAgain: () => void; savedToAccount: boolean; /** Taken in a class or team, or opened by its owner: whose report it is, and who can see it. */ shared?: { name: string | null; note: string; again: string; brand?: { name: string; color: string | null } } }) {
   const { me } = useAuth();
   const r = useMemo(() => scoreTest(answers), [answers]);
   const [first, second, third] = r.code.map(type);
@@ -35,7 +36,7 @@ export function TestReport({ answers, onAgain, savedToAccount, shared }: { answe
             </h1>
             <p className="lede mt-6 max-w-lg">{first.does} {second.does}</p>
             <div className="mt-8 flex flex-wrap gap-3 print:hidden">
-              <Button size="lg" onClick={() => window.print()}><Printer className="size-4" /> Print or save as PDF</Button>
+              <PdfButton make={async () => (await import("@/components/pdf/report")).reportPdf({ answers, name: shared ? shared.name : me?.profile?.full_name ?? null, brand: shared?.brand })} />
               <Button size="lg" variant="outline" onClick={onAgain}><RotateCcw className="size-4" /> {shared?.again ?? "Take it again"}</Button>
             </div>
             <p className="mt-4 text-sm text-muted-foreground print:hidden">
@@ -171,7 +172,7 @@ export function TestReport({ answers, onAgain, savedToAccount, shared }: { answe
           steps={[
             { label: "Try your first field", note: "Free courses, volunteering and competitions that fit it.", href: `/build-profile?field=${top[0].id}` },
             { label: "Talk it through", note: "Take your report to someone who works in the field.", href: "/counsellors?topic=field" },
-            { label: "See who pays for it", note: `Open scholarships in ${top[0].label.toLowerCase()}.`, href: `/find?q=${fieldGuide(top[0].id).search}` },
+            { label: "See who pays for it", note: `Open scholarships in ${inSentence(top[0].label)}.`, href: `/find?q=${fieldGuide(top[0].id).search}` },
           ]}
         />
       </div>

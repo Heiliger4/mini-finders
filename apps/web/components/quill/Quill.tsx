@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, Check, Circle, Copy, Download, Feather, FileText, MessageCircle, PenLine, Printer, SendHorizontal, Undo2, UploadCloud, UserRound, X } from "lucide-react";
+import { BookOpen, Check, Circle, Copy, Download, Feather, FileText, MessageCircle, PenLine, SendHorizontal, Undo2, UploadCloud, UserRound, X } from "lucide-react";
 import { toast } from "sonner";
 import { BACKGROUND_FIELDS, QUILL_KINDS, type Background, type QuillDocument, type QuillKind, type QuillState } from "@finders/shared";
 import { Row } from "@/components/counsellors/CounsellorFields";
 import { useAuth } from "@/components/providers/auth-provider";
-import { downloadWord, printPdf } from "@/components/quill/download";
+import { PdfButton } from "@/components/pdf/PdfButton";
+import { downloadWord } from "@/components/quill/download";
 import { askQuill } from "@/components/quill/stream";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -289,7 +290,7 @@ function Writer({ application, title, kind, doc, canWrite, known, onDirty, onCha
             <Button size="sm" variant="outline" onClick={() => setDraft(content)}><PenLine className="size-4" /> Edit</Button>
             <Button size="sm" variant="outline" onClick={() => void navigator.clipboard.writeText(content.replace(/^#+\s+/gm, "").replace(/\*\*/g, "")).then(() => toast.success("Copied"))}><Copy className="size-4" /> Copy</Button>
             <Button size="sm" variant="outline" onClick={() => void downloadWord(file, content).catch(() => toast.error("Could not make the Word file"))}><Download className="size-4" /> Word</Button>
-            <Button size="sm" variant="outline" onClick={() => paper.current && printPdf(file, paper.current.innerHTML)}><Printer className="size-4" /> PDF</Button>
+            <PdfButton size="sm" variant="outline" make={async () => (await import("@/components/pdf/article")).paperPdf(file, paper.current!)}>PDF</PdfButton>
           </div>
         )}
       </div>

@@ -78,7 +78,7 @@ export function GroupTest({ code }: { code: string }) {
           answers={answers}
           savedToAccount={false}
           onAgain={() => { if (p.sent || window.confirm("These answers are not sent yet. Clear them?")) { setP(NEW); window.scrollTo({ top: 0 }); } }}
-          shared={{ name: company ? null : p.name, again: company ? "Clear my answers" : "Next person", note: company ? `${org.name} sees the team together, never your own answers. This report is only here, so save it.` : `${org.name} can see this report. Save your own copy.` }}
+          shared={{ brand: { name: org.name, color: org.color }, name: company ? null : p.name, again: company ? "Clear my answers" : "Next person", note: company ? `${org.name} sees the team together, never your own answers. This report is only here, so save it.` : `${org.name} can see this report. Save your own copy.` }}
         />
       </>
     );
