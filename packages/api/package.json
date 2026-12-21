@@ -13,6 +13,7 @@
     "funds:collect": "ts-node prisma/funds/collect.ts",
     "funds:import": "ts-node prisma/funds/import.ts",
     "profile:seed": "ts-node prisma/seed-profile.ts",
+    "listings:merge": "ts-node prisma/merge-duplicates.ts",
     "samples:seed": "ts-node prisma/seed-samples.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest"
