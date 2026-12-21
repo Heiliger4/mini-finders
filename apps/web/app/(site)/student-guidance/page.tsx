@@ -53,7 +53,7 @@ export default function StudentGuidancePage() {
         { title: "Study abroad", body: "Pick a start date and get your own plan, month by month, with a paper checklist.", href: "/guidance/study-abroad", art: <span className="block scale-[0.74]"><PassVisual /></span> },
         { title: "Essays and interviews", body: "Turn weak sentences into strong ones, then answer the panel against the clock.", href: "/guidance/essays-and-interviews", art: <span className="block scale-[0.72]"><DraftVisual /></span> },
         { title: "Build your profile", body: "Volunteering, internships, free certificates and competitions for your stream or department.", href: "/build-profile", art: <ProfileArt /> },
-        { title: "Career roadmap", body: "Choose a career and see your next fifteen years, with steps you can tick.", href: "/guidance/roadmap", art: <RoadArt /> },
+        { title: "Career roadmap", body: "See what to learn for more than 300 jobs, in order, and plan your next fifteen years.", href: "/guidance/roadmap", art: <RoadArt /> },
         { title: "University shortlist", body: "Your scores and budget against the real numbers of 1,080 universities.", href: "/universities", art: <ShortArt /> },
       ]}
       stages={STAGES}

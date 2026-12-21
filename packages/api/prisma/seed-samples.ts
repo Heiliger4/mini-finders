@@ -4,7 +4,9 @@
 // These people do not exist, so this refuses to run against a database that is not local.
 //   DATABASE_URL=postgresql://...localhost... pnpm --filter @finders/api samples:seed
 import { hashPassword } from "better-auth/crypto";
+import { INTEREST_ITEMS, MOTIVES, STYLE_ITEMS } from "@finders/shared";
 import { PrismaClient, type AppRole } from "@prisma/client";
+import { makeCode } from "../src/common/code";
 
 const host = (() => {
   try {
@@ -19,16 +21,19 @@ if (!["localhost", "127.0.0.1", "::1"].includes(host)) {
 }
 
 const prisma = new PrismaClient();
-const PASSWORD = "Local@Samples1";
+const PASSWORD = "Finders@2026";
 
 async function person(id: string, name: string, roles: AppRole[], bio?: string, avatar_url?: string, login = name.toLowerCase()) {
   const userId = `00000000-0000-4000-8000-0000000051${id}`;
-  const email = `sample.${login}@sample.invalid`;
-  await prisma.user.upsert({ where: { id: userId }, create: { id: userId, name, email, emailVerified: true }, update: { name } });
+  // Addresses under .test can never belong to anyone.
+  const email = `${login}@finders.test`;
+  await prisma.user.upsert({ where: { id: userId }, create: { id: userId, name, email, emailVerified: true }, update: { name, email } });
   await prisma.profile.upsert({ where: { id: userId }, create: { id: userId, full_name: name, bio, avatar_url, country: "Ethiopia" }, update: { full_name: name, bio, avatar_url, country: "Ethiopia" } });
   for (const role of ["user", ...roles] as AppRole[]) await prisma.userRole.upsert({ where: { user_id_role: { user_id: userId, role } }, create: { user_id: userId, role }, update: {} });
-  if (!(await prisma.account.findFirst({ where: { userId, providerId: "credential" } })))
-    await prisma.account.create({ data: { id: crypto.randomUUID(), accountId: userId, providerId: "credential", userId, password: await hashPassword(PASSWORD) } });
+  // Running this again puts every password back.
+  const password = await hashPassword(PASSWORD);
+  const { count } = await prisma.account.updateMany({ where: { userId, providerId: "credential" }, data: { password } });
+  if (!count) await prisma.account.create({ data: { id: crypto.randomUUID(), accountId: userId, providerId: "credential", userId, password } });
   return { id: userId, email };
 }
 
@@ -78,8 +83,8 @@ async function main() {
   };
   for (const [uid, days, name, email, status] of [
     ["sample-1", 2, "Rahel Tadesse", student.email, "confirmed"],
-    ["sample-2", 4, "Mahlet", "another@sample.invalid", "pending"],
-    ["sample-3", -6, "Biruk", "earlier@sample.invalid", "confirmed"],
+    ["sample-2", 4, "Mahlet", "mahlet@finders.test", "pending"],
+    ["sample-3", -6, "Biruk", "biruk@finders.test", "confirmed"],
   ] as const) {
     const starts_at = at(days, 12);
     const data = { title: "20 minute free call", starts_at, ends_at: new Date(starts_at.getTime() + 20 * 60_000), attendee_name: name, attendee_email: email, status };
@@ -108,7 +113,54 @@ async function main() {
   for (const [author_id, rating, body, about] of reviews)
     if (!(await prisma.review.count({ where: { author_id, counsellor_id: null } }))) await prisma.review.create({ data: { author_id, rating, body, about, status: "approved" } });
 
-  console.log(`Samples are in. Sign in with the password ${PASSWORD} as:\n  student     ${student.email}\n  counsellor  sample.selam@sample.invalid\n  community   ${marta.email} (owner), ${bereket.email} (editor)\n  admin       ${admin.email}`);
+  // Paid plans, given by hand as an admin would.
+  const basic = await person("44", "Helen Girmay", [], undefined, "/samples/hanna.svg", "basic");
+  const pro = await person("40", "Meron Alemu", [], undefined, "/samples/liya.svg", "pro");
+  const premium = await person("41", "Samuel Kebede", [], undefined, "/samples/abdi.svg", "premium");
+  for (const [user_id, plan] of [[basic.id, "basic"], [pro.id, "pro"], [premium.id, "premium"]] as const)
+    if (!(await prisma.subscription.count({ where: { user_id, status: "active" } }))) await prisma.subscription.create({ data: { user_id, plan, provider: "admin", status: "active" } });
+
+  // Nothing done yet: every empty screen.
+  const fresh = await person("42", "Tigist Worku", [], undefined, undefined, "new");
+  // Added by an admin with a temporary password: must choose a new one first.
+  const first = await person("43", "Kaleb Assefa", [], undefined, undefined, "first");
+  await prisma.user.update({ where: { id: first.id }, data: { mustChangePassword: true } });
+
+  const organisations = [
+    { id: "50", person: "Almaz Tefera", login: "school", kind: "school", name: "Addis Hope School", group: "Grade 11 A", city: "Addis Ababa", status: "approved" },
+    { id: "51", person: "Robel Haile", login: "company", kind: "company", name: "Blue Nile Trading", group: "Customer service", city: "Bahir Dar", status: "approved" },
+    { id: "52", person: "Sara Mulugeta", login: "brand", kind: "brand", name: "Hawassa Tutors", group: "Saturday group", city: "Hawassa", status: "approved" },
+    { id: "53", person: "Daniel Tsegaye", login: "waiting", kind: "school", name: "Lake Tana Academy", group: null, city: "Bahir Dar", status: "pending" },
+  ];
+  for (const o of organisations) {
+    const owner = await person(o.id, o.person, [], undefined, undefined, o.login);
+    const had = await prisma.testOrg.findFirst({ where: { name: o.name } });
+    const org = had
+      ? await prisma.testOrg.update({ where: { id: had.id }, data: { owner_id: owner.id } })
+      : await prisma.testOrg.create({ data: { owner_id: owner.id, kind: o.kind, name: o.name, city: o.city, status: o.status, about: "An invented organisation, to try the group test with." } });
+    if (!o.group || (await prisma.testGroup.count({ where: { org_id: org.id } }))) continue;
+    const group = await prisma.testGroup.create({ data: { org_id: org.id, name: o.group, code: makeCode(6) } });
+    await prisma.groupResult.createMany({
+      data: ["Abel", "Bethlehem", "Caleb", "Dagmawit", "Eyob", "Feven"].map((name, n) => ({
+        group_id: group.id,
+        name: o.kind === "company" ? null : name,
+        answers: { interests: INTEREST_ITEMS.map((_, i) => 1 + ((i * (n + 2) + n) % 5)), style: STYLE_ITEMS.map((_, i) => 1 + ((i + n) % 5)), motives: [0, 1, 2].map((i) => MOTIVES[(n + i) % MOTIVES.length].id) },
+      })),
+    });
+  }
+
+  if (!(await prisma.trainingResult.count({ where: { user_id: selam } })))
+    await prisma.trainingResult.create({ data: { user_id: selam, passed: ["role", "listen", "choose", "funds", "essays", "trust"], code: makeCode(8), name: "Selam", issued_at: new Date() } });
+  if (!(await prisma.admissionCase.count({ where: { user_id: student.id } })))
+    await prisma.admissionCase.create({ data: { user_id: student.id, helper_id: selam, level: "masters", field: "health", intake: "September 2027", about: "I want a master's in public health in Belgium or Ireland.", universities: [], status: "active" } });
+
+  const logins = [
+    ["Super admin", admin.email], ["Admin", staff.email], ["Old manager, to sort", manager.email], ["Community owner", marta.email], ["Community editor", bereket.email],
+    ...COUNSELLORS.map((c) => ["Counsellor", `${c.name.toLowerCase()}@finders.test`]), ["Asked to be a counsellor", applicant.email],
+    ["Student, free", student.email], ["Student, Basic", basic.email], ["Student, Pro", pro.email], ["Student, Premium", premium.email], ["Student, brand new", fresh.email], ["Must change password", first.email],
+    ...organisations.map((o) => [`${o.kind === "brand" ? "Own-name test" : o.kind === "school" ? "School" : "Company"}${o.status === "pending" ? ", waiting" : ""}`, `${o.login}@finders.test`]),
+  ];
+  console.log(`Everyone's password is ${PASSWORD}\n${logins.map(([who, email]) => `  ${who.padEnd(26)}${email}`).join("\n")}`);
 }
 
 main()

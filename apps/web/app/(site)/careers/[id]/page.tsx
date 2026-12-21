@@ -46,7 +46,7 @@ export default async function CareerPage({ params }: Props) {
           <h1 className="mt-6 font-serif text-[clamp(2.75rem,7vw,5rem)] font-medium leading-none tracking-[-0.03em]">{c.name}</h1>
           <p className="lede mt-5 max-w-xl">{c.line}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink size="lg" href={`/guidance/roadmap?career=${c.id}`}>Make my roadmap to this</ButtonLink>
+            <ButtonLink size="lg" href={`/guidance/roadmap?career=${c.id}`}>See the roadmap</ButtonLink>
             <ButtonLink size="lg" variant="outline" href={`/counsellors?topic=${c.field === "science" ? "research" : "field,career"}`}>Ask a counsellor</ButtonLink>
           </div>
         </div>

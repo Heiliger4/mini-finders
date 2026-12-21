@@ -39,7 +39,7 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
     entries: [
       { label: "Choose a field", note: "Stream, department, degree", href: "/guidance/choose-a-field", icon: Compass },
       { label: "Career library", note: "45 careers from the inside", href: "/careers", icon: LibraryBig },
-      { label: "Career roadmap", note: "Your next 15 years", href: "/guidance/roadmap", icon: Milestone },
+      { label: "Career roadmap", note: "What to learn, in order", href: "/guidance/roadmap", icon: Milestone },
       { label: "University shortlist", note: "Where you could get in", href: "/universities", icon: Landmark },
       { label: "Study abroad", note: "Your plan, month by month", href: "/guidance/study-abroad", icon: Plane },
       { label: "Admission help", note: "Apply with a counsellor", href: "/admission-help", icon: HeartHandshake },
@@ -161,7 +161,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
                 onClick={() => setMenu(null)}
                 className={cn(
                   "flex h-11 items-center whitespace-nowrap rounded-xl text-[15px] font-medium transition-colors",
-                  item.menu ? "pl-3 pr-1" : "px-3",
+                  item.menu ? "pl-2 pr-0.5 xl:pl-3 xl:pr-1" : "px-2 xl:px-3",
                   active ? "text-primary" : hovered === item.id ? "text-foreground" : "text-foreground/75",
                 )}
               >
