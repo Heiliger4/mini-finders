@@ -239,7 +239,7 @@ function FundsPanel({ onPick }: { onPick: () => void }) {
         <ul className="grid grid-cols-2">
           {DIRECTORIES.map((f) => (
             <li key={f.slug}>
-              <Link href={`/funds/${f.slug}`} onClick={onPick} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-card">
+              <Link href={`/find/${f.slug}`} onClick={onPick} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-card">
                 <CountryFlag country={f.country} className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover" />
                 {f.country}
               </Link>
