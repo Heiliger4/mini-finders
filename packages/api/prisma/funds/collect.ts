@@ -2,15 +2,18 @@
 //   pnpm funds:collect            every fund
 //   pnpm funds:collect erasmus    just one
 // Nothing here touches the database: look at the diff, then run `pnpm funds:import`.
-// Needs `pdftotext` (poppler-utils) for the Irish directory and the DAAD course list.
+// Needs `pdftotext` (poppler-utils) for the Irish directory, the DAAD course list and the Swedish programme list.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FundFile, FundRow } from "./types";
 
 const UA = "Mozilla/5.0 (compatible; FindersBot/1.0)";
 const DATA = join(__dirname, "data");
+// Node gives up on an address after a quarter of a second, too soon for sites in China.
+setDefaultAutoSelectFamilyAttemptTimeout(8000);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function get(url: string, tries = 3): Promise<Buffer> {
@@ -27,13 +30,13 @@ async function get(url: string, tries = 3): Promise<Buffer> {
 }
 const page = async (url: string) => (await get(url)).toString("utf8");
 
-function pdfText(pdf: Buffer) {
+function pdfText(pdf: Buffer, mode = "-layout") {
   if (pdf.subarray(0, 4).toString() !== "%PDF") throw new Error("not a PDF");
   const dir = mkdtempSync(join(tmpdir(), "funds-"));
   try {
     const file = join(dir, "in.pdf");
     writeFileSync(file, pdf);
-    return execFileSync("pdftotext", ["-layout", file, "-"], { maxBuffer: 64 << 20 }).toString("utf8");
+    return execFileSync("pdftotext", [mode, file, "-"], { maxBuffer: 64 << 20 }).toString("utf8");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -872,6 +875,395 @@ async function italyRegional(): Promise<FundFile> {
   return file("italy-regional", REGIONI.map((r) => r.site), rows);
 }
 
+// ---- Sweden: the Swedish Institute, one listing for each eligible master's ----
+
+const SI = "https://si.se/en/apply/scholarships";
+const SI_ADMISSIONS = "https://www.universityadmissions.se/en/apply-to-masters/";
+
+// University Admissions codes start with the university's own letters.
+const SWEDISH: Record<string, string> = {
+  HS: "University of Skövde", BTH: "Blekinge Institute of Technology", CTH: "Chalmers University of Technology", FHS: "Swedish Defence University", GU: "University of Gothenburg", HDA: "Dalarna University", HH: "Halmstad University",
+  HHS: "Stockholm School of Economics", HIG: "University of Gävle", HJ: "Jönköping University", HB: "University of Borås", HKR: "Kristianstad University", HV: "University West",
+  KAU: "Karlstad University", KF: "Konstfack University of Arts, Crafts and Design", KI: "Karolinska Institutet", KTH: "KTH Royal Institute of Technology", LIU: "Linköping University", LNU: "Linnaeus University",
+  LTU: "Luleå University of Technology", LU: "Lund University", MAU: "Malmö University", MDU: "Mälardalen University", MIU: "Mid Sweden University", ORU: "Örebro University", SH: "Södertörn University",
+  SLU: "Swedish University of Agricultural Sciences", SU: "Stockholm University", UMU: "Umeå University", UU: "Uppsala University",
+};
+
+// The list of eligible programmes is a PDF table: university, programme, code, credits. Long
+// names wrap above and below their code, so words are matched to the nearest code by position.
+function siProgrammes(pdf: Buffer) {
+  const found = new Map<string, { university: string; name: string; credits: number }>();
+  let left = 0;
+  for (const sheet of pdfText(pdf, "-bbox").split("<page ").slice(1)) {
+    const words = [...sheet.matchAll(/xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]*)</g)].map((m) => ({ x: Number(m[1]), y: (Number(m[2]) + Number(m[4])) / 2, text: decode(m[5]) }));
+    const heads = words.filter((w, i) => w.text === "Master" && words[i + 1]?.text === "programme").map((w) => ({ x: w.x, y: w.y }));
+    const codes = words.filter((w) => /^[A-ZÅÄÖ]{2,4}-[A-Z0-9]{3,}$/.test(w.text));
+    const rows = codes.map((c) => ({ ...c, left: heads.filter((h) => h.y < c.y).pop()?.x ?? left, name: [] as string[], credits: 0 }));
+    for (const w of words) {
+      // Headings of a university's table are not part of a row.
+      if (heads.some((h) => Math.abs(h.y - w.y) < 12)) continue;
+      const near = rows.reduce<(typeof rows)[number] | null>((best, r) => (!best || Math.abs(r.y - w.y) < Math.abs(best.y - w.y) ? r : best), null);
+      if (!near || Math.abs(near.y - w.y) > 24) continue;
+      if (w.x >= near.left - 3 && w.x < near.x - 3) near.name.push(w.text);
+      else if (w.x > near.x && /^\d{2,3}$/.test(w.text)) near.credits = Number(w.text);
+    }
+    left = heads.at(-1)?.x ?? left;
+    for (const r of rows) {
+      const university = SWEDISH[r.text.split("-")[0]];
+      const name = squash(r.name.join(" ")).replace(/\s*\(Course code updated[^)]*\)/, "").replace(/\s*\((60|120)\)$/, "");
+      if (!university || !name || !r.credits) throw new Error(`si: could not read the row for ${r.text} ("${name}", ${r.credits} credits)`);
+      found.set(r.text, { university, name, credits: r.credits });
+    }
+  }
+  return found;
+}
+
+async function swedishInstitute(): Promise<FundFile> {
+  const main = `${SI}/swedish-institute-scholarships-for-global-professionals/`;
+  const women = `${SI}/pioneeringwomeninstem/`;
+  const [html, womenHtml] = [await page(main), await page(women)];
+  mustSay("si", inline(html), ["Available for 34 countries", "SEK 12,000", "SEK 15,000", "at least 3,000 hours", "maximum of three employers", "8 Feb 2027 - 24 Feb 2027", "16 Oct 2026 - 15 Jan 2027"]);
+  mustSay("si", inline(womenHtml), ["10 eligible countries", "SEK 12,000", "8-24 February 2027"]);
+  const pdf = (source: string) => decode(/href="([^"]+eligible-master-programmes[^"]+\.pdf)"/.exec(source)?.[1] ?? "");
+  const list = siProgrammes(await get(pdf(html)));
+  const forWomen = siProgrammes(await get(pdf(womenHtml)));
+  const shared = {
+    provider: "Swedish Institute (SI)",
+    country: "Sweden",
+    region: "Europe",
+    study_level: "Masters",
+    category: "Masters",
+    fully_funded: true,
+    amount: "Full tuition and SEK 12,000 a month",
+    required_documents: "CV on SI's own form, up to three pages\nProof of work and leadership experience on SI's form, signed and stamped\nTwo letters of reference on SI's form, signed and stamped, one of them from work\nCopy of your valid passport or national ID card\nYour motivation, written in the portal in English",
+    important_dates: "15 January 2027: last day to apply to the master's at University Admissions. It opened on 16 October 2026.\n8 to 24 February 2027: the SI scholarship portal is open. It closes at 14:59 CET on the last day.\n1 April 2027: university admission results.\n22 April 2027: scholarship results.",
+    // Miss the university deadline and you cannot get the scholarship, so that one comes first.
+    deadline: "2027-01-15",
+  };
+  const benefits = (travel: string) => `Full tuition, paid by SI to the university\nSEK 12,000 a month for living costs\n${travel}\nMembership of the SI Network for Global Professionals\n\nIt does not include insurance, money for family members, or the University Admissions application fee.`;
+  const pays = benefits("One travel grant of SEK 15,000, or SEK 10,000 for scholars from Armenia, Azerbaijan, Belarus, Georgia, Moldova and Ukraine");
+  const never = "You cannot apply if you hold or are studying for a Swedish degree, have lived in Sweden for two years or more, or have had an SI scholarship for studies before.";
+  const countries = "Armenia, Azerbaijan, Bangladesh, Belarus, Bolivia, Brazil, Colombia, Ecuador, Egypt, Ethiopia, Georgia, Guatemala, Indonesia, Iraq, Jordan, Kenya, Liberia, Malaysia, Mexico, Moldova, Morocco, Nigeria, Peru, Philippines, Rwanda, Senegal, South Africa, Tanzania, Thailand, Uganda, Ukraine, Uzbekistan, Vietnam and Zambia";
+  const who = `Citizens of 34 countries: ${countries}.\n\nYou need at least 3,000 hours of work experience before February 2027, from no more than three employers. Applicants from Armenia, Azerbaijan, Belarus, Georgia, Moldova and Ukraine need proof of work, with no set number of hours. Everyone must show leadership experience.\n\n${never}`;
+  const women10 = "Bangladesh, Indonesia, Kenya, Malaysia, Nigeria, Philippines, Rwanda, South Africa, Thailand and Vietnam";
+  const steps = (what: string) => `1. Apply to ${what} at University Admissions by 15 January 2027 and pay its application fee. You can choose up to four programmes.\n2. Keep your eight-digit application number.\n3. Apply for the scholarship on SI's site between 8 and 24 February 2027.\nYou must be admitted on 1 April 2027. A place on a reserve list does not count.`;
+  const rows: FundRow[] = [
+    {
+      ...shared,
+      key: "global-professionals",
+      title: "Swedish Institute Scholarship for Global Professionals 2027/28",
+      duration: "1 or 2 years",
+      deadline: "2027-02-24",
+      short_summary: `The Swedish government's fully funded master's scholarship, for professionals from 34 countries. You choose from ${list.size} eligible programmes, and must apply to the university by 15 January 2027.`,
+      description: `The Swedish Institute, a public agency, pays for full-time master's studies in Sweden in governance, public health, entrepreneurship and innovation, and STEM. In 2026 it had 12,922 applicants and gave 189 of these scholarships, plus 43 for women in STEM. Each eligible programme has its own listing on our Swedish Institute page.`,
+      benefits: pays,
+      eligibility: who,
+      nationality_restrictions: "34 eligible countries",
+      application_procedure: steps("eligible master's programmes"),
+      fields_of_study: "Governance, Public Health, Entrepreneurship and Innovation, STEM",
+      application_link: main,
+      official_website: main,
+      source_url: main,
+    },
+    {
+      ...shared,
+      key: "pioneering-women-in-stem",
+      title: "Swedish Institute Pioneering Women in STEM Scholarship 2027/28",
+      duration: "1 or 2 years",
+      deadline: "2027-02-24",
+      short_summary: "A fully funded master's in science, technology, engineering or mathematics in Sweden, for women from 10 countries. Apply to the university by 15 January 2027 first.",
+      description: `The Swedish Institute's scholarship for women who take a STEM master's in Sweden. ${forWomen.size} programmes are eligible for 2027/28. In 2026 it went to 43 women.`,
+      benefits: benefits("One travel grant of SEK 15,000"),
+      eligibility: `Women who are citizens of ${women10}. You need work experience and leadership experience, from a job, your own business or civil society.\n\n${never}`,
+      nationality_restrictions: "Women from 10 eligible countries",
+      application_procedure: steps("eligible STEM master's programmes"),
+      fields_of_study: "Science, Technology, Engineering, Mathematics",
+      application_link: women,
+      official_website: women,
+      source_url: women,
+      replaces: ["Swedish Institute Pioneering Women in STEM Scholarship 2027 (Fully-funded)"],
+    },
+  ];
+  for (const [code, p] of list) {
+    const years = p.credits === 60 ? "1 year" : p.credits === 120 ? "2 years" : null;
+    // Two schools run their own admission instead of the national one.
+    const own = /Stockholm School of Economics|Konstfack/.test(p.university);
+    rows.push({
+      ...shared,
+      key: code,
+      title: `${p.name}, ${p.university} (Swedish Institute)`,
+      host_university: p.university,
+      duration: years,
+      short_summary: `A master's of ${p.credits || "60 to 120"} credits at ${p.university} that you can study on a fully funded Swedish Institute scholarship.`,
+      description: `${p.name} at ${p.university} is on the Swedish Institute's list of master's programmes for the SI Scholarship for Global Professionals 2027/28. ${own ? "The school runs its own admission." : `Its code at University Admissions is ${code}.`}${forWomen.has(code) ? " It is also eligible for the Pioneering Women in STEM scholarship." : ""}`,
+      benefits: pays,
+      eligibility: `${who}\n\nThe programme adds its own academic and English requirements.`,
+      nationality_restrictions: "34 eligible countries",
+      application_procedure: own
+        ? `${p.university} has its own intake: apply on the school's site and check its deadline there. Then apply for the scholarship on SI's site between 8 and 24 February 2027. You can add this programme on top of four others.`
+        : steps(`this programme (${code})`),
+      ...(own ? { deadline: "2027-02-24", important_dates: `Check ${p.university}'s own admission deadline.\n8 to 24 February 2027: the SI scholarship portal is open. It closes at 14:59 CET on the last day.\n22 April 2027: scholarship results.` } : {}),
+      application_link: own ? main : SI_ADMISSIONS,
+      official_website: main,
+      source_url: main,
+    });
+  }
+  return file("si", [main, women, pdf(html), pdf(womenHtml)], rows);
+}
+
+// ---- New Zealand: Manaaki, by where and what you study ----
+
+async function manaaki(): Promise<FundFile> {
+  const site = "https://www.nzscholarships.govt.nz";
+  const portal = "https://mnzspapplicantportal.powerappsportals.com/";
+  const [countries, rules, thematic, vocational, english] = [`${site}/check-eligible-countries/`, `${site}/check-eligibility-criteria/`, `${site}/thematic-short-term-training-scholarships/`, `${site}/vocational-short-term-scholarships/`, `${site}/english-language-training-for-officials-scholarships/`];
+  mustSay("manaaki", inline(await page(countries)), ["Cambodia, Indonesia, Lao PDR, Malaysia, Nepal, Philippines, Thailand, Timor-Leste, Viet Nam", "PhD (3.5 years)", "may close early"]);
+  mustSay("manaaki", inline(await page(rules)), ["resided in their home country for two years", "One year of full-time work experience"]);
+  mustSay("manaaki", inline(await page(thematic)), ["two to four weeks long", "Ethiopia, Ghana, Kenya, Nigeria"]);
+  mustSay("manaaki", inline(await page(vocational)), ["one week to 12 months"]);
+  mustSay("manaaki", inline(await page(english)), ["Officials do not apply for ELTO directly"]);
+  const shared = { provider: "Manaaki New Zealand Scholarships", country: "New Zealand", region: "Australia & Oceania", fully_funded: true, application_link: portal };
+  const pays = "Full tuition fees\nNZ$615 a week for living costs\nNZ$3,000 to set yourself up\nReturn travel\nMedical and travel insurance\nHelp with tutoring, and NZ$1,000 when you return home\n\nMassey University publishes these amounts. Your offer letter gives the final ones.";
+  const dates = "Closed now. Massey University says the next round runs from 1 March to 10 April 2027, and the University of Otago expects 1 to 31 March. The system can close early for countries with many applicants, so apply in the first days.";
+  const rule = "You must have lived in your home country for the two years before you apply, not be serving in the military, and return home for at least two years afterwards. You must be 18 when you sign the offer. There is no upper limit, but applicants under 40 are preferred.";
+  const work = "Postgraduate applicants need one year of full-time work or two years part-time. Paid, unpaid and voluntary work count.";
+  const apply = "Apply online on the Manaaki portal. Choose courses that match the subjects recommended for your country: others are very unlikely to be considered. You apply to the university only after you are named a preferred candidate.";
+  const pacific = "Kiribati, Nauru, Niue, the Federated States of Micronesia, Palau, the Marshall Islands, Papua New Guinea, Samoa, Solomon Islands, Tonga, Tuvalu and Vanuatu";
+  const rows: FundRow[] = [
+    {
+      ...shared,
+      key: "postgraduate",
+      title: "Manaaki New Zealand Scholarship: Postgraduate",
+      study_level: "Masters",
+      category: "Masters",
+      amount: "Full tuition and NZ$615 a week",
+      duration: "6 months to 3.5 years",
+      short_summary: "The New Zealand government's fully funded scholarship for a postgraduate certificate, diploma, master's or PhD, for selected Asian and Pacific countries.",
+      description: "Manaaki is the New Zealand government's scholarship for people who will use what they learn at home. You study full-time at one of eight universities or two institutes of technology, in a subject your country needs.",
+      benefits: pays,
+      eligibility: `Citizens of Cambodia, Indonesia, Laos, Malaysia, Nepal, Philippines, Thailand, Timor-Leste and Vietnam, and in the Pacific of Fiji, New Caledonia, French Polynesia, Wallis and Futuna, ${pacific}.\n\n${work} ${rule}`,
+      language_requirement: "Usually IELTS 6.5, with no band under 6.0",
+      nationality_restrictions: "Selected Asian and Pacific countries",
+      application_procedure: `${apply} PhD applicants should contact supervisors early, because the interview asks for proof.`,
+      important_dates: dates,
+      official_website: countries,
+      source_url: countries,
+    },
+    {
+      ...shared,
+      key: "undergraduate",
+      title: "Manaaki New Zealand Scholarship: Undergraduate",
+      study_level: "Undergraduate",
+      category: "Undergraduate",
+      amount: "Full tuition and NZ$615 a week",
+      duration: "3 to 4 years",
+      short_summary: "A fully funded bachelor's degree in New Zealand for students from Timor-Leste and Pacific countries.",
+      description: "The Manaaki scholarship for a full bachelor's degree in New Zealand. Asian applicants can use it only if they are from Timor-Leste. For the others in Asia, and for Fiji and the French Pacific, Manaaki is postgraduate only.",
+      benefits: pays,
+      eligibility: `Citizens of Timor-Leste, ${pacific}. School leavers need no work experience.\n\n${rule}`,
+      language_requirement: "Usually IELTS 6.0, with no band under 5.5",
+      nationality_restrictions: "Timor-Leste and Pacific countries",
+      application_procedure: apply,
+      important_dates: dates,
+      official_website: countries,
+      source_url: countries,
+    },
+    {
+      ...shared,
+      key: "pacific-university",
+      title: "Manaaki Scholarship to Study at a Pacific University",
+      country: "Fiji",
+      host_university: "University of the South Pacific or Fiji National University",
+      study_level: "Any",
+      category: "Undergraduate",
+      amount: "Full scholarship",
+      duration: "6 months to 4 years",
+      short_summary: "New Zealand pays for a degree at the University of the South Pacific or Fiji National University, for seven Pacific countries.",
+      description: "The same New Zealand scholarship, used closer to home: you take an undergraduate or postgraduate qualification at one of two universities in Fiji.",
+      benefits: "A full scholarship from the New Zealand government. The official site does not list the amounts for study in Fiji.",
+      eligibility: `Citizens of Kiribati, Niue, Samoa, Solomon Islands, Tonga, Tuvalu and Vanuatu.\n\n${work} ${rule}`,
+      nationality_restrictions: "Seven Pacific countries",
+      application_procedure: "Apply online on the Manaaki portal and choose study at a Pacific university.",
+      important_dates: dates,
+      official_website: countries,
+      source_url: countries,
+    },
+    {
+      ...shared,
+      key: "thematic-training",
+      title: "Manaaki Short Courses for Professionals (Thematic Training)",
+      study_level: "Any",
+      category: "Short Course",
+      fully_funded: null,
+      amount: "Funded by the New Zealand government",
+      duration: "2 to 4 weeks",
+      short_summary: "Short professional courses in governance, public health, trade, renewable energy or food, in New Zealand or online. Open to many African, Asian and Latin American countries.",
+      description: "Courses for mid and senior-level professionals, taught by New Zealand institutions. Themes include public sector leadership, public health management, trade policy, diplomatic training, geothermal and renewable energy, and food and agribusiness. This is the Manaaki route for African and Latin American countries, which cannot apply for the degree scholarships.",
+      eligibility: "Africa: Algeria, Botswana, Egypt, Ethiopia, Ghana, Kenya, Lesotho, Malawi, Mauritius, Namibia, Nigeria, Rwanda, South Africa, Tanzania, Tunisia, Zambia and Zimbabwe.\n\nAlso open to ASEAN countries, Pacific countries, and 24 countries in Latin America and the Caribbean. Not every course is open to every country.\n\nYou must have lived in your country for the last two years, be at least 18, not be serving in the military, and have your employer's support.",
+      nationality_restrictions: "Selected countries in Africa, Asia, the Pacific and Latin America",
+      application_procedure: "Open the official page to see which courses are taking applications and for which countries. If you are shortlisted, you send your documents then.",
+      important_dates: "Each course has its own dates. Check the official page.",
+      application_link: thematic,
+      official_website: thematic,
+      source_url: thematic,
+    },
+    {
+      ...shared,
+      key: "vocational-training",
+      title: "Manaaki Vocational Training Scholarship",
+      study_level: "Any",
+      category: "Short Course",
+      fully_funded: null,
+      amount: "Funded by the New Zealand government",
+      duration: "1 week to 12 months",
+      short_summary: "Skills training or a work placement in New Zealand for professionals from the Pacific and Timor-Leste.",
+      description: "Pays for a course with a certified New Zealand training provider, a work placement, or training online or in your own country. Themes include climate change, food and agriculture, renewable energy, governance, fisheries and technology.",
+      eligibility: "Citizens of Fiji, French Polynesia, Kiribati, Marshall Islands, Micronesia, Nauru, New Caledonia, Niue, Palau, Papua New Guinea, Samoa, Solomon Islands, Timor-Leste, Tokelau, Tonga, Tuvalu, Vanuatu, and Wallis and Futuna. You need one year of full-time or two years of part-time work related to the training.",
+      nationality_restrictions: "Pacific countries and Timor-Leste",
+      application_procedure: "Ask the New Zealand Embassy or High Commission for your country for the form and the dates.",
+      important_dates: "Some countries take applications all year. Others have set dates.",
+      application_link: vocational,
+      official_website: vocational,
+      source_url: vocational,
+    },
+    {
+      ...shared,
+      key: "english-for-officials",
+      title: "Manaaki English Language Training for Officials (NZELTO)",
+      study_level: "Any",
+      category: "Short Course",
+      fully_funded: null,
+      amount: "Funded by the New Zealand government",
+      duration: "10 weeks for the Africa course",
+      short_summary: "English training in New Zealand for government officials from Africa and Asia. By nomination only.",
+      description: "Government officials travel to New Zealand to improve their English and meet officials from other countries. Each Asia course has a theme, such as trade, renewable energy, education or good governance.",
+      eligibility: "Government officials, mostly from French and Portuguese-speaking Africa, and from Cambodia, Indonesia, Laos, Mongolia, Timor-Leste and Vietnam. The official page lists every country.",
+      nationality_restrictions: "Officials from selected African and Asian countries",
+      application_procedure: "You cannot apply yourself. The New Zealand Embassy or High Commission asks your government for names, so tell your ministry you are interested.",
+      important_dates: "Set by the New Zealand Embassy or High Commission for each course.",
+      application_link: english,
+      official_website: english,
+      source_url: english,
+    },
+  ];
+  return file("manaaki", [countries, rules, thematic, vocational, english, "https://www.massey.ac.nz/study/scholarships-and-awards/manaaki-new-zealand-scholarships/", "https://www.otago.ac.nz/manaaki-scholarships"], rows);
+}
+
+// ---- Belgium: ARES, the French-speaking side ----
+
+// The programmes of the 2027/28 call, with their pages on ares-ac.be. The site turns some
+// automated readers away, so these were copied from the call page and its PDF.
+const ARES: Array<{ node: number; english: string; name: string; kind: "bachelor" | "master" | "course" }> = [
+  { node: 723, english: "Human Rights", name: "Master de spécialisation en droits humains", kind: "master" },
+  { node: 725, english: "Integrated Management of Health Risks", name: "Master de spécialisation en gestion intégrée des risques sanitaires", kind: "master" },
+  { node: 726, english: "International and Development Economics", name: "Specialized Master in International and Development Economics", kind: "master" },
+  { node: 727, english: "Microfinance", name: "Advanced Master in Microfinance", kind: "master" },
+  { node: 729, english: "Public Health: International Health Policies, Programmes and Systems", name: "Master de spécialisation en sciences de la santé publique, analyse et évaluation des politiques, programmes et systèmes de santé internationale", kind: "master" },
+  { node: 730, english: "Food Chain Safety Management", name: "Master de spécialisation en management de la sécurité de la chaîne alimentaire", kind: "master" },
+  { node: 731, english: "Preventive Conservation and Collections Management", name: "Master de spécialisation en conservation préventive et gestion des collections", kind: "master" },
+  { node: 724, english: "Risk and Disaster Management", name: "Master de spécialisation en gestion des risques et des catastrophes à l'ère de l'anthropocène", kind: "master" },
+  { node: 214, english: "Digital Integrated Supply Chain", name: "Bachelier de spécialisation en Digital Integrated Supply Chain", kind: "bachelor" },
+  { node: 738, english: "Cybersecurity Operations and Risk Governance", name: "Certificat en opérations de cybersécurité et gouvernance des risques", kind: "course" },
+];
+
+async function ares(): Promise<FundFile> {
+  const call = "https://www.ares-ac.be/en/international-training-scholarships-2027-2028";
+  const document = "https://ares-ac.be/sites/default/files/2026-08/fi-2027-2028_document-d-appel-en-vf_2.pdf";
+  const kinds = { bachelor: "Specialised Bachelor", master: "Specialised Master", course: "Certificate" };
+  const rows = ARES.map((p): FundRow => {
+    const degree = p.kind !== "course";
+    const link = `https://www.ares-ac.be/node/${p.node}`;
+    return {
+      key: String(p.node),
+      title: `${p.english}, ${kinds[p.kind]} (ARES Scholarship)`,
+      provider: "ARES",
+      country: "Belgium",
+      region: "Europe",
+      study_level: p.kind === "master" ? "Masters" : p.kind === "bachelor" ? "Undergraduate" : "Any",
+      category: p.kind === "master" ? "Masters" : p.kind === "bachelor" ? "Undergraduate" : "Short Course",
+      fully_funded: true,
+      amount: "Travel, living allowance and insurance",
+      duration: degree ? "1 year" : "6 months",
+      short_summary: `A fully funded ${degree ? "one-year programme" : "six-month course"} in French-speaking Belgium for professionals from 32 countries. The next call is expected in August 2027.`,
+      description: `${p.name}. One of the 10 programmes in the 2027/28 call from ARES, the federation of French-speaking higher education institutions in Belgium. It is meant for people who already work and will use the training at home.`,
+      benefits: degree
+        ? "Tuition fees\nOne economy return flight\nA monthly living allowance for 12 months, plus a reduced 13th month\nVisa costs, with anything above €200 paid back against receipts\nInsurance, paid by ARES"
+        : "One economy return flight\nA monthly living allowance for the length of the course\nA fixed €200 for travel-related costs\nInsurance, paid by ARES",
+      eligibility: `You live permanently and work in one of the 32 eligible countries: Benin, Bolivia, Burkina Faso, Burundi, Cambodia, Cameroon, Cuba, DR Congo, Ecuador, Ethiopia, Guinea, Haiti, Indonesia, Ivory Coast, Kenya, Madagascar, Mali, Morocco, Mozambique, Nepal, Niger, Palestine, Peru, Philippines, Rwanda, Senegal, South Africa, Tanzania, Tunisia, Uganda, Vietnam and Zimbabwe. Palestinians can apply from anywhere.\n\nYou have at least two years of relevant work there after your ${p.kind === "bachelor" ? "bachelor's" : "master's"} degree. The degree can be at most 20 years old when the course starts, plus one year for each birth or adoption. You have not had an ARES scholarship in Belgium before.`,
+      required_documents: "Two recommendation letters\nCertified copies of your diplomas and all transcripts\nProof of what you did in the last five years\nProof of nationality and of residence\nYour employer's written promise to take you back\nA draft project, for some courses",
+      language_requirement: "Good written and spoken command of the teaching language",
+      nationality_restrictions: "Residents of 32 countries",
+      application_procedure: "Apply free of charge on ARES's platform, GIRAF. Create your account early: ARES has to approve it, and new accounts stop two weeks before the deadline. Choose only one programme. You do not need admission to the university first.",
+      important_dates: "The 2027/28 call closed on 18 September 2026. ARES expects the next call in August 2027. The list of programmes can change with each call.",
+      application_link: call,
+      official_website: link,
+      source_url: call,
+    };
+  });
+  return file("ares", [call, document], rows);
+}
+
+// ---- China: the scholarships of provinces and cities ----
+
+// `says`: what the source page must still state. Provinces give the money to universities,
+// which publish the notices, so each entry names the university its figures came from.
+type Province = { key: string; place: string; name: string; cities: string; source: string; says: string[]; full: boolean | null; funding?: string; amount: string; pays: string; who: string; dates: string; how?: string; level?: "PhD"; only?: string; language?: string };
+const AGES = "High school diploma and under 25 for a bachelor's, bachelor's degree and under 35 for a master's, master's degree and under 40 for a PhD.";
+const PROVINCES: Province[] = [
+  { key: "beijing", place: "Beijing", name: "Beijing Government Scholarship (BGS)", cities: "Beijing", source: "https://english.beijing.gov.cn/studyinginbeijing/news/202601/t20260123_4459326.html", says: ["Category A covers tuition fees, accommodation fees, living expenses", "500 in the QS World University Rankings"], full: null, amount: "Up to full funding, in three categories", pays: "Category A: tuition, accommodation, living expenses and medical insurance\nCategory B: tuition, accommodation and medical insurance\nCategory C: tuition and medical insurance", who: "Up to 25 years old for a bachelor's, 35 for a master's and 40 for a PhD, at enrolment.\n\nCategory A asks for a degree from a university in the QS top 500 or a key high school, with an average of 85 or a GPA of 3.6. Categories B and C ask for an average of 80 or a GPA of 3.0. Universities can make exceptions.", language: "HSK 4, or IELTS 6.5 / TOEFL 85 for Category A in English", dates: "Each university or research institute runs its own call. New and current students can both apply." },
+  { key: "shanghai", place: "Shanghai", name: "Shanghai Government Scholarship (SGS)", cities: "Shanghai", source: "https://edu.sh.gov.cn/study_en_scholarships/20240904/5d8add31c7ce44a4b1e0d5bdfafe1495.html", says: ["Type A (Full scholarship)", "generally from February to April"], full: null, amount: "Full (Type A) or tuition and insurance (Type B)", pays: "Type A: tuition, accommodation, living expenses and medical insurance\nType B: tuition and medical insurance", who: "Up to 25 years old for a bachelor's, 35 for a master's and 40 for a PhD, with strong grades. You cannot hold another scholarship from the Chinese government or organisations.", language: "Generally HSK 4, plus the programme's own rules", dates: "Applications generally run from February to April. Universities set their own dates: Shanghai University of Traditional Chinese Medicine took them from 1 January to 30 June 2026.", how: "Apply through the Study in Shanghai website (study-shanghai.cn) or the university's own system, as its notice says." },
+  { key: "tianjin", place: "Tianjin", name: "Tianjin Government Scholarship (TGS)", cities: "Tianjin", source: "https://sie.tju.edu.cn/en/jxj/tjszfjxj/", says: ["1,700 RMB", "1,400 RMB", "Tianjin Government Scholarship is a one-year duration scholarship"], full: null, amount: "Tuition, plus up to 1,700 RMB a month", pays: "At Tianjin University, first prize:\nMaster's: 30,000 RMB tuition, 1,700 RMB a month for 10 months, and 800 RMB for insurance\nBachelor's: 20,000 RMB tuition, 1,400 RMB a month for 10 months, and 800 RMB for insurance\n\nSecond prize pays the tuition part only. It lasts one year, and you can apply again.", who: "High school diploma and under 25 for a bachelor's, or bachelor's degree and under 35 for a master's. Tianjin University offers it at these two levels.", language: "HSK 5 with 180 points for courses in Chinese", dates: "Tianjin University takes applications from 15 October 2026 to 31 May 2027. Other universities in the city set their own dates." },
+  { key: "chongqing", place: "Chongqing", name: "Chongqing Mayor Scholarship", cities: "Chongqing", source: "https://international.cqnu.edu.cn/ywb/info/1356/1312.htm", says: ["35,000 RMB", "March 1, 2026 - May 30, 2026"], full: false, amount: "25,000 to 35,000 RMB a year", pays: "At Chongqing Normal University, a year:\nBachelor's: 25,000 RMB\nMaster's: 30,000 RMB\nPhD: 35,000 RMB\n\nSome universities, such as Chongqing Medical University, also have a lower second class.", who: `${AGES} Bachelor's applicants need the CSCA exam certificate. You cannot hold another scholarship.`, language: "HSK 4 for a bachelor's, HSK 5 for a master's", dates: "Chongqing Normal University took applications from 1 March to 30 May 2026. Notices for 2027 usually follow the same months." },
+  { key: "jiangsu", place: "Jiangsu", name: "Jasmine Jiangsu Government Scholarship", cities: "Nanjing, Suzhou, Wuxi, Zhenjiang and the rest of Jiangsu", source: "https://ie.hhu.edu.cn/7297/listm.htm", says: ["1500RMB/month", "30000 RMB only for the first year"], full: null, amount: "Full award, or 30,000 RMB for the first year", pays: "At Hohai University:\nFull award: tuition, accommodation, insurance and 1,500 RMB a month\nPartial award: 30,000 RMB, for the first year only", who: "At Hohai University: under 30 for a bachelor's, 35 for a master's and 40 for a PhD. Nanjing Agricultural University sets 25 for a bachelor's. You cannot already hold a scholarship in China.", language: "Nanjing Agricultural University asks for HSK 5, or IELTS 6 / TOEFL 80", dates: "Each university sets its own date in spring. Ask its international office for this year's notice.", how: "Apply to the university and for the scholarship. Many notices still send you to studyinjiangsu.org, but that address did not open the official site when we checked, so ask the university where to apply before you enter any details." },
+  { key: "zhejiang", place: "Zhejiang", name: "Zhejiang Government Scholarship", cities: "Hangzhou, Ningbo, Jinhua and the rest of Zhejiang", source: "https://ies.zust.edu.cn/info/1271/4218.htm", says: ["RMB 30,000 for Type A and RMB 20,000 for Type B", "January 18, 2026 to May 30, 2026"], full: false, amount: "20,000 to 30,000 RMB a year", pays: "Type A, for master's students: 30,000 RMB\nType B, for bachelor's students: 20,000 RMB\n\nEach award is for one academic year.", who: "Under 35 for a master's and under 30 for a bachelor's. You must have pre-admission from the university first. Hangzhou Normal University also asks for two professors' letters for a master's.", dates: "New students at Zhejiang University of Science and Technology applied from 18 January to 30 May 2026. Hangzhou Normal University reviews applications each October." },
+  { key: "guangdong", place: "Guangdong", name: "Guangdong Government Outstanding International Student Scholarship", cities: "Guangzhou, Shenzhen and the rest of Guangdong", source: "https://lxs.szu.edu.cn/en/info/1093/3453.htm", says: ["10,000 RMB", "30,000 RMB", "under 40-year-old"], full: false, amount: "10,000 to 30,000 RMB", pays: "At Shenzhen University:\nBachelor's: 10,000 RMB\nMaster's: 20,000 RMB\nPhD: 30,000 RMB", who: "Degree students under 40 with no other Chinese government funding. Shenzhen University runs one call for current students, with a minimum GPA, and another for new students.", language: "HSK 4 for courses in Chinese", dates: "Shenzhen University's call for current students was open from 6 July to 14 August 2026, with results in October." },
+  { key: "fujian", place: "Fujian", name: "Fujian Government Scholarship", cities: "Xiamen, Fuzhou and the rest of Fujian", source: "https://admissions.xmu.edu.cn/Scholarships/Fujian_Provincial_Govt__Scholarship.htm", says: ["RMB 50,000/year for doctoral programs", "Dec. 1, 2026 to April 30, 2027"], full: false, amount: "30,000 to 50,000 RMB a year", pays: "At Xiamen University, a year:\nBachelor's: 30,000 RMB\nMaster's: 40,000 RMB\nPhD: 50,000 RMB\n\nThe money comes near the end of the year, after you start.", who: "Under 30 for a bachelor's, 35 for a master's and 40 for a PhD, on 1 September. You must be admitted to the university first. Xiamen University expects about 15 new awards.", language: "Chinese at HSK 3 or above", dates: "Open now at Xiamen University: 1 December 2026 to 30 April 2027. Other universities in Fujian set their own dates." },
+  { key: "hainan", place: "Hainan", name: "Hainan Government Scholarship", cities: "Haikou, Sanya and the rest of Hainan", source: "https://hd.hainanu.edu.cn/gjjyen/info/1018/1412.htm", says: ["other expenses to be borne by oneself", "June 8th, 2026"], full: false, amount: "Tuition, accommodation and insurance", pays: "At Hainan University: registration, tuition, medical insurance and accommodation on campus. You pay your own living costs.", who: "New students only. Under 30 for a bachelor's, 35 for a master's and 40 for a PhD.", language: "HSK 4 with 180 points, or IELTS 6.0 / TOEFL 78", dates: "Hainan University's 2026/27 call closed on 8 June 2026. Look for the 2027/28 notice early in 2027." },
+  { key: "shandong", place: "Shandong", name: "Shandong Government Scholarship", cities: "Jinan, Qingdao and the rest of Shandong", source: "https://study.sdufe.edu.cn/info/1008/1028.htm", says: ["Waives tuition", "Partial Scholarship"], full: null, amount: "Full or partial", pays: "At Shandong University of Finance and Economics:\nFull award: tuition, a double room on campus, application and lab fees, medical insurance and a living allowance\nPartial award: one or more of these", who: "New bachelor's, master's and PhD students, and some language students. A separate award is for people from Shandong's sister cities abroad, who apply through the Chinese embassy.", language: "HSK 5 or 6, or IELTS 6.0 to 6.5, by level", dates: "Each university sets its own dates. The sister cities award closed on 2 January 2026 in its last round, so check with your Chinese embassy now." },
+  { key: "liaoning", place: "Liaoning", name: "Liaoning Government Scholarship", cities: "Shenyang, Dalian and the rest of Liaoning", source: "https://en.sau.edu.cn/Admission/Scholarship/Liaoning_Provincial_Government_Scholarship.htm", says: ["3,500 RMB", "beginning of January to the mid of April"], full: true, amount: "Tuition, housing and 3,500 RMB a month", pays: "At Shenyang Aerospace University and Liaoning Normal University: free tuition, free accommodation on campus, and 3,500 RMB a month.", who: "PhD applicants up to 40 years old with a master's degree and excellent grades. You cannot hold another scholarship.", level: "PhD", dates: "Shenyang Aerospace University takes applications from the beginning of January to the middle of April each year, with results by mid-June." },
+  { key: "yunnan", place: "Yunnan", name: "Yunnan Government Scholarship", cities: "Kunming, Honghe and the rest of Yunnan", source: "https://oips.uoh.edu.cn/info/1331/9851.htm", says: ["¥40,000 per year per person", "South Asian and Southeast Asian countries"], full: null, amount: "30,000 to 40,000 RMB a year", pays: "At Honghe University, for tuition, living costs and insurance, a year:\nPreparatory and visiting students: 30,000 RMB\nBachelor's: 35,000 RMB\nMaster's: 40,000 RMB", who: "Mainly for South Asian, Southeast Asian and Belt and Road countries, though others are considered. Under 25 for a bachelor's and under 35 for a master's. Bachelor's applicants need the CSCA exam.", language: "HSK 4 for a bachelor's, HSK 5 for a master's, with 180 points", dates: "Calls come early. Kunming Medical University's 2026 call ran from 20 December 2025 to 31 January 2026, so check universities in Yunnan now." },
+  { key: "guangxi", place: "Guangxi", name: "Guangxi Government Scholarship for ASEAN Students", cities: "Nanning, Guilin and the rest of Guangxi", source: "https://www.gxtcmu.edu.cn/fie/zsjz/gxzyydx2023nlxszsjz/content_85510", says: ["11 ASEAN countries", "May 25, 2026"], full: true, amount: "Full award", pays: "At Guangxi University of Chinese Medicine: registration, tuition, basic textbooks, lab and internship fees, accommodation, insurance and a monthly living allowance. It also covers a first year of Chinese if you need one.", who: `Citizens of the 11 ASEAN countries only: Brunei, Cambodia, Indonesia, Laos, Malaysia, Myanmar, Philippines, Singapore, Thailand, Timor-Leste and Vietnam. ${AGES}`, only: "ASEAN countries only", dates: "Guangxi University of Chinese Medicine's 2026 call closed on 25 May 2026." },
+  { key: "hebei", place: "Hebei", name: "Hebei Government Scholarship", cities: "Shijiazhuang, Baoding and the rest of Hebei", source: "https://cice.hebtu.edu.cn/a/en/SPrograms/HBGScholarship/index.html", says: ["15,000/year", "before June 30th for new students"], full: false, amount: "5,000 to 20,000 RMB a year", pays: "At Hebei Normal University, a year:\nBachelor's: 5,000 RMB\nMaster's: 15,000 RMB\nPhD: 20,000 RMB", who: "Bachelor's, master's and PhD students in any subject. Master's and PhD applicants need two professors' letters.", language: "HSK 4 for a bachelor's, HSK 5 for a master's, HSK 5 or IELTS 6.0 for a PhD", dates: "At Hebei Normal University, new students usually apply before 30 June and current students in October." },
+  { key: "shaanxi", place: "Shaanxi", name: "Shaanxi San Qin Government Scholarship", cities: "Xi'an and the rest of Shaanxi", source: "https://ies.chd.edu.cn/en/zxsjxj/list.htm", says: ["25,000 yuan/year/person", "13,000 yuan/year/person"], full: false, amount: "13,000 to 25,000 RMB a year", pays: "At Chang'an University, a year:\nBachelor's: 13,000 RMB\nMaster's: 20,000 RMB\nPhD: 25,000 RMB", who: "For students already in Shaanxi: you pay your own fees, are in your second year or later, and have grades of B or above. You cannot use it to pay for your first year.", dates: "Calls come out in the autumn. Northwest A&F University closes before 25 September each year." },
+  { key: "anhui", place: "Anhui", name: "Anhui Government Scholarship", cities: "Hefei, Wuhu and the rest of Anhui", source: "https://gjjl.ahtcm.edu.cn/__local/3/4F/73/0E5F535FAB2B4C1DF3865BEFB02_F66CCFA7_13283.pdf?e=.pdf", says: ["10,000-20,000 yuan/year"], full: false, amount: "10,000 to 20,000 RMB a year", pays: "10,000 to 20,000 RMB a year, from Anhui University of Chinese Medicine's copy of the rules, which has no date. Confirm this year's amount.", who: "New and current students. Under 28 for a bachelor's, 40 for a master's and 45 for a PhD. Master's and PhD applicants need two professors' letters. You cannot hold a Chinese Government Scholarship.", language: "Proof of Chinese such as HSK, unless the course is in English", dates: "The province gives each university its places, and each university sets its own dates." },
+];
+
+async function chinaRegional(): Promise<FundFile> {
+  const rows = await Promise.all(
+    PROVINCES.map(async (p): Promise<FundRow> => {
+      // Chinese university sites are often out of reach from abroad. That is not a change.
+      const source = await get(p.source, 2).catch(() => null);
+      if (!source) console.log(`china-regional: ${p.place}'s source did not answer, not rechecked`);
+      else mustSay(`china-regional, ${p.place}`, source.subarray(0, 4).toString() === "%PDF" ? pdfText(source) : inline(source.toString("utf8")), p.says);
+      return {
+        key: p.key,
+        title: p.name,
+        provider: `${p.place} Government`,
+        country: "China",
+        region: "Asia",
+        study_level: p.level ?? "Any",
+        category: p.level ?? "General",
+        fully_funded: p.full,
+        amount: p.amount,
+        duration: null,
+        short_summary: `${p.level === "PhD" ? "A PhD scholarship" : "A scholarship"} from the ${p.place} government for international students at universities in ${p.cities}. ${p.only ? `Open to ${p.only.replace(" only", "")} only.` : "Separate from the CSC scholarship."}`,
+        description: `The ${p.place} government funds this for international students at universities in ${p.cities}. The government gives places to each university, and the university chooses the students, so amounts and dates can differ from one to the next. It is not the national Chinese Government Scholarship (CSC), and you cannot hold both.`,
+        benefits: p.pays,
+        eligibility: `You are not a Chinese citizen and you are in good health. ${p.who}`,
+        required_documents: "Most universities ask for:\nPassport copy\nHighest diploma and transcripts, notarised, in Chinese or English\nHSK, IELTS or TOEFL certificate\nStudy or research plan\nTwo recommendation letters, for a master's or PhD\nForeigner Physical Examination Form",
+        language_requirement: p.language ?? null,
+        nationality_restrictions: p.only ?? null,
+        application_procedure: p.how ?? `Choose a university in ${p.place}, find its notice for this scholarship, and apply in the university's own online system. Many ask for admission or pre-admission first.`,
+        important_dates: p.dates,
+        application_link: p.source,
+        official_website: p.source,
+        source_url: p.source,
+      };
+    }),
+  );
+  return file("china-regional", PROVINCES.map((p) => p.source), rows);
+}
+
 // ---- output ----
 
 function saved(fund: string): FundRow[] {
@@ -904,6 +1296,10 @@ const COLLECTORS: Record<string, () => Promise<FundFile>> = {
   "invest-your-talent": investYourTalent,
   maeci,
   "italy-regional": italyRegional,
+  si: swedishInstitute,
+  manaaki,
+  ares,
+  "china-regional": chinaRegional,
 };
 
 async function main() {

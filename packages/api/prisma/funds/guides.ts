@@ -60,6 +60,20 @@ export const VIDEOS: Record<string, Video> = {
     note: "From HermyAcademy (April 2025). The application on the Study in Italy portal, step by step. It covers the 2025 round, when the award was lower.",
     more: [["MAECI step by step, part 2, HermyAcademy (2024, in Amharic)", "9AMMvnVVFUw"]],
   },
+  "swedish-institute-si-scholarship-guide": {
+    main: "b39SBjOJ50Q",
+    note: "In English, from Study in Sweden, the official site for studying there. What the scholarship is and how to get it. Use the dates in this guide.",
+    more: [["How to apply for the SI scholarship, step by step, HermyAcademy", "ay8jvJPeZlI"]],
+  },
+  "manaaki-new-zealand-scholarship-guide": {
+    main: "bDbB0qzxSio",
+    note: "From Mamel Titivis. The application for the 2026 round, step by step. Use the countries and dates in this guide.",
+  },
+  "ares-belgium-scholarship-guide": {
+    main: "xFCzgkALsYg",
+    note: "From HermyAcademy. Eligibility and the application, step by step. It covers the 2026/27 round, so use the rules in this guide.",
+    more: [["Studying in Belgium on an ARES scholarship, with Dr. Mikiyas Gosa, Agar Podcast (2022, in Amharic)", "JPSKYk38oWo"]],
+  },
 };
 
 // Videos for guides that were already on the site. Only added where the guide has none.
@@ -74,6 +88,8 @@ export const OTHER_VIDEOS: Record<string, string> = {
   "interview-prep-for-panel-scholarships": "IgZ5JCe6gW4",
 };
 export const checked = "20 December 2026";
+// The guides added a day later, from sources read on that day.
+const LATER: Record<string, string> = { si: "21 December 2026", manaaki: "21 December 2026", ares: "21 December 2026", "china-regional": "21 December 2026" };
 
 export const FUND_GUIDES: FundGuide[] = [
   {
@@ -550,6 +566,279 @@ export const FUND_GUIDES: FundGuide[] = [
       ["Call for applications 2026-2027 (PDF), published by the Italian Cultural Institute in Hong Kong", "https://iichongkong.esteri.it/wp-content/uploads/2026/03/Study-in-Italy-bando-03.2026-EN.pdf"],
     ],
   },
+  {
+    slug: "swedish-institute-si-scholarship-guide",
+    fund: "si",
+    title: "Swedish Institute Scholarship 2027/28: Two Applications, Two Deadlines",
+    excerpt: "Full tuition and SEK 12,000 a month for a master's in Sweden. You must apply to the university by 15 January 2027, before the scholarship even opens.",
+    cover: photo("1508189860359-777d945909ef"),
+    body: `
+<p>The Swedish Institute (SI) pays for a full master's in Sweden. Most people who lose their chance do so early: the university application closes on <strong>15 January 2027</strong>, more than three weeks before the scholarship portal opens.</p>
+<h2>What it pays</h2>
+<ul>
+<li>Full tuition, paid straight to the university.</li>
+<li>SEK 12,000 a month for living costs.</li>
+<li>One travel grant of SEK 15,000, or SEK 10,000 if you are from Armenia, Azerbaijan, Belarus, Georgia, Moldova or Ukraine.</li>
+</ul>
+<p>It does not pay for insurance, for your family, or for the University Admissions application fee.</p>
+<h2>Two scholarships</h2>
+<table>
+<tbody>
+<tr><td><strong>Global Professionals</strong></td><td>Citizens of 34 countries. 514 eligible master's programmes.</td></tr>
+<tr><td><strong>Pioneering Women in STEM</strong></td><td>Women from Bangladesh, Indonesia, Kenya, Malaysia, Nigeria, Philippines, Rwanda, South Africa, Thailand and Vietnam. STEM programmes only.</td></tr>
+</tbody>
+</table>
+<p>The 34 countries are Armenia, Azerbaijan, Bangladesh, Belarus, Bolivia, Brazil, Colombia, Ecuador, Egypt, Ethiopia, Georgia, Guatemala, Indonesia, Iraq, Jordan, Kenya, Liberia, Malaysia, Mexico, Moldova, Morocco, Nigeria, Peru, Philippines, Rwanda, Senegal, South Africa, Tanzania, Thailand, Uganda, Ukraine, Uzbekistan, Vietnam and Zambia. You need the citizenship, but you can live anywhere. Public sector employees in Georgia and Belarus cannot apply.</p>
+<h2>Check these first</h2>
+<ul>
+<li><strong>3,000 hours of work</strong> before February 2027, from no more than three employers. Part-time work, freelancing and your own business count. Applicants from Armenia, Azerbaijan, Belarus, Georgia, Moldova and Ukraine need proof of work but no set number of hours.</li>
+<li><strong>Leadership experience</strong> from a job, a business or civil society. There is no minimum number of hours.</li>
+<li>You do not have, and are not studying for, a Swedish degree.</li>
+<li>You have not lived in Sweden for two years or more, or had an SI scholarship for studies before.</li>
+</ul>
+<h2>The dates</h2>
+<table>
+<tbody>
+<tr><td>16 October 2026 to 15 January 2027</td><td>Apply to master's programmes at University Admissions</td></tr>
+<tr><td>8 to 24 February 2027</td><td>Apply for the scholarship. The portal closes at 14:59 CET on the last day</td></tr>
+<tr><td>1 April 2027</td><td>University admission results</td></tr>
+<tr><td>22 April 2027</td><td>Scholarship results</td></tr>
+</tbody>
+</table>
+<h2>Step by step</h2>
+<ol>
+<li><strong>Choose up to four programmes from SI's list.</strong> A programme that is not on the list cannot be funded. Our Swedish Institute page has them all, with their codes.</li>
+<li><strong>Apply at University Admissions</strong> and pay the fee on time. Stockholm School of Economics and Konstfack have their own intakes, and one of their programmes can be a fifth choice.</li>
+<li><strong>Save your eight-digit application number.</strong> A wrong number on the scholarship form disqualifies you.</li>
+<li><strong>Get the SI forms signed now.</strong> The CV, the proof of work and leadership, and the two letters of reference must all be on SI's 2027/28 templates. The proof of work and the letters need a signature and an official stamp.</li>
+<li><strong>Apply once</strong> on SI's site in February, for all your programmes together.</li>
+</ol>
+<h2>What gets people disqualified</h2>
+<ul>
+<li>Using last year's form, or your own CV layout. The CV can be three pages at most.</li>
+<li>A form without a stamp. If the employer has none, a notary office can stamp it.</li>
+<li>Sending two applications, for example on two passports.</li>
+<li>Changing your admission result after 1 April, or being only on a reserve list.</li>
+</ul>
+<h2>How hard is it?</h2>
+<p>In 2026 there were 12,922 applicants for the two scholarships, and 232 received one, about 2%. It varies a lot by country: 5,678 people applied from Nigeria and 14 were chosen, while 4 of 12 applicants from Moldova were. Work that fits your chosen subject is given priority, so say clearly how the two connect.</p>`,
+    sources: [
+      ["SI Scholarship for Global Professionals, Swedish Institute", "https://si.se/en/apply/scholarships/swedish-institute-scholarships-for-global-professionals/"],
+      ["Pioneering Women in STEM, Swedish Institute", "https://si.se/en/apply/scholarships/pioneeringwomeninstem/"],
+      ["Eligible master's programmes 2027/28 (PDF), Swedish Institute", "https://si.se/app/uploads/2026/11/tillganglighetsanpassad-eligible-master-programmes-sgp-2027_2028-3.pdf"],
+      ["Applications by country 2026 (PDF), Swedish Institute", "https://si.se/app/uploads/2026/10/applications-by-country-tillganglighetsanpassad.pdf"],
+    ],
+  },
+  {
+    slug: "manaaki-new-zealand-scholarship-guide",
+    fund: "manaaki",
+    title: "Manaaki New Zealand Scholarships: Which Countries Can Apply, and for What",
+    excerpt: "Degree scholarships are for selected Asian and Pacific countries. African and Latin American professionals have a different route. The next round is expected in March 2027.",
+    cover: photo("1469521669194-babb45599def"),
+    body: `
+<p>Manaaki is the New Zealand government's scholarship. Many websites say it is open to all developing countries. That is only true of the short courses, so check your country before you plan around it.</p>
+<h2>Who can apply for what</h2>
+<table>
+<tbody>
+<tr><td><strong>Postgraduate study in New Zealand</strong></td><td>Cambodia, Indonesia, Laos, Malaysia, Nepal, Philippines, Thailand, Timor-Leste, Vietnam, and Pacific countries</td></tr>
+<tr><td><strong>Bachelor's in New Zealand</strong></td><td>Timor-Leste and Pacific countries, but not Fiji or the French Pacific</td></tr>
+<tr><td><strong>Study at a university in Fiji</strong></td><td>Kiribati, Niue, Samoa, Solomon Islands, Tonga, Tuvalu, Vanuatu</td></tr>
+<tr><td><strong>Short professional courses</strong></td><td>17 African countries, including Ethiopia, Ghana, Kenya, Nigeria, Rwanda and South Africa, plus ASEAN, the Pacific, and Latin America and the Caribbean</td></tr>
+<tr><td><strong>English for government officials</strong></td><td>Selected African and Asian countries, by nomination only</td></tr>
+</tbody>
+</table>
+<h2>What a degree scholarship pays</h2>
+<p>Massey University publishes these amounts:</p>
+<ul>
+<li>Full tuition fees.</li>
+<li>NZ$615 a week for living costs.</li>
+<li>NZ$3,000 to set yourself up.</li>
+<li>Medical and travel insurance.</li>
+<li>Up to NZ$1,000 for tutoring, and NZ$1,000 when you return home.</li>
+</ul>
+<p>The University of Otago says return airfares are included too.</p>
+<h2>Rules for the degree scholarships</h2>
+<ul>
+<li>You have lived in your home country for the last two years. Diplomats' families and people studying abroad are exceptions.</li>
+<li>For postgraduate study, one year of full-time work or two years part-time. Voluntary work counts.</li>
+<li>You are 18 or over when you sign the offer. There is no upper limit, but applicants under 40 are preferred.</li>
+<li>You are not serving in the military.</li>
+<li>You return home and work for your country's development for at least two years.</li>
+</ul>
+<p>English is usually IELTS 6.5 with no band under 6.0 for postgraduate study, and 6.0 with no band under 5.5 for a bachelor's.</p>
+<h2>When to apply</h2>
+<p>Applications are closed now. Two universities give different dates for the next round: Massey says 1 March to 10 April 2027, and Otago expects 1 to 31 March. The official site also warns that the system can close early for countries with many applicants. Be ready to apply in the first days of March.</p>
+<h2>Step by step</h2>
+<ol>
+<li><strong>Read the recommended subjects for your country.</strong> The official site says applications that do not match them are highly unlikely to be considered.</li>
+<li><strong>Choose courses</strong> at one of the approved institutions, and check their entry rules. You do not apply to the university yet.</li>
+<li><strong>Get your transcripts</strong> with the grading scale. You upload them with the form.</li>
+<li><strong>Apply on the portal.</strong> Explain what you will learn, and how your country will use it.</li>
+<li><strong>Take the online test.</strong> If you pass the first check you get a reasoning and personality test, with 10 days to do it. Check your email often.</li>
+<li><strong>Interview</strong> by video, usually between May and July. PhD applicants must show they have a supervisor or are close to one.</li>
+<li><strong>Apply to the university and for your visa</strong> once you are a preferred candidate.</li>
+</ol>
+<p>The whole selection takes six to ten months after applications close.</p>
+<h2>If you are from Africa or Latin America</h2>
+<p>Look at the Thematic Short Term Training. These courses last two to four weeks, in New Zealand or online, for mid and senior-level professionals. Themes include public health management, trade policy, public sector leadership, renewable energy and agribusiness. You need your employer's support.</p>`,
+    sources: [
+      ["Check eligible countries, Manaaki New Zealand Scholarships", "https://www.nzscholarships.govt.nz/check-eligible-countries/"],
+      ["Check eligibility criteria, Manaaki New Zealand Scholarships", "https://www.nzscholarships.govt.nz/check-eligibility-criteria/"],
+      ["How we select scholars, Manaaki New Zealand Scholarships", "https://www.nzscholarships.govt.nz/6-how-we-select-scholars/"],
+      ["Thematic Short Term Training Scholarships", "https://www.nzscholarships.govt.nz/thematic-short-term-training-scholarships/"],
+      ["Manaaki scholarships, Massey University", "https://www.massey.ac.nz/study/scholarships-and-awards/manaaki-new-zealand-scholarships/"],
+      ["Manaaki scholarships, University of Otago", "https://www.otago.ac.nz/manaaki-scholarships"],
+    ],
+  },
+  {
+    slug: "ares-belgium-scholarship-guide",
+    fund: "ares",
+    title: "ARES Scholarships in Belgium: Prepare Now for August 2027",
+    excerpt: "Fully funded one-year programmes in French-speaking Belgium for professionals from 32 countries. The call is open for about six weeks, so get the papers ready first.",
+    cover: photo("1559113202-c916b8e44373"),
+    body: `
+<p>ARES is the federation of French-speaking universities and colleges in Belgium. It pays for a short list of programmes for people who already work in development. The 2027/28 call closed on 18 September 2026, and ARES expects the next one in <strong>August 2027</strong>.</p>
+<h2>The programmes in the last call</h2>
+<p>Eight specialised master's degrees, one year each:</p>
+<ul>
+<li>Human rights</li>
+<li>Integrated management of health risks</li>
+<li>International and development economics</li>
+<li>Microfinance</li>
+<li>Public health: international health policies, programmes and systems</li>
+<li>Food chain safety management</li>
+<li>Preventive conservation and collections management</li>
+<li>Risk and disaster management</li>
+</ul>
+<p>There was also a specialised bachelor's in digital integrated supply chain, and a six-month certificate in cybersecurity operations and risk governance. The list can change with each call.</p>
+<h2>What it pays</h2>
+<ul>
+<li>Tuition fees for the degree programmes.</li>
+<li>One economy return flight.</li>
+<li>A monthly living allowance for 12 months, plus a reduced 13th month. ARES does not state the amount in the call.</li>
+<li>Visa costs. Anything above €200 is paid back against receipts.</li>
+<li>Insurance.</li>
+</ul>
+<h2>Who can apply</h2>
+<p>You must live permanently <em>and</em> work in one of these countries:</p>
+<ul>
+<li><strong>Africa:</strong> Benin, Burkina Faso, Burundi, Cameroon, DR Congo, Ethiopia, Guinea, Ivory Coast, Kenya, Madagascar, Mali, Morocco, Mozambique, Niger, Rwanda, Senegal, South Africa, Tanzania, Tunisia, Uganda, Zimbabwe</li>
+<li><strong>Latin America and the Caribbean:</strong> Bolivia, Cuba, Ecuador, Haiti, Peru</li>
+<li><strong>Asia and the Middle East:</strong> Cambodia, Indonesia, Nepal, Philippines, Vietnam, and Palestine. Palestinians can apply from anywhere.</li>
+</ul>
+<p>You also need:</p>
+<ul>
+<li>At least two years of relevant work in one of these countries after your last degree: a master's for the specialised master's and the certificate, a bachelor's for the specialised bachelor's.</li>
+<li>A degree no more than 20 years old when the course starts. Each birth or adoption adds a year.</li>
+<li>Good command of the teaching language. You fill in the form in that language.</li>
+<li>No earlier ARES scholarship in Belgium.</li>
+</ul>
+<p>You do not need admission to the university before you apply.</p>
+<h2>Papers to collect before August</h2>
+<ol>
+<li>Two recommendation letters.</li>
+<li>Certified copies of your diplomas.</li>
+<li>Certified copies of transcripts for every year.</li>
+<li>Proof of what you did in the last five years.</li>
+<li>Passport, national ID card or certificate of nationality. A voter card is not accepted.</li>
+<li>Proof of residence.</li>
+<li>A written commitment from your employer to take you back. This one takes the longest in many offices.</li>
+<li>A draft project, for some courses.</li>
+</ol>
+<h2>How to apply</h2>
+<ol>
+<li><strong>Create your GIRAF account in the first days.</strong> ARES approves accounts by hand, and new ones stopped two weeks before the last deadline.</li>
+<li><strong>Choose one programme only.</strong></li>
+<li><strong>Save a draft as you go.</strong> After you submit, you cannot change anything.</li>
+<li><strong>Wait for the email.</strong> Selection runs from October to May, and results come by June.</li>
+</ol>
+<p>Applying is free. ARES never charges a fee, so anyone who asks for money in its name is a fraud.</p>
+<h2>What the jury looks for</h2>
+<p>Good academic results, work linked to development, a clear plan to use the training at home, and a real job to return to. It prefers people who do not already have a similar degree, and it balances countries and genders. If two people are equal, one who works at an ARES partner institution comes first.</p>
+<h2>ARES or VLIR-UOS?</h2>
+<p>Both are Belgian. VLIR-UOS pays for programmes at Flemish universities, taught in English, and its 2027/28 call is open now. If your English is stronger than your French, look there first.</p>`,
+    sources: [
+      ["International Training Scholarships 2027-2028, ARES", "https://www.ares-ac.be/en/international-training-scholarships-2027-2028"],
+      ["Call for applications 2027-2028 (PDF), ARES", "https://ares-ac.be/sites/default/files/2026-08/fi-2027-2028_document-d-appel-en-vf_2.pdf"],
+    ],
+  },
+  {
+    slug: "china-provincial-scholarships-guide",
+    fund: "china-regional",
+    title: "Provincial Scholarships in China: 16 Places Compared, and When to Apply",
+    excerpt: "Beijing, Shanghai, Jiangsu and other provinces fund international students apart from CSC. What each one pays, who it takes, and when.",
+    cover: photo("1547981609-4b6bfe67ca0b"),
+    body: `
+<p>The Chinese Government Scholarship (CSC) is not the only one. Provinces and big cities have their own money for international students, with their own rules. If you miss CSC, or do not win it, look here.</p>
+<h2>How they work</h2>
+<p>The province gives money to its universities, and each university picks the students. So you do not write to the government. You choose a university, find its notice for the provincial scholarship, and apply there. The same scholarship can have a different deadline, and sometimes a different amount, at two universities in one city.</p>
+<p>You cannot hold a provincial scholarship and CSC together.</p>
+<h2>What each one pays</h2>
+<h3>Can cover everything</h3>
+<table>
+<tbody>
+<tr><td><strong>Beijing</strong></td><td>Category A: tuition, housing, living costs and insurance. B and C pay less</td></tr>
+<tr><td><strong>Shanghai</strong></td><td>Type A: tuition, housing, living costs and insurance. Type B: tuition and insurance</td></tr>
+<tr><td><strong>Jiangsu (Jasmine)</strong></td><td>Full: tuition, housing, insurance and 1,500 RMB a month. Partial: 30,000 RMB, first year only</td></tr>
+<tr><td><strong>Tianjin</strong></td><td>First prize: tuition, insurance, and 1,400 to 1,700 RMB a month for 10 months</td></tr>
+<tr><td><strong>Shandong</strong></td><td>Full: tuition, housing, insurance and a living allowance</td></tr>
+<tr><td><strong>Liaoning</strong></td><td>PhD only: tuition, housing and 3,500 RMB a month</td></tr>
+<tr><td><strong>Guangxi</strong></td><td>ASEAN citizens only: tuition, housing, insurance and a monthly allowance</td></tr>
+</tbody>
+</table>
+<h3>A yearly sum, or part of the costs</h3>
+<table>
+<tbody>
+<tr><td></td><td><strong>Bachelor's</strong></td><td><strong>Master's</strong></td><td><strong>PhD</strong></td></tr>
+<tr><td><strong>Fujian</strong></td><td>30,000 RMB</td><td>40,000 RMB</td><td>50,000 RMB</td></tr>
+<tr><td><strong>Yunnan</strong></td><td>35,000 RMB</td><td>40,000 RMB</td><td>Ask the university</td></tr>
+<tr><td><strong>Chongqing</strong></td><td>25,000 RMB</td><td>30,000 RMB</td><td>35,000 RMB</td></tr>
+<tr><td><strong>Zhejiang</strong></td><td>20,000 RMB</td><td>30,000 RMB</td><td>Not listed</td></tr>
+<tr><td><strong>Guangdong</strong></td><td>10,000 RMB</td><td>20,000 RMB</td><td>30,000 RMB</td></tr>
+<tr><td><strong>Shaanxi</strong></td><td>13,000 RMB</td><td>20,000 RMB</td><td>25,000 RMB</td></tr>
+<tr><td><strong>Hebei</strong></td><td>5,000 RMB</td><td>15,000 RMB</td><td>20,000 RMB</td></tr>
+</tbody>
+</table>
+<p>Hainan pays tuition, housing and insurance, but not living costs. Anhui pays 10,000 to 20,000 RMB a year. Each figure comes from one university's notice, linked in our listings. Read your own university's notice before you count on it.</p>
+<h2>When to apply</h2>
+<ul>
+<li><strong>Now:</strong> Xiamen University (Fujian) until 30 April 2027, and Tianjin University until 31 May 2027. Yunnan's calls are early: Kunming Medical University's last one closed on 31 January.</li>
+<li><strong>January to April:</strong> Liaoning and most of Shanghai.</li>
+<li><strong>Spring to June:</strong> Zhejiang, Chongqing, Guangxi, Hebei and Hainan closed between the end of May and the end of June in 2026.</li>
+<li><strong>Summer and autumn:</strong> Guangdong and Shaanxi, where many awards go to students already there.</li>
+</ul>
+<h2>Who can apply</h2>
+<p>Most follow the same pattern: not a Chinese citizen, in good health, and under 25 for a bachelor's, 35 for a master's or 40 for a PhD. Some go higher, such as 30 for a bachelor's in Fujian, Hainan and Zhejiang. Three have a special rule:</p>
+<ul>
+<li><strong>Guangxi</strong> takes only ASEAN citizens.</li>
+<li><strong>Liaoning</strong> is for PhD students.</li>
+<li><strong>Shaanxi</strong> is for students already in their second year or later.</li>
+</ul>
+<h2>Step by step</h2>
+<ol>
+<li><strong>Pick a city, then two or three universities</strong> with your subject in a language you can study in.</li>
+<li><strong>Search each university's international admissions page</strong> for the name of the provincial scholarship and "2027".</li>
+<li><strong>Email the international office</strong> with one question: do new students get this scholarship, or only current ones?</li>
+<li><strong>Prepare the usual papers:</strong> passport, notarised diploma and transcripts, HSK or IELTS, study plan, two professors' letters for a master's or PhD, and the Foreigner Physical Examination Form.</li>
+<li><strong>Apply for admission and tick the scholarship.</strong> Many universities consider you only after pre-admission.</li>
+</ol>
+<h2>Take care</h2>
+<ul>
+<li>Bachelor's applicants need the CSCA exam in some places, such as Chongqing and Yunnan. Book it early.</li>
+<li>A partial award can leave a large bill. Take the tuition and rent, subtract the award, and see if you can pay the rest for every year.</li>
+<li>Many old notices for Jiangsu send you to studyinjiangsu.org. When we checked, that address no longer opened the official site. Do not enter your details there. Ask the university for the current address.</li>
+</ul>`,
+    sources: [
+      ["Beijing Government Scholarship, Beijing Municipal Government", "https://english.beijing.gov.cn/studyinginbeijing/news/202601/t20260123_4459326.html"],
+      ["Shanghai Government Scholarship, Shanghai Municipal Education Commission", "https://edu.sh.gov.cn/study_en_scholarships/20240904/5d8add31c7ce44a4b1e0d5bdfafe1495.html"],
+      ["Tianjin Government Scholarship, Tianjin University", "https://sie.tju.edu.cn/en/jxj/tjszfjxj/"],
+      ["Jasmine Jiangsu Government Scholarship, Hohai University", "https://ie.hhu.edu.cn/7297/listm.htm"],
+      ["Fujian Provincial Government Scholarship 2027, Xiamen University", "https://admissions.xmu.edu.cn/Scholarships/Fujian_Provincial_Govt__Scholarship.htm"],
+      ["Yunnan Provincial Government Scholarship 2026, Honghe University", "https://oips.uoh.edu.cn/info/1331/9851.htm"],
+      ["Chongqing Mayor Scholarship 2026, Chongqing Normal University", "https://international.cqnu.edu.cn/ywb/info/1356/1312.htm"],
+      ["Liaoning Provincial Government Scholarship, Shenyang Aerospace University", "https://en.sau.edu.cn/Admission/Scholarship/Liaoning_Provincial_Government_Scholarship.htm"],
+    ],
+  },
 ];
 
 export const guideHtml = (g: FundGuide) =>
@@ -560,4 +849,4 @@ export const guideHtml = (g: FundGuide) =>
 <ul>
 ${g.sources.map(([name, url]) => `<li><a href="${url}">${name}</a></li>`).join("\n")}
 </ul>
-<p><em>Checked against these official pages on ${checked}. Rules change every round, so confirm them before you apply.</em></p>`;
+<p><em>Checked against these official pages on ${LATER[g.fund] ?? checked}. Rules change every round, so confirm them before you apply.</em></p>`;

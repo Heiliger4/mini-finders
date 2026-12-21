@@ -6,6 +6,12 @@ describe("fundOf", () => {
     expect(fundOf({ title: "↗Eiffel Excellence Scholarship at Université Jean Moulin Lyon 3" })).toBe("eiffel");
     expect(fundOf({ title: "Germany Scholarships for Studies in All Academic Disciplines", provider: "German Academic Exchange Service (DAAD)" })).toBe("daad");
     expect(fundOf({ title: "Hefei University of Technology CSC Scholarship 2027" })).toBe("chinese-government");
+    expect(fundOf({ title: "Swedish Institute Scholarship for Global Professionals" })).toBe("si");
+    expect(fundOf({ title: "Manaaki New Zealand Scholarship: Postgraduate" })).toBe("manaaki");
+    expect(fundOf({ title: "ARES Scholarships in Belgium 2027" })).toBe("ares");
+    expect(fundOf({ title: "Shanghai Government Scholarship 2027" })).toBe("china-regional");
+    // The national scholarship at a university in a province stays with CSC.
+    expect(fundOf({ title: "Zhejiang University Chinese Government Scholarship 2027" })).toBe("chinese-government");
   });
 
   it("leaves out roundups and unrelated awards", () => {

@@ -2,11 +2,12 @@
 // its major fund. Safe to run again: each programme keeps the same id, so saved listings and
 // trackers survive an update.
 //   pnpm funds:import             write to the database in .env
+//   pnpm funds:import si ares     only these funds, with their guides
 //   pnpm funds:import --dry-run   only say what would change
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fundOf, fundsOfGuide, parseYoutubeId } from "@finders/shared";
+import { FUND_SLUGS, fundOf, fundsOfGuide, parseYoutubeId } from "@finders/shared";
 import { Prisma, PrismaClient, type Scholarship } from "@prisma/client";
 import { youtubeTitle } from "../../src/common/youtube";
 import { coreTokens, siteOf } from "../../src/services/scrape/listing-match";
@@ -14,6 +15,8 @@ import { FUND_GUIDES, guideHtml, OTHER_VIDEOS, VIDEOS } from "./guides";
 import type { FundFile, FundRow } from "./types";
 
 const DRY = process.argv.includes("--dry-run");
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const wanted = (fund: string) => ONLY.length === 0 || ONLY.includes(fund);
 const prisma = new PrismaClient();
 const OFFICIAL = "Official source: ";
 
@@ -142,13 +145,15 @@ function sameSite(row: FundRow, fund: string, s: Scholarship) {
 }
 
 async function main() {
+  const unknown = ONLY.filter((name) => !FUND_SLUGS.includes(name));
+  if (unknown.length) throw new Error(`Unknown fund: ${unknown.join(", ")}`);
   // 1. File what is already in the catalogue under its fund.
   const loose = await prisma.scholarship.findMany({ where: { fund: null }, select: { id: true, title: true, provider: true, tags: true, source_site: true } });
   const tagged = new Map<string, string[]>();
   for (const s of loose) {
     // The Ethio-China Hub tags the universities and calls that take CSC applicants.
     const fund = fundOf(s) ?? (s.source_site === "Ethio-China Scholarship Hub" && /\bCSC\b/.test(s.tags ?? "") ? "chinese-government" : null);
-    if (fund) tagged.set(fund, [...(tagged.get(fund) ?? []), s.id]);
+    if (fund && wanted(fund)) tagged.set(fund, [...(tagged.get(fund) ?? []), s.id]);
   }
   for (const [fund, ids] of tagged) {
     if (!DRY) await prisma.scholarship.updateMany({ where: { id: { in: ids } }, data: { fund } });
@@ -159,6 +164,7 @@ async function main() {
   const dir = join(__dirname, "data");
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     const file = JSON.parse(readFileSync(join(dir, name), "utf8")) as FundFile;
+    if (!wanted(file.fund)) continue;
     const ids = tagged.get(file.fund) ?? [];
     const listed = await prisma.scholarship.findMany({ where: { OR: [{ fund: file.fund }, { id: { in: ids } }, { id: { in: file.rows.map((row) => idFor(file.fund, row.key)) } }] } });
     const official = new Set(listed.filter((s) => s.source_site?.startsWith(OFFICIAL)).map((s) => s.id));
@@ -204,7 +210,8 @@ async function main() {
   // 3. The site's own guide to each fund, under the same author as its other guides.
   const author = (await prisma.blogPost.findUnique({ where: { slug: "how-to-write-a-scholarship-motivation-letter" }, select: { author_id: true } }))?.author_id;
   if (!author) console.log("guides: skipped, the site's own author was not found (run pnpm db:seed first)");
-  for (const g of author ? FUND_GUIDES : []) {
+  const fundGuides = author ? FUND_GUIDES.filter((g) => wanted(g.fund)) : [];
+  for (const g of fundGuides) {
     const v = VIDEOS[g.slug];
     const videos = v ? [{ id: v.main, title: await youtubeTitle(v.main), note: v.note }, ...(v.more ?? []).map(([title, id]) => ({ id, title }))] : [];
     const post = { title: g.title, excerpt: g.excerpt, content: guideHtml(g), cover_image_url: g.cover, category: "guide", funds: [g.fund], youtube_url: null, videos, published: true };
@@ -212,17 +219,17 @@ async function main() {
   }
   // The site's own author shows the logo, unless it has a picture already.
   if (author && !DRY) await prisma.profile.updateMany({ where: { id: author, avatar_url: null }, data: { avatar_url: "/logo-192.png" } });
-  if (author) console.log(`guides: ${FUND_GUIDES.length} fund guides ${DRY ? "ready" : "written"}`);
+  if (author) console.log(`guides: ${fundGuides.length} fund guides ${DRY ? "ready" : "written"}`);
 
   // Guides written before the video list: move their one video into it, or add the one chosen here.
-  const noVideos = await prisma.blogPost.findMany({ where: { videos: { equals: [] }, OR: [{ youtube_url: { not: null } }, { slug: { in: Object.keys(OTHER_VIDEOS) } }] }, select: { id: true, slug: true, youtube_url: true } });
+  const noVideos = ONLY.length ? [] : await prisma.blogPost.findMany({ where: { videos: { equals: [] }, OR: [{ youtube_url: { not: null } }, { slug: { in: Object.keys(OTHER_VIDEOS) } }] }, select: { id: true, slug: true, youtube_url: true } });
   for (const guide of noVideos) {
     const id = parseYoutubeId(guide.youtube_url ?? "") ?? OTHER_VIDEOS[guide.slug];
     if (id && !DRY) await prisma.blogPost.update({ where: { id: guide.id }, data: { videos: [{ id, title: await youtubeTitle(id) }], youtube_url: null } });
   }
 
   // 4. File each guide under the funds it is about. Ones already filed by hand are left alone.
-  const guides = await prisma.blogPost.findMany({ where: { funds: { isEmpty: true } }, select: { id: true, title: true, excerpt: true } });
+  const guides = ONLY.length ? [] : await prisma.blogPost.findMany({ where: { funds: { isEmpty: true } }, select: { id: true, title: true, excerpt: true } });
   for (const guide of guides) {
     const funds = fundsOfGuide(guide);
     if (!funds.length) continue;
