@@ -3,6 +3,7 @@
 // trackers survive an update.
 //   pnpm funds:import             write to the database in .env
 //   pnpm funds:import si ares     only these funds, with their guides
+//   pnpm funds:import si --guides only the guides, not the listings
 //   pnpm funds:import --dry-run   only say what would change
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
@@ -15,6 +16,7 @@ import { FUND_GUIDES, guideHtml, OTHER_VIDEOS, VIDEOS } from "./guides";
 import type { FundFile, FundRow } from "./types";
 
 const DRY = process.argv.includes("--dry-run");
+const GUIDES = process.argv.includes("--guides");
 const ONLY = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const wanted = (fund: string) => ONLY.length === 0 || ONLY.includes(fund);
 const prisma = new PrismaClient();
@@ -198,7 +200,7 @@ async function main() {
   const unknown = ONLY.filter((name) => !FUND_SLUGS.includes(name));
   if (unknown.length) throw new Error(`Unknown fund: ${unknown.join(", ")}`);
   // 1. File what is already in the catalogue under its fund.
-  const loose = await prisma.scholarship.findMany({ where: { fund: null }, select: { id: true, title: true, provider: true, tags: true, source_site: true } });
+  const loose = GUIDES ? [] : await prisma.scholarship.findMany({ where: { fund: null }, select: { id: true, title: true, provider: true, tags: true, source_site: true } });
   const tagged = new Map<string, string[]>();
   for (const s of loose) {
     // The Ethio-China Hub tags the universities and calls that take CSC applicants.
@@ -214,7 +216,7 @@ async function main() {
   const dir = join(__dirname, "data");
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     const file = JSON.parse(readFileSync(join(dir, name), "utf8")) as FundFile;
-    if (!wanted(file.fund)) continue;
+    if (GUIDES || !wanted(file.fund)) continue;
     const ids = tagged.get(file.fund) ?? [];
     const listed = await prisma.scholarship.findMany({ where: { OR: [{ fund: file.fund }, { id: { in: ids } }, { id: { in: file.rows.map((row) => idFor(file.fund, row.key)) } }] } });
     const official = new Set(listed.filter((s) => s.source_site?.startsWith(OFFICIAL)).map((s) => s.id));

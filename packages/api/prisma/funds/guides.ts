@@ -69,6 +69,10 @@ export const VIDEOS: Record<string, Video> = {
     main: "bDbB0qzxSio",
     note: "From Mamel Titivis. The application for the 2026 round, step by step. Use the countries and dates in this guide.",
   },
+  "campus-bourses-grants-to-study-in-france-guide": {
+    main: "ju7OYJcYG2U",
+    note: "From Ademola Adeniji. A walk through the Campus Bourses database. The site may have changed since, so use the steps in this guide.",
+  },
   "ares-belgium-scholarship-guide": {
     main: "xFCzgkALsYg",
     note: "From HermyAcademy. Eligibility and the application, step by step. It covers the 2026/27 round, so use the rules in this guide.",
@@ -89,7 +93,7 @@ export const OTHER_VIDEOS: Record<string, string> = {
 };
 export const checked = "20 December 2026";
 // The guides added a day later, from sources read on that day.
-const LATER: Record<string, string> = { si: "21 December 2026", manaaki: "21 December 2026", ares: "21 December 2026", "china-regional": "21 December 2026" };
+const LATER: Record<string, string> = { si: "21 December 2026", manaaki: "21 December 2026", ares: "21 December 2026", "china-regional": "21 December 2026", "campus-bourses": "21 December 2026" };
 
 export const FUND_GUIDES: FundGuide[] = [
   {
@@ -837,6 +841,74 @@ export const FUND_GUIDES: FundGuide[] = [
       ["Yunnan Provincial Government Scholarship 2026, Honghe University", "https://oips.uoh.edu.cn/info/1331/9851.htm"],
       ["Chongqing Mayor Scholarship 2026, Chongqing Normal University", "https://international.cqnu.edu.cn/ywb/info/1356/1312.htm"],
       ["Liaoning Provincial Government Scholarship, Shenyang Aerospace University", "https://en.sau.edu.cn/Admission/Scholarship/Liaoning_Provincial_Government_Scholarship.htm"],
+    ],
+  },
+  {
+    slug: "campus-bourses-grants-to-study-in-france-guide",
+    fund: "campus-bourses",
+    title: "Campus Bourses: How to Find a Grant for France That Accepts Your Nationality",
+    excerpt: "France's official directory has 378 grants, but most are for certain countries and most rounds are closed at any one time. How to find yours and be ready when it opens.",
+    cover: photo("1499856871958-5b9627545d1a"),
+    body: `
+<p>Campus Bourses is the online grant directory of Campus France, the French government's agency for international students. It is not a scholarship, and you do not apply to it. It tells you which grants exist, and you apply to the organisation that runs each one.</p>
+<h2>What is in it</h2>
+<p>We counted the directory on 21 December 2026. It had 378 grants:</p>
+<table>
+<tbody>
+<tr><td>Open to every nationality</td><td>157</td></tr>
+<tr><td>Only for certain countries</td><td>221</td></tr>
+<tr><td>For study</td><td>284</td></tr>
+<tr><td>For research</td><td>95</td></tr>
+<tr><td>For an internship</td><td>52</td></tr>
+</tbody>
+</table>
+<p>One grant can count in several groups. The French government, universities, foundations and foreign governments pay for most of them. Each organisation enters its own grants, so some pages are fuller and newer than others.</p>
+<h2>Start with your nationality</h2>
+<ol>
+<li><strong>Open our Campus Bourses page and choose your nationality.</strong> You see the grants that name your country, and the ones open to everyone.</li>
+<li><strong>Tick "Leave out grants open to every country".</strong> This short list has fewer competitors for each place, so read it first.</li>
+<li><strong>Go back to the full list and add your level and subject.</strong></li>
+<li><strong>Tick "Open now"</strong> to see what you can apply for today.</li>
+</ol>
+<h2>Closed does not mean finished</h2>
+<p>On the day we counted, 30 grants were open. The others showed the date their last round closed, some as far back as 2023. Many grants run every year around the same time, so an old date is a clue to the next one. Some have stopped, so check.</p>
+<ol>
+<li>Note the month the last round closed.</li>
+<li>Open the grant's own website and look for this year's call.</li>
+<li>If there is nothing new, write to the organisation and ask one question: will there be a round for the next academic year, and when does it open?</li>
+<li>Set a reminder three months before the usual closing month.</li>
+</ol>
+<p>About six in ten of the closing dates fall between February and June. If you want to start in September, do this search in the autumn before.</p>
+<h2>Know what the grant leaves you to pay</h2>
+<p>The directory does not say which grants cover everything. Read "What it covers" on each listing, then compare it with the real costs. Students from outside the European Union, the European Economic Area and Switzerland usually pay these fees at public universities in 2026/27:</p>
+<table>
+<tbody>
+<tr><td>Bachelor's</td><td>€2,902 a year</td></tr>
+<tr><td>Master's</td><td>€3,950 a year</td></tr>
+<tr><td>PhD</td><td>€398 a year</td></tr>
+</tbody>
+</table>
+<p>Private schools, above all business schools, often charge €6,000 to €18,000 or more. A grant that takes 20% off a €15,000 fee still leaves you €12,000 to find, before rent and food. A smaller grant at a public university can be the better deal.</p>
+<p>Some students do not pay the higher fees, and universities can exempt others. Ask yours.</p>
+<h2>Four kinds of grant, four ways to apply</h2>
+<ul>
+<li><strong>French embassy grants.</strong> These are for one country. The embassy or its Campus France office publishes the call and the form.</li>
+<li><strong>University and school grants.</strong> You usually apply for admission first. Some consider you for the grant without a separate form, others do not. Ask before the deadline.</li>
+<li><strong>Foundation grants.</strong> They often have a cause, such as women in science, a region or a subject. Say clearly how you fit it.</li>
+<li><strong>Your own government's grants.</strong> You apply at home, often before you apply in France.</li>
+</ul>
+<h2>Mistakes to avoid</h2>
+<ul>
+<li>Trusting the date in the directory alone. The organisation's own website decides.</li>
+<li>Applying for a grant and forgetting the admission, which has its own deadline.</li>
+<li>Skipping grants whose details are in French. Many are still open to people who study in English, so translate the page and check.</li>
+<li>Waiting for one big award. Ask each organisation if you can combine it with another grant.</li>
+</ul>
+<p>Looking for an internship? The internship grants are also on our <a href="/build-profile?kind=internship">Build your profile</a> page. For a master's or PhD, look at the <a href="/find/eiffel">Eiffel scholarship</a> too: a French institution has to put you forward for it.</p>`,
+    sources: [
+      ["Campus Bourses, the grant directory of Campus France", "https://campusbourses.campusfrance.org/"],
+      ["Bursaries for foreign students, Campus France", "https://www.campusfrance.org/en/bursaries-foreign-students"],
+      ["Tuition fees in France, Campus France", "https://www.campusfrance.org/en/tuition-fees-France"],
     ],
   },
 ];
