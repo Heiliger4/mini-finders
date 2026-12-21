@@ -12,6 +12,7 @@ import { ANY_COUNTRY, FUND_SLUGS, fundOf, fundsOfGuide, parseYoutubeId } from "@
 import { Prisma, PrismaClient, type Scholarship } from "@prisma/client";
 import { youtubeTitle } from "../../src/common/youtube";
 import { coreTokens, siteOf } from "../../src/services/scrape/listing-match";
+import { articleFor, clip } from "./article";
 import { FUND_GUIDES, guideHtml, OTHER_VIDEOS, VIDEOS } from "./guides";
 import type { FundFile, FundRow } from "./types";
 
@@ -27,37 +28,6 @@ function idFor(fund: string, key: string) {
   const h = createHash("sha1").update(`finders-fund:${fund}:${key}`).digest("hex");
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
 }
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const block = (text: string) =>
-  text
-    .split(/\n\n+/)
-    .map((part) => {
-      const lines = part.split("\n");
-      return lines.length < 3 ? lines.map((l) => `<p>${esc(l)}</p>`).join("") : `<p>${esc(lines[0])}</p><ul>${lines.slice(1).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>`;
-    })
-    .join("");
-
-function articleFor(row: FundRow, collected: string) {
-  const sections: Array<[string, string | null | undefined]> = [
-    ["Overview", row.description],
-    ["Dates", row.important_dates],
-    ["What it covers", row.benefits],
-    ["Who can apply", row.eligibility],
-    ["Documents", row.required_documents],
-    ["Language", row.language_requirement],
-    ["How to apply", row.application_procedure],
-  ];
-  const links = [`<a href="${esc(row.official_website)}">Programme page</a>`];
-  if (row.source_url !== row.official_website) links.push(`<a href="${esc(row.source_url)}">Official source</a>`);
-  const read = new Date(`${collected}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  return `<!--facts-->${sections
-    .filter(([, text]) => text)
-    .map(([name, text]) => `<h2>${name}</h2>${block(text!)}`)
-    .join("")}<h2>Official links</h2><p>${links.join(" · ")}</p>${row.important_dates?.includes("as it was on") ? "" : `<p>We read these facts on ${read}.</p>`}`;
-}
-
-const clip = (v: string | null | undefined, max: number) => (v ? (v.length > max ? `${v.slice(0, max - 1)}…` : v) : null);
 
 function recordFor(file: FundFile, row: FundRow) {
   return {

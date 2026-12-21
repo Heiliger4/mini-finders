@@ -140,6 +140,7 @@ rather not use Neon/R2 while developing or want to run the scraper locally.
 | `pnpm db:seed` | Seed plans, roles and sample data |
 | `pnpm db:studio` | Prisma Studio |
 | `pnpm funds:collect` / `pnpm funds:import` | Refresh the major funds' programmes, then load them |
+| `pnpm telegram:import` | Add what the followed Telegram channels shared, from official pages only. Stops if something looks like a listing the site already has |
 | `pnpm scraper` | Standalone scraper worker (not for Vercel) |
 
 ## Quill, the writing helper

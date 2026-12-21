@@ -19,6 +19,7 @@
     "funds:import": "dotenv -e .env -- pnpm --filter @finders/api funds:import",
     "profile:seed": "dotenv -e .env -- pnpm --filter @finders/api profile:seed",
     "profile:more": "dotenv -e .env -- pnpm --filter @finders/api profile:more",
+    "telegram:import": "dotenv -e .env -- pnpm --filter @finders/api telegram:import",
     "listings:merge": "dotenv -e .env -- pnpm --filter @finders/api listings:merge",
     "listings:links": "dotenv -e .env -- pnpm --filter @finders/api listings:links",
     "db:studio": "dotenv -e .env -- pnpm --filter @finders/api exec prisma studio",
