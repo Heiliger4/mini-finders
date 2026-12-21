@@ -3,6 +3,7 @@
 //   pnpm listings:merge            only say what would change
 //   pnpm listings:merge --apply    write it, all pairs together or none
 import { Prisma, PrismaClient, type Scholarship } from "@prisma/client";
+import { isListingLink } from "../src/services/scrape/scrape.parse";
 
 const APPLY = process.argv.includes("--apply");
 const prisma = new PrismaClient();
@@ -32,6 +33,17 @@ const PAIRS: Pair[] = [
   // The two sites gave different deadlines. The earlier one is the safe one, and an admin is asked to look.
   { keep: "d9fd82", drop: ["456c1b"], set: { needs_review: true } }, // Flood Risk Management
   { keep: "600cf7", drop: ["149f20"] }, // RESCO
+  // Found once every listing had its official page: these lead to the same one.
+  { keep: "fa8b1226", drop: ["f49c1910", "50e3c052"] }, // Ghent, doctoral scholarships
+  { keep: "57d12829", drop: ["69e42df6"] }, // Saskatchewan
+  { keep: "2d6ba938", drop: ["c9381395"] }, // Gates Cambridge
+  { keep: "f2303da7", drop: ["2042d2ae"] }, // Lund University Global Scholarship
+  { keep: "7e0c1e34", drop: ["7cdcc5a1"] }, // Mastercard Foundation at Sciences Po
+  { keep: "1e4950ba", drop: ["11351e0b"] }, // Chinese Government Scholarship
+  { keep: "2ab841cd", drop: ["5575c238"] }, // ETH Zurich Excellence Scholarship
+  { keep: "3448b46c", drop: ["23a449f0"] }, // Salzburg Global internship
+  { keep: "3c7c26", drop: ["145739e0"] }, // DAAD, the same entry in its database
+  { keep: "018828", drop: ["37b4ac58"] }, // Kochi University of Technology, a third copy
   { keep: "4e5b17", drop: ["8ef480", "c19ced"], official: true }, // Eiffel
   { keep: "183dad", drop: ["ed0583"], official: true }, // CAS-ANSO
 ];
@@ -97,7 +109,7 @@ async function main() {
       if (!other) continue;
       gone.push(other);
       if (pair.university) next = { ...next, ...joinUniversity(next, other) };
-      if (!pair.official) for (const [k, v] of Object.entries(other)) if (!NEVER_COPY.has(k) && v != null && (next as Record<string, unknown>)[k] == null) (next as Record<string, unknown>)[k] = v;
+      if (!pair.official) for (const [k, v] of Object.entries(other)) if (!NEVER_COPY.has(k) && !(typeof v === "string" && /_link|_website/.test(k) && isListingLink(v)) && v != null && (next as Record<string, unknown>)[k] == null) (next as Record<string, unknown>)[k] = v;
       next.view_count = (next.view_count ?? 0) + (other.view_count ?? 0);
     }
     if (!gone.length) continue;

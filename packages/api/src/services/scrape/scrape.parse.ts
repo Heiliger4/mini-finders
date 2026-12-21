@@ -383,7 +383,7 @@ export function listAfter(markdown: string, names: RegExp) {
 
 // Sites that republish other people's calls. Their pages are never the official link.
 const AGGREGATOR_HOSTS =
-  /(^|\.)(opportunitydesk\.org|greatyop\.com|scholars4dev\.com|globalscholarships\.com|scholarshipdb\.net|opportunitiescorners\.com|afterschoolafrica\.com|youthop\.com|scholarship-positions\.com|wemakescholars\.com|scholarshipportal\.com|opportunitiesforafricans\.com|scholarshipsads\.com|scholarshiproar\.com|opd\.to)$/i;
+  /(^|\.)(opportunitydesk\.org|greatyop\.com|scholars4dev\.com|globalscholarships\.com|scholarshipdb\.net|opportunitiescorners\.com|afterschoolafrica\.com|youthop\.com|scholarship-positions\.com|wemakescholars\.com|scholarshipportal\.com|opportunitiesforafricans\.com|scholarshipsads\.com|scholarshiproar\.com|opd\.to|brightscholarship\.com|ethioworks\.com|scholarships365\.info|opportunityportal\.info|funnywill\.com|ohubet\.com|scholarshipscorner\.website|scholarshipunion\.com|opportunitiescircle\.com|opportunitiesradar\.com|opportunitiesforyouth\.org|scholarshipbob\.com|oyaop\.com|lnkd\.in)$/i;
 const NOT_A_SOURCE =
   /(^|\.)(facebook\.com|fb\.com|twitter\.com|x\.com|linkedin\.com|instagram\.com|youtube\.com|youtu\.be|pinterest\.com|whatsapp\.com|wa\.me|t\.me|telegram\.me|tiktok\.com|reddit\.com|unsplash\.com|gravatar\.com|wp\.com|wordpress\.com|doubleclick\.net|googlesyndication\.com|googleadservices\.com|amazon\.[a-z.]+|amzn\.to|bit\.ly|addtoany\.com|sharethis\.com|disqus\.com|gstatic\.com|googleusercontent\.com|googleapis\.com|withgoogle\.com|apple\.com)$/i;
 // Google's product pages are never a call; its Forms, Docs, Drive and Sites pages often are.

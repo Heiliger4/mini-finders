@@ -14,6 +14,7 @@
     "funds:import": "ts-node prisma/funds/import.ts",
     "profile:seed": "ts-node prisma/seed-profile.ts",
     "listings:merge": "ts-node prisma/merge-duplicates.ts",
+    "listings:links": "ts-node prisma/official-links.ts",
     "samples:seed": "ts-node prisma/seed-samples.ts",
     "lint": "eslint \"src/**/*.ts\"",
     "test": "jest"
