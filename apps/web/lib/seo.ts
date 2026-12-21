@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 
-// Default link-preview image (app/opengraph-image.tsx). A page that sets its own
+// Default link-preview image (public/share.jpg: the home page's globe and plane, 1200 by 630). A page that sets its own
 // `openGraph` replaces the layout's, image included, so static pages spread this in.
 export const DEFAULT_OG_IMAGES = [
   {
-    url: "/opengraph-image",
+    url: "/share.jpg",
     width: 1200,
     height: 630,
-    alt: "Finders: find the scholarship that pays for your degree",
+    alt: "Finders: find the scholarship that pays for your future",
   },
 ];
 

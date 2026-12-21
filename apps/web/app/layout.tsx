@@ -49,10 +49,10 @@ export const metadata: Metadata = {
       "Search fully funded scholarships for undergraduate, master’s, and PhD study. See the award, eligibility, and deadline, then apply on the official site.",
     images: [
       {
-        url: `${site}/opengraph-image`,
+        url: `${site}/share.jpg`,
         width: 1200,
         height: 630,
-        type: "image/png",
+        type: "image/jpeg",
         alt: "Finders: Fully Funded Scholarships, Fellowships and Grants",
       },
     ],
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   // Only the card type and image: X falls back to each page's og:title/og:description.
   twitter: {
     card: "summary_large_image",
-    images: [`${site}/opengraph-image`],
+    images: [`${site}/share.jpg`],
   },
   robots: {
     index: true,

@@ -59,7 +59,7 @@ const nextConfig: NextConfig = {
       {
         // The logo and icons in public/ rarely change: let browsers keep them for a day
         // and refresh them in the background for a week, instead of re-checking on every page.
-        source: "/:file(logo-192.png|logo.png|og-image.png|favicon.ico)",
+        source: "/:file(logo-192.png|logo.png|share.jpg|favicon.ico)",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
       {
@@ -74,6 +74,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Links shared before the picture changed still ask for the old address.
+      { source: "/opengraph-image", destination: "/share.jpg", permanent: false },
       { source: "/reset-password", destination: "/auth/reset", permanent: true },
       { source: "/auth/reset-password", destination: "/auth/reset", permanent: true },
       { source: "/scholarships/:id", destination: "/scholarship/:id", permanent: true },
