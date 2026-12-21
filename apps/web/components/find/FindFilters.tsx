@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { FUNDING_TYPES, OPPORTUNITY_TYPES, WORLD_COUNTRIES, WORLD_REGIONS, fundBySlug } from "@finders/shared";
+import { ANY_COUNTRY, FUNDING_TYPES, GRANT_FUNDERS, GRANT_STATUS, GRANT_SUBJECTS, GRANT_TYPES, OPPORTUNITY_TYPES, WORLD_COUNTRIES, WORLD_REGIONS, fundBySlug } from "@finders/shared";
 import { Label, Select } from "@/components/ui/input";
 import { SearchField } from "@/components/ui/search-field";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
@@ -25,9 +25,24 @@ export type FindFiltersState = {
   applicationFee: string;
   featured: boolean;
   deadlineMonths: number;
+  // Only on a directory's page, such as Campus Bourses.
+  nationality: string[];
+  only: boolean;
+  grant: string[];
+  subject: string[];
+  funder: string[];
+  status: string;
 };
 
+export const GRANT_LEVELS = [
+  { id: "undergraduate", label: "Bachelor's" },
+  { id: "masters", label: "Master's" },
+  { id: "phd", label: "PhD" },
+  { id: "postdoc", label: "Postdoc" },
+];
+
 type Counts = Record<string, number>;
+type Facets = { type: Counts; funding: Counts; region: Counts; codes?: Counts; nationality?: Counts; status?: Counts };
 
 export function FindFilters({
   value,
@@ -41,9 +56,10 @@ export function FindFilters({
 }) {
   const facets = useQuery({
     queryKey: ["facets", fund ?? ""],
-    queryFn: () => api<{ type: Counts; funding: Counts; region: Counts }>(`/scholarships/facets${fund ? `?fund=${fund}` : ""}`),
+    queryFn: () => api<Facets>(`/scholarships/facets${fund ? `?fund=${fund}` : ""}`),
     staleTime: 300_000,
   });
+  if (fundBySlug(fund)?.directory) return <DirectoryFilters value={value} onChange={onChange} facets={facets.data} />;
   const hosts = fundBySlug(fund)?.hosts;
   const oneCountry = hosts?.length === 1 && hosts[0] !== "Global";
   const toggle = (key: "type" | "funding" | "region" | "country", id: string) =>
@@ -134,6 +150,45 @@ export function FindFilters({
   );
 }
 
+/** The filters of a grant directory: who you are first, then what the grant is. */
+function DirectoryFilters({ value, onChange, facets }: { value: FindFiltersState; onChange: (next: Partial<FindFiltersState>) => void; facets?: Facets }) {
+  const toggle = (key: "nationality" | "type" | "grant" | "subject" | "funder", id: string) =>
+    onChange({ [key]: value[key].includes(id) ? value[key].filter((v) => v !== id) : [...value[key], id] });
+  const everyone = value.only ? 0 : (facets?.nationality?.[ANY_COUNTRY] ?? 0);
+  const perCountry = facets?.nationality && Object.fromEntries(WORLD_COUNTRIES.map((c) => [c.name, (facets.nationality?.[c.name] ?? 0) + everyone]));
+  return (
+    <>
+      <Section title="Your nationality">
+        <CountryPicker chosen={value.nationality} onToggle={(name) => toggle("nationality", name)} counts={perCountry} />
+        <label className="flex min-h-9 cursor-pointer items-start gap-2.5 pt-1 text-sm leading-snug hover:text-primary">
+          <input
+            type="checkbox"
+            checked={value.only}
+            onChange={() => onChange({ only: !value.only })}
+            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[hsl(var(--primary))]"
+          />
+          Leave out grants open to every country
+        </label>
+      </Section>
+      <Section title="Applications">
+        <Checks options={GRANT_STATUS} counts={facets?.status} chosen={value.status ? [value.status] : []} onToggle={(id) => onChange({ status: value.status === id ? "" : id })} />
+      </Section>
+      <Section title="Level">
+        <Checks options={GRANT_LEVELS} counts={facets?.type} chosen={value.type} onToggle={(id) => toggle("type", id)} />
+      </Section>
+      <Section title="Type of grant">
+        <Checks options={GRANT_TYPES} counts={facets?.codes} chosen={value.grant} onToggle={(id) => toggle("grant", id)} />
+      </Section>
+      <Section title="Subject">
+        <Checks options={GRANT_SUBJECTS} counts={facets?.codes} chosen={value.subject} onToggle={(id) => toggle("subject", id)} show={8} />
+      </Section>
+      <Section title="Funded by">
+        <Checks options={GRANT_FUNDERS} counts={facets?.codes} chosen={value.funder} onToggle={(id) => toggle("funder", id)} />
+      </Section>
+    </>
+  );
+}
+
 /** Tick boxes with how many listings each one holds. A ticked choice always stays in view. */
 export function Checks({
   options,
@@ -191,7 +246,7 @@ export function Checks({
 }
 
 /** A searchable list of every country, with flags. Chosen ones move to the top. */
-export function CountryPicker({ chosen, onToggle, only }: { chosen: string[]; onToggle: (name: string) => void; only?: string[] }) {
+export function CountryPicker({ chosen, onToggle, only, counts }: { chosen: string[]; onToggle: (name: string) => void; only?: string[]; counts?: Counts }) {
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
   const pool = only ? WORLD_COUNTRIES.filter((c) => only.includes(c.name)) : WORLD_COUNTRIES;
@@ -206,7 +261,8 @@ export function CountryPicker({ chosen, onToggle, only }: { chosen: string[]; on
           className="size-4 shrink-0 cursor-pointer accent-[hsl(var(--primary))]"
         />
         <CountryFlag country={name} className="h-3 w-[18px] shrink-0 rounded-[2px] object-cover" />
-        <span className="truncate">{name}</span>
+        <span className="flex-1 truncate">{name}</span>
+        {counts && <span className="pr-1 text-[13px] tabular-nums text-muted-foreground">{(counts[name] ?? 0).toLocaleString("en-US")}</span>}
       </label>
     </li>
   );

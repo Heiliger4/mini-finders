@@ -30,6 +30,13 @@ export type FundRow = {
   fields_of_study?: string | null;
   application_link: string;
   official_website: string;
+  // Which nationalities can apply, by the names in @finders/shared, or ANY_COUNTRY. For the
+  // nationality filter of a directory.
+  country_eligibility?: string[];
+  // A directory's category codes, such as "t01 s16 f07" (campus-bourses.ts in @finders/shared).
+  tags?: string;
+  // false: only on the fund's own page, because another fund already lists this award.
+  in_catalogue?: boolean;
   // Titles of listings from other sites that describe this same award. These facts replace theirs.
   replaces?: string[];
   // The page or document these facts were read from.

@@ -1,12 +1,12 @@
 import { LIST_OMIT, PUBLIC_AUTHOR } from "../common/public-shapes";
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { Prisma, PrismaClient } from "@prisma/client";
-import { FUNDING_TYPES, FUNDS, OPPORTUNITY_TYPES, WORLD_REGIONS, fundOf } from "@finders/shared";
+import { FUNDING_TYPES, FUNDS, OPPORTUNITY_TYPES, WORLD_REGIONS, fundBySlug, fundOf } from "@finders/shared";
 import { parsePage } from "../common/util";
 import { isSuperAdmin } from "../common/roles";
 import { ownsPost, type Staff } from "../communities/history.service";
 import { scholarshipCover } from "../common/covers";
-import { countryWhere, deadlineWhere, fundingWhere, list, regionWhere, typeWhere } from "./catalogue-filters";
+import { codeWhere, countryWhere, deadlineWhere, fundingWhere, list, nationalityWhere, regionWhere, statusWhere, typeWhere } from "./catalogue-filters";
 
 type ListQuery = {
   q?: string;
@@ -31,7 +31,16 @@ type ListQuery = {
   type?: string;
   from?: string;
   to?: string;
+  // On a directory's page, such as Campus Bourses.
+  nationality?: string;
+  only?: string;
+  grant?: string;
+  subject?: string;
+  funder?: string;
+  status?: string;
 };
+
+const DIRECTORIES = FUNDS.filter((f) => f.directory).map((f) => f.slug);
 
 // Short names people type for a country, mapped to the name listings store.
 const COUNTRY_ALIASES: Record<string, string> = {
@@ -76,6 +85,7 @@ export class ScholarshipsService {
   async list(query: ListQuery) {
     const { page, limit, skip } = parsePage(query.page, query.limit, 6);
     const where = this.buildWhere(query);
+    if (fundBySlug(query.fund)?.directory && (!query.sort || query.sort === "created_at" || query.sort === "deadline")) return this.openFirst(where, page, limit, skip);
     const orderBy = this.buildPublicSort(query);
     const [items, count] = await this.prisma.$transaction([
       this.prisma.scholarship.findMany({
@@ -94,6 +104,18 @@ export class ScholarshipsService {
       page,
       limit,
     };
+  }
+
+  // A directory lists what is open, soonest deadline first, then the closed rounds, latest first.
+  private async openFirst(where: Prisma.ScholarshipWhereInput, page: number, limit: number, skip: number) {
+    const open: Prisma.ScholarshipWhereInput = { AND: [where, statusWhere("open")!] };
+    const closed: Prisma.ScholarshipWhereInput = { AND: [where, statusWhere("closed")!] };
+    const [openCount, closedCount] = await Promise.all([this.prisma.scholarship.count({ where: open }), this.prisma.scholarship.count({ where: closed })]);
+    const find = (of: Prisma.ScholarshipWhereInput, order: "asc" | "desc", from: number, take: number) =>
+      take > 0 ? this.prisma.scholarship.findMany({ where: of, orderBy: [{ deadline: order }, { title: "asc" }], skip: from, take, omit: LIST_OMIT, include: { author: PUBLIC_AUTHOR } }) : [];
+    const first = Math.max(0, Math.min(limit, openCount - skip));
+    const rows = (await Promise.all([find(open, "asc", skip, first), find(closed, "desc", Math.max(0, skip - openCount), limit - first)])).flat();
+    return { items: rows.map((item) => ({ ...item, image_url: scholarshipCover(item.id, item.image_url) })), count: openCount + closedCount, page, limit };
   }
 
   // The listings a staff member manages from the dashboard: those of one author, which is
@@ -161,14 +183,25 @@ export class ScholarshipsService {
       await each(FUNDING_TYPES.map((t) => t.id), fundingWhere),
       await each(WORLD_REGIONS, regionWhere),
     ];
-    return { type, funding, region };
+    if (!fund || !DIRECTORIES.includes(fund)) return { type, funding, region };
+    // A directory is small enough to count its own groups in one read.
+    const rows = await this.prisma.scholarship.findMany({ where: base, select: { tags: true, country_eligibility: true } });
+    const tally = (values: string[]) => values.reduce<Record<string, number>>((all, v) => ({ ...all, [v]: (all[v] ?? 0) + 1 }), {});
+    return {
+      type,
+      funding,
+      region,
+      codes: tally(rows.flatMap((r) => (r.tags ?? "").split(" ").filter(Boolean))),
+      nationality: tally(rows.flatMap((r) => r.country_eligibility)),
+      status: { open: await count(statusWhere("open")), closed: await count(statusWhere("closed")) },
+    };
   }
 
   // How many open listings each major fund has, for the home page cards.
   async funds() {
     const rows = await this.prisma.scholarship.groupBy({
       by: ["fund"],
-      where: { fund: { in: FUNDS.map((f) => f.slug) }, ...stillOpen() },
+      where: { OR: [{ fund: { in: FUNDS.map((f) => f.slug) }, ...stillOpen() }, { fund: { in: DIRECTORIES } }] },
       _count: { _all: true },
     });
     const counts = new Map(rows.map((row) => [row.fund, row._count._all]));
@@ -277,6 +310,11 @@ export class ScholarshipsService {
       regionWhere(list(query.region)),
       countryWhere(list(query.country)),
       deadlineWhere(query.from, query.to),
+      nationalityWhere(list(query.nationality), query.only === "true"),
+      codeWhere(list(query.grant)),
+      codeWhere(list(query.subject)),
+      codeWhere(list(query.funder)),
+      statusWhere(query.status),
     ]) {
       if (where) AND.push(where);
     }
@@ -294,7 +332,8 @@ export class ScholarshipsService {
     // directory of Chinese universities that take CSC applicants.
     else if (!includeHidden && !query.fund) AND.push({ in_catalogue: true });
     // Management views list closed calls too, so their owners can update the deadline.
-    if (!includeHidden) AND.push(stillOpen());
+    // A directory keeps its closed rounds in the list.
+    if (!includeHidden && !fundBySlug(query.fund)?.directory) AND.push(stillOpen());
     const gpa = Number(query.gpa);
     if (gpa > 0) {
       AND.push({ OR: [{ gpa_requirement: null }, { gpa_requirement: { lte: gpa } }] });

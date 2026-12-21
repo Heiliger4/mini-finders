@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FUND_SLUGS, fundOf, fundsOfGuide, parseYoutubeId } from "@finders/shared";
+import { ANY_COUNTRY, FUND_SLUGS, fundOf, fundsOfGuide, parseYoutubeId } from "@finders/shared";
 import { Prisma, PrismaClient, type Scholarship } from "@prisma/client";
 import { youtubeTitle } from "../../src/common/youtube";
 import { coreTokens, siteOf } from "../../src/services/scrape/listing-match";
@@ -86,7 +86,9 @@ function recordFor(file: FundFile, row: FundRow) {
     source_site: `${OFFICIAL}${siteOf(row.source_url)}`,
     generated_content: articleFor(row, file.collected_at),
     fund: file.fund,
-    in_catalogue: true,
+    in_catalogue: row.in_catalogue ?? true,
+    ...(row.tags != null ? { tags: row.tags } : {}),
+    ...(row.country_eligibility ? { country_eligibility: row.country_eligibility } : {}),
   } satisfies Prisma.ScholarshipUncheckedUpdateInput;
 }
 
@@ -142,6 +144,54 @@ function sameSite(row: FundRow, fund: string, s: Scholarship) {
       return false;
     }
   });
+}
+
+// Departments on the "Build your profile" page, by Campus Bourses subject.
+const FIELD_OF: Record<string, string> = { s01: "agriculture", s02: "engineering", s03: "languages", s04: "science", s05: "science", s06: "languages", s07: "law", s08: "agriculture", s09: "computing", s10: "languages", s11: "business", s12: "science", s13: "science", s14: "health", s15: "social", s16: "engineering", s17: "business", s18: "social", s19: "health", s20: "business", s21: "engineering" };
+
+// Campus Bourses grants that are for an internship itself, not a degree that may include one.
+const isInternship = (row: FundRow) => /\bt03\b/.test(row.tags ?? "") && (!/\bt0[12]\b/.test(row.tags!) || /\bintern(ship)?s?\b/i.test(row.title));
+
+// Lists them as internships on /build-profile too. Ones already there are left as they are,
+// so edits and removals made in the dashboard stay.
+async function internships(file: FundFile) {
+  const rows = file.rows.filter(isInternship);
+  let added = 0;
+  for (const [i, row] of rows.entries()) {
+    const id = idFor("campus-bourses-internship", row.key);
+    if (await prisma.profileOpportunity.findFirst({ where: { OR: [{ id }, { url: row.official_website, title: row.title.slice(0, 200) }] }, select: { id: true } })) continue;
+    added++;
+    if (DRY) continue;
+    const open = Boolean(row.deadline && new Date(row.deadline) >= new Date());
+    const subjects = (row.tags ?? "").match(/s\d\d/g) ?? [];
+    const last = new Date(row.deadline!).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const everyone = row.country_eligibility?.includes(ANY_COUNTRY);
+    await prisma.profileOpportunity.create({
+      data: {
+        id,
+        kind: "internship",
+        title: row.title.slice(0, 200),
+        provider: row.provider.slice(0, 200),
+        // The page hides anything past its deadline, so a closed round says so in words.
+        summary: `${row.short_summary}${open ? "" : ` The last round closed on ${last}. Check the official page for the next one.`}`,
+        helps: "Practical experience linked to France, which strengthens a CV and a later application to study there.",
+        url: row.official_website,
+        stages: ["college"],
+        // A grant for most subjects suits any department.
+        fields: subjects.length > 10 ? [] : [...new Set(subjects.map((s) => FIELD_OF[s]).filter(Boolean))],
+        format: "onsite",
+        location: "France",
+        cost: clip(row.amount ? `Grant: ${row.amount}` : "Comes with a grant. The official page gives the amount", 160),
+        free: true,
+        duration: clip(row.duration, 120),
+        who: `${everyone ? "Every nationality" : `Nationality: ${row.nationality_restrictions}`}. Level: ${row.study_level.replace("Undergraduate", "bachelor's").replace("Masters", "master's")}.`,
+        deadline: open ? new Date(row.deadline!) : null,
+        // Newest come first on the page. Closed rounds go after everything else.
+        created_at: new Date((open ? Date.now() : Date.UTC(2026, 0, 1)) - i * 1000),
+      },
+    });
+  }
+  console.log(`build profile: ${added} internships added, ${rows.length - added} already there${DRY ? " (dry run, nothing written)" : ""}`);
 }
 
 async function main() {
@@ -205,6 +255,7 @@ async function main() {
     const gone = [...official].filter((id) => !keep.has(id));
     if (!DRY && gone.length) await prisma.scholarship.updateMany({ where: { id: { in: gone } }, data: { in_catalogue: false, fund: null } });
     console.log(`${file.fund}: ${created} added, ${updated} refreshed, ${joined} already listed, ${gone.length} no longer offered${DRY ? " (dry run, nothing written)" : ""}`);
+    if (file.fund === "campus-bourses") await internships(file);
   }
 
   // 3. The site's own guide to each fund, under the same author as its other guides.

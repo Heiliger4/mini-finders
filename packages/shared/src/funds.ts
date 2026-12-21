@@ -17,6 +17,9 @@ export type Fund = {
   official: string;
   // On the home page. The others are listed on /funds once they have listings.
   major: boolean;
+  // A whole directory of grants, shown as its own site shows it: closed rounds stay listed after
+  // the open ones, and the page filters by nationality, grant type, subject and funder.
+  directory?: boolean;
   // For the filters on /funds: where you study, what it pays, and the levels it supports.
   hosts: string[];
   funding: FundingType[];
@@ -97,6 +100,23 @@ export const FUNDS: Fund[] = [
     levels: ["masters", "phd"],
     status: { text: "Institutions must send candidates to Campus France by 6 January 2027, and most close their own calls earlier. Ask yours now.", until: "2027-01-07" },
     title: /\beiffel\b/i,
+  },
+  {
+    slug: "campus-bourses",
+    name: "Campus Bourses",
+    fullName: "Campus Bourses: Grants to Study in France",
+    country: "France",
+    line: "France's official grant directory. Filter it by your nationality.",
+    about: "Every grant in Campus Bourses, the directory of Campus France: from the French government, universities, the European Union, foundations and other countries. Choose your nationality to see what you can apply for.",
+    covers: "Each grant is different. Some cover study costs, others an internship, research, travel or part of the fees.",
+    official: "https://campusbourses.campusfrance.org/",
+    major: true,
+    directory: true,
+    hosts: ["France"],
+    funding: ["full", "partial"],
+    levels: ["undergraduate", "masters", "phd", "postdoc"],
+    status: { text: "Open grants come first. For the others you see when the last round closed. Many run again each year, so check the grant's own website.", until: "2027-12-31" },
+    title: /\bcampus bourses\b/i,
   },
   {
     slug: "ireland",

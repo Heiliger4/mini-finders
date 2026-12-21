@@ -5,7 +5,7 @@ import { useSearchParams } from "@/lib/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUpRight, CalendarClock } from "lucide-react";
 import Link from "next/link";
-import { FUNDING_TYPES, OPPORTUNITY_TYPES, WORLD_REGIONS, findCountry, fundBySlug, fundStatus } from "@finders/shared";
+import { FUNDING_TYPES, GRANT_FUNDERS, GRANT_STATUS, GRANT_SUBJECTS, GRANT_TYPES, OPPORTUNITY_TYPES, WORLD_REGIONS, findCountry, fundBySlug, fundStatus } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { BlogPost, Scholarship } from "@/lib/types";
 import { GuideCard } from "@/components/guides/GuideCard";
@@ -17,7 +17,7 @@ import { PageHeader, SectionHeading } from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/providers/auth-provider";
 import { FilterLayout } from "@/components/find/FilterLayout";
-import { FindFilters, type FindFiltersState } from "@/components/find/FindFilters";
+import { FindFilters, GRANT_LEVELS, type FindFiltersState } from "@/components/find/FindFilters";
 import { cn } from "@/lib/cn";
 
 const PAGE_SIZE = 12;
@@ -37,6 +37,12 @@ const EMPTY: FindFiltersState = {
   applicationFee: "",
   featured: false,
   deadlineMonths: 12,
+  nationality: [],
+  only: false,
+  grant: [],
+  subject: [],
+  funder: [],
+  status: "",
 };
 
 const SORTS = [
@@ -45,6 +51,9 @@ const SORTS = [
   { label: "Most viewed", value: "view_count" },
   { label: "Title", value: "title" },
 ];
+
+// A directory starts with what is open, soonest deadline first.
+const DIRECTORY_SORTS = [{ label: "Open first", value: "created_at" }, ...SORTS.slice(2)];
 
 type ParamReader = { get: (key: string) => string | null };
 
@@ -79,6 +88,12 @@ function readFilters(sp: ParamReader): FindFiltersState {
     applicationFee: sp.get("applicationFee") ?? "",
     featured: sp.get("featured") === "true",
     deadlineMonths: months >= 1 && months <= 12 ? months : 12,
+    nationality: [...new Set(ids(sp.get("nationality")).map((name) => findCountry(name)?.name ?? name))],
+    only: sp.get("only") === "true",
+    grant: ids(sp.get("grant")).filter((id) => GRANT_TYPES.some((t) => t.id === id)),
+    subject: ids(sp.get("subject")).filter((id) => GRANT_SUBJECTS.some((t) => t.id === id)),
+    funder: ids(sp.get("funder")).filter((id) => GRANT_FUNDERS.some((t) => t.id === id)),
+    status: GRANT_STATUS.find((s) => s.id === sp.get("status"))?.id ?? "",
   };
 }
 
@@ -93,9 +108,10 @@ function toParams(filters: FindFiltersState) {
   const p = new URLSearchParams();
   const q = filters.q.trim();
   if (q) p.set("q", q);
-  for (const key of ["type", "funding", "region", "country"] as const) if (filters[key].length) p.set(key, filters[key].join(","));
-  for (const key of ["from", "to", "category", "age", "gpa", "experience", "applicationFee"] as const) if (filters[key]) p.set(key, filters[key]);
+  for (const key of ["type", "funding", "region", "country", "nationality", "grant", "subject", "funder"] as const) if (filters[key].length) p.set(key, filters[key].join(","));
+  for (const key of ["from", "to", "category", "age", "gpa", "experience", "applicationFee", "status"] as const) if (filters[key]) p.set(key, filters[key]);
   if (filters.featured) p.set("featured", "true");
+  if (filters.only) p.set("only", "true");
   if (filters.deadlineMonths < 12) p.set("deadlineMonths", String(filters.deadlineMonths));
   return p;
 }
@@ -103,11 +119,16 @@ function toParams(filters: FindFiltersState) {
 const shortDate = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
 /** The filters in use, each with the change that removes it. */
-function activeChips(f: FindFiltersState): { label: string; clear: Partial<FindFiltersState> }[] {
+function activeChips(f: FindFiltersState, directory = false): { label: string; clear: Partial<FindFiltersState> }[] {
   const chips: { label: string; clear: Partial<FindFiltersState> }[] = [];
   if (f.q.trim()) chips.push({ label: `\u201c${f.q.trim()}\u201d`, clear: { q: "" } });
   const label = (options: readonly { id: string; label: string }[], id: string) => options.find((o) => o.id === id)?.label ?? id;
-  for (const id of f.type) chips.push({ label: label(OPPORTUNITY_TYPES, id), clear: { type: f.type.filter((v) => v !== id) } });
+  for (const id of f.nationality) chips.push({ label: `For ${id}`, clear: { nationality: f.nationality.filter((v) => v !== id) } });
+  if (f.only && f.nationality.length) chips.push({ label: "Not open to every country", clear: { only: false } });
+  if (f.status) chips.push({ label: label(GRANT_STATUS, f.status), clear: { status: "" } });
+  for (const [key, options] of [["grant", GRANT_TYPES], ["subject", GRANT_SUBJECTS], ["funder", GRANT_FUNDERS]] as const)
+    for (const id of f[key]) chips.push({ label: label(options, id), clear: { [key]: f[key].filter((v) => v !== id) } });
+  for (const id of f.type) chips.push({ label: label(directory ? GRANT_LEVELS : OPPORTUNITY_TYPES, id), clear: { type: f.type.filter((v) => v !== id) } });
   for (const id of f.funding) chips.push({ label: label(FUNDING_TYPES, id), clear: { funding: f.funding.filter((v) => v !== id) } });
   for (const id of f.region) chips.push({ label: id, clear: { region: f.region.filter((v) => v !== id) } });
   for (const id of f.country) chips.push({ label: id, clear: { country: f.country.filter((v) => v !== id) } });
@@ -200,7 +221,7 @@ export default function FindClient({ fund: slug }: { fund?: string }) {
   const savedIds = new Set(saved.data?.map((s) => s.scholarship_id));
   const count = list.data?.count ?? 0;
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const chips = activeChips(filters);
+  const chips = activeChips(filters, fund?.directory);
 
   function changePage(next: number) {
     setPage(next);
@@ -235,10 +256,10 @@ export default function FindClient({ fund: slug }: { fund?: string }) {
               setSort(val);
               setPage(1);
             },
-            options: SORTS,
+            options: fund?.directory ? DIRECTORY_SORTS : SORTS,
           }}
           count={count}
-          noun={["scholarship", "scholarships"]}
+          noun={fund?.directory ? ["grant", "grants"] : ["scholarship", "scholarships"]}
           status={list.isLoading ? "Searching\u2026" : undefined}
           resultsRef={resultsRef}
         >

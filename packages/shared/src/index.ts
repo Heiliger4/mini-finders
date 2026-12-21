@@ -1,6 +1,7 @@
 export * from "./constants.js";
 export * from "./plans.js";
 export * from "./funds.js";
+export * from "./campus-bourses.js";
 export * from "./countries.js";
 export * from "./filters.js";
 export * from "./profile.js";

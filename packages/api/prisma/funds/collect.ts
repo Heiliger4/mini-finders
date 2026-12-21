@@ -8,6 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ANY_COUNTRY, fundOf, GRANT_FUNDERS, WORLD_COUNTRIES } from "@finders/shared";
 import type { FundFile, FundRow } from "./types";
 
 const UA = "Mozilla/5.0 (compatible; FindersBot/1.0)";
@@ -1264,6 +1265,108 @@ async function chinaRegional(): Promise<FundFile> {
   return file("china-regional", PROVINCES.map((p) => p.source), rows);
 }
 
+// ---- France: Campus Bourses, the whole grant directory of Campus France ----
+
+const BOURSES = "https://campusbourses.campusfrance.org";
+const BOURSES_API = "https://bourses-api.campusfrance.org";
+
+type Grant = { bourseId: number; title: string; synthese: string; typeListId: string; levelListId: string; domainListId: string; countryListId: string; fundingByListId: string; endAt: string; updatedAt: string };
+type GrantDetail = Record<"description" | "montant" | "duree" | "age" | "countryNote" | "domainNote" | "levelNote" | "maitriseLangue" | "conditionsSupplementaires" | "inscription" | "inscriptionUrl" | "pieces" | "selection" | "web1" | "url1" | "url2", string>;
+
+// The site's text fields are small pieces of HTML. Keeps one line for each block or bullet.
+const linesOf = (html?: string) =>
+  decode((html ?? "").replace(/<li[^>]*>/gi, "\n").replace(/<(br|\/div|\/p|\/li|\/ul|\/ol)[^>]*>/gi, "\n").replace(/<[^>]+>/g, ""))
+    .split("\n")
+    .map((line) => squash(line).replace(/^[-•–]\s*/, ""))
+    .filter(Boolean)
+    .join("\n");
+const isFrench = (text: string) => (text.match(/\b(les|des|une|est|dans|pour|sont|aux|sur|bourse|étudiants)\b/gi) ?? []).length > 5;
+
+async function campusBourses(): Promise<FundFile> {
+  // The country numbers are only in the site's own script.
+  const home = await page(`${BOURSES}/`);
+  const script = await page(`${BOURSES}/${/src="(main-[^"]+\.js)"/.exec(home)?.[1]}`);
+  const block = script.slice(script.indexOf("countriesContinentData=["));
+  const country = new Map<string, string>();
+  for (const m of block.slice(0, block.indexOf("]")).matchAll(/\{id:(\d+),[^}]*?iso:`(\w\w)`/g)) {
+    const name = WORLD_COUNTRIES.find((c) => c.code === m[2])?.name;
+    if (name) country.set(m[1], name);
+  }
+  if (country.size < 150) throw new Error(`campus-bourses: only ${country.size} countries read from the site's script`);
+
+  const { programs } = JSON.parse(await page(`${BOURSES_API}/sgetgrants/en`)) as { programs: Grant[] };
+  const code = (letter: string, value: string, size = 1) => value.split(",").filter(Boolean).map((v) => `${letter}${String(Number(v) / size).padStart(2, "0")}`);
+  const LEVELS: Record<string, string> = { "1": "Undergraduate", "2": "Masters", "3": "PhD", "4": "Postdoc" };
+  const long = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const today = new Date().toISOString().slice(0, 10);
+
+  const read = async (g: Grant): Promise<FundRow> => {
+    const d = JSON.parse(await page(`${BOURSES_API}/sgetgrant/${g.bourseId}/en`)) as GrantDetail;
+    const own = `${BOURSES}/detail/detail/${g.bourseId}`;
+    const site = [d.url1, d.url2].map((u) => (u ?? "").trim()).find((u) => /^https?:\/\/\S+$/.test(u)) ?? own;
+    const form = /^https?:\/\/\S+$/.test((d.inscriptionUrl ?? "").trim()) ? d.inscriptionUrl.trim() : site;
+    const title = squash(decode(g.title));
+    const funders = code("f", g.fundingByListId);
+    const nationalities = [...new Set(g.countryListId.split(",").flatMap((id) => country.get(id) ?? []))].sort();
+    if (g.countryListId && !nationalities.length) throw new Error(`campus-bourses: no known country for ${g.bourseId}`);
+    const levels = g.levelListId.split(",").filter(Boolean);
+    const about = linesOf(d.description);
+    const pays = linesOf(d.montant);
+    const named = squash(d.web1 ?? "");
+    const waiver = /^[56](,[56])?$/.test(g.typeListId);
+    const part = (label: string, html?: string) => (linesOf(html) ? `${label}: ${linesOf(html).replace(/\n/g, " ")}` : "");
+    const closed = g.endAt < today;
+    return {
+      key: String(g.bourseId),
+      title,
+      provider: named && named.length <= 90 && !/\b(scholarships in|list|admission|website|link|click|here|site)\b/i.test(named) ? named : (GRANT_FUNDERS.find((f) => f.id === funders[0])?.label ?? "Campus Bourses"),
+      country: "France",
+      region: "Europe",
+      study_level: levels.length ? levels.map((l) => LEVELS[l]).join(", ") : "Any",
+      category: "General",
+      // The directory does not say if a grant covers everything.
+      fully_funded: waiver ? false : null,
+      funding_type: g.typeListId === "5" ? "Tuition only" : null,
+      amount: pays && pays.length <= 60 && !pays.includes("\n") ? pays.replace(/^Amount: /, "").replace(/\.$/, "") : null,
+      duration: linesOf(d.duree).length <= 60 ? linesOf(d.duree).replace(/\n/g, " ") || null : null,
+      short_summary: sentences(decode(g.synthese) || about, 320),
+      description: `${about || squash(decode(g.synthese))}${isFrench(`${about} ${pays}`) ? "\n\nCampus Bourses gives these details in French." : ""}`,
+      benefits: [pays, linesOf(d.duree).length > 60 ? part("Duration", d.duree) : ""].filter(Boolean).join("\n\n") || null,
+      eligibility:
+        [
+          nationalities.length ? `Nationality: ${nationalities.length > 40 ? `${nationalities.length} countries. Use the nationality filter, or see the full list on Campus Bourses.` : listWords(nationalities)}.`.replace("..", ".") : "Open to every nationality.",
+          part("Nationality notes", d.countryNote),
+          part("Level", d.levelNote),
+          part("Age", d.age),
+          part("Subject", d.domainNote),
+          linesOf(d.conditionsSupplementaires),
+        ]
+          .filter(Boolean)
+          .join("\n\n"),
+      required_documents: linesOf(d.pieces) || null,
+      language_requirement: linesOf(d.maitriseLangue).replace(/\n/g, " ") || null,
+      nationality_restrictions: nationalities.length ? (nationalities.length <= 6 ? listWords(nationalities) : `${nationalities.length} countries`) : "Every nationality",
+      application_procedure: [linesOf(d.inscription), part("Selection", d.selection)].filter(Boolean).join("\n\n") || "Follow the steps on the grant's own website.",
+      important_dates: closed
+        ? `Campus Bourses gives ${long(g.endAt)} as the last closing date. It has not published a new one. Many grants run every year, so check the official website for the next round.`
+        : `Apply before ${long(g.endAt)}. Check the date on the official website too.`,
+      deadline: g.endAt,
+      application_link: form,
+      official_website: site,
+      source_url: own,
+      country_eligibility: nationalities.length ? nationalities : [ANY_COUNTRY],
+      tags: [...code("t", g.typeListId), ...code("s", g.domainListId, 10_000), ...funders].join(" "),
+      in_catalogue: !fundOf({ title }),
+    };
+  };
+  const rows: FundRow[] = [];
+  for (let i = 0; i < programs.length; i += 4) {
+    rows.push(...(await Promise.all(programs.slice(i, i + 4).map(read))));
+    await pause(200);
+  }
+  return file("campus-bourses", [`${BOURSES}/`, `${BOURSES_API}/sgetgrants/en`], rows);
+}
+
 // ---- output ----
 
 function saved(fund: string): FundRow[] {
@@ -1300,6 +1403,7 @@ const COLLECTORS: Record<string, () => Promise<FundFile>> = {
   manaaki,
   ares,
   "china-regional": chinaRegional,
+  "campus-bourses": campusBourses,
 };
 
 async function main() {

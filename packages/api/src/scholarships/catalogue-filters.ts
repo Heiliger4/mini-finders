@@ -1,6 +1,6 @@
 // Turns the filter panel's choices into database conditions. Sources write levels and
 // funding in many ways ("Bachelors, Masters, PhD"), so these look for words, not exact values.
-import { countrySpellings, findCountry, lookalikes, WORLD_COUNTRIES, type FundingType } from "@finders/shared";
+import { ANY_COUNTRY, countrySpellings, findCountry, lookalikes, WORLD_COUNTRIES, type FundingType } from "@finders/shared";
 import { Prisma } from "@prisma/client";
 
 type Where = Prisma.ScholarshipWhereInput;
@@ -88,4 +88,24 @@ export function deadlineWhere(from?: string, to?: string): Where | null {
   const gte = day(from);
   const lte = day(to);
   return gte || lte ? { deadline: { ...(gte ? { gte } : {}), ...(lte ? { lte } : {}) } } : null;
+}
+
+// Grants of a directory, by the codes in their tags (see campus-bourses.ts in @finders/shared).
+export function codeWhere(codes: string[]): Where | null {
+  const any = codes.filter((code) => /^[tsf]\d{2}$/.test(code)).map((code) => ({ tags: { contains: code } }));
+  return any.length ? { OR: any } : null;
+}
+
+/** What people of these nationalities can apply for. `only` leaves out grants open to everyone. */
+export function nationalityWhere(names: string[], only: boolean): Where | null {
+  const countries = names.map((name) => findCountry(name)?.name ?? name);
+  if (!countries.length) return null;
+  return { country_eligibility: { hasSome: only ? countries : [...countries, ANY_COUNTRY] } };
+}
+
+/** Calls you can still apply to, or the ones whose last round is over. */
+export function statusWhere(status?: string): Where | null {
+  const today = new Date(new Date().toISOString().slice(0, 10));
+  if (status === "open") return { OR: [{ deadline: null }, { deadline: { gte: today } }] };
+  return status === "closed" ? { deadline: { lt: today } } : null;
 }

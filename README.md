@@ -76,7 +76,7 @@ straight to Neon and R2. In the GitHub repo, add the secrets `DATABASE_URL`, `DI
 `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` (`https://ACCOUNT_ID.r2.cloudflarestorage.com`),
 `R2_BUCKET`, `R2_PUBLIC_BASE_URL`, and optionally `OPENROUTER_API_KEY`. Run it by hand from the Actions tab.
 
-## Major funds (Erasmus, DAAD, Chevening, CSC, ANSO, VLIR-UOS, Italy, Swedish Institute, Manaaki, ARES, Chinese provinces and more)
+## Major funds (Erasmus, DAAD, Chevening, CSC, ANSO, VLIR-UOS, Italy, Swedish Institute, Manaaki, ARES, Chinese provinces, Campus Bourses and more)
 
 Each fund has a card on the home page and on `/funds`, and its own page at `/find/<slug>` showing only
 its listings. Guides belong to funds too (`blog_posts.funds`), chosen in the guide editor.
