@@ -107,9 +107,12 @@ export class AnalyticsController {
     };
     // Hours follow the server's clock, as before. The database stores UTC, so shift afterwards.
     const offsetHours = Math.round(-new Date().getTimezoneOffset() / 60);
-    const [dailyRows, hourlyRows, devices, browsers, referrers, countries, paths] = await Promise.all([
+    const [dailyRows, visitorRows, hourlyRows, devices, browsers, referrers, countries, paths] = await Promise.all([
       this.prisma.$queryRaw<Array<{ name: string; value: number }>>`
         SELECT to_char(created_at, 'YYYY-MM-DD') AS name, COUNT(*)::int AS value
+        FROM page_views WHERE created_at >= ${since} GROUP BY 1`,
+      this.prisma.$queryRaw<Array<{ name: string; value: number }>>`
+        SELECT to_char(created_at, 'YYYY-MM-DD') AS name, COUNT(DISTINCT session_id)::int AS value
         FROM page_views WHERE created_at >= ${since} GROUP BY 1`,
       this.prisma.$queryRaw<Array<{ hour: number; value: number }>>`
         SELECT EXTRACT(HOUR FROM created_at)::int AS hour, COUNT(*)::int AS value
@@ -123,7 +126,18 @@ export class AnalyticsController {
     const daily = merge(dailyRows);
     const hourly = merge(hourlyRows.map((row) => ({ name: String((((row.hour + offsetHours) % 24) + 24) % 24).padStart(2, "0"), value: row.value })));
 
-    return { daily, hourly, devices, browsers, referrers, countries, paths, range: range || "30d" };
+    return { daily, visitors: merge(visitorRows), hourly, devices, browsers, referrers, countries, paths, range: range || "30d" };
+  }
+
+  /** Money that really came in, by month. Dollars are stored in cents, birr as whole birr. */
+  @Roles("admin")
+  @Get("admin/payments/monthly")
+  async payments() {
+    const rows = await this.prisma.$queryRaw<Array<{ month: string; currency: string; amount: number; count: number }>>`
+      SELECT to_char(created_at, 'YYYY-MM') AS month, upper(currency) AS currency, SUM(amount)::float AS amount, COUNT(*)::int AS count
+      FROM payments WHERE status = 'paid' AND created_at >= date_trunc('month', now()) - interval '11 months'
+      GROUP BY 1, 2 ORDER BY 1`;
+    return rows.map((r) => ({ ...r, amount: r.currency === "USD" ? r.amount / 100 : r.amount }));
   }
 }
 

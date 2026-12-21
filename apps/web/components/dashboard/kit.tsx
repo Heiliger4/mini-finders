@@ -86,20 +86,20 @@ export function Switch({ on, label, onChange }: { on: boolean; label: string; on
   );
 }
 
-/** A choice in the left column of a page. */
+/** A choice in the left column of a page. Drawn like the filters of the catalogue: plain dark text, and the number at the end. */
 export function SideChoice({ on, onClick, icon: Icon, label, note, count, mark }: { on: boolean; onClick: () => void; icon?: LucideIcon; label: string; note?: string; count?: number; mark?: boolean }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors max-lg:w-auto max-lg:shrink-0", on ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
-      {Icon && <Icon className={cn("size-5 shrink-0", !on && "text-primary")} />}
-      <span className="min-w-0 flex-1"><span className="block text-sm font-semibold max-lg:whitespace-nowrap">{label}{mark && <span className="ml-2 inline-block size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</span>{note && <span className={cn("block text-[13px] leading-snug max-lg:hidden", on ? "text-primary-foreground/90" : "text-muted-foreground")}>{note}</span>}</span>
-      {count !== undefined && <span className={cn("text-[13px] tabular-nums", on ? "text-primary-foreground" : "text-muted-foreground")}>{count}</span>}
+    <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex min-h-9.5 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors max-lg:w-auto max-lg:shrink-0", on ? "bg-primary-soft font-semibold text-primary" : "text-foreground hover:text-primary")}>
+      {Icon && <Icon className={cn("size-4 shrink-0", !on && "text-muted-foreground")} />}
+      <span className="min-w-0 flex-1"><span className="block leading-snug max-lg:whitespace-nowrap">{label}{mark && <span className="ml-2 inline-block size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</span>{note && <span className="mt-0.5 block text-[13px] font-normal leading-snug text-muted-foreground max-lg:hidden">{note}</span>}</span>
+      {count !== undefined && <span className={cn("text-[13px] tabular-nums", on ? "text-primary" : count ? "text-muted-foreground" : "text-muted-foreground/60")}>{count.toLocaleString("en-US")}</span>}
     </button>
   );
 }
-export const SIDE = "dash-panel flex gap-1 rounded-2xl border border-border bg-card p-2.5 max-lg:overflow-x-auto max-lg:no-scrollbar lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)] lg:flex-col lg:self-start";
+export const SIDE = "dash-panel flex gap-0.5 rounded-2xl border border-border bg-card p-2.5 max-lg:overflow-x-auto max-lg:no-scrollbar lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)] lg:flex-col lg:self-start lg:p-3.5";
 
 /** Names a group of choices in the left column. */
-export const SideLabel = ({ children }: { children: ReactNode }) => <p className="px-3 pb-1 pt-3 text-[13px] font-medium text-muted-foreground max-lg:hidden lg:mt-1 lg:border-t lg:border-border">{children}</p>;
+export const SideLabel = ({ children }: { children: ReactNode }) => <p className="px-2.5 pb-1.5 pt-5 text-sm font-semibold text-foreground max-lg:hidden lg:mt-4 lg:border-t lg:border-border">{children}</p>;
 
 /** A small switch between ways to show the same things. */
 export function Two<T extends string>({ value, options, onChange }: { value: T; options: [T, string, LucideIcon?][]; onChange: (next: T) => void }) {

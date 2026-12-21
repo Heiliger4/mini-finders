@@ -1,3 +1,4 @@
+import { seedAds } from "./ads";
 import { PrismaClient, type AppRole } from "@prisma/client";
 import { hashPassword } from "better-auth/crypto";
 import { PLAN_FEATURES, type PlanId } from "../src/billing/plans";
@@ -540,76 +541,7 @@ async function main() {
   await prisma.faq.deleteMany();
   await prisma.faq.createMany({ data: faqs });
 
-  const adCount = await prisma.adBanner.count();
-  if (adCount === 0) {
-    await prisma.adBanner.createMany({
-      data: [
-        {
-          title: "Prepare a stronger application",
-          description: "Guides on essays, interviews, and documents — written for international students.",
-          placement: "home-hero",
-          link_url: "/guides",
-          image_url: photo("1454165804606-c3d57bc86b40", 31),
-          active: true,
-        },
-        {
-          title: "Follow scholarship creators",
-          description: "Get updates from managers who publish new awards every week.",
-          placement: "home-after-latest",
-          link_url: "/creators",
-          image_url: photo("1522202176988-66273c2fd55f", 32),
-          active: true,
-        },
-        {
-          title: "Track every deadline",
-          description: "Move from interested to submitted without losing a date.",
-          placement: "find-top",
-          link_url: "/dashboard",
-          image_url: photo("1434030216411-0b793f4b4173", 33),
-          active: true,
-        },
-      ],
-    });
-  }
-
-  const extraAds = [
-    {
-      title: "Keep this listing in your tracker",
-      description: "Save deadlines, essays, and supervisor outreach next to every scholarship you open.",
-      placement: "scholarship-detail",
-      link_url: "/dashboard?tab=applications",
-      image_url: photo("1454165804606-c3d57bc86b40", 34),
-      active: true,
-    },
-    {
-      title: "More awards like this",
-      description: "Browse the live catalogue — nine listings per page, with real deadlines and funding.",
-      placement: "scholarship-detail-cards",
-      link_url: "/find",
-      image_url: photo("1522202176988-66273c2fd55f", 35),
-      active: true,
-    },
-    {
-      title: "Your control center",
-      description: "Pipeline, saved cards, and plan features in one dashboard.",
-      placement: "dashboard",
-      link_url: "/dashboard?tab=saved",
-      image_url: photo("1434030216411-0b793f4b4173", 36),
-      active: true,
-    },
-    {
-      title: "Guides for this application",
-      description: "Essays, interviews, and documents written for international students.",
-      placement: "sidebar",
-      link_url: "/guides",
-      image_url: photo("1524178232363-1fb2b075b655", 37),
-      active: true,
-    },
-  ];
-  for (const ad of extraAds) {
-    const exists = await prisma.adBanner.findFirst({ where: { placement: ad.placement, title: ad.title } });
-    if (!exists) await prisma.adBanner.create({ data: ad });
-  }
+  await seedAds(prisma);
 
   const editorialId = "00000000-0000-4000-8000-000000000001";
   await prisma.user.upsert({

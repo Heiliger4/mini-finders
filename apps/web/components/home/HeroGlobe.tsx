@@ -165,6 +165,7 @@ export function HeroGlobe({ className }: { className?: string }) {
     const motion = { yaw: 0, vel: 0, dragging: false, lastX: 0, leanX: 0, leanY: 0, tx: 0, ty: 0 };
 
     const draw = (time: number) => {
+      if (!size) return; // Not laid out yet: every division below would be by zero.
       const c = size / 2;
       const r = size * 0.38;
       // Starts over Africa and Europe, where the routes are densest.

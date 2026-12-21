@@ -262,8 +262,6 @@ export const COUNTRIES = [
 export const AD_PLACEMENTS = [
   { value: "home-hero", label: "Home: Below Hero" },
   { value: "home-after-latest", label: "Home: After Latest" },
-  { value: "home-mid", label: "Home: After Platform" },
-  { value: "home-bottom", label: "Home: After Features" },
   { value: "home-after-guides", label: "Home: After Guides" },
   { value: "home-pre-cta", label: "Home: Before CTA" },
   { value: "find-top", label: "Find: Top Banner" },
@@ -272,7 +270,6 @@ export const AD_PLACEMENTS = [
   { value: "creators-top", label: "Creators: Top" },
   { value: "scholarship-detail", label: "Scholarship Detail" },
   { value: "scholarship-detail-cards", label: "Scholarship Detail: Card grid" },
-  { value: "sidebar", label: "Sidebar (General)" },
   { value: "dashboard", label: "Dashboard" },
 ] as const;
 

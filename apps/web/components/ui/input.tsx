@@ -6,7 +6,7 @@ import { SelectField } from "@/components/ui/custom-select";
 const field =
   "w-full rounded-lg border border-input bg-card px-3.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground/80 hover:border-foreground/30 focus:border-primary focus:ring-3 focus:ring-primary/15 disabled:opacity-60";
 
-export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn("h-10", field, className)} {...props} />;
 }
 

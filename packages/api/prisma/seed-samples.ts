@@ -7,6 +7,8 @@ import { hashPassword } from "better-auth/crypto";
 import { INTEREST_ITEMS, MOTIVES, STYLE_ITEMS } from "@finders/shared";
 import { PrismaClient, type AppRole } from "@prisma/client";
 import { makeCode } from "../src/common/code";
+import { seedAds } from "./ads";
+import { seedActivity } from "./sample-activity";
 
 const host = (() => {
   try {
@@ -154,6 +156,10 @@ async function main() {
     await prisma.trainingResult.create({ data: { user_id: selam, passed: ["role", "listen", "choose", "funds", "essays", "trust"], code: makeCode(8), name: "Selam", issued_at: new Date() } });
   if (!(await prisma.admissionCase.count({ where: { user_id: student.id } })))
     await prisma.admissionCase.create({ data: { user_id: student.id, helper_id: selam, level: "masters", field: "health", intake: "September 2027", about: "I want a master's in public health in Belgium or Ireland.", universities: [], status: "active" } });
+
+  const ads = await seedAds(prisma);
+  const visits = await seedActivity(prisma);
+  console.log(`${ads} ads and ${visits} invented page views added.`);
 
   const logins = [
     ["Super admin", admin.email], ["Admin", staff.email], ["Old manager, to sort", manager.email], ["Community owner", marta.email], ["Community editor", bereket.email],

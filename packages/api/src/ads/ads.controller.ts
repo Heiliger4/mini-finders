@@ -80,10 +80,10 @@ export class AdsController {
   @Roles("admin")
   @Get("admin/ads/analytics")
   async analytics() {
-    const ads = await this.prisma.adBanner.findMany({ include: { events: true } });
-    return ads.map((ad) => {
-      const impressions = ad.events.filter((e) => e.event_type === "impression").length;
-      const clicks = ad.events.filter((e) => e.event_type === "click").length;
+    const ads = await this.prisma.adBanner.findMany({ include: { events: { select: { event_type: true } } }, orderBy: { created_at: "desc" } });
+    return ads.map(({ events, ...ad }) => {
+      const impressions = events.filter((e) => e.event_type === "impression").length;
+      const clicks = events.filter((e) => e.event_type === "click").length;
       return {
         ...ad,
         impressions,

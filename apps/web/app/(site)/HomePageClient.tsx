@@ -469,6 +469,9 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
                 ? Array.from({ length: 3 }).map((_, i) => <GuideCardSkeleton key={i} />)
                 : blogs.data?.items.map((b) => <GuideCard key={b.id} post={b} />)}
             </div>
+            <div className="mt-10 empty:hidden">
+              <RichAdBanner placement="home-after-guides" />
+            </div>
           </div>
         </section>
       ) : null}
@@ -494,6 +497,9 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
         </div>
       </section>
 
+      <div className="page-shell pb-16 empty:hidden md:pb-24">
+        <RichAdBanner placement="home-pre-cta" />
+      </div>
       <SignupBand signedIn={Boolean(me)} examples={featuredItems} />
       <NewsletterBand />
     </div>

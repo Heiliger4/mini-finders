@@ -103,7 +103,7 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   ads: { title: "Ads", subtitle: "Where they show, and how well they do." },
   traffic: { title: "Traffic", subtitle: "How many people come, and what they open." },
   subscribers: { title: "Newsletter", subtitle: "Write to the people who asked for scholarship alerts." },
-  "system-settings": { title: "System settings", subtitle: "The forms, lists and words the whole site uses." },
+  "system-settings": { title: "System settings", subtitle: "Trackers, lists and what the site shows, one at a time." },
 };
 
 const ADMIN_TABS: DashTab[] = ["users", "roles", "auth", "scholarships", "plans", "ads", "traffic", "system-settings", "subscribers"];

@@ -2,30 +2,25 @@ import { safeFetch } from "../common/safe-fetch";
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from "@nestjs/common";
 import { prisma } from "../prisma/prisma";
 
+type Step = { id: string; name: string };
+/** Steps the site itself relies on: where new entries start, and what counts as a success. */
+const FIXED: Record<string, string[]> = { applications: ["interested", "accepted"], professors: ["to_contact"] };
+
+/** Older trackers kept plain names. Everything leaves here as an id and a name, and each id once. */
+export function readSteps(raw: unknown): Step[] {
+  const steps = (Array.isArray(raw) ? raw : []).flatMap((x): Step[] => {
+    const name = String((typeof x === "string" ? x : x?.name) ?? "").trim().slice(0, 40);
+    const id = String((typeof x === "object" && x?.id) || name.toLowerCase().replace(/[^a-z0-9]+/g, "_")).slice(0, 60);
+    return name && id ? [{ id, name }] : [];
+  });
+  const once = steps.filter((x, n) => steps.findIndex((y) => y.id === x.id) === n);
+  if (!once.length) throw new BadRequestException("A tracker needs at least one step.");
+  return once;
+}
+
 @Injectable()
 export class TrackersService {
   async getDefinitions() {
-    // 1. Delete Day tracker and legacy auto-created form field trackers if present
-    await prisma.customTrackerSection.deleteMany({
-      where: {
-        OR: [
-          { tracker_slug: { contains: "day", mode: "insensitive" } },
-          { tracker_slug: "opportunities" },
-          { tracker_slug: "blogs" },
-        ],
-      },
-    });
-    await prisma.customTrackerDefinition.deleteMany({
-      where: {
-        OR: [
-          { slug: { contains: "day", mode: "insensitive" } },
-          { title: { contains: "day", mode: "insensitive" } },
-          { slug: "opportunities" },
-          { slug: "blogs" },
-        ],
-      },
-    });
-
     // Ensure default tracker definitions exist in DB so they can be customized
     const existingAppDef = await prisma.customTrackerDefinition.findUnique({ where: { slug: "applications" } });
     if (!existingAppDef) {
@@ -65,7 +60,7 @@ export class TrackersService {
       });
     }
 
-    let definitions = await prisma.customTrackerDefinition.findMany({
+    const definitions = await prisma.customTrackerDefinition.findMany({
       orderBy: { created_at: "asc" },
     });
 
@@ -107,29 +102,6 @@ export class TrackersService {
       { sub_section: "Links & References", name: "Publications & Materials", description: "Checklist of reviewed papers and sent materials.", field_type: "Checklist", options: ["Recent Papers Reviewed", "CV/Resume Sent", "Research Statement Sent", "Meeting Scheduled"], required: false, is_group_by: false, order: 10 },
     ];
 
-    const defaultOppSections = [
-      { sub_section: "Basic Information", name: "Opportunity Title", description: "Title of scholarship, fellowship, or grant.", field_type: "Text", placeholder: "e.g. Chevening Masters Scholarship 2027", required: true, is_group_by: false, order: 0 },
-      { sub_section: "Basic Information", name: "Provider / Institution", description: "Sponsoring university or organization.", field_type: "Text", placeholder: "e.g. UK Foreign & Commonwealth Office", required: true, is_group_by: false, order: 1 },
-      { sub_section: "Basic Information", name: "Category", description: "Scholarship funding category.", field_type: "Select / Dropdown", options: ["Merit-based", "Need-based", "Research", "Fellowship", "STEM", "Undergraduate", "Graduate"], required: true, is_group_by: false, order: 2 },
-      { sub_section: "Basic Information", name: "Country", description: "Destination country for study.", field_type: "Select / Dropdown", options: ["United States", "United Kingdom", "Canada", "Germany", "Australia", "Japan"], required: true, is_group_by: false, order: 3 },
-      { sub_section: "Funding & Details", name: "Funding Amount ($)", description: "Award value or annual stipend amount.", field_type: "Number", placeholder: "e.g. 45000", required: false, is_group_by: false, order: 4 },
-      { sub_section: "Funding & Details", name: "Degree Level", description: "Target academic level.", field_type: "Select / Dropdown", options: ["Undergraduate", "Masters", "PhD", "Postdoc", "Any"], required: false, is_group_by: false, order: 5 },
-      { sub_section: "Funding & Details", name: "Application Fee ($)", description: "Submission fee amount.", field_type: "Number", placeholder: "0", required: false, is_group_by: false, order: 6 },
-      { sub_section: "Funding & Details", name: "Fee Waived?", description: "Check if application fee is waived.", field_type: "Checkbox", required: false, is_group_by: false, order: 7 },
-      { sub_section: "Links & Content", name: "Official Application Link", description: "Direct application web page URL.", field_type: "Link", placeholder: "https://chevening.org/apply", required: true, is_group_by: false, order: 8 },
-      { sub_section: "Links & Content", name: "Short Tagline / Summary", description: "Brief overview for listing cards.", field_type: "Text with Counter", placeholder: "Full tuition, living stipend, and travel allowance...", required: false, is_group_by: false, order: 9 },
-      { sub_section: "Links & Content", name: "Full Description & Details", description: "Complete eligibility guidelines with AI assistant.", field_type: "Essay with AI Assistant", placeholder: "Detail eligibility requirements, document checklist...", required: false, is_group_by: false, order: 10 },
-    ];
-
-    const defaultBlogSections = [
-      { sub_section: "Article Meta", name: "Article Title", description: "Main headline for the guide or blog.", field_type: "Text", placeholder: "e.g. 10 Tips to Win the Chevening Scholarship", required: true, is_group_by: false, order: 0 },
-      { sub_section: "Article Meta", name: "Category", description: "Article topic category.", field_type: "Select / Dropdown", options: ["Guide", "Tips", "Scholarships", "Interviews", "Essays", "News", "University-Reviews"], required: true, is_group_by: false, order: 1 },
-      { sub_section: "Article Meta", name: "Short Tagline / Excerpt", description: "High-level single sentence preview.", field_type: "Text with Counter", placeholder: "High-level single sentence preview...", required: false, is_group_by: false, order: 2 },
-      { sub_section: "Cover & Publishing", name: "Cover Image Asset", description: "High resolution banner image URL.", field_type: "Link", placeholder: "https://images.unsplash.com/photo-...", required: false, is_group_by: false, order: 3 },
-      { sub_section: "Cover & Publishing", name: "Publish Immediately on save", description: "Check to publish immediately instead of draft.", field_type: "Checkbox", required: false, is_group_by: false, order: 4 },
-      { sub_section: "Content & Draft", name: "Article Content & Guide Draft", description: "Rich text guide draft with AI assistant.", field_type: "Essay with AI Assistant", placeholder: "Write or dump thoughts, then click Polish by AI...", required: true, is_group_by: false, order: 5 },
-    ];
-
     // Seed default configuration for applications if empty or missing group by
     const appSections = await prisma.customTrackerSection.findMany({ where: { tracker_slug: "applications" } });
     if (appSections.length === 0 || !appSections.some((s) => s.is_group_by)) {
@@ -148,20 +120,6 @@ export class TrackersService {
       });
     }
 
-    const oppSections = await prisma.customTrackerSection.findMany({ where: { tracker_slug: "opportunities" } });
-    if (oppSections.length === 0) {
-      await prisma.customTrackerSection.createMany({
-        data: defaultOppSections.map((sec) => ({ ...sec, tracker_slug: "opportunities" })),
-      });
-    }
-
-    const blogSections = await prisma.customTrackerSection.findMany({ where: { tracker_slug: "blogs" } });
-    if (blogSections.length === 0) {
-      await prisma.customTrackerSection.createMany({
-        data: defaultBlogSections.map((sec) => ({ ...sec, tracker_slug: "blogs" })),
-      });
-    }
-
     const sections = await prisma.customTrackerSection.findMany({
       orderBy: { order: "asc" },
     });
@@ -169,34 +127,66 @@ export class TrackersService {
     return { definitions, sections };
   }
 
-  async createDefinition(data: {
-    slug: string;
-    title: string;
-    description?: string;
-    icon?: string;
-    pipeline_stages?: any;
-  }) {
-    const slug = data.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-");
-    return prisma.customTrackerDefinition.upsert({
-      where: { slug },
-      create: {
-        slug,
-        title: data.title,
-        description: data.description,
-        icon: data.icon || "layout-list",
-        pipeline_stages: data.pipeline_stages || [
-          { id: "lead", name: "Lead & Appointment" },
-          { id: "payment", name: "Payment & Processing" },
-          { id: "visa", name: "Visa Application Pack" },
-        ],
-      },
-      update: {
-        title: data.title,
-        description: data.description,
-        icon: data.icon,
-        pipeline_stages: data.pipeline_stages,
-      },
+  /** A new tracker. Two trackers may share a name, and a name may be in any script, so the slug is made unique here. */
+  async createDefinition(data: { title?: string; description?: string; pipeline_stages?: unknown }) {
+    const title = String(data.title ?? "").trim().slice(0, 80);
+    if (!title) throw new BadRequestException("Give the tracker a name.");
+    const base = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "tracker";
+    let slug = base;
+    for (let n = 2; await prisma.customTrackerDefinition.findUnique({ where: { slug } }); n++) slug = `${base}-${n}`;
+    return prisma.customTrackerDefinition.create({
+      data: { slug, title, description: data.description?.trim() || null, icon: "layout-list", pipeline_stages: readSteps(data.pipeline_stages) },
     });
+  }
+
+  /** The name, the description and the steps. A step that holds entries leaves through removeStep, so none of them is lost. */
+  async updateDefinition(slug: string, data: { title?: string; description?: string; pipeline_stages?: unknown }) {
+    const old = await this.definition(slug);
+    const steps = data.pipeline_stages === undefined ? undefined : readSteps(data.pipeline_stages);
+    if (steps) {
+      const gone = readSteps(old.pipeline_stages).filter((x) => !steps.some((y) => y.id === x.id));
+      const use = await this.stepUse(slug);
+      const stuck = gone.find((x) => use[x.id] || FIXED[slug]?.includes(x.id));
+      if (stuck) throw new BadRequestException(`"${stuck.name}" is in use. Refresh the page and remove it there.`);
+    }
+    const title = data.title?.trim().slice(0, 80);
+    return prisma.customTrackerDefinition.update({
+      where: { slug },
+      data: { ...(title && { title }), ...(data.description !== undefined && { description: data.description.trim() || null }), ...(steps && { pipeline_stages: steps }) },
+    });
+  }
+
+  /** How many entries of all students stand on each step. */
+  async stepUse(slug: string): Promise<Record<string, number>> {
+    const rows =
+      slug === "applications" ? (await prisma.applicationTracker.groupBy({ by: ["status"], _count: true })).map((r) => [r.status, r._count] as const)
+      : slug === "professors" ? (await prisma.professorContact.groupBy({ by: ["status"], _count: true })).map((r) => [r.status, r._count] as const)
+      : (await prisma.customTrackerData.groupBy({ by: ["stage_id"], where: { tracker_slug: slug }, _count: true })).map((r) => [r.stage_id, r._count] as const);
+    return Object.fromEntries(rows.filter(([id]) => id));
+  }
+
+  /** Takes a step away and moves what stands on it to another one, together or not at all. */
+  async removeStep(slug: string, id: string, to?: string) {
+    const steps = readSteps((await this.definition(slug)).pipeline_stages);
+    if (!steps.some((x) => x.id === id)) throw new NotFoundException("That step is already gone.");
+    if (FIXED[slug]?.includes(id)) throw new BadRequestException("The site needs this step. You can rename it.");
+    const left = steps.filter((x) => x.id !== id);
+    if (!left.length) throw new BadRequestException("A tracker needs at least one step.");
+    const used = (await this.stepUse(slug))[id] ?? 0;
+    if (used && !left.some((x) => x.id === to)) throw new BadRequestException("Choose the step that takes over what is there.");
+    const save = prisma.customTrackerDefinition.update({ where: { slug }, data: { pipeline_stages: left } });
+    if (!to) return save;
+    const move =
+      slug === "applications" ? prisma.applicationTracker.updateMany({ where: { status: id }, data: { status: to } })
+      : slug === "professors" ? prisma.professorContact.updateMany({ where: { status: id }, data: { status: to } })
+      : prisma.customTrackerData.updateMany({ where: { tracker_slug: slug, stage_id: id }, data: { stage_id: to } });
+    return (await prisma.$transaction([move, save]))[1];
+  }
+
+  private async definition(slug: string) {
+    const found = await prisma.customTrackerDefinition.findUnique({ where: { slug } });
+    if (!found) throw new NotFoundException("Tracker not found");
+    return found;
   }
 
   async createSection(data: {
@@ -277,6 +267,7 @@ export class TrackersService {
   }
 
   async deleteDefinition(slug: string) {
+    if (FIXED[slug]) throw new BadRequestException("This tracker is part of the site.");
     await prisma.customTrackerSection.deleteMany({ where: { tracker_slug: slug } });
     await prisma.customTrackerData.deleteMany({ where: { tracker_slug: slug } });
     return prisma.customTrackerDefinition.delete({ where: { slug } });

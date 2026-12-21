@@ -45,6 +45,11 @@
   --navy: 221 48% 12%;
   --emerald: 158 66% 25%;
   --amber: 32 88% 33%;
+  /* Parts of a chart, in this order. Checked for colour blindness on both backgrounds. */
+  --chart-1: #1949c8;
+  --chart-2: #eb6834;
+  --chart-3: #1baf7a;
+  --chart-4: #8a6fd1;
   --urgent: 358 66% 42%;
   --shadow: 221 48% 12%;
   /* Tinted page used behind white cards (dashboard, alternate bands). */
@@ -93,6 +98,10 @@
   --navy: 214 32% 96%;
   --emerald: 156 60% 60%;
   --amber: 38 92% 66%;
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #9887ef;
   --urgent: 2 90% 74%;
   --shadow: 224 60% 1%;
   --canvas: 224 30% 3.5%;

@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Beaker, BookOpen, ChevronDown, ChevronUp, ExternalLink, GraduationCap, Link2, Mail, MapPin, Pencil, Phone, Plus, SlidersHorizontal, Trash2, Users, X, FlaskConical } from "lucide-react";
+import { Beaker, BookOpen, ExternalLink, GraduationCap, Link2, Mail, MapPin, Pencil, Phone, Plus, Trash2, Users, X, FlaskConical } from "lucide-react";
 import { COUNTRIES, PROFESSOR_STATUSES } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { ProfessorContact } from "@/lib/types";
@@ -27,6 +27,8 @@ const STATUS_META: Record<
   collaborating: { label: "Collaborating", tone: "primary", color: "text-primary", bg: "bg-primary-soft border-primary-border" },
 };
 
+/** The parts of the form. Its questions are built in, so its parts are too. */
+const FORM_TABS = ["Basic Profile", "Outreach & Research", "Links & References"];
 
 const EMPTY = {
   name: "",
@@ -65,22 +67,6 @@ export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
   const profDef = useMemo(() => {
     return (defsQuery.data?.definitions || []).find((d: any) => d.slug === "professors");
   }, [defsQuery.data]);
-
-  const profSections = useMemo(() => {
-    return (defsQuery.data?.sections || []).filter((s: any) => s.tracker_slug === "professors");
-  }, [defsQuery.data]);
-
-  const configuredTabs = useMemo(() => {
-    const defaultTabs = ["Basic Profile", "Outreach & Research", "Links & References"];
-    const customSubSections = Array.from(new Set(profSections.map((s: any) => s.sub_section || "General")));
-    const set = new Set<string>();
-    defaultTabs.forEach((t) => set.add(t));
-    customSubSections.forEach((sub: any) => {
-      const clean = String(sub).replace(/^[^\w\s&]+\s*/g, "").trim();
-      set.add(clean || "General");
-    });
-    return Array.from(set);
-  }, [profSections]);
 
   const availableStatusOptions = useMemo(() => {
     if (profDef?.pipeline_stages && Array.isArray(profDef.pipeline_stages) && profDef.pipeline_stages.length > 0) {
@@ -130,49 +116,10 @@ export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
     return { bucketKeys: keys, grouped: map };
   }, [list.data, groupBy, availableStatusOptions]);
 
-  const [stageModalOpen, setStageModalOpen] = useState(false);
-  const [editingStages, setEditingStages] = useState<Array<{ id: string; name: string }>>([]);
-  const [newStageName, setNewStageName] = useState("");
-  const [savingStages, setSavingStages] = useState(false);
-
-  function openStageConfig() {
-    const current = availableStatusOptions.map((opt: { id: string; label: string }) => ({
-      id: opt.id,
-      name: opt.label,
-    }));
-    setEditingStages(current);
-    setNewStageName("");
-    setStageModalOpen(true);
-  }
-
-  async function saveStageConfig() {
-    setSavingStages(true);
-    try {
-      await api("/trackers/admin/definitions", {
-        method: "POST",
-        body: JSON.stringify({
-          slug: "professors",
-          title: profDef?.title || "Professor Tracker",
-          description: profDef?.description || "Labs, emails, and outreach status in one CRM.",
-          icon: profDef?.icon || "graduation-cap",
-          pipeline_stages: editingStages,
-        }),
-      });
-      toast.success("Professor pipeline stages updated!");
-      await qc.invalidateQueries({ queryKey: ["tracker-definitions"] });
-      await qc.invalidateQueries({ queryKey: ["professors"] });
-      setStageModalOpen(false);
-    } catch {
-      toast.error("Failed to save pipeline stages.");
-    } finally {
-      setSavingStages(false);
-    }
-  }
-
   function startCreate() {
     setEditing(null);
     setForm(EMPTY);
-    setActiveTab(configuredTabs[0] || "Basic Profile");
+    setActiveTab(FORM_TABS[0]);
     setOpen(true);
   }
 
@@ -192,7 +139,7 @@ export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
       notes: row.notes ?? "",
       status: row.status ?? availableStatusOptions[0]?.id ?? "to_contact",
     });
-    setActiveTab(configuredTabs[0] || "Basic Profile");
+    setActiveTab(FORM_TABS[0]);
     setOpen(true);
   }
 
@@ -260,7 +207,7 @@ export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
 
           {/* Sub-section Tab Buttons Row */}
           <div className="flex flex-wrap items-center gap-2 border-b border-border/40 pb-3">
-            {configuredTabs.map((tabLabel) => {
+            {FORM_TABS.map((tabLabel) => {
               let Icon = Users;
               if (tabLabel.includes("Basic")) Icon = Users;
               else if (tabLabel.includes("Outreach") || tabLabel.includes("Research")) Icon = Mail;
@@ -633,131 +580,6 @@ export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
         </div>
       )}
 
-      {/* STAGE / STATUS CONFIGURATION MODAL */}
-      <Dialog open={stageModalOpen} onOpenChange={setStageModalOpen}>
-        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-6 space-y-4">
-          <DialogHeader className="border-b border-border/40 pb-3">
-            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
-              <SlidersHorizontal className="size-4 text-primary" />
-              <span>Configure Professor Pipeline Stages</span>
-            </DialogTitle>
-          </DialogHeader>
-
-          <p className="text-[13px] text-muted-foreground">
-            Customize the status options / pipeline columns for tracking professor contacts.
-          </p>
-
-          {/* Stage list with reordering, rename, and delete */}
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {editingStages.map((st: { id: string; name: string }, idx: number) => (
-              <div key={idx} className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 p-2 text-[13px]">
-                <div className="flex flex-col gap-0.5">
-                  <button
-                    type="button"
-                    disabled={idx === 0}
-                    onClick={() => {
-                      const arr = [...editingStages];
-                      const temp = arr[idx];
-                      arr[idx] = arr[idx - 1];
-                      arr[idx - 1] = temp;
-                      setEditingStages(arr);
-                    }}
-                    className="text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer"
-                  >
-                    <ChevronUp className="size-3" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={idx === editingStages.length - 1}
-                    onClick={() => {
-                      const arr = [...editingStages];
-                      const temp = arr[idx];
-                      arr[idx] = arr[idx + 1];
-                      arr[idx + 1] = temp;
-                      setEditingStages(arr);
-                    }}
-                    className="text-muted-foreground hover:text-foreground disabled:opacity-30 cursor-pointer"
-                  >
-                    <ChevronDown className="size-3" />
-                  </button>
-                </div>
-                <Input
-                  value={st.name}
-                  onChange={(e) => {
-                    const arr = [...editingStages];
-                    arr[idx] = { ...arr[idx], name: e.target.value, id: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_") };
-                    setEditingStages(arr);
-                  }}
-                  className="h-9 text-[13px] font-semibold rounded-lg flex-1"
-                />
-                {editingStages.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setEditingStages(editingStages.filter((_: { id: string; name: string }, i: number) => i !== idx))}
-                    className="text-muted-foreground hover:text-destructive p-1 rounded-lg hover:bg-destructive/10 cursor-pointer"
-                  >
-                    <Trash2 className="size-3.5" />
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Add new stage */}
-          <div className="flex gap-2 pt-2 border-t border-border/40">
-            <Input
-              placeholder="New stage name (e.g. Interview Scheduled)..."
-              value={newStageName}
-              onChange={(e) => setNewStageName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  const trimmed = newStageName.trim();
-                  if (trimmed) {
-                    setEditingStages([
-                      ...editingStages,
-                      { id: trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "_"), name: trimmed },
-                    ]);
-                    setNewStageName("");
-                  }
-                }
-              }}
-              className="h-9 text-[13px] rounded-xl flex-1"
-            />
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => {
-                const trimmed = newStageName.trim();
-                if (trimmed) {
-                  setEditingStages([
-                    ...editingStages,
-                    { id: trimmed.toLowerCase().replace(/[^a-z0-9]+/g, "_"), name: trimmed },
-                  ]);
-                  setNewStageName("");
-                }
-              }}
-              className="h-9 rounded-xl text-[13px] font-semibold px-3"
-            >
-              <Plus className="size-3.5 mr-1" /> Add Stage
-            </Button>
-          </div>
-
-          <div className="flex items-center justify-end gap-2 pt-4 border-t border-border/40">
-            <Button variant="muted" size="sm" onClick={() => setStageModalOpen(false)} className="rounded-xl text-[13px]">
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              disabled={savingStages}
-              onClick={() => void saveStageConfig()}
-              className="rounded-xl px-5 font-semibold text-[13px] bg-primary text-primary-foreground"
-            >
-              {savingStages ? "Saving..." : "Save Pipeline Stages"}
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
 
       {/* VIEW-ONLY PROFESSOR DETAIL MODAL */}
       <Dialog open={Boolean(viewingProf)} onOpenChange={() => setViewingProf(null)}>

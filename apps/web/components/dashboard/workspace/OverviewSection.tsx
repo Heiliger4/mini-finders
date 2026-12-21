@@ -12,17 +12,11 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { daysUntil } from "@/lib/scholarship";
+import { stepsOf } from "@/lib/tracker-steps";
 import type { Scholarship, TrackerRow } from "@/lib/types";
 
 const nf = (n?: number) => n?.toLocaleString("en-US");
 const inDays = (n: number) => (n === 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`);
-const STEPS = [
-  { id: "interested", label: "Interested" },
-  { id: "preparing", label: "Preparing" },
-  { id: "applied", label: "Applied" },
-  { id: "interview", label: "Interview" },
-  { id: "accepted", label: "Accepted" },
-];
 
 /** The first page after signing in: what needs you now, and where to go next. */
 export function OverviewSection() {
@@ -31,6 +25,9 @@ export function OverviewSection() {
   const admin = Boolean(me?.isAdmin);
   const staff = Boolean(me?.isManager && !admin);
   const tracker = useQuery({ queryKey: ["tracker"], queryFn: () => api<TrackerRow[]>("/tracker"), enabled: Boolean(me) });
+  // The same steps, in the same order, as the board in the tracker.
+  const defs = useQuery({ queryKey: ["tracker-definitions"], queryFn: () => api<{ definitions: { slug: string; pipeline_stages: unknown }[] }>("/trackers/definitions"), enabled: Boolean(me) });
+  const steps = stepsOf(defs.data?.definitions.find((d) => d.slug === "applications")?.pipeline_stages);
   const saved = useQuery({ queryKey: ["saved"], queryFn: () => api<{ scholarship: Scholarship }[]>("/saved"), enabled: Boolean(me) });
   // Only the level is asked for: a listing's country is where you study, not where you come from.
   const recs = useQuery({
@@ -77,13 +74,13 @@ export function OverviewSection() {
       <Band title={title} note={note} facts={facts} action={<ButtonLink href={href} className={ON_BLUE}>{press} <ArrowRight className="size-4" /></ButtonLink>} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.3fr_1fr]">
         <Panel icon={Briefcase} title="Your applications" action={<More href="/dashboard?tab=tracker">Open tracker</More>}>
-          <ol className="grid grid-cols-5 gap-1.5 sm:gap-2">
-            {STEPS.map((s) => {
+          <ol className="grid grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))] gap-2">
+            {steps.map((s) => {
               const n = tracker.data?.filter((t) => t.status === s.id).length;
               return (
                 <li key={s.id} className={n ? "rounded-xl bg-primary-soft px-2 py-4 text-center text-primary" : "rounded-xl bg-canvas px-2 py-4 text-center text-muted-foreground"}>
                   <span className="block text-2xl font-semibold leading-none tabular-nums">{n ?? <Skeleton className="mx-auto h-6 w-6" />}</span>
-                  <span className="mt-2 block truncate text-[13px] max-sm:text-[11px]">{s.label}</span>
+                  <span className="mt-2 block truncate text-[13px]">{s.name}</span>
                 </li>
               );
             })}

@@ -1,23 +1,25 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AppWindow, BadgeDollarSign, Clock, Compass, Eye, FileText, Globe, GraduationCap, HeartHandshake, MonitorSmartphone, RefreshCw, UserRound, Users } from "lucide-react";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { AppWindow, BadgeDollarSign, Banknote, CalendarDays, Clock, Compass, Eye, FileText, Globe, GraduationCap, HeartHandshake, ListChecks, MonitorSmartphone, RefreshCw, UserPlus, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { PLANS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { cleanTitle } from "@/lib/scholarship";
-import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import { Band, Panel, SIDE, SideChoice } from "@/components/dashboard/kit";
 import { Skeleton } from "@/components/ui/skeleton";
+import { stepsOf } from "@/lib/tracker-steps";
 import type { Profile, Scholarship } from "@/lib/types";
+import { useTrackers } from "./TrackerSettings";
 
 type Count = { name: string; value: number };
 
 interface TrafficData {
   daily: Count[];
+  visitors: Count[];
   hourly: Count[];
   devices: Count[];
   browsers: Count[];
@@ -59,27 +61,51 @@ export function TrafficSection() {
   });
   const users = useQuery({
     queryKey: ["admin-users-breakdown"],
-    queryFn: () => api<Array<{ id: string; plan: string | null }>>("/admin/users"),
+    queryFn: () => api<Array<{ id: string; plan: string | null; created_at: string }>>("/admin/users"),
   });
   const creators = useQuery({
     queryKey: ["creators-traffic"],
     queryFn: () => api<Array<{ id: string; profile: Profile | null; followerCount: number; postCount: number }>>("/creators"),
   });
 
+  const payments = useQuery({ queryKey: ["admin-payments"], queryFn: () => api<{ month: string; currency: string; amount: number; count: number }[]>("/admin/payments/monthly") });
+  const trackers = useTrackers();
+  const onSteps = useQuery({ queryKey: ["tracker-steps", "applications"], queryFn: () => api<Record<string, number>>("/trackers/admin/definitions/applications/steps") });
+
   const days = RANGES.find((r) => r.id === range)!.days;
   const data = traffic.data;
   const totalViews = (data?.devices ?? []).reduce((sum, d) => sum + d.value, 0);
 
-  // One point per day in the window, with a real zero on days nobody visited.
+  // One point per day in the window, with a real zero on days when nothing happened.
   const daily = useMemo(() => {
-    const byDay = new Map((data?.daily ?? []).map((d) => [d.name, d.value]));
+    const views = new Map((data?.daily ?? []).map((d) => [d.name, d.value]));
+    const visitors = new Map((data?.visitors ?? []).map((d) => [d.name, d.value]));
+    const joined = new Map<string, number>();
+    for (const u of users.data ?? []) joined.set(u.created_at.slice(0, 10), (joined.get(u.created_at.slice(0, 10)) ?? 0) + 1);
     return Array.from({ length: days + 1 }, (_, i) => {
       const d = new Date();
       d.setUTCDate(d.getUTCDate() - (days - i));
-      const label = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-      return { label, views: byDay.get(d.toISOString().slice(0, 10)) ?? 0 };
+      const id = d.toISOString().slice(0, 10);
+      return { label: d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }), day: d.getUTCDay(), views: views.get(id) ?? 0, visitors: visitors.get(id) ?? 0, accounts: joined.get(id) ?? 0 };
     });
-  }, [data?.daily, days]);
+  }, [data, users.data, days]);
+  // An average, because a range rarely holds the same number of each weekday. Today is not over, so it is left out.
+  const weekdays = useMemo(() => [1, 2, 3, 4, 5, 6, 0].map((day) => {
+    const same = daily.slice(0, -1).filter((d) => d.day === day);
+    return { label: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day], views: same.length ? Math.round(same.reduce((n, d) => n + d.views, 0) / same.length) : 0 };
+  }), [daily]);
+  const steps = stepsOf(trackers.data?.definitions.find((t) => t.slug === "applications")?.pipeline_stages).map((x) => ({ name: x.name, value: onSteps.data?.[x.id] ?? 0 }));
+  const newAccounts = daily.reduce((n, d) => n + d.accounts, 0);
+  /** Twelve months for each currency: dollars and birr are never added up. */
+  const money = useMemo(() => [...new Set((payments.data ?? []).map((p) => p.currency))].map((currency) => ({
+    currency,
+    months: Array.from({ length: 12 }, (_, i) => {
+      const d = new Date();
+      d.setUTCDate(1);
+      d.setUTCMonth(d.getUTCMonth() - (11 - i));
+      return { label: d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" }), amount: payments.data?.find((p) => p.currency === currency && p.month === d.toISOString().slice(0, 7))?.amount ?? 0 };
+    }),
+  })), [payments.data]);
 
   const hourly = useMemo(() => {
     const byHour = new Map((data?.hourly ?? []).map((h) => [h.name, h.value]));
@@ -103,8 +129,8 @@ export function TrafficSection() {
     }));
     const paying = [...counts].reduce((n, [id, c]) => n + ((price.get(id) ?? 0) > 0 ? c : 0), 0);
     const monthly = [...counts].reduce((n, [id, c]) => n + (price.get(id) ?? 0) * c, 0);
-    const total = [...counts.values()].reduce((a, b) => a + b, 0);
-    return { rows, paying, monthly, total };
+    const worth = rows.slice(1).map((r) => ({ label: r.name, usd: r.value * (price.get(r.name.toLowerCase()) ?? 0) }));
+    return { rows, worth, paying, monthly };
   }, [users.data]);
 
   const trend = stats.data?.trend ?? 0;
@@ -123,12 +149,13 @@ export function TrafficSection() {
     }
     return data && [...from].map(([name, value]) => ({ name, value }));
   }, [data]);
-  const refresh = () => void Promise.all([traffic, stats, users, scholarships, creators].map((q) => q.refetch()));
+  const refresh = () => void Promise.all([traffic, stats, users, scholarships, creators, payments, onSteps].map((q) => q.refetch()));
   const label = RANGES.find((r) => r.id === range)!.label;
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
       <aside className={SIDE} aria-label="Time">
+        <p className="px-2.5 pb-1.5 pt-1 text-sm font-semibold max-lg:hidden">Time</p>
         {RANGES.map((r) => <SideChoice key={r.id} on={range === r.id} onClick={() => setRange(r.id)} label={`Last ${r.label}`} />)}
         <button type="button" onClick={refresh} className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:mt-1 lg:border-t lg:border-border"><RefreshCw className={cn("size-4", traffic.isFetching && "animate-spin")} /> Refresh</button>
       </aside>
@@ -153,7 +180,7 @@ export function TrafficSection() {
                   <CartesianGrid stroke="#fff" strokeOpacity={0.16} vertical={false} />
                   <XAxis dataKey="label" tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} minTickGap={36} />
                   <YAxis tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip content={<ViewsTooltip />} cursor={{ stroke: "#fff", strokeOpacity: 0.5 }} />
+                  <Tooltip content={<Tip />} cursor={{ stroke: "#fff", strokeOpacity: 0.5 }} />
                   <Area type="monotone" dataKey="views" stroke="#fff" strokeWidth={3} fill="url(#views)" activeDot={{ r: 6, fill: "#ffb802", stroke: "#fff", strokeWidth: 2 }} animationDuration={700} />
                 </AreaChart>
               </ResponsiveContainer>
@@ -162,101 +189,157 @@ export function TrafficSection() {
         </Band>
 
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel icon={FileText} title="Most visited pages"><Ranked rows={data?.paths} loading={traffic.isLoading} limit={8} fallback="/" link /></Panel>
-          <Panel icon={Compass} title="Where people come from"><Ranked rows={sources} loading={traffic.isLoading} limit={8} /></Panel>
+          <Panel icon={UserRound} title="Visitors each day" note="Different people, counted once a day.">
+            <Graph loading={traffic.isLoading} empty={!daily.some((d) => d.visitors)}>
+              <AreaChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                {GRID}
+                <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} minTickGap={32} />
+                {COUNTS}
+                <Tooltip content={<Tip unit="visitors" />} cursor={{ stroke: "hsl(var(--input))" }} />
+                <Area type="monotone" dataKey="visitors" stroke="var(--chart-1)" strokeWidth={2} fill="var(--chart-1)" fillOpacity={0.12} activeDot={{ r: 5, stroke: "hsl(var(--card))", strokeWidth: 2 }} animationDuration={700} />
+              </AreaChart>
+            </Graph>
+          </Panel>
+          <Panel icon={UserPlus} title="New accounts" note={users.data ? `${nf(newAccounts)} in the last ${label}.` : undefined}>
+            <Graph loading={users.isLoading} empty={!newAccounts}><Columns data={daily} value="accounts" unit="new accounts" gap={24} /></Graph>
+          </Panel>
         </div>
+
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          <Panel icon={Globe} title="Countries"><Ranked rows={data?.countries} loading={traffic.isLoading} limit={6} share /></Panel>
-          <Panel icon={MonitorSmartphone} title="Devices"><Ranked rows={data?.devices} loading={traffic.isLoading} limit={6} share /></Panel>
-          <Panel icon={AppWindow} title="Browsers"><Ranked rows={data?.browsers} loading={traffic.isLoading} limit={6} share /></Panel>
+          <Panel icon={MonitorSmartphone} title="Devices"><Ring rows={data?.devices} colors={{ Desktop: 1, Mobile: 2, Tablet: 3 }} loading={traffic.isLoading} unit="views" /></Panel>
+          <Panel icon={AppWindow} title="Browsers"><Ring rows={data?.browsers} colors={{ Chrome: 1, Safari: 2, Firefox: 3, Edge: 4 }} loading={traffic.isLoading} unit="views" /></Panel>
+          <Panel icon={Users} title="Accounts by plan" className="md:max-2xl:col-span-2"><Ring rows={plans.rows} ramp loading={users.isLoading} unit="accounts" /></Panel>
         </div>
-        <Panel icon={Clock} title="Busiest hours" note="All days added up. A good time to post is just before the tallest bars.">
-          {traffic.isLoading ? <Skeleton className="h-56 w-full" /> : !hourly.some((h) => h.views > 0) ? <Empty /> : (
-            <div className="h-56 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={hourly} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barCategoryGap={3}>
-                  <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={2} />
-                  <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip content={<ViewsTooltip />} cursor={{ fill: "hsl(var(--muted))" }} />
-                  <Bar dataKey="views" fill="hsl(var(--primary))" radius={[5, 5, 0, 0]} maxBarSize={32} isAnimationActive={false} />
-                </BarChart>
-              </ResponsiveContainer>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={Clock} title="Busiest hours" note="All days added up. Post just before the tallest bars."><Graph loading={traffic.isLoading} empty={!hourly.some((h) => h.views)}><Columns data={hourly} value="views" unit="views" gap={18} /></Graph></Panel>
+          <Panel icon={CalendarDays} title="Busiest days of the week" note="The average for each day."><Graph loading={traffic.isLoading} empty={!weekdays.some((d) => d.views)}><Columns data={weekdays} value="views" unit="views a day" /></Graph></Panel>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={Compass} title="Where people come from"><Ranked rows={sources} loading={traffic.isLoading} limit={8} /></Panel>
+          <Panel icon={Globe} title="Countries"><Ranked rows={data?.countries} loading={traffic.isLoading} limit={8} share /></Panel>
+          <Panel icon={FileText} title="Most visited pages"><Ranked rows={data?.paths} loading={traffic.isLoading} limit={8} fallback="/" link /></Panel>
+          <Panel icon={GraduationCap} title="Most viewed scholarships" note="Since the beginning."><Ranked rows={scholarships.data?.items.map((s) => ({ name: cleanTitle(s.title), value: s.view_count ?? 0 }))} loading={scholarships.isLoading} limit={8} /></Panel>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={ListChecks} title="Where applications stand" note="Everything students keep in the application tracker."><Ranked rows={steps} loading={onSteps.isLoading || trackers.isLoading} limit={12} unit="applications" share inOrder /></Panel>
+          <Panel icon={BadgeDollarSign} title="Worth of the plans" note={users.data ? `$${nf(plans.monthly)} a month at the listed prices. This is not money received.` : undefined}><Graph loading={users.isLoading} empty={!plans.monthly}><Columns data={plans.worth} value="usd" unit="a month" money="USD" /></Graph></Panel>
+        </div>
+
+        <Panel icon={Banknote} title="Money received" note="Payments that went through, by month.">
+          {payments.isLoading ? <Skeleton className="h-60 w-full" /> : payments.isError ? <p className="text-sm">This could not be loaded. Press Refresh.</p> : !money.length ? <Empty>No payment has come in during the last 12 months.</Empty> : (
+            <div className={cn("grid grid-cols-1 gap-8", money.length > 1 && "xl:grid-cols-2")}>
+              {money.map((m) => <div key={m.currency}><p className="mb-3 text-sm font-semibold">{m.currency === "USD" ? "US dollars" : m.currency === "ETB" ? "Ethiopian birr" : m.currency}</p><Graph loading={false} empty={false}><Columns data={m.months} value="amount" unit="" money={m.currency} /></Graph></div>)}
             </div>
           )}
         </Panel>
+
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel icon={GraduationCap} title="Most viewed scholarships" note="Since the beginning.">
-            <Ranked rows={scholarships.data?.items.map((s) => ({ name: cleanTitle(s.title), value: s.view_count ?? 0 }))} loading={scholarships.isLoading} limit={8} />
-          </Panel>
-          <Panel icon={BadgeDollarSign} title="Accounts by plan" note={users.data ? `Worth $${nf(plans.monthly)} a month at the listed prices. For money received, look in Polar and Chapa.` : undefined}>
-            <Ranked rows={plans.rows} loading={users.isLoading} limit={4} share keepOrder unit="accounts" />
-          </Panel>
+          <Panel icon={HeartHandshake} title="Most followed"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.followerCount }))} loading={creators.isLoading} limit={8} unit="followers" /></Panel>
+          <Panel icon={FileText} title="Most guides written"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.postCount }))} loading={creators.isLoading} limit={8} unit="guides" /></Panel>
         </div>
-        <Panel icon={HeartHandshake} title="Counsellors and organisations" note="Those with the most followers.">
-          {creators.isLoading ? <Skeleton className="h-32 w-full" /> : !creators.data?.length ? <Empty /> : (
-            <ul className="grid gap-2 xl:grid-cols-2">
-              {[...creators.data].sort((a, b) => b.followerCount - a.followerCount || b.postCount - a.postCount).slice(0, 10).map((c) => (
-                <li key={c.id} className="flex items-center gap-3.5 rounded-xl bg-canvas px-4 py-3">
-                  <CreatorAvatar name={c.profile?.full_name ?? "Unnamed"} src={c.profile?.avatar_url} className="size-10" />
-                  <p className="min-w-0 flex-1 truncate text-sm font-medium">{c.profile?.full_name ?? "Unnamed"}</p>
-                  <p className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{nf(c.followerCount)} followers, {nf(c.postCount)} guides</p>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
       </div>
     </div>
   );
 }
 
-const Empty = () => <p className="rounded-xl bg-canvas px-5 py-8 text-center text-sm text-muted-foreground">Nothing recorded yet.</p>;
+const Empty = ({ children = "Nothing recorded yet." }: { children?: ReactNode }) => <p className="flex min-h-40 flex-1 items-center justify-center rounded-xl bg-canvas px-5 text-center text-sm text-muted-foreground">{children}</p>;
+const GRID = <CartesianGrid stroke="hsl(var(--border))" vertical={false} />;
+const COUNTS = <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />;
+const sum = (n: number, currency?: string) => (currency ? n.toLocaleString("en-US", { style: "currency", currency, maximumFractionDigits: n % 1 ? 2 : 0 }) : nf(n));
 
-function ViewsTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value?: number }>; label?: string }) {
-  if (!active || !payload?.length) return null;
+function Graph({ loading, empty, children }: { loading: boolean; empty: boolean; children: ReactElement }) {
+  if (loading) return <Skeleton className="h-60 w-full" />;
+  if (empty) return <Empty />;
+  return <div className="h-60 w-full"><ResponsiveContainer width="100%" height="100%">{children}</ResponsiveContainer></div>;
+}
+
+/** Upright bars. ResponsiveContainer hands over the size, which goes on to the chart. */
+function Columns({ data, value, unit, money, gap, ...size }: { data: { label: string }[]; value: string; unit: string; money?: string; gap?: number; width?: number; height?: number }) {
   return (
-    <div className="rounded-lg border border-border bg-popover px-3.5 py-2.5 text-[13px] text-foreground shadow-lg">
-      <p className="text-muted-foreground">{label}</p>
-      <p className="text-sm font-semibold tabular-nums">{nf(payload[0].value ?? 0)} views</p>
+    <BarChart {...size} data={data} margin={{ top: 8, right: 8, left: money ? 0 : -12, bottom: 0 }} barCategoryGap={data.length > 12 ? 2 : "24%"}>
+      {GRID}
+      <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={gap ? "preserveStartEnd" : 0} minTickGap={gap} />
+      <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={(n: number) => sum(n, money)} width={money ? 72 : 60} />
+      <Tooltip content={<Tip unit={unit} money={money} />} cursor={{ fill: "hsl(var(--muted))" }} />
+      <Bar dataKey={value} fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={48} animationDuration={700} />
+    </BarChart>
+  );
+}
+
+/** Parts of a whole, with the total in the middle and every part written out beside it. A name keeps its colour, whatever its place. */
+function Ring({ rows, colors, ramp, loading, unit }: { rows?: Count[]; colors?: Record<string, number>; /** From light to dark, for things with an order. */ ramp?: boolean; loading: boolean; unit: string }) {
+  if (loading) return <Skeleton className="h-44 w-full" />;
+  const total = (rows ?? []).reduce((n, r) => n + r.value, 0);
+  if (!total) return <Empty />;
+  const known = (rows ?? []).filter((r) => ramp || colors?.[r.name]).map((r, n) => ({ ...r, fill: ramp ? `color-mix(in oklab, var(--chart-1) ${40 + n * 20}%, hsl(var(--card)))` : `var(--chart-${colors![r.name]})` }));
+  const rest = total - known.reduce((n, r) => n + r.value, 0);
+  const parts = rest ? [...known, { name: "Other", value: rest, fill: "hsl(var(--muted-foreground))" }] : known;
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <div className="relative mx-auto size-44 shrink-0">
+        <PieChart width={176} height={176}>
+          <Pie data={parts} dataKey="value" nameKey="name" innerRadius={58} outerRadius={84} stroke="hsl(var(--card))" strokeWidth={2} startAngle={90} endAngle={-270} animationDuration={700}>{parts.map((p) => <Cell key={p.name} fill={p.fill} />)}</Pie>
+          <Tooltip content={<Tip unit={unit} />} wrapperStyle={{ zIndex: 10 }} />
+        </PieChart>
+        <p className="pointer-events-none absolute inset-0 grid place-content-center text-center"><span className="text-2xl font-semibold tabular-nums tracking-tight">{nf(total)}</span><span className="text-[13px] text-muted-foreground">{unit}</span></p>
+      </div>
+      <ul className="min-w-40 flex-1 space-y-2.5">
+        {parts.map((p) => <li key={p.name} className="flex items-center gap-2.5 text-sm"><span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: p.fill }} /><span className="flex-1">{p.name}</span><span className="tabular-nums text-muted-foreground">{nf(p.value)}</span><span className="w-10 text-right font-semibold tabular-nums">{Math.round((p.value / total) * 100)}%</span></li>)}
+      </ul>
     </div>
   );
 }
 
-/** A ranked list. The colour behind each row is as long as its share of the largest one. */
+function Tip({ active, payload, label, unit = "views", money }: { active?: boolean; payload?: { value?: number; name?: string }[]; label?: string; unit?: string; money?: string }) {
+  if (!active || !payload?.length) return null;
+  return (
+    <div className="rounded-lg border border-border bg-popover px-3.5 py-2.5 text-[13px] text-foreground shadow-lg">
+      <p className="text-muted-foreground">{label ?? payload[0].name}</p>
+      <p className="text-sm font-semibold tabular-nums">{sum(payload[0].value ?? 0, money)} {unit}</p>
+    </div>
+  );
+}
+
+/** A ranked list. The bar under each row is as long as its share of the largest one. */
 function Ranked({
   rows,
   loading,
   limit,
   share = false,
-  keepOrder = false,
   fallback = "Unknown",
   unit = "views",
   link = false,
+  inOrder = false,
 }: {
   rows?: Count[];
   loading: boolean;
   limit: number;
   share?: boolean;
-  keepOrder?: boolean;
   fallback?: string;
   unit?: string;
   /** The names are pages of this site. */
   link?: boolean;
+  /** Rows that follow each other, such as steps, stay as they are. */
+  inOrder?: boolean;
 }) {
   if (loading) return <Skeleton className="h-48 w-full" />;
   const all = rows ?? [];
   const total = all.reduce((n, r) => n + r.value, 0);
   if (!total) return <Empty />;
-  const shown = (keepOrder ? all : [...all].sort((a, b) => b.value - a.value)).slice(0, limit);
+  const shown = (inOrder ? all : all.filter((r) => r.value > 0).sort((a, b) => b.value - a.value)).slice(0, limit);
   const max = Math.max(...shown.map((r) => r.value), 1);
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-3.5">
       {shown.map((r) => (
-        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="relative flex h-10 items-center justify-between gap-4 overflow-hidden rounded-lg px-3.5 text-sm">
-          <span aria-hidden className="absolute inset-y-0 left-0 rounded-lg bg-primary-muted transition-[width] duration-700" style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
-          {link ? <Link href={r.name || fallback} className="relative truncate font-medium underline-offset-4 hover:underline">{r.name || fallback}</Link> : <span className="relative truncate font-medium">{r.name || fallback}</span>}
-          <span className="relative shrink-0 tabular-nums"><span className="font-semibold">{nf(r.value)}</span>{share && <span className="ml-2.5 inline-block w-11 text-right text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}</span>
+        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`}>
+          <div className="flex items-baseline justify-between gap-4 text-sm">
+            {link ? <Link href={r.name || fallback} className="truncate underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : <span className="truncate">{r.name || fallback}</span>}
+            <span className="shrink-0 tabular-nums"><span className="font-semibold">{nf(r.value)}</span>{share && <span className="ml-2 inline-block w-10 text-right text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}</span>
+          </div>
+          <div aria-hidden className="mt-1.5 h-2.5 rounded-r bg-muted"><div className="h-full rounded-r bg-[var(--chart-1)] transition-[width] duration-700" style={{ width: `${Math.max(0.5, (r.value / max) * 100)}%` }} /></div>
         </li>
       ))}
     </ul>

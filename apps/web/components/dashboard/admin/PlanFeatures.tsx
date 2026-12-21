@@ -226,4 +226,4 @@ function PlanForm({ plan, isNew, taken, isPopular, busy, onClose, onSave }: { pl
   );
 }
 
-const Row = ({ label, wide, note, children }: { label: string; wide?: boolean; note?: string; children: ReactNode }) => <label className={cn("block", wide && "sm:col-span-2")}><span className="mb-1.5 block text-[13px] font-medium">{label}</span>{children}{note && <span className="mt-1.5 block text-[13px] text-muted-foreground">{note}</span>}</label>;
+const Row = ({ label, wide, note, children }: { label: string; wide?: boolean; note?: string; children: ReactNode }) => <label className={cn("block", wide && "sm:col-span-2")}><span className="mb-1.5 block text-sm font-semibold">{label}</span>{children}{note && <span className="mt-1.5 block text-[13px] text-muted-foreground">{note}</span>}</label>;

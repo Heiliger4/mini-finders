@@ -51,6 +51,9 @@ function isValidFee(val: string): boolean {
   return /^[\$]?\d+(\.\d{1,2})?$/.test(trimmed);
 }
 
+/** The parts of the form. Its questions are built in, so its parts are too. */
+const FORM_TABS = ["Basic & Funding", "Timeline & Dates", "Essay & Google Doc", "Checklist & Links"];
+
 const EMPTY_FORM = {
   scholarship_title: "",
   status: "interested",
@@ -124,22 +127,6 @@ export function ApplicationsSection({ nav }: { nav: React.ReactNode }) {
     queryKey: ["tracker-definitions"],
     queryFn: () => api<{ definitions: any[]; sections: any[] }>("/trackers/definitions"),
   });
-
-  const appSections = useMemo(() => {
-    return (defsQuery.data?.sections || []).filter((s: any) => s.tracker_slug === "applications");
-  }, [defsQuery.data]);
-
-  const configuredTabs = useMemo(() => {
-    const defaultTabs = ["Basic & Funding", "Timeline & Dates", "Essay & Google Doc", "Checklist & Links"];
-    const customSubSections = Array.from(new Set(appSections.map((s: any) => s.sub_section || "General")));
-    const set = new Set<string>();
-    defaultTabs.forEach((t) => set.add(t));
-    customSubSections.forEach((sub: any) => {
-      const clean = String(sub).replace(/^[^\w\s&]+\s*/g, "").trim();
-      set.add(clean || "General");
-    });
-    return Array.from(set);
-  }, [appSections]);
 
   const appDef = useMemo(() => {
     return (defsQuery.data?.definitions || []).find((d: any) => d.slug === "applications");
@@ -220,7 +207,7 @@ export function ApplicationsSection({ nav }: { nav: React.ReactNode }) {
     setEditing(null);
     setForm(EMPTY_FORM);
     setErrors({});
-    setActiveTab(configuredTabs[0] || "Basic & Funding");
+    setActiveTab(FORM_TABS[0]);
     setOpen(true);
   }
 
@@ -228,7 +215,7 @@ export function ApplicationsSection({ nav }: { nav: React.ReactNode }) {
     const ext = parseNotes(row.notes);
     setEditing(row.id);
     setErrors({});
-    setActiveTab(configuredTabs[0] || "Basic & Funding");
+    setActiveTab(FORM_TABS[0]);
     setForm({
       scholarship_title: row.scholarship_title,
       status: row.status,
@@ -411,7 +398,7 @@ export function ApplicationsSection({ nav }: { nav: React.ReactNode }) {
 
           {/* Sub-section Tab Buttons Row */}
           <div className="flex flex-wrap items-center gap-2 border-b border-border/40 pb-3">
-            {configuredTabs.map((tabLabel) => {
+            {FORM_TABS.map((tabLabel) => {
               let Icon = Briefcase;
               if (tabLabel.includes("Basic")) Icon = DollarSign;
               else if (tabLabel.includes("Timeline") || tabLabel.includes("Dates")) Icon = Calendar;

@@ -21,7 +21,19 @@ export class TrackersController {
   @Patch("admin/definitions/:slug")
   @Roles("admin")
   async updateDefinition(@Param("slug") slug: string, @Body() body: any) {
-    return this.trackersService.createDefinition({ ...body, slug });
+    return this.trackersService.updateDefinition(slug, body);
+  }
+
+  @Get("admin/definitions/:slug/steps")
+  @Roles("admin")
+  async stepUse(@Param("slug") slug: string) {
+    return this.trackersService.stepUse(slug);
+  }
+
+  @Post("admin/definitions/:slug/steps/:id/remove")
+  @Roles("admin")
+  async removeStep(@Param("slug") slug: string, @Param("id") id: string, @Body("to") to?: string) {
+    return this.trackersService.removeStep(slug, id, to);
   }
 
   @Post("admin/sections")
