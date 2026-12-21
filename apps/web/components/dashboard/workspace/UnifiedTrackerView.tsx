@@ -6,6 +6,7 @@ import { ApplicationsSection } from "./ApplicationsSection";
 import { ProfessorsSection } from "./ProfessorsSection";
 import { LinkPreviewCard, type LinkItem } from "./LinkPreviewCard";
 import { EssayWritingBoard } from "./EssayWritingBoard";
+import { Nothing, SideChoice, SideLabel, Two, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -137,149 +138,44 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           { id: "completed", name: "Completed" },
         ];
 
+  const known = (slug: string, fallback: string) => definitions.find((d) => d.slug === slug)?.title || fallback;
+  const nav = (
+    <>
+      <SideChoice on={activeTab === "applications"} icon={Briefcase} label={known("applications", "Applications")} onClick={() => setActiveTab("applications")} />
+      <SideChoice on={activeTab === "professors"} icon={GraduationCap} label={known("professors", "Professors")} onClick={() => setActiveTab("professors")} />
+      {definitions.filter((d) => d.slug !== "applications" && d.slug !== "professors").map((d) => <SideChoice key={d.slug} on={activeTab === d.slug} icon={Layers} label={d.title} onClick={() => setActiveTab(d.slug)} />)}
+    </>
+  );
+  if (activeTab === "applications") return <ApplicationsSection nav={nav} />;
+  if (activeTab === "professors") return <ProfessorsSection nav={nav} />;
+
   return (
-    <div className="space-y-6">
-      {/* Top Header & Sub-Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-muted p-1.5 border border-border/80">
-          <button
-            type="button"
-            onClick={() => setActiveTab("applications")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === "applications"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Briefcase className="size-3.5" />
-            {definitions.find((d) => d.slug === "applications")?.title || "Application Tracker"}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab("professors")}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-              activeTab === "professors"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <GraduationCap className="size-3.5" />
-            {definitions.find((d) => d.slug === "professors")?.title || "Professor Tracker"}
-          </button>
-
-          {definitions
-            .filter((d) => d.slug !== "applications" && d.slug !== "professors")
-            .map((def) => (
-              <button
-                key={def.slug}
-                type="button"
-                onClick={() => setActiveTab(def.slug)}
-                className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === def.slug
-                    ? "bg-background text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Layers className="size-3.5" />
-                {def.title}
-              </button>
-            ))}
-        </div>
-      </div>
-
-      {/* Main Tab Content */}
-      {activeTab === "applications" ? (
-        <ApplicationsSection />
-      ) : activeTab === "professors" ? (
-        <ProfessorsSection />
-      ) : (
-        /* Custom Dynamic Tracker Renderer */
-        <div className="space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <WithSide
+          label="Trackers"
+          side={
+            <>
+              {nav}
+              <SideLabel>Step</SideLabel>
+              {[{ id: "all", name: "All steps" }, ...pipelineStages].map((st) => <SideChoice key={st.id} on={activeStageFilter === st.id} label={st.name} count={userEntries.filter((e) => st.id === "all" || (e.stage_id || pipelineStages[0].id) === st.id).length} onClick={() => setActiveStageFilter(st.id)} />)}
+            </>
+          }
+        >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-display text-xl font-extrabold text-foreground">{currentDefinition?.title}</h2>
-              <p className="text-xs text-muted-foreground">
-                {currentDefinition?.description || "Custom pipeline and field workspace."}
-              </p>
+              <h2 className="text-base font-semibold">{currentDefinition?.title}</h2>
+              <p className="text-[13px] text-muted-foreground">{currentDefinition?.description}</p>
             </div>
-
-            <Button type="button" size="sm" onClick={() => setCreateModalOpen(true)} className="h-9 rounded-xl text-xs font-bold gap-1.5 shadow-sm">
-              <Plus className="size-3.5" />
-              Add Item
-            </Button>
-          </div>
-
-          {/* Group By Filter Pills Bar & View Mode Toggle matching Reference Screenshot 1 & 2 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-card border border-border/60 p-2 rounded-2xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-primary-soft text-primary border border-primary-border px-3 py-1 text-xs font-extrabold">
-                Tracked: {userEntries.length}
-              </span>
-
-              <div className="h-4 w-px bg-border/60 mx-1 hidden sm:block" />
-
-              {/* Group By Stage Filters */}
-              <div className="flex items-center gap-1 bg-muted/50 p-1 rounded-xl border border-border/40 text-xs">
-                <span className="text-[11px] font-extrabold text-muted-foreground px-2">GROUP BY</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveStageFilter("all")}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                    activeStageFilter === "all" ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  All
-                </button>
-                {pipelineStages.map((st) => (
-                  <button
-                    key={st.id}
-                    type="button"
-                    onClick={() => setActiveStageFilter(st.id)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                      activeStageFilter === st.id ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {st.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Board / List View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-muted/60 p-1 rounded-xl border border-border/80 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => setViewMode("board")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition cursor-pointer ${
-                  viewMode === "board" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <span>Board</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("list")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs transition cursor-pointer ${
-                  viewMode === "list" ? "bg-background text-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <span>List</span>
-              </button>
+            <div className="flex gap-2.5">
+              <Two value={viewMode} onChange={setViewMode} options={[["board", "Board"], ["list", "List"]]} />
+              <Button type="button" onClick={() => setCreateModalOpen(true)}><Plus className="size-4" /> Add</Button>
             </div>
           </div>
 
           {/* User Entries View Content */}
           {userEntries.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-border/80 p-12 text-center bg-background/30">
-              <Layers className="mx-auto size-8 text-primary opacity-50" />
-              <h3 className="mt-3 font-display text-sm font-bold text-foreground">No entries yet in {currentDefinition?.title || "this tracker"}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">Click "Add Item" to create your first card and fill out configured fields.</p>
-              <Button type="button" size="sm" onClick={() => setCreateModalOpen(true)} className="mt-4 rounded-xl text-xs font-bold gap-1.5 shadow-sm">
-                <Plus className="size-3.5" />
-                Add Item
-              </Button>
-            </div>
+            <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3"><Nothing icon={Layers} title="Nothing here yet" action={<Button type="button" onClick={() => setCreateModalOpen(true)}><Plus className="size-4" /> Add the first one</Button>} /></div>
           ) : viewMode === "board" ? (
             /* Board / Kanban View */
             <div className={BOARD_ROW_CLASS}>
@@ -290,17 +186,17 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                 return (
                   <div key={stage.id} className={cn(BOARD_COLUMN_CLASS, "space-y-3 border-border/80")}>
                     <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
-                      <span className="font-display text-xs font-extrabold text-foreground">
+                      <span className="text-[13px] font-semibold text-foreground">
                         {stage.name}
                       </span>
-                      <span className="grid size-5 place-items-center rounded-full bg-primary-soft text-primary text-[11px] font-bold">
+                      <span className="grid size-5 place-items-center rounded-full bg-primary-soft text-primary text-xs font-semibold">
                         {stageEntries.length}
                       </span>
                     </div>
 
                     <div className={cn(BOARD_CARDS_CLASS, "min-h-[100px]")}>
                       {stageEntries.length === 0 ? (
-                        <div className="p-4 text-center text-[11px] text-muted-foreground border border-dashed border-border/40 rounded-xl">
+                        <div className="p-4 text-center text-xs text-muted-foreground border border-dashed border-border/40 rounded-xl">
                           No items in {stage.name}
                         </div>
                       ) : (
@@ -308,10 +204,10 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                           <div
                             key={entry.id}
                             onClick={() => setSelectedEntry(entry)}
-                            className="group cursor-pointer rounded-xl border border-border bg-card p-4 shadow-xs transition hover:border-primary/50 space-y-2.5"
+                            className="group cursor-pointer rounded-xl border border-border bg-card p-4 transition hover:border-primary/50 space-y-2.5"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <h4 className="font-display text-sm font-bold text-foreground group-hover:text-primary transition leading-snug">
+                              <h4 className="text-sm font-semibold text-foreground group-hover:text-primary transition leading-snug">
                                 {entry.title}
                               </h4>
                               <div className="flex items-center gap-1 shrink-0">
@@ -349,7 +245,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                                   return (
                                     <span
                                       key={sec.id}
-                                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold border ${
+                                      className={`rounded-full px-2 py-0.5 text-xs font-semibold border ${
                                         hasVal ? "bg-primary-soft text-primary border-primary-border" : "bg-muted/50 text-muted-foreground border-border/40"
                                       }`}
                                     >
@@ -361,14 +257,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                             )}
 
                             {/* Stage Selector Dropdown */}
-                            <div className="flex items-center justify-between text-[11px] text-muted-foreground border-t border-border/40 pt-2" onClick={(e) => e.stopPropagation()}>
+                            <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-2" onClick={(e) => e.stopPropagation()}>
                               <CustomSelect
                                 value={entry.stage_id || pipelineStages[0].id}
                                 onChange={(val) => {
                                   handleSaveEntryUpdate(entry.id, { stage_id: val });
                                 }}
                                 options={pipelineStages.map((st) => ({ value: st.id, label: st.name }))}
-                                className="bg-muted/60 text-foreground border border-border/60 text-[11px] font-semibold"
+                                className="bg-muted/60 text-foreground border border-border/60 text-xs font-semibold"
                               />
                               <span>{entry.links_json?.length || 0} links</span>
                             </div>
@@ -389,14 +285,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                   <div
                     key={entry.id}
                     onClick={() => setSelectedEntry(entry)}
-                    className="group cursor-pointer rounded-2xl border border-border bg-card p-5 shadow-xs transition hover:border-primary/50 space-y-3"
+                    className="group cursor-pointer rounded-2xl border border-border bg-card p-5 transition hover:border-primary/50 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-display text-base font-bold text-foreground group-hover:text-primary transition">
+                        <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition">
                           {entry.title}
                         </h3>
-                        <span className="inline-block mt-1 rounded-full bg-primary-soft text-primary border border-primary-border px-2.5 py-0.5 text-[11px] font-bold">
+                        <span className="inline-block mt-1 rounded-full bg-primary-soft text-primary px-2.5 py-0.5 text-xs font-semibold">
                           {pipelineStages.find((st) => st.id === (entry.stage_id || pipelineStages[0].id))?.name || "To Do"}
                         </span>
                       </div>
@@ -435,7 +331,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                           return (
                             <span
                               key={sec.id}
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold border transition ${
+                              className={`rounded-full px-2.5 py-0.5 text-xs font-semibold border transition ${
                                 hasVal
                                   ? "bg-primary-soft text-primary border-primary-border"
                                   : "bg-muted/50 text-muted-foreground border-border/40"
@@ -448,7 +344,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                       </div>
                     )}
 
-                    <div className="flex flex-wrap gap-2 text-[11px] text-muted-foreground pt-2 border-t border-border/60">
+                    <div className="flex flex-wrap gap-2 text-xs text-muted-foreground pt-2 border-t border-border/60">
                       <span>{entry.links_json?.length || 0} links</span>
                       <span>•</span>
                       <span>{entry.files_json?.length || 0} files</span>
@@ -458,25 +354,25 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             </div>
           )}
         </div>
-      )}
+        </WithSide>
 
       {/* Create New Item Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
         <DialogContent className="max-w-[420px] rounded-2xl border-border bg-card p-6 ">
           <DialogHeader className="pb-2 border-b border-border/60">
-            <DialogTitle className="font-display text-lg font-bold text-foreground">
+            <DialogTitle className="text-lg font-semibold text-foreground">
               Add item to {currentDefinition?.title || "Tracker"}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreateEntrySubmit} className="space-y-4 pt-3">
             <div>
-              <label className="text-xs font-semibold text-foreground">Item Title</label>
+              <label className="text-[13px] font-semibold text-foreground">Item Title</label>
               <Input
                 required
                 value={newEntryTitle}
                 onChange={(e) => setNewEntryTitle(e.target.value)}
                 placeholder="e.g. Harvard University Application"
-                className="mt-1 text-xs rounded-xl"
+                className="mt-1 text-[13px] rounded-xl"
               />
             </div>
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/60">
@@ -568,22 +464,22 @@ function ChecklistField({
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           placeholder="Add checklist item..."
-          className="h-9 text-xs rounded-xl flex-1"
+          className="h-9 text-[13px] rounded-xl flex-1"
         />
-        <Button type="submit" size="sm" disabled={!newItem.trim()} className="h-9 px-3 text-xs">
+        <Button type="submit" size="sm" disabled={!newItem.trim()} className="h-9 px-3 text-[13px]">
           <Plus className="size-3.5" />
           Add
         </Button>
       </form>
 
       {items.length === 0 ? (
-        <p className="text-xs text-muted-foreground italic py-1">No checklist items added yet.</p>
+        <p className="text-[13px] text-muted-foreground italic py-1">No checklist items added yet.</p>
       ) : (
         <div className="space-y-2">
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 text-xs font-medium"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border/60 bg-card px-3 py-2 text-[13px] font-medium"
             >
               <label className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
                 <input
@@ -637,15 +533,15 @@ function EntryDetailModal({
 
   return (
     <Dialog open={Boolean(entry)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto rounded-3xl border-border bg-card p-6 space-y-5">
+      <DialogContent className="max-w-6xl max-h-[85vh] overflow-y-auto rounded-2xl border-border bg-card p-6 space-y-5">
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary border border-primary-border">
+            <div className="grid size-10 place-items-center rounded-2xl bg-primary-soft text-primary">
               <Layers className="size-5" />
             </div>
             <div>
-              <DialogTitle className="font-display text-xl font-extrabold text-foreground">{entry.title}</DialogTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <DialogTitle className="text-xl font-semibold text-foreground">{entry.title}</DialogTitle>
+              <p className="text-[13px] text-muted-foreground mt-0.5">
                 {definition?.description || "Fill in dates, requirements, essay draft links, and target details."}
               </p>
             </div>
@@ -656,7 +552,7 @@ function EntryDetailModal({
         {/* Dynamic Fields rendered using sub-section tab pills */}
         <div className="pt-2 space-y-4">
           {sections.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border p-6 text-center text-[13px] text-muted-foreground">
               No fields configured for this tracker yet. Go to System settings &rarr; Tracker to configure sub-sections and fields.
             </div>
           ) : (
@@ -669,9 +565,9 @@ function EntryDetailModal({
                     type="button"
                     onClick={() => setActiveSubTab(tabName)}
                     className={cn(
-                      "rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer select-none",
+                      "rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors cursor-pointer select-none",
                       activeSubTab === tabName
-                        ? "bg-primary text-primary-foreground shadow-md "
+                        ? "bg-primary text-primary-foreground "
                         : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/40",
                     )}
                   >
@@ -687,12 +583,12 @@ function EntryDetailModal({
 
                   return (
                     <div key={sec.id} className="space-y-1.5">
-                      <label className="text-xs font-bold text-foreground flex items-center justify-between">
+                      <label className="text-[13px] font-semibold text-foreground flex items-center justify-between">
                         <span>
-                          {sec.name} {sec.required && <span className="text-amber-400 font-bold">*</span>}
+                          {sec.name} {sec.required && <span className="text-amber-400 font-semibold">*</span>}
                         </span>
                       </label>
-                      {sec.description && <p className="text-[11px] text-muted-foreground">{sec.description}</p>}
+                      {sec.description && <p className="text-xs text-muted-foreground">{sec.description}</p>}
 
                       {sec.field_type === "Select / Dropdown" ? (
                         <SelectField
@@ -710,7 +606,7 @@ function EntryDetailModal({
                           }))}
                         />
                       ) : sec.field_type === "Checkbox" ? (
-                        <label className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3 text-xs font-semibold cursor-pointer select-none">
+                        <label className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-background/50 p-3 text-[13px] font-semibold cursor-pointer select-none">
                           <input
                             type="checkbox"
                             checked={Boolean(val)}
@@ -773,7 +669,7 @@ function EntryDetailModal({
                             };
                             void onUpdate(entry.id, { custom_fields_data: updated });
                           }}
-                          className="text-xs rounded-xl"
+                          className="text-[13px] rounded-xl"
                         />
                       ) : sec.field_type === "Number" ? (
                         <Input
@@ -787,7 +683,7 @@ function EntryDetailModal({
                             void onUpdate(entry.id, { custom_fields_data: updated });
                           }}
                           placeholder={sec.placeholder || "e.g. 50000"}
-                          className="text-xs rounded-xl"
+                          className="text-[13px] rounded-xl"
                         />
                       ) : sec.field_type === "Checklist" ? (
                         <ChecklistField
@@ -811,7 +707,7 @@ function EntryDetailModal({
                             void onUpdate(entry.id, { custom_fields_data: updated });
                           }}
                           placeholder={sec.placeholder || `Enter ${sec.name}...`}
-                          className="text-xs rounded-xl"
+                          className="text-[13px] rounded-xl"
                         />
                       )}
                     </div>
@@ -824,7 +720,7 @@ function EntryDetailModal({
 
           {/* Attached Links section */}
           <div className="space-y-2 pt-3 border-t border-border/60">
-            <h4 className="text-xs font-bold text-foreground">Attached Links & References</h4>
+            <h4 className="text-[13px] font-semibold text-foreground">Attached Links & References</h4>
             <LinkPreviewCard
               links={entry.links_json || []}
               onChange={(newLinks) => {
@@ -834,7 +730,7 @@ function EntryDetailModal({
           </div>
 
         <div className="flex items-center justify-end gap-2 border-t border-border/60 pt-4">
-          <Button variant="outline" size="sm" onClick={onClose} className="px-4 text-xs">
+          <Button variant="outline" size="sm" onClick={onClose} className="px-4 text-[13px]">
             Close
           </Button>
         </div>

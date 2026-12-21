@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>You're offline | Finders</title>
+<title>No connection | Finders</title>
 <script>
   try {
     var t = localStorage.getItem("finders-theme");
@@ -38,11 +38,20 @@
     <path class="spark" stroke="currentColor" stroke-width="4" d="M190 40V28M176 45l-8-9M204 45l8-9M190 110v12M176 105l-8 9M204 105l8 9"/>
     <g class="grey"><path stroke="currentColor" d="M390 38C320 38 320 75 262 75h-14" stroke-width="6"/><rect x="208" y="49" width="40" height="52" rx="10" fill="currentColor" stroke="none"/></g>
   </svg>
-  <h1>You're offline</h1>
-  <p>This page needs the internet. Check your Wi-Fi or mobile data. It opens by itself when you reconnect.</p>
+  <h1 id="title">You're offline</h1>
+  <p id="text">This page needs the internet. Check your Wi-Fi or mobile data. It opens by itself when you reconnect.</p>
   <button onclick="location.reload()">Try again</button>
   <button class="quiet" onclick="history.back()">Go back</button>
 </main>
-<script>addEventListener("online", function () { location.reload(); });</script>
+<script>
+  addEventListener("online", function () { location.reload(); });
+  // The internet works, so it is the site that does not answer. Open the page as soon as it does.
+  if (navigator.onLine) {
+    document.title = "Back in a moment | Finders";
+    document.getElementById("title").textContent = "Finders is not answering";
+    document.getElementById("text").textContent = "Your internet may be fine. The site could be restarting. This page opens by itself when it is back.";
+    setInterval(function () { fetch("/sw.js", { method: "HEAD", cache: "no-store" }).then(function (r) { if (r.ok) location.reload(); }, function () {}); }, 4000);
+  }
+</script>
 </body>
 </html>

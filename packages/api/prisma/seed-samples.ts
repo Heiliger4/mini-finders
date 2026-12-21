@@ -51,7 +51,8 @@ async function main() {
     const user = await person(id, name, [], bio, `/samples/${name.toLowerCase()}.svg`);
     // Individuals meet students. They do not post.
     await prisma.userRole.deleteMany({ where: { user_id: user.id, role: "manager" } });
-    const data = { ...c, published: true };
+    // One of them has a calendar, so both kinds of page can be seen.
+    const data = { ...c, cal_link: name === "Selam" ? "https://cal.com/kiduspaulos/counselor-booking" : null, published: true };
     await prisma.counsellorProfile.upsert({ where: { user_id: user.id }, create: { ...data, user_id: user.id }, update: data });
   }
   const selam = `00000000-0000-4000-8000-000000005101`;

@@ -4,7 +4,7 @@ import { COUNSEL_AUDIENCES, COUNSEL_LANGUAGES, COUNSEL_TOPICS, type CounsellorFi
 import { cn } from "@/lib/cn";
 import { Input, Label } from "@/components/ui/input";
 
-export const BLANK_COUNSELLOR: Fields = { headline: "", credentials: "", years: null, topics: [], audiences: [], languages: ["English", "Amharic"], city: "", price_note: "" };
+export const BLANK_COUNSELLOR: Fields = { headline: "", credentials: "", years: null, topics: [], audiences: [], languages: ["English", "Amharic"], city: "", price_note: "", cal_link: "" };
 
 /** The questions shared by the application form and the counsellor's own settings. */
 export function CounsellorFieldset({ value, onChange }: { value: Fields; onChange: (next: Partial<Fields>) => void }) {
@@ -23,6 +23,9 @@ export function CounsellorFieldset({ value, onChange }: { value: Fields; onChang
       </div>
       <HelpChips value={value} onChange={onChange} who="Who you work with" />
       <div className="grid gap-4 sm:grid-cols-2">
+        <Row label="Your Cal.com booking link" wide note={<>Students pick a time on your own calendar. In Cal.com, open an event type and copy its link. No account yet? <a href="https://cal.com/signup" target="_blank" rel="noreferrer noopener" className="font-medium text-primary underline-offset-4 hover:underline">Make a free one</a> and add the link later.</>}>
+          <Input inputMode="url" maxLength={300} placeholder="cal.com/your-name/30min" value={value.cal_link ?? ""} onChange={(e) => onChange({ cal_link: e.target.value })} />
+        </Row>
         <Row label="City"><Input maxLength={80} placeholder="Addis Ababa" value={value.city ?? ""} onChange={(e) => onChange({ city: e.target.value })} /></Row>
         <Row label="Price"><Input maxLength={120} placeholder="First 20 minutes free, then 500 ETB an hour" value={value.price_note ?? ""} onChange={(e) => onChange({ price_note: e.target.value })} /></Row>
       </div>
@@ -41,13 +44,15 @@ export function HelpChips({ value, onChange, who }: { value: HelpFields; onChang
   );
 }
 
-export function Row({ label, wide, children }: { label: string; wide?: boolean; children: React.ReactNode }) {
-  return (
+export function Row({ label, wide, note, children }: { label: string; wide?: boolean; note?: React.ReactNode; children: React.ReactNode }) {
+  const field = (
     <label className={cn("block", wide && "sm:col-span-2")}>
       <Label className="mb-1.5 text-sm">{label}</Label>
       {children}
     </label>
   );
+  // A link inside a label would also press the field, so the note stands outside it.
+  return note ? <div className={cn(wide && "sm:col-span-2")}>{field}<p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{note}</p></div> : field;
 }
 
 function Chips({ label, options, value, onChange }: { label: string; options: readonly { id: string; label: string }[]; value: string[]; onChange: (next: string[]) => void }) {

@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, Video } from "lucide-react";
 import { toast } from "sonner";
 import type { VideoItem } from "@finders/shared";
 import { api } from "@/lib/api";
 import { VideoListEditor } from "@/components/dashboard/VideoListEditor";
+import { Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 
 type Setting = { mode: "auto" | "custom"; videos: VideoItem[] };
@@ -57,13 +58,8 @@ export function HomeVideosEditor() {
   }
 
   return (
-    <div className="space-y-6 rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6">
-      <div>
-        <h3 className="text-base font-semibold">Home page videos</h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The &ldquo;Watch before you apply&rdquo; section. The first video leads when an odd number is shown.
-        </p>
-      </div>
+    <Panel icon={Video} title="Home page videos" note="They show under Watch before you apply. With an odd number, the first one is the biggest.">
+      <div className="space-y-6">
 
       <div className="grid gap-3 sm:grid-cols-2">
         {(
@@ -79,7 +75,7 @@ export function HomeVideosEditor() {
             <input type="radio" name="home-videos-mode" checked={mode === value} onChange={() => setMode(value)} className="mt-1 accent-[hsl(var(--primary))]" />
             <span>
               <span className="block text-sm font-semibold">{title}</span>
-              <span className="mt-0.5 block text-[13px] text-muted-foreground">{note}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{note}</span>
             </span>
           </label>
         ))}
@@ -90,11 +86,12 @@ export function HomeVideosEditor() {
       )}
 
       <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
-        {dirty && <span className="text-xs text-amber-600">Unsaved changes</span>}
+        {dirty && <span className="text-sm font-medium text-amber">Not saved yet</span>}
         <Button type="button" onClick={save} disabled={saving || !dirty}>
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />} Save changes
         </Button>
       </div>
-    </div>
+      </div>
+    </Panel>
   );
 }

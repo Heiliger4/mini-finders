@@ -1,5 +1,5 @@
 import { CAREERS, type Career } from "@/lib/careers";
-import { readMaps, readStage, readTopic, slug, type Stage } from "@/lib/skill-maps";
+import { readMaps, readStage, readTask, readTopic, slug, type Stage, type Task } from "@/lib/skill-maps";
 
 /**
  * Every job, sorted as field, family and job. A job's map is the first stages of its family, then
@@ -7,7 +7,7 @@ import { readMaps, readStage, readTopic, slug, type Stage } from "@/lib/skill-ma
  *
  * In jobs/*.ts: "@ id | Family | base | department | years | m" starts a family. The base is a full map
  * and which of its stages to use, or "own" when the stages follow. "m" means a master's is usual.
- * "+ Job [full map] (other names) | line" is a job, and the topics below it are its own.
+ * "+ Job [full map] (other names) | line" is a job, and the task and topics below it are its own.
  */
 export type Job = { id: string; name: string; also: string[]; line: string };
 export type Family = { id: string; name: string; jobs: Job[] };
@@ -33,7 +33,7 @@ export const JOB_FIELDS = [
   { id: "trades", name: "Trades, style and languages", color: "#6d4a2f", load: async () => (await import("./jobs/trades")).TRADES },
 ] as const;
 
-type FullFamily = Family & { base: string; department: string; years: number; master: boolean; path: string; start: string; stages: Stage[]; own: Record<string, Stage["topics"]>; full: Set<string> };
+type FullFamily = Family & { base: string; department: string; years: number; master: boolean; path: string; start: string; stages: Stage[]; own: Record<string, Stage["topics"]>; tasks: Record<string, Task>; full: Set<string> };
 
 function readFamilies(text: string): FullFamily[] {
   const all: FullFamily[] = [];
@@ -42,7 +42,7 @@ function readFamilies(text: string): FullFamily[] {
     const f = all.at(-1);
     if (line.startsWith("@ ")) {
       const [id, name, base, department, years, m] = line.slice(2).split(" | ");
-      all.push({ id, name, base, department, years: Number(years), master: m === "m", path: "", start: "", stages: [], jobs: [], own: {}, full: new Set() });
+      all.push({ id, name, base, department, years: Number(years), master: m === "m", path: "", start: "", stages: [], jobs: [], own: {}, tasks: {}, full: new Set() });
       job = null;
     } else if (!f) continue;
     else if (line.startsWith("path: ")) f.path = line.slice(6);
@@ -54,6 +54,10 @@ function readFamilies(text: string): FullFamily[] {
       f.jobs.push(job);
       f.own[job.id] = [];
     } else if (line.startsWith("# ")) f.stages.push(readStage(line));
+    else if (line.startsWith("! ")) {
+      if (job) f.tasks[job.id] = readTask(line);
+      else f.stages.at(-1)!.task = readTask(line);
+    }
     else if (line.includes(" :: ")) {
       if (job) f.own[job.id].push(readTopic(line, "x-"));
       else f.stages.at(-1)!.topics.push(readTopic(line));
@@ -99,7 +103,7 @@ export async function loadJob(field: FieldId, id: string): Promise<JobMap> {
       first = which.split(",").map((n) => all[Number(n)]);
       last = all.at(-1)!;
     }
-    stages = [...first, { title: job.name, goal: job.line, topics: f.own[id], own: true }, last];
+    stages = [...first, { title: job.name, goal: job.line, topics: f.own[id], task: f.tasks[id], own: true }, last];
   }
   const known = CAREERS.find((c) => c.id === id);
   return {

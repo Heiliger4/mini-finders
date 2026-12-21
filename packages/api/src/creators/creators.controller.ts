@@ -16,7 +16,7 @@ import { stillOpen } from "../scholarships/scholarships.service";
 
 // What visitors see of a counsellor profile.
 const COUNSELLOR = {
-  select: { headline: true, credentials: true, years: true, topics: true, audiences: true, languages: true, city: true, price_note: true, published: true },
+  select: { headline: true, credentials: true, years: true, topics: true, audiences: true, languages: true, city: true, price_note: true, cal_link: true, published: true },
 } satisfies Prisma.User$counsellorArgs;
 const shown = <T extends { published: boolean }>(c: T | null) => (c?.published ? c : null);
 

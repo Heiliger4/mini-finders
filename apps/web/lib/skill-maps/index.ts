@@ -3,10 +3,12 @@
  * (roadmap.sh does not allow its content to be reused.)
  *
  * "= id" starts a full map, "# Title | goal" a stage, "Topic :: note" a topic. "~" before a topic
- * means it can wait, and "@ address" after it is a free place to learn it.
+ * means it can wait, and "@ address" after it is a free place to learn it. "! Task | Ready" under a stage is
+ * something to do with it, and how to know that you can go on.
  */
 export type Topic = { id: string; title: string; note: string; later: boolean; url?: string };
-export type Stage = { title: string; goal: string; topics: Topic[]; /** The part that belongs to this job only. */ own?: true };
+export type Task = { make: string; ready: string };
+export type Stage = { title: string; goal: string; topics: Topic[]; task?: Task; /** The part that belongs to this job only. */ own?: true };
 export type Mark = "done" | "learning" | "skip";
 export type Marks = Record<string, Mark>;
 
@@ -23,6 +25,11 @@ export function readStage(line: string): Stage {
   return { title, goal, topics: [] };
 }
 
+export function readTask(line: string): Task {
+  const [make, ready] = line.slice(2).split(" | ");
+  return { make, ready };
+}
+
 /** The full maps in one file, by id. */
 export function readMaps(text: string): Record<string, Stage[]> {
   const maps: Record<string, Stage[]> = {};
@@ -30,6 +37,7 @@ export function readMaps(text: string): Record<string, Stage[]> {
   for (const line of text.split("\n")) {
     if (line.startsWith("= ")) stages = maps[line.slice(2).trim()] = [];
     else if (line.startsWith("# ")) stages.push(readStage(line));
+    else if (line.startsWith("! ")) stages.at(-1)!.task = readTask(line);
     else if (line.includes(" :: ")) stages.at(-1)!.topics.push(readTopic(line));
   }
   return maps;

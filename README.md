@@ -104,11 +104,10 @@ first import, run `pnpm db:push` to add the `fund` and `funds` columns. Update e
 - Admins also add people there directly. An **individual** is one counsellor, who takes bookings and messages and does
   not post. A **community** posts scholarships and guides, has any number of admins (owners and editors), and keeps a
   history of who changed what. Managers from before are listed there to be sorted into one or the other.
-- Every session is booked on one Cal.com event, `CAL_EVENT` in `packages/shared/src/counsellors.ts`. The booking
-  page tags each booking with the counsellor the student chose.
-- To list bookings in **Dashboard → Sessions**: set `CAL_WEBHOOK_SECRET` to a random string (`openssl rand -hex 32`),
-  then in Cal.com add a webhook with the URL `https://YOUR_SITE/api/counsellors/cal-webhook` and the same secret, for
-  booking created, rescheduled and cancelled. Cal.com only calls public https addresses, not localhost.
+- Each counsellor adds their own Cal.com booking link (`cal_link`), and students book on that page. Without a link the
+  page offers a message instead. `readCalLink` in `packages/shared/src/counsellors.ts` accepts only Cal.com links.
+- A counsellor can connect their Cal.com to **Dashboard → Sessions**: **Counsellor profile → Connect to Sessions** shows
+  a webhook address and a secret of their own, made from `BETTER_AUTH_SECRET`. Cal.com only calls public https addresses.
 - Messages between a student and a counsellor are in **Dashboard → Messages**. New ones are emailed when
   `RESEND_API_KEY` is set.
 - `pnpm profile:seed` fills `/build-profile` with real opportunities. Post more in **Dashboard → Posts → Profile building**.

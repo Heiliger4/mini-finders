@@ -241,7 +241,7 @@ RESPONSE & FORMATTING RULES:
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
     res.write(`data: ${JSON.stringify({ limit: { code: "plan_limit", message: text } })}\n\n`);
-    this.writeSse(res, `${text}\n\n[See plans](/pricing) · or add your own OpenRouter key in [Dashboard → Profile](/dashboard?tab=profile) to chat without limits.`);
+    this.writeSse(res, `${text}\n\n[See plans](/pricing) · or add your own OpenRouter key in [Dashboard → AI settings](/dashboard?tab=ai-settings) to chat without limits.`);
   }
 
   private writeSse(res: Response, text: string) {
@@ -255,7 +255,7 @@ function aiKeyInstructions(signedIn: boolean) {
   const steps = [
     ...(signedIn ? [] : ["**Sign in** (or create a free account) using the button at the top of the page."]),
     "Create a key at [openrouter.ai/keys](https://openrouter.ai/keys). It starts with `sk-or-`.",
-    "Open [Dashboard → Profile](/dashboard?tab=profile) and scroll to **Personal OpenRouter key**.",
+    "Open [Dashboard → AI settings](/dashboard?tab=ai-settings) and find **Your own AI key**.",
     "Paste the key and click **Save key**. You can also pick a model there (optional).",
     "Come back here and ask your question again.",
   ];

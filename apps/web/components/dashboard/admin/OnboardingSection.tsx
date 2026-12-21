@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus, UserRound, UsersRound } from "lucide-react";
+import { ArrowLeft, CircleHelp, Clock, Inbox, Plus, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import type { CounsellorFields } from "@finders/shared";
 import { api } from "@/lib/api";
@@ -13,6 +13,7 @@ import { BLANK_COUNSELLOR, CounsellorFieldset, Row } from "@/components/counsell
 import { CounsellorApplications } from "@/components/dashboard/admin/CounsellorApplications";
 import { LoginDetails, type Login } from "@/components/dashboard/admin/LoginDetails";
 import { CommunityPanel } from "@/components/dashboard/workspace/CommunitySection";
+import { Band, ON_BLUE, Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -76,10 +77,19 @@ export function OnboardingSection() {
   );
 
   return (
-    <div className="space-y-10">
-      <div className="flex justify-end">
-        <Button onClick={() => setAdding(true)}><Plus className="size-4" /> Onboard</Button>
-      </div>
+    <div className="grid grid-cols-1 gap-4">
+      <Band
+        title="Counsellors and communities"
+        note="The people who help students, and the teams who post."
+        action={<Button className={ON_BLUE} onClick={() => setAdding(true)}><Plus className="size-4" /> Add someone</Button>}
+        facts={[
+          { icon: UserRound, label: "Counsellors", value: String(counsellors.length), on: counsellors.length > 0 },
+          { icon: UsersRound, label: "Communities", value: String(communities.length), on: communities.length > 0 },
+          { icon: Clock, label: "Not signed in yet", value: String(counsellors.filter((p) => p.waiting).length), on: counsellors.some((p) => p.waiting) },
+          { icon: CircleHelp, label: "Managers to sort", value: String(unsorted.length), on: unsorted.length > 0 },
+        ]}
+      />
+      <Panel icon={Inbox} title="Applications" note="Sent from the Become a counsellor page. If you approve one, they become an individual counsellor."><CounsellorApplications /></Panel>
 
       {unsorted.length > 0 && (
         <Group title="Managers to sort" note="They joined before communities and individuals were separate. They can still post until you choose.">
@@ -113,12 +123,6 @@ export function OnboardingSection() {
           </Line>
         ))}
       </Group>
-
-      <section>
-        <h2 className="text-lg font-semibold">Applications</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Sent from the Become a counsellor page. Approving one makes the person an individual counsellor.</p>
-        <div className="mt-4"><CounsellorApplications /></div>
-      </section>
 
       <LoginDetails login={login} onClose={() => setLogin(null)} />
       {adding && <OnboardDialog busy={busy} onClose={() => setAdding(false)} onSave={act} />}
@@ -215,20 +219,14 @@ function Choose({ onPick, disabled }: { onPick: (kind: Kind) => void; disabled?:
 }
 
 function Group({ title, note, empty, children }: { title: string; note?: string; empty?: string; children: React.ReactNode[] }) {
-  return (
-    <section>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {note && <p className="mt-1 text-sm text-muted-foreground">{note}</p>}
-      {children.length ? <ul className="dash-panel mt-4 divide-y divide-border">{children}</ul> : <Empty>{empty}</Empty>}
-    </section>
-  );
+  return <Panel title={title} note={note}>{children.length ? <ul className="grid gap-2">{children}</ul> : <Empty>{empty}</Empty>}</Panel>;
 }
 
-const Empty = ({ children }: { children: React.ReactNode }) => <p className="dash-panel mt-4 px-6 py-10 text-center text-sm text-muted-foreground">{children}</p>;
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="rounded-xl bg-canvas px-6 py-8 text-center text-sm text-muted-foreground">{children}</p>;
 
 function Line({ person, detail, paused, children }: { person: Person; detail: string; paused?: boolean; children: React.ReactNode }) {
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-canvas px-4 py-3">
       <CreatorAvatar name={person.name} src={person.avatar} className={cn("size-10", paused && "opacity-50")} />
       <div className="min-w-48 flex-1">
         <p className="font-medium">{person.name}{paused && <span className="ml-2 rounded bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">Paused</span>}</p>

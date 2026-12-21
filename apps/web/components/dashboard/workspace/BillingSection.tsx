@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, CreditCard, Loader2, Sparkles, Wallet } from "lucide-react";
+import { Bookmark, Bot, Briefcase, Check, CreditCard, Loader2, Sparkles, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { PLAN_FEATURES, PLANS, FREE_PLAN, type PlanId } from "@finders/shared";
 import { api } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/card";
+import { Band } from "@/components/dashboard/kit";
 import { PlanCompareTable } from "@/components/billing/PlanCompareTable";
 
 export function BillingSection() {
@@ -30,6 +30,8 @@ export function BillingSection() {
       >("/billing/plans"),
   });
 
+  const saved = useQuery({ queryKey: ["saved"], queryFn: () => api<unknown[]>("/saved"), enabled: Boolean(me) && !me?.isAdmin });
+  const tracker = useQuery({ queryKey: ["tracker"], queryFn: () => api<unknown[]>("/tracker"), enabled: Boolean(me) && !me?.isAdmin });
   const freePlanMeta = fetchedPlans?.find((p) => p.id === "free") ?? FREE_PLAN;
   const paidPlans = (fetchedPlans ?? PLANS).filter((p): p is typeof PLANS[number] => p.id !== "free");
 
@@ -45,6 +47,9 @@ export function BillingSection() {
   }
   const plan = me?.plan ?? "free";
   const sub = me?.subscription;
+  const f = me?.features;
+  const most = (n: number) => (n >= 10_000 ? "No limit" : String(n));
+  const used = (n: number | undefined, of: number) => (n === undefined ? undefined : of >= 10_000 ? `${n}, no limit` : `${n} of ${of}`);
 
   async function checkout(next: Exclude<PlanId, "free">, provider: "polar" | "chapa") {
     setBusy(`${provider}-${next}`);
@@ -61,47 +66,24 @@ export function BillingSection() {
   }
 
   return (
-    <div className="compare-rail space-y-8">
-      <div className="rounded-2xl border border-border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm text-muted-foreground">Current plan</p>
-            <p className="font-display text-2xl font-bold capitalize">{plan}</p>
-            {sub?.current_period_end && (
-              <p className="text-sm text-muted-foreground">
-                Renews {new Date(sub.current_period_end).toLocaleDateString()} · {sub.provider}
-              </p>
-            )}
-          </div>
-          <Badge tone="primary">{me?.features?.chatPerDay ?? 15} chats / day</Badge>
-        </div>
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-          <div className="rounded-lg bg-muted p-4">
-            <dt className="text-muted-foreground">Saved scholarships</dt>
-            <dd className="font-semibold">{me?.features?.saveLimit ?? PLAN_FEATURES.free.saveLimit}</dd>
-          </div>
-          <div className="rounded-lg bg-muted p-4">
-            <dt className="text-muted-foreground">Tracked applications</dt>
-            <dd className="font-semibold">{me?.features?.trackerLimit ?? PLAN_FEATURES.free.trackerLimit}</dd>
-          </div>
-          <div className="rounded-lg bg-muted p-4">
-            <dt className="text-muted-foreground">AI extras</dt>
-            <dd className="font-semibold">
-              {me?.features?.aiArticles ? "Articles" : "No"}
-              {me?.features?.aiImages ? " · Images" : ""}
-              {me?.features?.resumeChat ? " · Resume" : ""}
-              {me?.features?.ownApiChat ? " · Own key" : ""}
-            </dd>
-          </div>
-        </dl>
-      </div>
+    <div className="compare-rail space-y-4">
+      <Band
+        title={<>You are on {(fetchedPlans ?? []).find((x) => x.id === plan)?.name ?? <span className="capitalize">{plan}</span>}</>}
+        note={sub?.current_period_end ? `Until ${new Date(sub.current_period_end).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}. You can move to another plan below.` : "You can move to another plan below, at any time."}
+        facts={[
+          { icon: Bot, label: "Questions a day", value: most(f?.chatPerDay ?? 15) },
+          { icon: Bookmark, label: "Saved scholarships", value: used(saved.data?.length, f?.saveLimit ?? PLAN_FEATURES.free.saveLimit) },
+          { icon: Briefcase, label: "Applications", value: used(tracker.data?.length, f?.trackerLimit ?? PLAN_FEATURES.free.trackerLimit) },
+          { icon: Sparkles, label: "AI extras", value: [f?.aiArticles && "Articles", f?.aiImages && "images", f?.resumeChat && "CV chat"].filter(Boolean).join(", ") || "None", on: Boolean(f?.aiArticles || f?.aiImages || f?.resumeChat) },
+        ]}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
         <div className={`relative overflow-hidden rounded-2xl border p-6 shadow-sm ${plan === "free" ? "border-primary bg-card ring-1 ring-primary" : "border-border bg-card"}`}>
-          <p className="font-display text-lg font-bold">{freePlanMeta.name}</p>
+          <p className="text-base font-semibold">{freePlanMeta.name}</p>
           <p className="text-sm text-muted-foreground">{freePlanMeta.tagline}</p>
-          <p className="mt-3 font-display text-2xl font-extrabold">
-            ${freePlanMeta.usd}<span className="text-sm font-medium text-muted-foreground">/mo</span>
+          <p className="mt-3 text-2xl font-semibold tracking-[-0.02em]">
+            ${freePlanMeta.usd}<span className="text-sm font-medium text-muted-foreground"> a month</span>
           </p>
           <p className="text-sm text-muted-foreground">Included with every account</p>
           <ul className="mt-4 space-y-2 text-sm">
@@ -126,10 +108,10 @@ export function BillingSection() {
             key={p.id}
             className={`relative overflow-hidden rounded-2xl border p-6 shadow-sm ${plan === p.id ? "border-primary bg-card ring-1 ring-primary" : "border-border bg-card"}`}
           >
-            <p className="font-display text-lg font-bold">{p.name}</p>
+            <p className="text-base font-semibold">{p.name}</p>
             <p className="text-sm text-muted-foreground">{p.tagline}</p>
-            <p className="mt-3 font-display text-2xl font-extrabold">${p.usd}<span className="text-sm font-medium text-muted-foreground">/mo</span></p>
-            <p className="text-sm text-muted-foreground">or {p.etb.toLocaleString()} ETB via Chapa</p>
+            <p className="mt-3 text-2xl font-semibold tracking-[-0.02em]">${p.usd}<span className="text-sm font-medium text-muted-foreground"> a month</span></p>
+            <p className="text-sm text-muted-foreground">or {p.etb.toLocaleString()} ETB with Chapa</p>
             <ul className="mt-4 space-y-2 text-sm">
               {p.features.map((f) => (
                 <li key={f} className="flex gap-2">

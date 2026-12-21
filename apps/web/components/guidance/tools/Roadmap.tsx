@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Check, MapPin, Repeat2 } from "lucide-react";
 import { toast } from "sonner";
 import { readAnswers, scoreTest, type Answers } from "@finders/shared";
 import { NextSteps } from "@/components/guidance/kit";
 import { FAMILY_ICONS, FIELD_ICONS, JobPicker } from "@/components/guidance/tools/JobPicker";
-import { RideArt, RIDES } from "@/components/guidance/tools/road-art";
 import { progress, SkillMap, STAGE_COLORS } from "@/components/guidance/tools/SkillMap";
 import { PdfButton } from "@/components/pdf/PdfButton";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -76,7 +75,10 @@ export function Roadmap({ fields }: { fields: JobIndex }) {
   const [view, setView] = useState<"skills" | "years">(() => (params.get("view") === "years" ? "years" : "skills"));
   const map = useQuery({ queryKey: ["job-map", id], queryFn: () => loadJob(found!.field.id, id), enabled: Boolean(found), staleTime: Infinity });
   const [marks, setMark] = useMarks(id, Boolean(me));
-  const [ride, setRide] = useKept("ride", RIDES[0].id);
+  // Fetch the 3D world while the words load, not after them.
+  useEffect(() => {
+    if (id) void import("@/components/guidance/tools/road-world").catch(() => {});
+  }, [id]);
 
   if (!ready || (me && saved.isLoading)) return <div className="min-h-[80dvh]" />;
 
@@ -110,21 +112,8 @@ export function Roadmap({ fields }: { fields: JobIndex }) {
   const percent = whole ? Math.round((part / whole) * 100) : 0;
   const department = map.data?.career.field ?? "";
 
-  return (
-    <div data-report>
-      {/* Up behind the menu, so the colour starts at the top of the page. */}
-      <header className="relative -mt-[5.25rem] overflow-hidden pt-[5.25rem] text-white" style={{ background: field.color }}>
-        <Icon aria-hidden data-job-icon className="absolute -bottom-16 right-[-2rem] size-80 text-white/10 md:right-[6%] md:size-[26rem]" strokeWidth={1.25} />
-        <div className="page-shell relative py-10 md:py-14">
-          <button type="button" onClick={() => setChoosing(true)} className="flex min-h-11 cursor-pointer items-center gap-2 text-left text-[15px] text-white/90 underline-offset-4 hover:underline print:hidden"><ArrowLeft className="size-4 shrink-0" /> {field.name}, {family.name.toLowerCase() === field.name.toLowerCase() ? "all jobs" : family.name}</button>
-          <h1 className="mt-3 max-w-4xl text-balance font-serif text-[clamp(2.5rem,6.5vw,5rem)] font-medium leading-none tracking-[-0.03em]">{job.name}</h1>
-          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-white/95">{job.line}</p>
-          {job.also.length > 0 && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">Also called {new Intl.ListFormat("en", { type: "disjunction" }).format(job.also.slice(0, 5))}.</p>}
-        </div>
-      </header>
-
-      <div className="page-shell grid gap-x-10 gap-y-10 py-10 md:py-14 lg:grid-cols-[17rem_minmax(0,1fr)] xl:gap-x-14">
-        <aside className="space-y-7 lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:max-h-[calc(100dvh-var(--nav-h)-3rem)] lg:self-start lg:overflow-y-auto lg:pr-1 print:hidden">
+  const side = (
+    <div className="space-y-6">
           <Button variant="outline" size="lg" className="w-full" onClick={() => setChoosing(true)}><Repeat2 className="size-4" /> Choose another job</Button>
           <div role="group" aria-label="What to show" className="grid grid-cols-2 rounded-xl border border-border bg-card p-1">
             {([["skills", "Skills"], ["years", "Years"]] as const).map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={cn("h-11 cursor-pointer rounded-lg text-[15px] font-semibold", view === key ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>{label}</button>)}
@@ -144,11 +133,6 @@ export function Roadmap({ fields }: { fields: JobIndex }) {
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{me ? "Saved to your account." : "Kept in this browser."}</p>
               {!years && <button type="button" onClick={() => document.getElementById("you")?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} className="mt-1 flex min-h-11 cursor-pointer items-center gap-2 text-[15px] font-semibold text-primary underline-offset-4 hover:underline"><MapPin className="size-4" /> Go to where I am</button>}
-            </div>
-          )}
-          {!years && stages.length > 0 && (
-            <div role="group" aria-label="Choose your ride" className="grid grid-cols-4 gap-2">
-              {RIDES.map((r) => <button key={r.id} type="button" title={r.label} aria-label={r.label} aria-pressed={ride === r.id} onClick={() => setRide(r.id)} className={cn("grid h-16 cursor-pointer place-items-center rounded-xl border-2 bg-card", ride === r.id ? "border-primary bg-primary-soft" : "border-border hover:border-primary")}><svg aria-hidden viewBox="-32 -32 64 64" className="size-12 rotate-45"><RideArt id={r.id} /></svg></button>)}
             </div>
           )}
           {!years && stages.length > 0 && (
@@ -178,22 +162,38 @@ export function Roadmap({ fields }: { fields: JobIndex }) {
               }}
             />
           )}
-        </aside>
-        <div className="min-w-0">
-          {map.isError ? (
-            <p className="py-16 text-center text-lg">We couldn&apos;t load this road. <button type="button" onClick={() => void map.refetch()} className="cursor-pointer font-semibold text-primary underline">Try again</button></p>
-          ) : !map.data ? (
-            <Skeleton className="h-[40rem] w-full rounded-3xl" />
-          ) : years ? (
-            <Years phases={phases} done={planDone} onDone={(list) => change({ done: list })} />
-          ) : (
-            <>
-              <p className="mb-7 max-w-2xl text-[17px] leading-relaxed text-muted-foreground">Every number is one thing to learn. Press it when you can do it and drive on, or press the name for lessons.</p>
-              <SkillMap key={id} stages={stages} marks={marks} onMark={setMark} about={job.name} field={department} icon={Icon} color={field.color} ride={ride} />
-            </>
-          )}
+    </div>
+  );
+
+  return (
+    <div data-report>
+      {/* Up behind the menu, so the colour starts at the top of the page. */}
+      <header className="relative -mt-[5.25rem] overflow-hidden pt-[5.25rem] text-white" style={{ background: field.color }}>
+        <Icon aria-hidden data-job-icon className="absolute -bottom-16 right-[-2rem] size-80 text-white/10 md:right-[6%] md:size-[26rem]" strokeWidth={1.25} />
+        <div className="page-shell relative py-10 md:py-14">
+          <button type="button" onClick={() => setChoosing(true)} className="flex min-h-11 cursor-pointer items-center gap-2 text-left text-[15px] text-white/90 underline-offset-4 hover:underline print:hidden"><ArrowLeft className="size-4 shrink-0" /> {field.name}, {family.name.toLowerCase() === field.name.toLowerCase() ? "all jobs" : family.name}</button>
+          <h1 className="mt-3 max-w-4xl text-balance font-serif text-[clamp(2.5rem,6.5vw,5rem)] font-medium leading-none tracking-[-0.03em]">{job.name}</h1>
+          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-white/95">{job.line}</p>
+          {job.also.length > 0 && <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-white/85">Also called {new Intl.ListFormat("en", { type: "disjunction" }).format(job.also.slice(0, 5))}.</p>}
         </div>
-      </div>
+      </header>
+
+      {years || !map.data ? (
+        <div className="page-shell grid gap-x-10 gap-y-10 py-10 md:py-14 lg:grid-cols-[17rem_minmax(0,1fr)] xl:gap-x-14">
+          <aside className="lg:sticky lg:top-[calc(var(--nav-h)+1.5rem)] lg:self-start print:hidden">{side}</aside>
+          <div className="min-w-0">
+            {map.isError ? (
+              <p className="py-16 text-center text-lg">We couldn&apos;t load this road. <button type="button" onClick={() => void map.refetch()} className="cursor-pointer font-semibold text-primary underline">Try again</button></p>
+            ) : !map.data ? (
+              <Skeleton className="h-[40rem] w-full rounded-3xl" />
+            ) : (
+              <Years phases={phases} done={planDone} onDone={(list) => change({ done: list })} />
+            )}
+          </div>
+        </div>
+      ) : (
+        <SkillMap key={id} stages={stages} marks={marks} onMark={setMark} about={job.name} field={department} color={field.color} side={side} />
+      )}
 
       {family.jobs.length > 1 && (
         <section className="border-t border-border bg-canvas print:hidden">

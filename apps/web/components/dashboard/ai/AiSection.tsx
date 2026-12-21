@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { sessionId } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
+import { asMessage, chatError, MessageField } from "@/components/chat/MessageField";
 import { AssistantMessageContent } from "@/components/chat/AssistantMessageContent";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
@@ -243,15 +244,19 @@ export function AiSection() {
     }
   }, [messages, busy]);
 
-  async function send(text: string) {
+  async function send(raw: string) {
     if (isDailyLimitReached) {
       toast.error(`Daily limit reached (${dailyCount}/${chatPerDay}). Upgrade your plan to ask more today.`);
       return;
     }
     incrementDailyCount();
 
-    const fileAttached = resumeName;
-    const fileUrlAttached = resumeFileUrl;
+    const { content: text, file: long } = asMessage(raw);
+    // A very long message travels as a file, together with anything already attached.
+    const documentText = long ? [resume, long.text].filter(Boolean).join("\n\n") : resume;
+    if (long) setResume(documentText);
+    const fileAttached = resumeName || long?.name;
+    const fileUrlAttached = resumeFileUrl || long?.url;
     const next = [
       ...messages,
       {
@@ -280,7 +285,7 @@ export function AiSection() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: next,
-          resumeText: resume || undefined,
+          resumeText: documentText || undefined,
           fileBase64: b64ToSend || undefined,
           fileMimeType: mimeToSend || undefined,
           sessionId: sessionId(),
@@ -331,9 +336,9 @@ export function AiSection() {
       const msg =
         err instanceof Error && err.name === "AbortError"
           ? ""
-          : err instanceof Error
-          ? err.message
-          : "The advisor is unavailable right now. Try again in a moment.";
+          : chatError(err);
+      // Nothing left this computer, so give the text back.
+      if (err instanceof TypeError) setInput((now) => now || raw);
       if (msg) setMessages([...next, { role: "assistant", content: msg }]);
     } finally {
       setBusy(false);
@@ -418,16 +423,16 @@ export function AiSection() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden overflow-hidden rounded-3xl border border-border/80 bg-card p-4 space-y-3"
+            className="lg:hidden overflow-hidden rounded-2xl border border-border/80 bg-card p-4 space-y-3"
           >
             <div className="flex items-center justify-between border-b border-border/40 pb-2">
-              <span className="text-xs font-bold text-foreground">Saved chats ({sessions.length}/{historyLimit >= 10000 ? "∞" : historyLimit})</span>
-              <Button onClick={startNewChat} size="sm" className="h-8 text-xs px-3">
+              <span className="text-[13px] font-semibold text-foreground">Saved chats ({sessions.length}/{historyLimit >= 10000 ? "∞" : historyLimit})</span>
+              <Button onClick={startNewChat} size="sm" className="h-9 text-[13px] px-3">
                 <Plus className="mr-1 size-3.5" /> New chat
               </Button>
             </div>
             {sessions.length === 0 ? (
-              <p className="py-4 text-center text-xs text-muted-foreground">No saved chats yet.</p>
+              <p className="py-4 text-center text-[13px] text-muted-foreground">No saved chats yet.</p>
             ) : (
               <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
                 {sessions.map((s) => (
@@ -435,8 +440,8 @@ export function AiSection() {
                     key={s.id}
                     onClick={() => loadSession(s)}
                     className={cn(
-                      "flex items-center justify-between rounded-xl p-2.5 text-xs font-medium cursor-pointer transition-colors border",
-                      s.id === currentSessionId ? "bg-primary-soft border-primary-border font-bold text-foreground" : "border-border/40 hover:bg-muted"
+                      "flex items-center justify-between rounded-xl p-2.5 text-[13px] font-medium cursor-pointer transition-colors border",
+                      s.id === currentSessionId ? "bg-primary-soft border-primary-border font-semibold text-foreground" : "border-border/40 hover:bg-muted"
                     )}
                   >
                     <span className="truncate flex-1 pr-2">{s.title}</span>
@@ -459,9 +464,9 @@ export function AiSection() {
           <div className="p-4 border-b border-border/50 flex items-center justify-between bg-muted/30">
             <div className="flex items-center gap-2">
               <History className="size-4 text-primary" />
-              <h4 className="font-display text-sm font-bold text-foreground">Saved chats</h4>
+              <h4 className="text-sm font-semibold text-foreground">Saved chats</h4>
             </div>
-            <span className="text-[11px] font-bold text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               {sessions.length}/{historyLimit >= 10000 ? "∞" : historyLimit}
             </span>
           </div>
@@ -469,7 +474,7 @@ export function AiSection() {
           <div className="p-3 border-b border-border/40">
             <Button
               onClick={startNewChat}
-              className="w-full h-11 gap-2 text-xs"
+              className="w-full h-10 gap-2 text-[13px]"
             >
               <Plus className="size-4" /> New chat
             </Button>
@@ -477,7 +482,7 @@ export function AiSection() {
 
           <div className="flex-1 overflow-y-auto p-3 space-y-1.5 no-scrollbar">
             {sessions.length === 0 ? (
-              <div className="py-14 text-center text-xs text-muted-foreground px-4">
+              <div className="py-14 text-center text-[13px] text-muted-foreground px-4">
                 <MessageSquare className="size-8 mx-auto mb-2 opacity-30 text-primary" />
                 <p className="font-semibold text-foreground">No saved chats</p>
                 <p className="mt-1">Your chats are saved here automatically.</p>
@@ -492,9 +497,9 @@ export function AiSection() {
                     key={s.id}
                     onClick={() => loadSession(s)}
                     className={cn(
-                      "group relative flex flex-col rounded-2xl p-3 text-xs cursor-pointer transition-colors border",
+                      "group relative flex flex-col rounded-2xl p-3 text-[13px] cursor-pointer transition-colors border",
                       isActive
-                        ? "bg-primary-soft border-primary-border text-foreground font-semibold shadow-sm"
+                        ? "bg-primary-soft border-primary-border text-foreground font-semibold"
                         : "border-transparent hover:bg-muted/60 text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -507,10 +512,10 @@ export function AiSection() {
                           onBlur={() => saveRenameSession(s.id)}
                           onKeyDown={(e) => e.key === "Enter" && saveRenameSession(s.id)}
                           autoFocus
-                          className="w-full rounded-lg bg-background px-2 py-1 text-xs text-foreground outline-none border border-primary"
+                          className="w-full rounded-lg bg-background px-2 py-1 text-[13px] text-foreground outline-none border border-primary"
                         />
                       ) : (
-                        <span className={cn("truncate font-bold text-xs flex-1", isActive ? "text-primary" : "text-foreground")}>
+                        <span className={cn("truncate font-semibold text-[13px] flex-1", isActive ? "text-primary" : "text-foreground")}>
                           {s.title}
                         </span>
                       )}
@@ -539,7 +544,7 @@ export function AiSection() {
                       </div>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground font-medium">
+                    <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground font-medium">
                       <span>{new Date(s.createdAt).toLocaleDateString([], { month: "short", day: "numeric" })}</span>
                       <span>{s.messages.length} msgs</span>
                     </div>
@@ -554,7 +559,7 @@ export function AiSection() {
               <button
                 type="button"
                 onClick={clearAllHistory}
-                className="text-xs font-semibold text-destructive hover:underline cursor-pointer"
+                className="text-[13px] font-semibold text-destructive hover:underline cursor-pointer"
               >
                 Clear all history
               </button>
@@ -570,14 +575,14 @@ export function AiSection() {
             {messages.length === 0 ? (
               <div className="py-6 sm:py-10 max-w-xl mx-auto text-center space-y-6">
                 <div>
-                  <h3 className="font-display text-xl sm:text-2xl font-extrabold text-foreground">What can I help you find?</h3>
-                  <p className="mt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  <h3 className="text-xl sm:text-2xl font-semibold text-foreground">What can I help you find?</h3>
+                  <p className="mt-2 text-[13px] sm:text-sm text-muted-foreground leading-relaxed">
                     Ask about a country, a field, or a specific award. Answers link back to listings in the catalogue.
                   </p>
                 </div>
 
                 <div className="grid gap-2.5 sm:gap-3 text-left pt-2">
-                  <p className="text-[11px] font-extrabold text-muted-foreground ml-1">Try one of these</p>
+                  <p className="text-xs font-semibold text-muted-foreground ml-1">Try one of these</p>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     {STARTER_PROMPTS.map((item) => {
                       const Icon = item.icon;
@@ -585,15 +590,15 @@ export function AiSection() {
                         <button
                           key={item.title}
                           onClick={() => void send(item.prompt)}
-                          className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-background p-3.5 text-left transition-colors duration-200 hover:border-primary-border hover:bg-primary-soft cursor-pointer shadow-xs"
+                          className="group flex flex-col justify-between rounded-2xl border border-border/60 bg-background p-3.5 text-left transition-colors duration-200 hover:border-primary-border hover:bg-primary-soft cursor-pointer"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-display text-xs font-bold text-primary flex items-center gap-1.5">
+                            <span className="text-[13px] font-semibold text-primary flex items-center gap-1.5">
                               <Icon className="size-3.5" /> {item.title}
                             </span>
                             <ChevronRight className="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-hover:text-primary" />
                           </div>
-                          <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{item.prompt}</p>
+                          <p className="mt-1 text-[13px] text-muted-foreground line-clamp-2">{item.prompt}</p>
                         </button>
                       );
                     })}
@@ -618,10 +623,10 @@ export function AiSection() {
                     {/* Avatar */}
                     <div
                       className={cn(
-                        "grid size-8 sm:size-10 shrink-0 place-items-center rounded-2xl shadow-sm text-xs sm:text-sm font-bold",
+                        "grid size-8 sm:size-10 shrink-0 place-items-center rounded-2xl text-[13px] sm:text-sm font-semibold",
                         m.role === "user"
                           ? "bg-primary text-primary-foreground"
-                          : "border border-primary-border bg-primary-soft text-primary"
+                          : "bg-primary-soft text-primary"
                       )}
                     >
                       {m.role === "user" ? (me?.profile?.full_name?.[0] || "U") : <Bot className="size-4 sm:size-5" />}
@@ -630,16 +635,16 @@ export function AiSection() {
                     {/* Bubble */}
                     <div
                       className={cn(
-                        "relative max-w-[85%] sm:max-w-2xl lg:max-w-3xl rounded-3xl p-4 sm:p-5 shadow-sm border text-xs sm:text-sm leading-relaxed",
+                        "relative max-w-[85%] sm:max-w-2xl lg:max-w-3xl rounded-2xl p-4 sm:p-5 border text-[13px] sm:text-sm leading-relaxed",
                         m.role === "user"
                           ? "bg-primary-soft border-primary-border text-foreground rounded-tr-none"
                           : "bg-card border-border/60 text-foreground rounded-tl-none"
                       )}
                     >
                       {m.fileName && (
-                        <div className="mb-2.5 flex items-center gap-2 rounded-xl bg-primary-soft border border-primary-border px-3 py-1 text-xs font-bold text-primary w-fit">
+                        <div className="mb-2.5 flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-1 text-[13px] font-semibold text-primary w-fit">
                           <FileText className="size-3.5" />
-                          <span className="truncate max-w-[180px]">{m.fileName}</span>
+                          {m.fileUrl ? <a href={m.fileUrl} target="_blank" rel="noreferrer" className="max-w-[180px] truncate underline-offset-4 hover:underline">{m.fileName}</a> : <span className="truncate max-w-[180px]">{m.fileName}</span>}
                         </div>
                       )}
 
@@ -666,7 +671,7 @@ export function AiSection() {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 6 }}
-                    className="inline-flex items-center gap-2 rounded-xl bg-primary-soft border border-primary-border px-3 py-1.5 text-xs font-bold text-primary shadow-xs"
+                    className="inline-flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary"
                   >
                     <FileText className="size-3.5 shrink-0" />
                     <span className="truncate max-w-[220px] sm:max-w-xs">{resumeName}</span>
@@ -691,7 +696,7 @@ export function AiSection() {
 
               {/* Daily Limit Reached Upgrade Alert */}
               {isDailyLimitReached && (
-                <div className="rounded-2xl border border-primary-border bg-card p-3.5 text-xs text-foreground font-medium shadow-sm">
+                <div className="rounded-2xl border border-primary-border bg-card p-3.5 text-[13px] text-foreground font-medium">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2">
                       <Crown className="size-4 text-primary shrink-0" />
@@ -700,7 +705,7 @@ export function AiSection() {
                       </span>
                     </div>
                     <Link href="/pricing" className="shrink-0">
-                      <Button size="sm" className="h-8 text-xs px-3">
+                      <Button size="sm" className="h-9 text-[13px] px-3">
                         Upgrade Plan
                       </Button>
                     </Link>
@@ -713,16 +718,16 @@ export function AiSection() {
                   e.preventDefault();
                   if (input.trim() && !busy && !isDailyLimitReached) send(input.trim());
                 }}
-                className="flex items-center gap-2 sm:gap-3"
+                className="flex items-end gap-2 sm:gap-3"
               >
-                <div className="relative flex-1 flex items-center">
+                <div className="relative min-w-0 flex-1">
                   {/* Attach File Button Inside Input Box */}
                   <label
                     title="Attach document or resume (PDF, TXT, DOC)"
                     className={cn(
-                      "absolute left-2 sm:left-2.5 z-10 flex size-8 sm:size-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
+                      "absolute bottom-2 left-2 z-10 flex size-8 sm:bottom-2.5 sm:left-2.5 sm:size-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
                       resumeName
-                        ? "bg-primary text-primary-foreground shadow-sm"
+                        ? "bg-primary text-primary-foreground"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
                     )}
                   >
@@ -735,21 +740,20 @@ export function AiSection() {
                     />
                   </label>
 
-                  <input
-                    type="text"
+                  <MessageField
+                    aria-label="Ask the advisor"
                     value={input}
-                    onChange={(e) => setInput(e.target.value)}
+                    onValue={setInput}
+                    onSend={() => { if (input.trim() && !busy && !isDailyLimitReached) void send(input.trim()); }}
                     placeholder={
                       isDailyLimitReached
                         ? `Daily limit reached (${dailyCount}/${chatPerDay}). Upgrade your plan to ask more questions!`
-                        : busy
-                        ? "Advisor is generating response..."
                         : resumeName
                         ? `Ask a question about "${resumeName}"…`
                         : "Ask about scholarships, essay tips, or programs…"
                     }
-                    disabled={busy || isDailyLimitReached}
-                    className="h-12 sm:h-14 w-full rounded-2xl border border-border/80 bg-background pl-11 sm:pl-13 pr-4 sm:pr-5 text-xs sm:text-sm text-foreground shadow-inner outline-none transition-colors focus:border-primary focus:ring-4 focus:ring-primary/20 placeholder:text-muted-foreground font-medium disabled:opacity-60"
+                    disabled={isDailyLimitReached}
+                    className="w-full py-[11px] pl-12 pr-4 sm:py-[15px] sm:pl-14 sm:pr-5"
                   />
                 </div>
 
@@ -757,7 +761,7 @@ export function AiSection() {
                   type="submit"
                   disabled={busy || !input.trim() || isDailyLimitReached}
                   size="lg"
-                  className="h-12 sm:h-14 px-5 sm:px-8 shrink-0 text-xs sm:text-sm"
+                  className="h-12 sm:h-14 px-5 sm:px-8 shrink-0 text-[13px] sm:text-sm"
                 >
                   <Send className="mr-1.5 size-4" />
                   <span className="hidden sm:inline">Send</span>

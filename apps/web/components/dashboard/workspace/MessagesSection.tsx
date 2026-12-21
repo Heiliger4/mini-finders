@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, CheckCheck, Send } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, MessageCircle, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useSearchParams } from "@/lib/navigation";
 import { api } from "@/lib/api";
+import { LONG_TEXT, MessageField } from "@/components/chat/MessageField";
 import { cn } from "@/lib/cn";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
+import { Nothing, NothingPage } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,15 +39,13 @@ export function MessagesSection() {
   if (chats.isLoading) return <Skeleton className="h-96 w-full rounded-xl" />;
   if (!chats.data?.length)
     return (
-      <div className="dash-panel px-6 py-16 text-center">
-        <p className="text-lg font-semibold">{chats.isError ? "We couldn\u2019t load your messages" : "No messages yet"}</p>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-muted-foreground">{chats.isError ? "Check your connection, then try again." : "Find a counsellor and ask your first question. It is free to ask."}</p>
-        {chats.isError ? <Button className="mt-5" onClick={() => void chats.refetch()}>Try again</Button> : <ButtonLink href="/counsellors" className="mt-5">Find a counsellor</ButtonLink>}
-      </div>
+      <NothingPage icon={MessageCircle} title={chats.isError ? "We couldn't load your messages" : "No messages yet"} action={chats.isError ? <Button onClick={() => void chats.refetch()}>Try again</Button> : <ButtonLink href="/counsellors">Find a counsellor</ButtonLink>}>
+        {chats.isError ? "Try again in a moment." : "Find a counsellor and ask your first question. It is free to ask."}
+      </NothingPage>
     );
 
   return (
-    <div className="dash-panel grid h-[calc(100dvh-var(--nav-h)-12rem)] min-h-[460px] overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]">
+    <div className="dash-panel grid rounded-2xl border border-border bg-card h-[calc(100dvh-var(--nav-h)-12rem)] min-h-[460px] overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]">
       <ul className={cn("overflow-y-auto border-border md:border-r", open && "max-md:hidden")} aria-label="Conversations">
         {chats.data.map((c) => (
           <li key={c.id}>
@@ -68,7 +68,7 @@ export function MessagesSection() {
           </li>
         ))}
       </ul>
-      {open ? <ThreadView key={open} id={open} onBack={() => setOpen(null)} /> : <p className="hidden place-items-center text-sm text-muted-foreground md:grid">Choose a conversation.</p>}
+      {open ? <ThreadView key={open} id={open} onBack={() => setOpen(null)} /> : <div className="hidden p-3 md:flex"><Nothing icon={MessageCircle} title="Choose a conversation">Or start a new one from a counsellor&apos;s page.</Nothing></div>}
     </div>
   );
 }
@@ -102,8 +102,15 @@ function ThreadView({ id, onBack }: { id: string; onBack: () => void }) {
     if (!body || busy) return;
     setBusy(true);
     try {
-      await api(`/messages/${id}`, { method: "POST", body: JSON.stringify({ body }) });
-      setText("");
+      // One message holds 4000 letters. A longer text goes as several, cut between words.
+      let rest = body;
+      while (rest) {
+        const space = Math.max(rest.lastIndexOf("\n", LONG_TEXT), rest.lastIndexOf(" ", LONG_TEXT));
+        const cut = rest.length <= LONG_TEXT ? rest.length : space > LONG_TEXT / 2 ? space : LONG_TEXT;
+        await api(`/messages/${id}`, { method: "POST", body: JSON.stringify({ body: rest.slice(0, cut) }) });
+        rest = rest.slice(cut).trim();
+        setText(rest);
+      }
       await thread.refetch();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not send");
@@ -159,20 +166,7 @@ function ThreadView({ id, onBack }: { id: string; onBack: () => void }) {
         }}
         className="flex items-end gap-2.5 border-t border-border p-3"
       >
-        <textarea
-          rows={2}
-          maxLength={4000}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
-            e.preventDefault();
-            void send();
-          }}
-          aria-label="Write a message"
-          placeholder="Write a message"
-          className="min-h-11 flex-1 resize-none rounded-lg border border-input bg-card px-3.5 py-2.5 text-[15px] outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-primary/15"
-        />
+        <MessageField value={text} onValue={setText} onSend={() => void send()} aria-label="Write a message" placeholder="Write a message" className="flex-1 px-3.5 py-[9px]" />
         <Button type="submit" disabled={busy || !text.trim()} aria-label="Send"><Send className="size-4" /></Button>
       </form>
     </section>

@@ -1,177 +1,84 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import type { Scholarship } from "@/lib/types";
-import { Button } from "@/components/ui/button";
-import { toast } from "sonner";
-import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
-import { CardGridSkeleton } from "@/components/ui/skeleton";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useState } from "react";
-import { Bookmark, Check, Trash2 } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bookmark, Check, CircleDashed, CircleOff, Clock, Plus, Trash2, type LucideIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Nothing, NothingPage, SideChoice, WithSide } from "@/components/dashboard/kit";
+import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { CardGridSkeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
+import { daysUntil } from "@/lib/scholarship";
+import type { Scholarship } from "@/lib/types";
+
+type Row = { scholarship_id: string; scholarship: Scholarship };
+type View = "all" | "soon" | "open" | "closed";
 
 export function SavedSection() {
   const qc = useQueryClient();
-  const [pending, setPending] = useState<string | null>(null);
-  const list = useQuery({
-    queryKey: ["saved"],
-    queryFn: () => api<Array<{ scholarship_id: string; scholarship: Scholarship }>>("/saved"),
-  });
+  const [view, setView] = useState<View>("all");
+  const [leaving, setLeaving] = useState<string | null>(null);
+  const [busy, setBusy] = useState("");
+  const list = useQuery({ queryKey: ["saved"], queryFn: () => api<Row[]>("/saved") });
+  const tracker = useQuery({ queryKey: ["tracker"], queryFn: () => api<{ scholarship_id?: string; scholarship_title?: string }[]>("/tracker") });
 
-  const trackerQuery = useQuery({
-    queryKey: ["tracker"],
-    queryFn: () => api<Array<{ id: string; scholarship_id?: string; scholarship_title?: string }>>("/tracker"),
-  });
+  if (list.isLoading) return <CardGridSkeleton count={6} />;
+  if (!list.data) return <NothingPage icon={Bookmark} title="We couldn't load your list" action={<Button onClick={() => void list.refetch()}>Try again</Button>} />;
+  if (!list.data.length) return <NothingPage icon={Bookmark} title="Your shortlist is empty" action={<ButtonLink href="/find">Find scholarships</ButtonLink>}>Press the bookmark on any scholarship and it waits for you here.</NothingPage>;
 
-  const savedIds = new Set(list.data?.map((row) => row.scholarship_id));
-  const trackedScholarshipIds = new Set(
-    trackerQuery.data?.map((r) => r.scholarship_id).filter(Boolean)
-  );
-  const trackedTitles = new Set(
-    trackerQuery.data?.map((r) => r.scholarship_title?.trim().toLowerCase()).filter(Boolean)
-  );
+  const ids = new Set(tracker.data?.map((t) => t.scholarship_id));
+  const titles = new Set(tracker.data?.map((t) => t.scholarship_title?.trim().toLowerCase()));
+  const tracked = (r: Row) => ids.has(r.scholarship_id) || titles.has(r.scholarship.title.trim().toLowerCase());
+  const left = (r: Row) => daysUntil(r.scholarship.deadline);
+  const VIEWS: { id: View; label: string; icon: LucideIcon; fits: (r: Row) => boolean }[] = [
+    { id: "all", label: "All saved", icon: Bookmark, fits: () => true },
+    { id: "soon", label: "Closing in 30 days", icon: Clock, fits: (r) => { const n = left(r); return n !== null && n >= 0 && n <= 30; } },
+    { id: "open", label: "Not started yet", icon: CircleDashed, fits: (r) => !tracked(r) && (left(r) ?? 0) >= 0 },
+    { id: "closed", label: "Closed", icon: CircleOff, fits: (r) => (left(r) ?? 0) < 0 },
+  ];
+  const shown = list.data.filter(VIEWS.find((v) => v.id === view)!.fits);
 
-  if (list.isLoading) {
-    return <CardGridSkeleton count={6} />;
+  async function track(s: Scholarship) {
+    setBusy(s.id);
+    try {
+      await api("/tracker", { method: "POST", body: JSON.stringify({ scholarship_id: s.id, scholarship_title: s.title, deadline: s.deadline, amount: s.amount, application_link: s.application_link }) });
+      await qc.invalidateQueries({ queryKey: ["tracker"] });
+      toast.success("It is in your tracker");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Not added. Try again.");
+    }
+    setBusy("");
   }
-
-  if (!list.data?.length) {
-    return (
-      <div className="flex min-h-[420px] flex-col items-center justify-center rounded-3xl border border-dashed border-border/50 bg-card/40 px-8 py-20 text-center">
-        {/* Single clean icon with glow ring */}
-        <div className="relative mb-6 flex items-center justify-center">
-          <div className="absolute size-24 rounded-full bg-primary-soft blur-xl" />
-          <div className="relative grid size-20 place-items-center rounded-3xl border border-primary-border bg-primary-soft ">
-            <Bookmark className="size-9 text-primary" strokeWidth={1.5} />
-          </div>
-        </div>
-
-        <h3 className="font-display text-xl font-extrabold text-foreground">Your shortlist is empty</h3>
-        <p className="mt-2 max-w-xs text-sm text-muted-foreground leading-relaxed">
-          Bookmark any scholarship from the catalogue and it'll appear here, ready to track.
-        </p>
-
-        {/* Simple text hints — no icons */}
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          {["Save any scholarship", "Move to tracker", "Never miss a deadline"].map((hint) => (
-            <span
-              key={hint}
-              className="rounded-full border border-border/60 bg-muted/40 px-3 py-1 text-xs font-semibold text-muted-foreground"
-            >
-              {hint}
-            </span>
-          ))}
-        </div>
-
-        <Link href="/find" className="mt-7">
-          <Button className="h-11 px-7">
-            Browse Scholarships
-          </Button>
-        </Link>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-5">
-      {/* Header row */}
-      <div className="flex items-center justify-between border-b border-border/40 pb-4">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary">
-            <Bookmark className="size-3.5" />
-            <span>Saved: <strong>{list.data.length}</strong></span>
-          </span>
-          <span className="text-xs text-muted-foreground">from the live catalogue</span>
-        </div>
-        <Link href="/find">
-          <Button size="sm" variant="muted" className="h-9 px-4 text-xs">
-            + Browse more
-          </Button>
-        </Link>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {list.data.map((row) => {
-          const isTracked =
-            trackedScholarshipIds.has(row.scholarship_id) ||
-            trackedTitles.has(row.scholarship.title.trim().toLowerCase());
-
-          return (
-            <div key={row.scholarship_id} className="group relative flex flex-col h-full gap-3">
-              <ScholarshipCard
-                item={row.scholarship}
-                saved={savedIds.has(row.scholarship_id)}
-                className="flex-1 min-h-0"
-              />
-              <div className="flex gap-2 shrink-0">
-                {isTracked ? (
-                  <Button
-                    size="sm"
-                    variant="muted"
-                    className="flex-1 text-xs border border-emerald/25 bg-emerald/10 text-emerald hover:bg-emerald-500/20"
-                    onClick={() => {
-                      toast.info("This application is already being tracked!");
-                    }}
-                  >
-                    <Check className="mr-1.5 size-3.5" />
-                    Tracking Application
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    className="flex-1 text-xs"
-                    onClick={async () => {
-                      try {
-                        await api("/tracker", {
-                          method: "POST",
-                          body: JSON.stringify({
-                            scholarship_id: row.scholarship_id,
-                            scholarship_title: row.scholarship.title,
-                            deadline: row.scholarship.deadline,
-                            amount: row.scholarship.amount,
-                            application_link: row.scholarship.application_link,
-                          }),
-                        });
-                        toast.success("Added to tracker");
-                        await qc.invalidateQueries({ queryKey: ["tracker"] });
-                      } catch (err) {
-                        toast.error(err instanceof Error ? err.message : "Could not track");
-                      }
-                    }}
-                  >
-                    Track Application
-                  </Button>
-                )}
-                <button
-                  onClick={() => setPending(row.scholarship_id)}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 bg-muted/40 text-muted-foreground opacity-100  hover:bg-urgent/10 hover:text-urgent hover:border-urgent/30 transition-colors cursor-pointer"
-                  title="Remove from saved"
-                >
-                  <Trash2 className="size-3.5" />
-                </button>
+    <WithSide label="Show" side={VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={list.data.filter(v.fits).length} onClick={() => setView(v.id)} />)}>
+      {!shown.length ? <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3"><Nothing icon={Bookmark} title="Nothing here">None of your saved scholarships fit this.</Nothing></div> : (
+        <ul className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
+          {shown.map((r) => (
+            <li key={r.scholarship_id} className="flex flex-col gap-2.5">
+              <ScholarshipCard item={r.scholarship} saved className="min-h-0 flex-1" />
+              <div className="flex gap-2">
+                {tracked(r) ? <ButtonLink href="/dashboard?tab=tracker" variant="outline" className="flex-1 text-emerald"><Check className="size-4" /> In your tracker</ButtonLink> : <Button className="flex-1" disabled={busy === r.scholarship_id} onClick={() => void track({ ...r.scholarship, id: r.scholarship_id })}><Plus className="size-4" /> Start applying</Button>}
+                <Button variant="outline" size="icon" aria-label={`Remove ${r.scholarship.title}`} onClick={() => setLeaving(r.scholarship_id)}><Trash2 className="size-4" /></Button>
               </div>
-            </div>
-          );
-        })}
-      </div>
-
+            </li>
+          ))}
+        </ul>
+      )}
       <ConfirmDialog
-        open={Boolean(pending)}
-        title="Remove from saved?"
-        body="This listing leaves your shortlist. You can save it again from Find."
+        open={leaving !== null}
+        title="Remove from your list?"
+        body="You can save it again from Find scholarships."
         confirmLabel="Remove"
-        danger
-        onCancel={() => setPending(null)}
+        onCancel={() => setLeaving(null)}
         onConfirm={async () => {
-          if (!pending) return;
-          await api(`/saved/${pending}`, { method: "DELETE" });
-          setPending(null);
+          await api(`/saved/${leaving}`, { method: "DELETE" }).then(() => toast.success("Removed"), (err: Error) => toast.error(err.message));
           await qc.invalidateQueries({ queryKey: ["saved"] });
-          toast.success("Removed");
+          setLeaving(null);
         }}
       />
-    </div>
+    </WithSide>
   );
 }

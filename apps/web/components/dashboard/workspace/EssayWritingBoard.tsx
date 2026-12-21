@@ -114,17 +114,17 @@ export function EssayWritingBoard({
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-xs">
+    <div className="space-y-3 rounded-2xl border border-border/80 bg-card p-4">
       {/* Top Action / Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
         <div className="flex items-center gap-2">
           {hasAiAssistant ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-border bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-[13px] font-semibold text-primary">
               <Sparkles className="size-3.5" />
               Essay + AI Assistant
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted px-2.5 py-0.5 text-[13px] font-semibold text-muted-foreground">
               Text with Counter
             </span>
           )}
@@ -137,13 +137,13 @@ export function EssayWritingBoard({
               variant="outline"
               size="sm"
               onClick={() => setShowRules((v) => !v)}
-              className="h-8 px-2.5 text-xs gap-1.5"
+              className="h-9 px-2.5 text-[13px] gap-1.5"
             >
               <SlidersHorizontal className="size-3.5" />
               Side Rules {localRules ? "•" : ""}
             </Button>
           )}
-          <Button type="button" variant="ghost" size="sm" onClick={copyToClipboard} className="h-8 px-2.5 text-xs">
+          <Button type="button" variant="ghost" size="sm" onClick={copyToClipboard} className="h-9 px-2.5 text-[13px]">
             {copied ? <Check className="size-3.5 text-primary" /> : <Copy className="size-3.5" />}
           </Button>
         </div>
@@ -151,13 +151,13 @@ export function EssayWritingBoard({
 
       {/* Side Rules Drawer / Configuration */}
       {hasAiAssistant && showRules && (
-        <div className="rounded-xl border border-primary-border bg-primary-soft p-3.5 space-y-2.5">
+        <div className="rounded-xl bg-primary-soft p-3.5 space-y-2.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+            <Label className="text-[13px] font-semibold text-foreground flex items-center gap-1.5">
               <SlidersHorizontal className="size-3.5 text-primary" />
               Side Rules & Essay Guidelines for AI
             </Label>
-            <Button type="button" size="sm" variant="ghost" onClick={handleRulesSave} className="h-7 text-xs text-primary">
+            <Button type="button" size="sm" variant="ghost" onClick={handleRulesSave} className="h-9 text-[13px] text-primary">
               Save Rules
             </Button>
           </div>
@@ -166,9 +166,9 @@ export function EssayWritingBoard({
             value={localRules}
             onChange={(e) => setLocalRules(e.target.value)}
             placeholder="e.g. Keep under 500 words. Highlight leadership in STEM. Tone: Professional & compelling."
-            className="text-xs border-primary-border bg-background"
+            className="text-[13px] border-primary-border bg-background"
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             The AI writing assistant will strictly incorporate these side rules whenever refining your text.
           </p>
         </div>
@@ -177,14 +177,14 @@ export function EssayWritingBoard({
       {/* AI Assistant Quick Toolbar */}
       {hasAiAssistant && (
         <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border/60 bg-muted/40 p-2">
-          <span className="text-[11px] font-semibold text-muted-foreground px-1.5">AI Tools:</span>
+          <span className="text-xs font-semibold text-muted-foreground px-1.5">AI Tools:</span>
           <Button
             type="button"
             size="sm"
             variant="outline"
             disabled={aiLoading}
             onClick={() => runAiAssist("polish")}
-            className="h-7 px-2.5 text-xs gap-1"
+            className="h-9 px-2.5 text-[13px] gap-1"
           >
             {aiLoading ? <Loader2 className="size-3 animate-spin" /> : <Wand2 className="size-3" />}
             Polish Draft
@@ -196,7 +196,7 @@ export function EssayWritingBoard({
               variant="outline"
               disabled={aiLoading}
               onClick={() => runAiAssist("apply_rules")}
-              className="h-7 px-2.5 text-xs gap-1 text-primary"
+              className="h-9 px-2.5 text-[13px] gap-1 text-primary"
             >
               {aiLoading ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
               Apply Side Rules
@@ -208,7 +208,7 @@ export function EssayWritingBoard({
             variant="ghost"
             disabled={aiLoading}
             onClick={() => runAiAssist("rewrite_selection")}
-            className="h-7 px-2.5 text-xs gap-1"
+            className="h-9 px-2.5 text-[13px] gap-1"
           >
             Rewrite Selection
           </Button>
@@ -218,7 +218,7 @@ export function EssayWritingBoard({
             variant="ghost"
             disabled={aiLoading}
             onClick={() => runAiAssist("expand")}
-            className="h-7 px-2.5 text-xs gap-1"
+            className="h-9 px-2.5 text-[13px] gap-1"
           >
             Expand Text
           </Button>
@@ -232,11 +232,11 @@ export function EssayWritingBoard({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="resize-y text-xs leading-relaxed font-sans"
+        className="resize-y text-[13px] leading-relaxed font-sans"
       />
 
       {/* Bottom Counter Bar */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+      <div className="flex items-center justify-between text-[13px] text-muted-foreground px-1">
         <div className="flex items-center gap-3">
           <span>
             <strong className="font-semibold text-foreground">{wordCount}</strong> words
@@ -247,7 +247,7 @@ export function EssayWritingBoard({
           </span>
         </div>
         {hasAiAssistant && (
-          <span className="text-[11px] text-muted-foreground/80 hidden sm:inline">
+          <span className="text-xs text-muted-foreground/80 hidden sm:inline">
             Highlight any selection to AI-rewrite specific paragraphs
           </span>
         )}

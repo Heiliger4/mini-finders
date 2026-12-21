@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MessageField } from "@/components/chat/MessageField";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -132,7 +133,7 @@ function NotReady() {
       ) : (
         <>
           Quill is not switched on yet. You can still write your facts and documents here, or use it now with{" "}
-          <Link href="/dashboard?tab=profile" className="font-medium underline underline-offset-4">your own AI key</Link>.
+          <Link href="/dashboard?tab=ai-settings" className="font-medium underline underline-offset-4">your own AI key</Link>.
         </>
       )}
     </p>
@@ -375,8 +376,8 @@ function Ask({ application, ready }: { application: string; ready: boolean }) {
           ))}
         </div>
       )}
-      <form className="mt-4 flex gap-2.5" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
-        <Input aria-label="Your question" maxLength={2000} placeholder="Ask anything about this application" value={text} onChange={(e) => setText(e.target.value)} disabled={!ready} className="flex-1" />
+      <form className="mt-4 flex items-end gap-2.5" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
+        <MessageField aria-label="Your question" maxLength={2000} placeholder="Ask anything about this application" value={text} onValue={setText} onSend={() => void ask(text)} disabled={!ready} className="flex-1 px-3.5 py-[9px]" />
         <Button type="submit" aria-label="Send" disabled={!ready || busy || !text.trim()}><SendHorizontal className="size-4" /></Button>
       </form>
     </div>

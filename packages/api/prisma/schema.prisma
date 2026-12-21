@@ -583,6 +583,8 @@ model CounsellorProfile {
   languages   String[] @default([])
   city        String?  @db.VarChar(80)
   price_note  String?  @db.VarChar(120)
+  // Their own Cal.com booking page.
+  cal_link    String?   @db.VarChar(300)
   published   Boolean  @default(true)
   created_at  DateTime @default(now())
   updated_at  DateTime @updatedAt
@@ -605,6 +607,8 @@ model CounsellorApplication {
   languages   String[]  @default([])
   city        String?   @db.VarChar(80)
   price_note  String?   @db.VarChar(120)
+  // Their own Cal.com booking page.
+  cal_link    String?   @db.VarChar(300)
   motivation  String
   proof_url   String?
   // pending | approved | declined
@@ -704,11 +708,11 @@ model DirectMessage {
   @@map("direct_messages")
 }
 
-// Sessions booked on our Cal.com calendar, sent to us by its webhook.
+// Sessions booked on a counsellor's own Cal.com page, sent to us by the webhook they connected.
 model CounsellorBooking {
   // Cal.com's own booking id.
   uid            String   @id
-  // Who the student chose. Null when someone booked on Cal.com directly.
+  // Whose calendar it is. Null for bookings from the old shared calendar without a choice.
   counsellor_id  String?
   title          String   @db.VarChar(255)
   starts_at      DateTime

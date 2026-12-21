@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { COUNSEL_TOPICS, type CounsellorFields } from "@finders/shared";
 import { api } from "@/lib/api";
 import { LoginDetails, type Login } from "@/components/dashboard/admin/LoginDetails";
+import { Chip } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -31,16 +32,16 @@ export function CounsellorApplications() {
   }
   if (q.isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   const rows = [...(q.data ?? [])].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
-  if (!rows.length) return <p className="dash-panel px-6 py-10 text-center text-sm text-muted-foreground">{q.isError ? "We couldn\u2019t load the applications." : "No applications yet."}</p>;
+  if (!rows.length) return <p className="rounded-xl bg-canvas px-6 py-8 text-center text-sm text-muted-foreground">{q.isError ? "We couldn\u2019t load the applications." : "No applications yet."}</p>;
   return (
     <>
     <LoginDetails login={login} onClose={() => setLogin(null)} />
-    <ul className="space-y-4">
+    <ul className="space-y-2">
       {rows.map((a) => (
-        <li key={a.id} className="dash-panel p-5 md:p-6">
+        <li key={a.id} className="rounded-xl bg-canvas p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-lg font-semibold">{a.name}</p>
+              <p className="text-base font-semibold">{a.name}</p>
               <p className="text-[13px] text-muted-foreground">{[a.email, a.city, a.years && `${a.years} years of experience`].filter(Boolean).join(" · ")}</p>
               {a.status === "pending" && <p className="mt-1 text-[13px] text-muted-foreground">{a.hasAccount ? "Has a Finders account and keeps that login." : "No account yet. Approving creates one with a temporary password."}</p>}
             </div>
@@ -50,13 +51,13 @@ export function CounsellorApplications() {
                 <Button size="sm" variant="outline" disabled={busy === a.id} onClick={() => void review(a, "decline")}>Decline</Button>
               </div>
             ) : (
-              <span className="rounded bg-muted px-2.5 py-1 text-[13px] font-semibold capitalize">{a.status}</span>
+              <Chip tone={a.status === "approved" ? "good" : "plain"} className="capitalize">{a.status}</Chip>
             )}
           </div>
           <p className="mt-4 font-medium">{a.headline}</p>
-          <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{a.motivation}</p>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">{a.motivation}</p>
           <p className="mt-3 text-[13px] text-muted-foreground">
-            {[a.credentials, a.topics.map((t) => COUNSEL_TOPICS.find((x) => x.id === t)?.label).join(", "), a.languages.join(", "), a.price_note].filter(Boolean).join(" · ")}
+            {[a.credentials, a.topics.map((t) => COUNSEL_TOPICS.find((x) => x.id === t)?.label).join(", "), a.languages.join(", "), a.price_note, a.cal_link?.replace("https://", "")].filter(Boolean).join(" · ")}
           </p>
           {a.proof_url && <a href={a.proof_url} target="_blank" rel="noreferrer noopener" className="mt-3 inline-block break-all text-sm font-medium text-primary underline-offset-4 hover:underline">{a.proof_url}</a>}
         </li>

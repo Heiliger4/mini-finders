@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileUp, Loader2, Pencil, Plus, Radar, Trash2 } from "lucide-react";
+import { FileUp, Globe, Library, Loader2, Pencil, Plus, Radar, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
+import { SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ScrapeButton } from "./ScrapeButton";
@@ -80,7 +82,6 @@ type Row = {
   generated_content: string | null;
 };
 
-const ACCENTS = ["border-l-emerald-400", "border-l-sky-400", "border-l-amber-400", "border-l-violet-400"];
 
 function isRoundup(title: string) {
   const name = title.toLowerCase();
@@ -276,12 +277,12 @@ export function ScrapeDashboard() {
   }
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
+    <div className="space-y-4">
+      <section className="space-y-4 dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h3 className="font-display text-lg font-bold">Sites to scrape</h3>
-            <p className="text-sm text-muted-foreground">Superadmin only. A run walks these sites one by one.</p>
+            <h3 className="text-base font-semibold">Sites to scrape</h3>
+            <p className="text-sm text-muted-foreground">A run goes through these one by one.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="outline" onClick={() => setImporting(true)}>
@@ -292,9 +293,9 @@ export function ScrapeDashboard() {
         </div>
         <ImportDialog open={importing} onOpenChange={setImporting} />
         <div className="flex flex-col gap-3 md:flex-row">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Site name" className="h-11 rounded-xl md:max-w-xs" />
-          <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-11 shrink-0 rounded-xl md:shrink md:flex-1" />
-          <Button className="h-11" disabled={!name.trim() || !baseUrl.trim()} onClick={() => void addSite()}>
+          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Site name" className="h-10 rounded-xl md:max-w-xs" />
+          <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-10 shrink-0 rounded-xl md:shrink md:flex-1" />
+          <Button className="h-10" disabled={!name.trim() || !baseUrl.trim()} onClick={() => void addSite()}>
             <Plus className="mr-1 size-4" /> Add site
           </Button>
         </div>
@@ -325,7 +326,7 @@ export function ScrapeDashboard() {
                         {running && <Loader2 className="size-3.5 animate-spin text-primary" />}
                         {site.name}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">{site.baseUrl}</span>
+                      <span className="block truncate text-[13px] text-muted-foreground">{site.baseUrl}</span>
                     </button>
                     <Button size="sm" disabled={Boolean(activeId)} onClick={() => void scrapeOne(site)}>
                       <Radar className="size-3.5" /> Scrape
@@ -343,12 +344,12 @@ export function ScrapeDashboard() {
                         />
                       </div>
                       {counts && (
-                        <p className="flex justify-between gap-3 text-xs font-medium text-foreground">
+                        <p className="flex justify-between gap-3 text-[13px] font-medium text-foreground">
                           <span>{counts}</span>
                           <span className="tabular-nums">{width}%</span>
                         </p>
                       )}
-                      <p className={run.status === "error" ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>{run.message}</p>
+                      <p className={run.status === "error" ? "text-[13px] text-destructive" : "text-[13px] text-muted-foreground"}>{run.message}</p>
                     </div>
                   )}
                 </li>
@@ -360,25 +361,9 @@ export function ScrapeDashboard() {
 
       <ReviewQueue />
 
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-display text-lg font-bold">{selected ? `Scraped from ${selected.name}` : "Final catalogue"}</h3>
-          <div className="flex gap-2">
-            <Button size="sm" variant={siteId === "all" ? "primary" : "outline"} onClick={() => setSiteId("all")}>
-              Final table
-            </Button>
-            {siteList.map((site) => (
-              <Button
-                key={site.id}
-                size="sm"
-                variant={siteId === site.id ? "primary" : "outline"}
-                onClick={() => setSiteId(site.id)}
-              >
-                {site.name}
-              </Button>
-            ))}
-          </div>
-        </div>
+      <section>
+        <h3 className="mb-3 text-base font-semibold">{selected ? `Found on ${selected.name}` : "Everything in the catalogue"}</h3>
+        <WithSide label="Sites" side={<><SideChoice on={siteId === "all"} icon={Library} label="All sites" count={rows.data?.length} onClick={() => setSiteId("all")} />{siteList.map((site) => <SideChoice key={site.id} on={siteId === site.id} icon={Globe} label={site.name} onClick={() => setSiteId(site.id)} />)}</>}>
         <GroupedCatalogue
           rows={siteId === "all" ? rows.data ?? [] : siteRows}
           categories={categories}
@@ -387,6 +372,7 @@ export function ScrapeDashboard() {
           onDelete={setPending}
           onDeleteGroup={(ids) => setPending(ids.join(","))}
         />
+        </WithSide>
       </section>
 
       {editing && (
@@ -401,40 +387,32 @@ export function ScrapeDashboard() {
         />
       )}
 
-      {pending && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6">
-            <h3 className="font-display text-lg font-bold">{pending.includes(",") ? "Delete this whole group?" : "Delete this row?"}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">It will leave the catalogue.</p>
-            <div className="mt-5 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setPending(null)}>Cancel</Button>
-              <Button
-                variant="destructive"
-                onClick={async () => {
-                  const ids = pending.split(",").filter(Boolean);
-                  if (ids.length > 1) {
-                    await api("/admin/scrape/catalogue/clear", { method: "POST", body: JSON.stringify({ ids }) });
-                  } else {
-                    await api(`/scholarships/${ids[0]}`, { method: "DELETE" });
-                  }
-                  setPending(null);
-                  await qc.invalidateQueries({ queryKey: ["scrape-catalogue"] });
-                  toast.success(ids.length > 1 ? "Group deleted" : "Scholarship deleted");
-                }}
-              >
-                Delete
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDialog
+        open={pending !== null}
+        title={pending?.includes(",") ? `Delete these ${pending.split(",").length} scholarships?` : "Delete this scholarship?"}
+        body="It leaves the catalogue. You cannot undo this."
+        confirmLabel="Delete"
+        onCancel={() => setPending(null)}
+        onConfirm={async () => {
+          const ids = (pending ?? "").split(",").filter(Boolean);
+          try {
+            if (ids.length > 1) await api("/admin/scrape/catalogue/clear", { method: "POST", body: JSON.stringify({ ids }) });
+            else await api(`/scholarships/${ids[0]}`, { method: "DELETE" });
+            await qc.invalidateQueries({ queryKey: ["scrape-catalogue"] });
+            toast.success(ids.length > 1 ? "Group deleted" : "Scholarship deleted");
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Not deleted. Try again.");
+          }
+          setPending(null);
+        }}
+      />
     </div>
   );
 }
 
 function Fact({ label, value }: { label: string; value?: string | null }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background px-2 py-0.5 text-[11px]">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background px-2 py-0.5 text-xs">
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium text-foreground">{value || "—"}</span>
     </span>
@@ -465,16 +443,16 @@ function GroupedCatalogue({
   }
   return (
     <div className="space-y-5">
-      {categories.map((name, index) => {
+      {categories.map((name) => {
         const items = rows.filter((row) => pickCategory(row.title, row.category, categories) === name);
         // Only categories that have scholarships get a box; empty ones are skipped.
         if (items.length === 0) return null;
         return (
-          <section key={name} className={`overflow-hidden rounded-2xl border border-border/60 border-l-4 bg-card ${ACCENTS[index % ACCENTS.length]}`}>
+          <section key={name} className={`overflow-hidden rounded-2xl border border-border/60 bg-card`}>
             <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
               <div>
-                <h4 className="font-display font-bold">{name}</h4>
-                <p className="text-xs text-muted-foreground">{items.length} in this group</p>
+                <h4 className="font-semibold">{name}</h4>
+                <p className="text-[13px] text-muted-foreground">{items.length} in this group</p>
               </div>
               <Button
                 size="sm"
@@ -500,7 +478,7 @@ function GroupedCatalogue({
                       <Fact label="GPA" value={row.gpa_requirement ? String(row.gpa_requirement) : ""} />
                       <Fact label="Fee" value={row.application_fee} />
                     </div>
-                    <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">
+                    <p className="mt-2 line-clamp-2 text-[13px] text-muted-foreground">
                       {[row.provider, row.fields_of_study, row.benefits, row.required_documents, row.language_requirement, row.eligibility]
                         .filter(Boolean)
                         .join(" · ") || "Details fill in after the page is opened."}
@@ -548,7 +526,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-lg space-y-3 rounded-2xl border border-border bg-card p-6">
-        <h3 className="font-display text-lg font-bold">Edit scholarship</h3>
+        <h3 className="text-base font-semibold">Edit scholarship</h3>
         <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />
         <Input value={provider} onChange={(e) => setProvider(e.target.value)} placeholder="Provider" />
         <Input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="Country" />

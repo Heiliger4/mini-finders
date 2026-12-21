@@ -122,7 +122,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
               role="tab"
               aria-selected={tab === id}
               onClick={() => setTab(id)}
-              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${tab === id ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -217,7 +217,7 @@ function FileImport({ onDone }: { onDone: () => void }) {
       >
         <Upload className="size-6 text-muted-foreground" />
         <span className="text-sm font-semibold">{file ?? "Choose or drop a file"}</span>
-        <span className="text-xs text-muted-foreground">Sharkcrawl export (JSON or CSV), crawl results, or any list of scholarships</span>
+        <span className="text-[13px] text-muted-foreground">Sharkcrawl export (JSON or CSV), crawl results, or any list of scholarships</span>
       </button>
       <input ref={input} type="file" accept=".json,.csv,application/json,text/csv" className="hidden" onChange={(e) => void choose(e.target.files?.[0])} />
 
@@ -231,22 +231,22 @@ function FileImport({ onDone }: { onDone: () => void }) {
           {fields.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {fields.slice(0, 24).map((field) => (
-                <span key={field} className="rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+                <span key={field} className="rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 font-mono text-xs text-muted-foreground">
                   {field}
                 </span>
               ))}
-              {fields.length > 24 && <span className="text-xs text-muted-foreground">+{fields.length - 24}</span>}
+              {fields.length > 24 && <span className="text-[13px] text-muted-foreground">+{fields.length - 24}</span>}
             </div>
           )}
-          {sample.length > 0 && <p className="truncate text-xs text-muted-foreground">e.g. {sample.join(" · ")}</p>}
-          <label className="block space-y-1 text-xs font-semibold text-muted-foreground">
+          {sample.length > 0 && <p className="truncate text-[13px] text-muted-foreground">e.g. {sample.join(" · ")}</p>}
+          <label className="block space-y-1 text-[13px] font-semibold text-muted-foreground">
             Source name, for rows with no page address
             <Input value={source} onChange={(e) => setSource(e.target.value)} placeholder="e.g. scholars4dev.com" className="h-10 rounded-xl" disabled={busy} />
           </label>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Field names should match the scholarship columns (title, provider, country, deadline, amount, study_level, eligibility, application_link…). Others are kept with the raw listing.
           </p>
-          <Button className="h-11 w-full" disabled={busy} onClick={() => void run()}>
+          <Button className="h-10 w-full" disabled={busy} onClick={() => void run()}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
             {busy ? `Importing ${progress?.done} of ${progress?.total}…` : `Import ${records.length.toLocaleString()} rows`}
           </Button>
@@ -271,15 +271,15 @@ function FileImport({ onDone }: { onDone: () => void }) {
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="rounded-xl border border-border/60 bg-card px-3 py-2">
-                <p className="font-display text-xl font-bold">{value}</p>
-                <p className="text-xs text-muted-foreground">{label}</p>
+                <p className="text-xl font-semibold">{value}</p>
+                <p className="text-[13px] text-muted-foreground">{label}</p>
               </div>
             ))}
           </div>
           {report.notes.length > 0 && (
             <details className="rounded-xl border border-border/60 bg-muted/20 px-3 py-2 text-sm">
               <summary className="cursor-pointer font-semibold">Not saved ({report.notes.length})</summary>
-              <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs text-muted-foreground">
+              <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-[13px] text-muted-foreground">
                 {report.notes.map((note, index) => (
                   <li key={index}>
                     <span className="text-foreground">{note.title}</span>: {note.reason}
@@ -344,32 +344,32 @@ function ConnectSharkcrawl() {
         Let Sharkcrawl fill the catalogue directly. In a Sharkcrawl project, open <b>Settings &amp; API → Send rows to an app</b>, and paste this address and key. New and changed rows are sent after every scrape.
       </p>
       <div className="space-y-1">
-        <p className="text-xs font-semibold text-muted-foreground">Address</p>
+        <p className="text-[13px] font-semibold text-muted-foreground">Address</p>
         <div className="flex gap-2">
-          <code className="flex-1 truncate rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 font-mono text-xs">{endpoint}</code>
+          <code className="flex-1 truncate rounded-xl border border-border/60 bg-muted/40 px-3 py-2.5 font-mono text-[13px]">{endpoint}</code>
           <Button variant="outline" size="icon" aria-label="Copy address" onClick={() => void copy(endpoint, "endpoint")}>
             {copied === "endpoint" ? <Check className="size-4" /> : <Copy className="size-4" />}
           </Button>
         </div>
       </div>
       <div className="space-y-2">
-        <p className="text-xs font-semibold text-muted-foreground">Key</p>
+        <p className="text-[13px] font-semibold text-muted-foreground">Key</p>
         {fresh ? (
           <div className="space-y-2 rounded-xl border border-emerald/25 bg-emerald/10 p-3">
-            <p className="text-xs text-emerald-700 dark:text-emerald-300">Copy it now: it is shown only once.</p>
+            <p className="text-[13px] text-emerald-700 dark:text-emerald-300">Copy it now: it is shown only once.</p>
             <div className="flex gap-2">
-              <code className="flex-1 break-all rounded-lg bg-card px-3 py-2 font-mono text-xs">{fresh}</code>
+              <code className="flex-1 break-all rounded-lg bg-card px-3 py-2 font-mono text-[13px]">{fresh}</code>
               <Button variant="outline" size="icon" aria-label="Copy key" onClick={() => void copy(fresh, "key")}>
                 {copied === "key" ? <Check className="size-4" /> : <Copy className="size-4" />}
               </Button>
             </div>
           </div>
         ) : info?.hasKey ? (
-          <p className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-xs">
+          <p className="rounded-xl border border-border/60 bg-muted/30 px-3 py-2.5 text-[13px]">
             <span className="font-mono">{info.prefix}…</span> · made {when(info.createdAt)} · last used {when(info.lastUsedAt)}
           </p>
         ) : (
-          <p className="rounded-xl border border-dashed border-border/60 px-3 py-2.5 text-xs text-muted-foreground">No key yet. Make one to connect Sharkcrawl.</p>
+          <p className="rounded-xl border border-dashed border-border/60 px-3 py-2.5 text-[13px] text-muted-foreground">No key yet. Make one to connect Sharkcrawl.</p>
         )}
         <div className="flex gap-2">
           <Button disabled={busy || !info} onClick={() => void make()}>
@@ -383,13 +383,13 @@ function ConnectSharkcrawl() {
         </div>
       </div>
       <details className="rounded-xl border border-border/60 bg-muted/20 px-3 py-2">
-        <summary className="cursor-pointer text-xs font-semibold">Call it from anything else</summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-card p-3 font-mono text-[11px] leading-relaxed">{`curl -X POST ${endpoint} \\
+        <summary className="cursor-pointer text-[13px] font-semibold">Call it from anything else</summary>
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-card p-3 font-mono text-xs leading-relaxed">{`curl -X POST ${endpoint} \\
   -H "Authorization: Bearer fik_…" \\
   -H "Content-Type: application/json" \\
   -d '{ "rows": [ { "data": { "title": "…", "country": "…", "deadline": "…" },
                   "sources": ["https://site.com/the-page"] } ] }'`}</pre>
-        <p className="mt-2 text-xs text-muted-foreground">Up to 500 rows per call. Answers with how many were new, updated, held for review or skipped.</p>
+        <p className="mt-2 text-[13px] text-muted-foreground">Up to 500 rows per call. Answers with how many were new, updated, held for review or skipped.</p>
       </details>
     </div>
   );

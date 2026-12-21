@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Minus, Trophy, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CircleCheckBig, Hammer, Minus, Trophy, X } from "lucide-react";
 import Link from "next/link";
-import { landOf, RideArt, Scene, Side } from "@/components/guidance/tools/road-art";
+import { useTheme } from "next-themes";
+import { drawWay, STEP, type Way } from "@/components/guidance/tools/road-line";
+import type { World } from "@/components/guidance/tools/road-world";
 import { cn } from "@/lib/cn";
 import type { Mark, Marks, Stage, Topic } from "@/lib/skill-maps";
 
@@ -22,145 +24,170 @@ export function progress(s: Stage, marks: Marks) {
   return { done, of: count.length, share: count.length ? done / count.length : 1, finished: done === count.length };
 }
 
-/** Splits a stage into rows of nearly the same length, so no skill is left alone. */
-function rowsOf<T>(list: T[], cols: number): T[][] {
-  const rows = Math.ceil(list.length / cols);
-  const rest = list.length % rows;
-  const size = Math.floor(list.length / rows);
-  let at = 0;
-  return Array.from({ length: rows }, (_, r) => list.slice(at, (at += size + (r < rest ? 1 : 0))));
-}
+// The lands a road goes through, in order. The job's own stage has an office, and the last one is a city.
+const LANDS = ["village", "coast", "forest", "desert", "mountain", "farm", "snow"];
+const GROUND: Record<string, string> = { village: "#58b368", coast: "#f0c95f", forest: "#2f9a78", desert: "#f09a55", mountain: "#7f97c4", farm: "#c9c33f", snow: "#a8d3f0", city: "#a78bdb" };
+const landOf = (s: Stage, n: number, last: boolean) => (s.own ? "work" : last ? "city" : LANDS[n % LANDS.length]);
 
-type Point = { x: number; y: number };
-type Way = { w: number; h: number; d: string; /** How far along the road each stop is, the finish last. */ stops: number[]; total: number };
-const EDGE = 40;
-const TURN = 48;
+type Props = { stages: Stage[]; marks: Marks; onMark: (id: string, mark: Mark | null) => void; /** The job, for searching. */ about: string; field: string; color: string; /** What stands in the left column. */ side: ReactNode };
 
-/** One line through every stop: along a row, round the bend, and back along the next. */
-function drawWay(w: number, h: number, rows: Point[][], end: Point): Way {
-  const parts: string[] = [];
-  const marks: number[] = [];
-  const phone = rows.every((r) => r.length === 1);
-  if (phone) {
-    let last = { x: rows[0][0].x, y: 28 };
-    parts.push(`M${last.x} ${last.y}`);
-    for (const to of [...rows.map((r) => r[0]), end]) {
-      const mid = (last.y + to.y) / 2;
-      parts.push(`C${last.x} ${mid} ${to.x} ${mid} ${to.x} ${to.y}`);
-      marks.push(parts.length);
-      last = to;
-    }
-  } else {
-    parts.push(`M${EDGE} 36`);
-    [...rows, [end]].forEach((row, r) => {
-      const dir = r % 2 ? -1 : 1;
-      const from = dir > 0 ? EDGE : w - EDGE;
-      const to = w - from;
-      parts.push(`L${from} ${row[0].y - TURN}Q${from} ${row[0].y} ${from + dir * TURN} ${row[0].y}`);
-      row.forEach((p, i) => {
-        const before = row[i - 1];
-        const mid = before && (before.x + p.x) / 2;
-        parts.push(before ? `C${mid} ${before.y} ${mid} ${p.y} ${p.x} ${p.y}` : `L${p.x} ${p.y}`);
-        marks.push(parts.length);
-      });
-      const y = row[row.length - 1].y;
-      if (r < rows.length) parts.push(`L${to - dir * TURN} ${y}Q${to} ${y} ${to} ${y + TURN}`);
-    });
-  }
-  const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  const stops = marks.map((n) => {
-    line.setAttribute("d", parts.slice(0, n).join(""));
-    return line.getTotalLength();
-  });
-  return { w, h, d: parts.join(""), stops, total: stops[stops.length - 1] };
-}
-
-type Props = { stages: Stage[]; marks: Marks; onMark: (id: string, mark: Mark | null) => void; /** The job, for searching. */ about: string; field: string; icon: LucideIcon; color: string; ride: string };
-
-/** What to learn, as a map to travel: one land for each stage, one stop for each skill. */
-export function SkillMap({ stages, marks, onMark, about, field, icon, color, ride }: Props) {
+/** What to learn, as a world to drive through: one land for each stage, one stop and one card for each skill. */
+export function SkillMap({ stages, marks, onMark, about, field, color, side }: Props) {
   const [open, setOpen] = useState<string | null>(null);
-  const [cols, setCols] = useState(0);
+  const [phone, setPhone] = useState<boolean | null>(null);
   const [way, setWay] = useState<Way | null>(null);
+  const [live, setLive] = useState(false);
+  // The flat road stays until the first 3D picture is there, so the ground is never empty.
+  const [ready, setReady] = useState(false);
+  const { resolvedTheme } = useTheme();
   const map = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const world = useRef<World | null>(null);
   const all = stages.flatMap((s) => s.topics);
   const at = all.findIndex((t) => t.id === open);
   const state = stages.map((s) => progress(s, marks));
   // The next stop: the first skill that is still to do. Skipped ones, and ones that can wait, are driven past.
   const todo = all.findIndex((t) => marks[t.id] === "learning" || (!marks[t.id] && !t.later));
   const next = todo < 0 ? all.length : todo;
+  const looks = stages.flatMap((s, n) => s.topics.map((t) => ({ state: marks[t.id] ?? ("open" as const), later: t.later, color: STAGE_COLORS[n % STAGE_COLORS.length] })));
+  const lands = stages.map((s, n) => landOf(s, n, n === stages.length - 1));
+
+  // Where everything on the page is. The road, flat or in 3D, is drawn through these places.
+  const measure = useCallback(() => {
+    const box = map.current!;
+    const area = box.getBoundingClientRect();
+    const rect = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - area.left, y: r.top - area.top, w: r.width, h: r.height };
+    };
+    const centre = (el: Element) => {
+      const r = rect(el);
+      return { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    };
+    const lane = rect(box.querySelector("[data-lane]")!);
+    return {
+      area: { w: area.width, h: area.height, left: lane.x, right: lane.x + lane.w },
+      rows: [...box.querySelectorAll("[data-row]")].map((r) => [...r.querySelectorAll("[data-stop]")].map(centre)),
+      end: centre(box.querySelector("[data-finish]")!),
+      blocks: [...box.querySelectorAll("[data-block]")].map(rect),
+      lands: [...box.querySelectorAll("[data-land]")].map((el) => ({ box: rect(el), view: rect(el.querySelector("[data-view]")!) })),
+    };
+  }, []);
 
   useEffect(() => {
     const box = map.current!;
-    const measure = () => {
-      const area = box.getBoundingClientRect();
-      const columns = area.width >= 800 ? 3 : area.width >= 560 ? 2 : 1;
-      setCols(columns);
-      const centre = (el: Element) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left - area.left + r.width / 2, y: r.top - area.top + r.height / 2 };
-      };
-      const rows = [...box.querySelectorAll("[data-row]")].map((r) => [...r.querySelectorAll("[data-stop]")].map(centre));
-      const end = box.querySelector("[data-finish]");
-      if (rows.length && end && Number(box.dataset.cols) === columns) setWay(drawWay(area.width, area.height, rows, centre(end)));
+    const look = () => {
+      const small = box.clientWidth < 760;
+      setPhone(small);
+      if (box.dataset.phone !== String(small)) return;
+      const m = measure();
+      setWay(drawWay(m.area, m.rows, m.end, small));
     };
-    const watch = new ResizeObserver(measure);
+    const watch = new ResizeObserver(look);
     watch.observe(box);
     return () => watch.disconnect();
-  }, [cols]);
+  }, [phone, measure]);
+
+  // The 3D world loads after the words, and the flat road stays when a device cannot draw it.
+  const latest = useRef({ looks, next });
+  useEffect(() => {
+    latest.current = { looks, next };
+  });
+  useEffect(() => {
+    let gone = false;
+    void import("@/components/guidance/tools/road-world").then(({ startWorld }) => {
+      if (gone) return;
+      world.current = startWorld(canvas.current!, map.current!, () => {
+        world.current?.stop();
+        world.current = null;
+        setLive(false);
+        setReady(false);
+      }, () => setReady(true));
+      setLive(true);
+    }).catch(() => {});
+    return () => {
+      gone = true;
+      world.current?.stop();
+      world.current = null;
+    };
+  }, []);
+  const kinds = lands.join();
+  useEffect(() => {
+    if (!live || !way || phone === null || !world.current) return;
+    const m = measure();
+    const stops = m.rows.flat();
+    const icon = document.querySelector("[data-job-icon]")?.cloneNode(true) as SVGElement | undefined;
+    icon?.setAttribute("stroke", "#ffffff");
+    icon?.setAttribute("stroke-width", "2");
+    icon?.removeAttribute("class");
+    world.current.go(latest.current.next);
+    world.current.build({
+      w: way.w, h: way.h, line: way.line, total: way.total, stops: way.stops, phone, dark: resolvedTheme === "dark", jobColor: color,
+      looks: latest.current.looks.map((l, n) => ({ ...l, ...stops[n] })),
+      lands: kinds.split(",").map((kind, n) => {
+        const { box, view } = m.lands[n];
+        const river = kind === "coast" ? box.y + 84 : null;
+        const y = river ? river + 120 : box.y + (n ? 86 : 128);
+        // The gate stands where the road comes down into this land.
+        let i = 0;
+        while (i < way.line.length - 2 && way.line[i + 1] < y) i += 2;
+        return { kind, top: box.y, bottom: box.y + box.h, view, river, color: STAGE_COLORS[n % STAGE_COLORS.length], gate: { x: way.line[i], y } };
+      }),
+      blocks: m.blocks, finish: m.end, font: getComputedStyle(map.current!.querySelector("h2")!).fontFamily, icon: icon ? new XMLSerializer().serializeToString(icon) : null,
+    });
+  }, [live, way, phone, resolvedTheme, color, kinds, measure]);
+  const seen = JSON.stringify(looks);
+  useEffect(() => {
+    const stops = way ? measure().rows.flat() : [];
+    world.current?.mark(latest.current.looks.map((l, n) => ({ ...l, ...(stops[n] ?? { x: 0, y: 0 }) })));
+    world.current?.go(next);
+  }, [seen, next, way, measure]);
 
   let row = -1;
   let number = 0;
   return (
-    <div>
-      <div ref={map} data-cols={cols} className="road-map relative isolate min-h-[40rem] overflow-hidden rounded-3xl border border-border">
-        {way && <WayArt way={way} next={next} ride={ride} />}
-        {cols > 0 && (
-          <ol>
+    <>
+      <div ref={map} data-phone={String(phone)} className="relative isolate min-h-[60rem] overflow-clip">
+        {way && !ready && <FlatRoad way={way} next={next} phone={Boolean(phone)} />}
+        <canvas ref={canvas} aria-hidden className={cn("pointer-events-none absolute left-0 top-0 z-[1] transition-opacity duration-300", !ready && "opacity-0")} />
+        {way && <span aria-hidden id="you" className="absolute size-px scroll-mt-80" style={{ left: 0, top: way.line[Math.min(way.line.length / 2 - 1, Math.round((way.stops[next] ?? 0) / STEP)) * 2 + 1] }} />}
+        {/* The left column floats over the world and stays beside you. */}
+        <div className="pointer-events-none relative z-[3] lg:absolute lg:inset-0">
+          <div className="page-shell h-full max-lg:pt-6 lg:py-8"><aside className="pointer-events-auto rounded-3xl bg-card p-5 shadow-[0_18px_50px_-18px_rgb(11_28_51/0.45)] lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)] lg:max-h-[calc(100dvh-var(--nav-h)-2.5rem)] lg:w-[17.5rem] lg:overflow-y-auto">{side}</aside></div>
+        </div>
+        {phone !== null && (
+          <ol className="max-lg:mt-6">
             {stages.map((s, n) => {
               const last = n === stages.length - 1;
-              const land = landOf(n, last, Boolean(s.own), icon, color);
+              const land = lands[n];
               const p = state[n];
-              const rows = rowsOf(s.topics, cols);
               // The road comes in on this side.
-              const right = cols > 1 && (row + 1) % 2 === 1;
+              const right = !phone && (row + 1) % 2 === 1;
+              const pairs = phone ? s.topics.map((t) => [t]) : Array.from({ length: Math.ceil(s.topics.length / 2) }, (_, i) => s.topics.slice(i * 2, i * 2 + 2));
               return (
-                <li key={s.title} id={`stage-${n + 1}`} style={{ "--c": STAGE_COLORS[n % STAGE_COLORS.length], "--land": land.ground } as CSSProperties} className="road-land relative scroll-mt-24">
+                <li key={s.title} id={`stage-${n + 1}`} data-land style={{ "--c": STAGE_COLORS[n % STAGE_COLORS.length], "--land": GROUND[land] ?? `color-mix(in srgb, ${color} 62%, #fff)` } as CSSProperties} className="road-land relative scroll-mt-20">
                   {n > 0 && <svg aria-hidden viewBox="0 0 1200 40" preserveAspectRatio="none" className="absolute inset-x-0 -top-7 h-8 w-full" style={{ color: "var(--ground)" }}><path d="M0 40V22C120 0 210 6 330 20s220 18 340 2 190-26 300-6 160 14 230 2v22z" fill="currentColor" /></svg>}
-                  {land.river && <River right={right} phone={cols === 1} />}
-                  <div className={cn("flex gap-x-8 gap-y-3 pb-12 pt-12", land.river && "pt-36", cols === 1 ? "flex-col pl-[4.75rem] pr-4" : "items-center justify-between px-24", right && "flex-row-reverse")}>
-                    <div className="min-w-0 max-w-md">
-                      <div className="flex items-center gap-3">
-                        <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-(--c) font-serif text-2xl font-semibold text-white shadow-md">
-                          {p.finished ? <Check aria-label={`Stage ${n + 1}, done`} className="sign-pop size-7" strokeWidth={3} /> : <><span className="sr-only">Stage </span>{n + 1}</>}
-                          {p.finished && <Burst />}
-                        </span>
-                        <p className="text-[15px] font-semibold leading-snug tabular-nums">{p.done} of {p.of} done{s.own && <span className="block font-medium">What makes this job different</span>}</p>
+                  <div className={cn(phone ? "" : "page-shell")}>
+                    <div data-lane className={cn("relative", !phone && "lg:ml-[19.5rem]")}>
+                      <div className={cn("flex gap-x-6 gap-y-6", land === "coast" ? "pt-44" : n ? "pt-14" : "pt-16", phone ? "flex-col pb-8 pl-[4.75rem] pr-4" : "px-[5.75rem] pb-24", right && "flex-row-reverse")}>
+                        <StageCard stage={s} n={n} done={p.done} of={p.of} finished={p.finished} wide={!phone} />
+                        <div data-view aria-hidden className={phone ? "h-44 w-full" : "min-h-72 min-w-0 flex-1"} />
                       </div>
-                      <h2 className="mt-3 text-balance font-serif text-3xl font-medium leading-[1.05] tracking-[-0.02em] md:text-[2.5rem]">{s.title}</h2>
-                      <p className="mt-2 text-[17px] leading-relaxed text-foreground/85">{s.goal}</p>
-                    </div>
-                    <div className={cn("relative shrink-0", cols === 1 ? "w-full max-w-72" : cols === 2 ? "w-[42%]" : "w-[22rem]")}>
-                      <Scene land={land} className="w-full" />
-                      {p.finished && <span aria-hidden className="road-stamp absolute -bottom-2 right-0 grid size-24 place-items-center rounded-full bg-card/90 text-center font-serif text-lg font-semibold leading-none"><span>Stage {n + 1}<br />done</span></span>}
+                      {pairs.map((list, r) => {
+                        row++;
+                        const back = !phone && row % 2 === 1;
+                        return (
+                          <ul key={r} data-row className={cn("relative z-[2] grid", phone ? "pb-9" : "gap-x-7 px-[5.75rem] pb-28", !phone && list.length === 2 && "grid-cols-2")}>
+                            {list.map((t, i) => {
+                              const place = number++;
+                              return <Stop key={t.id} topic={t} n={place} mark={marks[t.id]} next={place === next} live={ready} phone={phone} low={phone ? place % 2 === 1 : i === 1} column={back ? list.length - i : i + 1} about={about} onHover={(on) => world.current?.hover(on ? place : null)} onOpen={() => setOpen(t.id)} onTick={() => onMark(t.id, marks[t.id] === "done" ? null : "done")} />;
+                            })}
+                          </ul>
+                        );
+                      })}
+                      {last && <Finish phone={phone} live={ready} done={next === all.length} about={about} />}
                     </div>
                   </div>
-                  {rows.map((list, r) => {
-                    row++;
-                    const back = cols > 1 && row % 2 === 1;
-                    return (
-                      <div key={r} data-row className={cn("relative", cols === 1 ? "pb-9" : "px-[5.25rem] pb-16")}>
-                        {cols > 1 && <Side land={land} n={row} className={cn("absolute top-[5.5rem] h-20 w-16", back ? "right-2" : "left-2")} />}
-                        <ul className="grid" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(0, 1fr))` }}>
-                          {list.map((t, i) => {
-                            const place = number++;
-                            return <Stop key={t.id} topic={t} n={place + 1} mark={marks[t.id]} next={place === next} phone={cols === 1} low={cols === 1 ? place % 2 === 1 : i % 2 === 1} column={back ? list.length - i : i + 1} onOpen={() => setOpen(t.id)} onTick={() => onMark(t.id, marks[t.id] === "done" ? null : "done")} />;
-                          })}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                  {last && <Finish phone={cols === 1} done={next === all.length} about={about} />}
                 </li>
               );
             })}
@@ -171,7 +198,7 @@ export function SkillMap({ stages, marks, onMark, about, field, icon, color, rid
         <TopicPanel
           key={open}
           topic={all[at]}
-          stage={stages.find((s) => s.topics.includes(all[at]))!.title}
+          stage={stages.find((s) => s.topics.includes(all[at]))!}
           mark={marks[all[at].id]}
           onMark={(m) => onMark(all[at].id, m)}
           onClose={() => setOpen(null)}
@@ -181,108 +208,81 @@ export function SkillMap({ stages, marks, onMark, about, field, icon, color, rid
           field={field}
         />
       )}
-    </div>
+    </>
   );
 }
 
-/** The road, and you on it. The ride waits just before the next stop, and drives there when it changes. */
-function WayArt({ way, next, ride }: { way: Way; next: number; ride: string }) {
-  const line = useRef<SVGPathElement>(null);
-  const done = useRef<SVGPathElement>(null);
-  const you = useRef<SVGGElement>(null);
-  const now = useRef<{ at: number; next: number }>({ at: 0, next: -1 });
-  const phone = way.w < 560;
-  useEffect(() => {
-    const path = line.current!;
-    const goal = Math.max(24, way.stops[next] - (phone ? 48 : 68));
-    const show = (at: number) => {
-      const [a, b] = [path.getPointAtLength(Math.max(0, at - 2)), path.getPointAtLength(at + 2)];
-      done.current!.setAttribute("stroke-dasharray", `${at} ${way.total + 99}`);
-      you.current!.setAttribute("transform", `translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI + 90}) scale(${phone ? 0.75 : 1.15})`);
-      now.current.at = at;
-    };
-    const from = now.current.at;
-    // The page only changed size: stay where you are.
-    const still = now.current.next === next || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let frame = 0;
-    if (still) {
-      show(goal);
-      now.current.next = next;
-    }
-    else {
-      const time = Math.min(2600, 500 + Math.abs(goal - from) * 1.6);
-      const start = performance.now();
-      const step = (t: number) => {
-        const k = Math.min(1, Math.max(0, (t - start) / time));
-        show(from + (goal - from) * (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2));
-        if (k < 1) frame = requestAnimationFrame(step);
-        else {
-          now.current.next = next;
-          delete you.current!.dataset.driving;
-        }
-      };
-      you.current!.dataset.driving = "yes";
-      frame = requestAnimationFrame(step);
-    }
-    return () => cancelAnimationFrame(frame);
-  }, [way, next, phone]);
-  const wide = phone ? 24 : 40;
+/** The road without 3D: while that loads, and for devices that cannot draw it. */
+function FlatRoad({ way, next, phone }: { way: Way; next: number; phone: boolean }) {
+  const wide = phone ? 30 : 48;
   return (
     <svg aria-hidden width={way.w} height={way.h} className="pointer-events-none absolute left-0 top-0 z-[1]" fill="none" strokeLinecap="round">
-      <path d={way.d} stroke="#0b1c33" strokeOpacity={0.14} strokeWidth={wide + 8} transform="translate(0 5)" />
-      <path d={way.d} stroke="#fff" strokeOpacity={0.9} strokeWidth={wide + 6} className="dark:opacity-25" />
-      <path ref={line} d={way.d} stroke="#2b3750" strokeWidth={wide} />
-      <path ref={done} d={way.d} stroke="#1f5cf0" strokeWidth={wide} strokeDasharray={`0 ${way.total + 99}`} strokeLinecap="butt" />
-      <path d={way.d} stroke="#fff" strokeOpacity={0.85} strokeWidth={phone ? 2 : 3} strokeDasharray="13 15" strokeLinecap="butt" />
-      <g ref={you} id="you" className="scroll-mt-80">
-        <path d="M-7-22-24-84H24L7-22z" fill="#ffe58a" className="opacity-0 dark:opacity-35" />
-        <g className="road-puff">{[0, 1, 2].map((n) => <circle key={n} r="5" cy="30" fill="#fff" style={{ animationDelay: `${n * 0.18}s` }} />)}</g>
-        <g className="road-engine"><RideArt id={ride} /></g>
-      </g>
+      <path d={way.d} stroke="#fff" strokeOpacity={0.9} strokeWidth={wide + 10} className="dark:opacity-40" />
+      <path d={way.d} stroke="#39445f" strokeWidth={wide} />
+      <path d={way.d} stroke="#2463eb" strokeWidth={wide} strokeDasharray={`${way.stops[next]} ${way.total + 99}`} strokeLinecap="butt" />
+      <path d={way.d} stroke="#fff" strokeWidth={3.4} strokeDasharray="12 18" strokeLinecap="butt" />
     </svg>
   );
 }
 
-function River({ right, phone }: { right: boolean; phone: boolean }) {
-  const wide = phone ? 38 : 62;
+const CARD = "rounded-3xl bg-card shadow-[0_18px_44px_-16px_rgb(11_28_51/0.42)] dark:ring-1 dark:ring-white/10";
+
+function StageCard({ stage: s, n, done, of, finished, wide }: { stage: Stage; n: number; done: number; of: number; finished: boolean; wide: boolean }) {
   return (
-    <>
-      <svg aria-hidden viewBox="0 0 1200 90" preserveAspectRatio="none" className="road-art absolute inset-x-0 top-5 h-20 w-full">
-        <path d="M0 14C160-8 300 34 480 18s300-24 440-4 200 8 280-6v66c-120 18-240-8-400 2S520 98 360 82 120 66 0 82z" fill="#4aa7dc" />
-        <path className="road-water" d="M90 44q30-9 60 0t60 0M470 52q30-9 60 0t60 0M830 40q30-9 60 0t60 0" fill="none" stroke="#fff" strokeOpacity="0.65" strokeWidth="3" />
-      </svg>
-      <span aria-hidden className="absolute top-3 z-[2] h-24 rounded-md border-x-[7px] border-[#9a6a3a]" style={{ width: wide, [right ? "right" : "left"]: (phone ? 42 : EDGE) - wide / 2 }} />
-    </>
+    <div data-block className={cn("relative z-[2]", CARD, wide ? "w-[58%] shrink-0 p-7" : "p-5")}>
+      <div className="flex items-center gap-3.5">
+        <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-(--c) font-serif text-2xl font-semibold text-white">
+          {finished ? <Check aria-label={`Stage ${n + 1}, done`} className="sign-pop size-7" strokeWidth={3} /> : <><span className="sr-only">Stage </span>{n + 1}</>}
+          {finished && <Burst />}
+        </span>
+        <p className="text-[15px] font-semibold leading-snug tabular-nums">{done} of {of} done{s.own && <span className="block font-normal text-muted-foreground">What makes this job different</span>}</p>
+      </div>
+      <h2 className="mt-4 text-balance font-serif text-3xl font-medium leading-[1.05] tracking-[-0.02em] md:text-[2.6rem]">{s.title}</h2>
+      <p className="mt-2 text-[17px] leading-relaxed text-muted-foreground">{s.goal}</p>
+      {s.task && (
+        <dl className="mt-5 space-y-4 border-t border-border pt-5 text-[16px] leading-relaxed">
+          <div className="flex gap-3.5"><Hammer aria-hidden className="mt-1 size-5 shrink-0 text-gold-dark" /><div><dt className="font-semibold">Do this</dt><dd className="text-foreground/85">{s.task.make}</dd></div></div>
+          <div className="flex gap-3.5"><CircleCheckBig aria-hidden className="mt-1 size-5 shrink-0 text-emerald" /><div><dt className="font-semibold">You can go on when</dt><dd className="text-foreground/85">{s.task.ready}</dd></div></div>
+        </dl>
+      )}
+    </div>
   );
 }
 
 /** A small celebration when a stage is finished. */
 const Burst = ({ count = 14 }: { count?: number }) => <span aria-hidden className="pointer-events-none absolute inset-0">{Array.from({ length: count }, (_, i) => <i key={i} className="burst absolute left-1/2 top-1/2 size-2 rounded-full" style={{ "--a": `${(i * 360) / count}deg`, background: STAGE_COLORS[i % STAGE_COLORS.length] } as CSSProperties} />)}</span>;
 
-function Stop({ topic: t, n, mark, next, phone, low, column, onOpen, onTick }: { topic: Topic; n: number; mark?: Mark; next: boolean; phone: boolean; low: boolean; column: number; onOpen: () => void; onTick: () => void }) {
+const lessons = (t: Topic, about: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${t.title} ${about} for beginners`)}`;
+
+type StopProps = { topic: Topic; n: number; mark?: Mark; next: boolean; live: boolean; phone: boolean; low: boolean; column: number; about: string; onHover: (on: boolean) => void; onOpen: () => void; onTick: () => void };
+function Stop({ topic: t, n, mark, next, live, phone, low, column, about, onHover, onOpen, onTick }: StopProps) {
   const done = mark === "done";
+  const link = "relative z-[1] inline-flex min-h-9 items-center gap-1 text-[15px] font-semibold text-primary underline-offset-4 hover:underline";
   return (
-    <li className={cn("group relative z-[2]", phone ? "flex items-start gap-3 pr-4" : "row-start-1 flex flex-col items-center text-center", phone ? (low ? "pl-5" : "pl-2.5") : low && "mt-7")} style={{ gridColumn: phone ? undefined : column }}>
+    <li className={cn("group flex min-w-0", phone ? "items-start gap-3 pr-4" : "row-start-1 flex-col items-center", phone ? (low ? "pl-4" : "pl-2") : low && "mt-8")} style={{ gridColumn: phone ? undefined : column }} onPointerEnter={() => onHover(true)} onPointerLeave={() => onHover(false)}>
+      {/* With 3D the stop itself stands in the world. This is the place to press it. */}
       <button
         type="button"
         data-stop
         aria-pressed={done}
         aria-label={`${t.title}: done`}
         onClick={onTick}
-        className={cn(
-          "relative grid shrink-0 cursor-pointer place-items-center rounded-full border-4 font-serif font-semibold tabular-nums shadow-md transition-transform hover:scale-110",
-          phone ? "size-12 text-lg" : "size-[3.75rem] text-2xl",
-          done ? "border-white bg-emerald text-white dark:text-[#06281b]" : mark === "skip" ? "border-border bg-muted text-muted-foreground" : mark === "learning" ? "border-primary bg-primary-soft text-primary" : cn("border-(--c) bg-card text-foreground", t.later && "border-dashed"),
-          next && "sign-here",
-        )}
+        className={cn("relative grid shrink-0 cursor-pointer place-items-center rounded-full font-serif font-semibold tabular-nums", phone ? "size-12 text-lg" : "size-16 text-2xl", !live && (done ? "border-4 border-white bg-emerald text-white dark:text-[#06281b]" : mark === "skip" ? "border-4 border-border bg-muted text-muted-foreground" : "border-4 border-(--c) bg-card"))}
       >
-        {done ? <Check className="sign-pop size-7" strokeWidth={3.5} /> : mark === "skip" ? <Minus className="size-6" strokeWidth={3} /> : n}
+        {!live && (done ? <Check className="size-7" strokeWidth={3.5} /> : mark === "skip" ? <Minus className="size-6" strokeWidth={3} /> : n + 1)}
       </button>
-      <button type="button" aria-haspopup="dialog" data-topic={t.id} onClick={onOpen} className={cn("min-w-0 cursor-pointer rounded-xl", phone ? cn("flex-1 pt-1 text-left", !low && "ml-2.5") : "mt-2 max-w-72 px-3 py-1")}>
-        <span className={cn("block text-[18px] font-semibold leading-snug underline-offset-4 group-hover:underline", mark === "skip" && "line-through decoration-1")}>{t.title}</span>
-        <span className="mt-1 block text-[15px] leading-normal text-foreground/85">{t.note}</span>
-        {(t.later || mark === "learning") && <span className="mt-1.5 block text-sm font-semibold">{mark === "learning" ? "Learning now" : "Can wait"}</span>}
-      </button>
+      <article data-block className={cn("relative w-full min-w-0 transition-transform duration-300 group-hover:-translate-y-1", CARD, phone ? cn("p-4", !low && "ml-2") : "mt-6 flex-1 p-6", "flex flex-col", next && "ring-[3px] ring-[#ffb802] dark:ring-[#ffb802]")}>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-[1.3rem] font-semibold leading-snug tracking-[-0.01em]"><button type="button" aria-haspopup="dialog" data-topic={t.id} onClick={onOpen} className={cn("cursor-pointer text-left underline-offset-4 after:absolute after:inset-0 after:rounded-3xl hover:underline", mark === "skip" && "text-muted-foreground line-through decoration-1")}>{t.title}</button></h3>
+          {(next || t.later || mark === "learning") && <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-[13px] font-semibold leading-none", next ? "bg-[#ffb802] text-[#2d2000]" : "bg-muted text-muted-foreground")}>{next ? "Next" : mark === "learning" ? "Learning" : "Can wait"}</span>}
+        </div>
+        <p className="mt-2 text-[17px] leading-relaxed text-foreground/85">{t.note}</p>
+        <div className="mb-3 mt-3 flex flex-wrap items-center gap-x-5">
+          {t.url && <a className={link} href={t.url} target="_blank" rel="noreferrer noopener">{new URL(t.url).hostname.replace(/^www\./, "")} <ArrowUpRight className="size-4" /></a>}
+          <a className={link} href={lessons(t, about)} target="_blank" rel="noreferrer noopener">Watch lessons <ArrowUpRight className="size-4" /></a>
+        </div>
+        <button type="button" aria-pressed={done} onClick={onTick} className={cn("relative z-[1] mt-auto flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl text-[15px] font-semibold", done ? "bg-emerald/12 text-emerald" : next ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-input hover:border-primary hover:text-primary")}>{done ? <><Check className="size-4" strokeWidth={3} /> Done</> : "I can do this"}</button>
+      </article>
     </li>
   );
 }
@@ -295,22 +295,22 @@ function Dot({ mark }: { mark: Mark }) {
   );
 }
 
-function Finish({ phone, done, about }: { phone: boolean; done: boolean; about: string }) {
+function Finish({ phone, live, done, about }: { phone: boolean; live: boolean; done: boolean; about: string }) {
   return (
-    <div className={cn("relative z-[2]", phone ? "flex items-start gap-3 pb-12 pl-1 pr-4 pt-6" : "flex flex-col items-center px-24 pb-16 pt-6 text-center")}>
-      <span data-finish className={cn("relative grid shrink-0 place-items-center rounded-full border-4 border-white shadow-lg", phone ? "size-16" : "size-24", done ? "bg-emerald text-white dark:text-[#06281b]" : "bg-[#f5b301] text-[#3d2b00]")}>
-        <Trophy aria-hidden className={cn(phone ? "size-7" : "size-11", done && "sign-pop")} />
+    <div className={cn("relative z-[2]", phone ? "flex items-start gap-3 pb-12 pl-1 pr-4 pt-10" : "flex flex-col items-center px-24 pb-24 pt-24 text-center")}>
+      <span data-finish className={cn("relative grid shrink-0 place-items-center rounded-full", phone ? "size-16" : "size-24", !live && "border-4 border-white bg-[#f5b301] text-[#3d2b00]")}>
+        {!live && <Trophy aria-hidden className={phone ? "size-7" : "size-11"} />}
         {done && <Burst count={28} />}
       </span>
-      <div className={phone ? "pt-2" : "mt-4"}>
+      <div data-block className={cn(CARD, phone ? "flex-1 p-5" : "mt-8 max-w-xl px-10 py-7")}>
         <p className="text-balance font-serif text-3xl font-medium leading-tight tracking-[-0.015em] md:text-4xl">{done ? "You did the whole road" : about}</p>
-        <p className="mt-1.5 text-[17px] text-foreground/85">{done ? "Now apply, and help someone who is at stage one." : "This is where the road goes. Everyone starts at stop one."}</p>
+        <p className="mt-1.5 text-[17px] text-muted-foreground">{done ? "Now apply, and help someone who is at stage one." : "This is where the road goes. Everyone starts at stop one."}</p>
       </div>
     </div>
   );
 }
 
-function TopicPanel({ topic: t, stage, mark, onMark, onClose, back, next, about, field }: { topic: Topic; stage: string; mark?: Mark; onMark: (m: Mark | null) => void; onClose: () => void; back?: () => void; next?: () => void; about: string; field: string }) {
+function TopicPanel({ topic: t, stage, mark, onMark, onClose, back, next, about, field }: { topic: Topic; stage: Stage; mark?: Mark; onMark: (m: Mark | null) => void; onClose: () => void; back?: () => void; next?: () => void; about: string; field: string }) {
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => {
@@ -342,7 +342,7 @@ function TopicPanel({ topic: t, stage, mark, onMark, onClose, back, next, about,
       <div className="absolute inset-0 bg-scrim/45" onClick={onClose} />
       <div ref={panel} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="topic-title" className="absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-2xl bg-background shadow-2xl outline-none sm:inset-y-0 sm:left-auto sm:right-0 sm:max-h-none sm:w-[27rem] sm:rounded-none sm:border-l sm:border-border">
         <div className="flex items-center justify-between gap-4 px-6 pt-5">
-          <p className="text-sm text-muted-foreground">{stage}{t.later ? ". Can wait" : ""}</p>
+          <p className="text-sm text-muted-foreground">{stage.title}{t.later ? ". Can wait" : ""}</p>
           <button type="button" aria-label="Close" onClick={onClose} className="-mr-2 grid size-11 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-muted"><X className="size-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto px-6 pb-6">
@@ -355,10 +355,11 @@ function TopicPanel({ topic: t, stage, mark, onMark, onClose, back, next, about,
               </button>
             ))}
           </div>
+          {stage.task && <><h3 className="mt-8 text-lg font-semibold">Use it</h3><p className="mt-1.5 text-[16px] leading-relaxed text-foreground/85">{stage.task.make}</p></>}
           <h3 className="mt-8 text-lg font-semibold">Learn it</h3>
           <ul className="mt-2 divide-y divide-border border-y border-border">
             {t.url && <li><a className={row} href={t.url} target="_blank" rel="noreferrer noopener">{new URL(t.url).hostname.replace(/^www\./, "")} <ArrowUpRight className="size-4 shrink-0" /></a></li>}
-            <li><a className={row} href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${t.title} ${about} for beginners`)}`} target="_blank" rel="noreferrer noopener">Search lessons on YouTube <ArrowUpRight className="size-4 shrink-0" /></a></li>
+            <li><a className={row} href={lessons(t, about)} target="_blank" rel="noreferrer noopener">Search lessons on YouTube <ArrowUpRight className="size-4 shrink-0" /></a></li>
             <li><a className={row} href={`https://www.coursera.org/search?query=${encodeURIComponent(t.title)}`} target="_blank" rel="noreferrer noopener">Search courses on Coursera <ArrowUpRight className="size-4 shrink-0" /></a></li>
             <li><Link className={row} href={`/build-profile?kind=certificate&field=${field}`}>Free courses with a certificate <ArrowRight className="size-4 shrink-0" /></Link></li>
             <li><Link className={row} href="/counsellors?topic=field,career">Ask a counsellor <ArrowRight className="size-4 shrink-0" /></Link></li>

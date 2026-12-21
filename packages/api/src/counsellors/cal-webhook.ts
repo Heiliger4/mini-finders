@@ -1,8 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-// Cal.com signs the exact body with the secret typed into its webhook form (our
-// CAL_WEBHOOK_SECRET), and sends the
-// hex digest in x-cal-signature-256.
+/** The webhook secret of one counsellor. Made from the site's own secret, so it is not kept anywhere. */
+export function calSecret(counsellor: string) {
+  const site = process.env.BETTER_AUTH_SECRET;
+  return site ? createHmac("sha256", site).update(`cal-webhook:${counsellor}`).digest("hex").slice(0, 40) : null;
+}
+
+// Cal.com signs the exact body with the secret typed into its webhook form, and sends the hex
+// digest in x-cal-signature-256.
 export function validCalSignature(secret: string | null | undefined, signature: string | undefined, body: Buffer | undefined) {
   if (!secret || !signature || !body) return false;
   const expected = Buffer.from(createHmac("sha256", secret).update(body).digest("hex"));
@@ -34,8 +39,6 @@ export function readCalBooking(body: unknown) {
     uid,
     // Cal.com gives a rescheduled booking a new id and names the old one.
     replaces: triggerEvent === "BOOKING_RESCHEDULED" ? text(payload.rescheduleUid, 190) : null,
-    // Set by our booking page (metadata[counsellor] in the calendar's address).
-    counsellor: text((payload.metadata as { counsellor?: string } | undefined)?.counsellor, 64),
     data: {
       title: text(payload.title, 255) ?? "Session",
       starts_at,

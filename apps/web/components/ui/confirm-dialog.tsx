@@ -79,8 +79,8 @@ export function ConfirmDialog({
             <Icon className="size-5" />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-foreground">{title}</h3>
-            {contentText && <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{contentText}</p>}
+            <h3 className="text-base font-semibold text-foreground">{title}</h3>
+            {contentText && <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{contentText}</p>}
           </div>
         </div>
 
@@ -88,20 +88,20 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="muted"
-            size="sm"
+            size="md"
             onClick={handleClose}
             disabled={locked}
-            className="px-4 text-xs"
+            className="px-4"
           >
             Cancel
           </Button>
           <Button
             type="button"
-            size="sm"
+            size="md"
             onClick={() => void handleConfirm()}
             disabled={locked}
             className={cn(
-              "rounded-xl px-5 text-xs font-bold shadow-md",
+              "px-5",
               isDanger && "bg-destructive text-destructive-foreground hover:bg-destructive/90",
             )}
           >

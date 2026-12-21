@@ -7,6 +7,7 @@ import { Beaker, BookOpen, ChevronDown, ChevronUp, ExternalLink, GraduationCap, 
 import { COUNTRIES, PROFESSOR_STATUSES } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { ProfessorContact } from "@/lib/types";
+import { Nothing, SideChoice, SideLabel, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { CreatorCardSkeleton } from "@/components/ui/skeleton";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
@@ -42,7 +43,7 @@ const EMPTY = {
   status: "to_contact",
 };
 
-export function ProfessorsSection() {
+export function ProfessorsSection({ nav }: { nav: React.ReactNode }) {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -216,57 +217,36 @@ export function ProfessorsSection() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
-        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary shrink-0">
-            <Users className="size-3.5" />
-            <span>Contacts: <strong>{list.data?.length ?? 0}</strong></span>
-          </span>
-
-          {/* Group-by selector */}
-          <div className="flex items-center gap-1 rounded-2xl border border-border/60 bg-card p-1 shadow-sm max-w-full overflow-x-auto no-scrollbar">
-            <span className="pl-2 text-[11px] font-bold text-muted-foreground shrink-0">Group by</span>
-            {(["status", "country", "university"] as const).map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setGroupBy(mode)}
-                className={cn(
-                  "rounded-xl px-2.5 py-1 text-xs font-bold transition-colors cursor-pointer capitalize shrink-0",
-                  groupBy === mode
-                    ? "bg-primary text-primary-foreground shadow-sm "
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {mode === "university" ? "Universities" : mode.charAt(0).toUpperCase() + mode.slice(1)}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Button size="sm" onClick={startCreate} className="h-10 w-full sm:w-auto px-5">
-          <Plus className="size-4" /> Add Professor
-        </Button>
+    <WithSide
+      label="Trackers and filters"
+      side={
+        <>
+          {nav}
+          <SideLabel>Group by</SideLabel>
+          {([["status", "Step"], ["country", "Country"], ["university", "University"]] as const).map(([mode, label]) => <SideChoice key={mode} on={groupBy === mode} label={label} onClick={() => setGroupBy(mode)} />)}
+        </>
+      }
+    >
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground"><span className="font-semibold tabular-nums text-foreground">{list.data?.length ?? 0}</span> {list.data?.length === 1 ? "professor" : "professors"}</p>
+        <Button onClick={startCreate}><Plus className="size-4" /> Add professor</Button>
       </div>
-
-
 
       {/* IN-PAGE TRACKER FORM CONTAINER (NO MODAL OVERLAY) */}
       {open && (
-        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
+              <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
                 <GraduationCap className="size-4" />
               </span>
               <div>
-                <h3 className="font-display text-lg font-extrabold text-foreground">
-                  {editing ? "Edit Professor Contact" : "Add Professor / Researcher"}
+                <h3 className="text-lg font-semibold text-foreground">
+                  {editing ? "Edit this professor" : "New professor"}
                 </h3>
-                <p className="text-xs text-muted-foreground">Store lab pages, emails, and outreach notes in one place.</p>
+                <p className="text-[13px] text-muted-foreground">Only the name is needed. You can fill in the rest later.</p>
               </div>
             </div>
             <button
@@ -292,9 +272,9 @@ export function ProfessorsSection() {
                   type="button"
                   onClick={() => setActiveTab(tabLabel)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer select-none",
+                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors cursor-pointer select-none",
                     activeTab === tabLabel
-                      ? "bg-primary text-primary-foreground shadow-md "
+                      ? "bg-primary text-primary-foreground "
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/40",
                   )}
                 >
@@ -424,7 +404,7 @@ export function ProfessorsSection() {
           <div className="flex items-center justify-end border-t border-border/40 pt-4">
             <Button
               onClick={() => void save()}
-              className="rounded-xl px-8 h-10 text-xs font-bold shadow-md bg-primary text-primary-foreground transition-colors"
+              className="rounded-xl px-8 h-10 text-[13px] font-semibold bg-primary text-primary-foreground transition-colors"
             >
               Save
             </Button>
@@ -434,20 +414,9 @@ export function ProfessorsSection() {
 
       {/* GROUPED VERTICAL KANBAN BOARD VIEW */}
       {list.isLoading ? (
-        <AppLoadingState title="Loading Professor Tracker..." description="Fetching your professor contacts & outreach stages..." />
+        <AppLoadingState title="Opening your professors" description="One moment." />
       ) : !(list.data?.length) ? (
-        <div className="rounded-3xl border border-dashed border-border/50 bg-card/40 py-20 text-center">
-          <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-primary-soft text-primary">
-            <GraduationCap className="size-8" />
-          </div>
-          <p className="mt-4 font-display text-lg font-bold text-foreground">No professors tracked yet</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-xs mx-auto">
-            Store lab pages, emails, and outreach notes before you write that first cold email.
-          </p>
-          <Button size="sm" onClick={startCreate} className="mt-5 px-5">
-            <Plus className="size-4" /> Add First Professor
-          </Button>
-        </div>
+        <div className="dash-panel flex min-h-80 rounded-2xl border border-border bg-card p-3"><Nothing icon={GraduationCap} title="No professors yet" action={<Button onClick={startCreate}><Plus className="size-4" /> Add the first one</Button>}>Keep their lab page, email and your notes together, before you write to them.</Nothing></div>
       ) : (
         <div className={BOARD_ROW_CLASS}>
           {bucketKeys.map((bucketKey: string) => {
@@ -484,7 +453,7 @@ export function ProfessorsSection() {
                       "bg-emerald-400": bucketKey === "collaborating",
                     } : "bg-primary/60")} />
                     <h4 className={cn(
-                      "font-display text-xs font-extrabold truncate",
+                      "text-[13px] font-semibold truncate",
                       isStatusMode && meta ? meta.color : "text-foreground",
                     )}>
                       {bucketLabel}
@@ -492,7 +461,7 @@ export function ProfessorsSection() {
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-extrabold shadow-xs",
+                      "rounded-full px-2 py-0.5 text-[13px] font-semibold",
                       isStatusMode && meta ? `${meta.bg} ${meta.color}` : "bg-muted text-muted-foreground",
                     )}>
                       {items.length}
@@ -517,26 +486,26 @@ export function ProfessorsSection() {
                 <div className={BOARD_CARDS_CLASS}>
                   {items.length === 0 ? (
                     <div className="rounded-2xl border border-dashed border-border/40 py-10 text-center">
-                      <p className="text-xs text-muted-foreground">No professors in this stage</p>
+                      <p className="text-[13px] text-muted-foreground">No professors in this stage</p>
                     </div>
                   ) : (
                     items.map((row) => (
                       <article
                         key={row.id}
                         onClick={() => setViewingProf(row)}
-                        className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-3.5 shadow-sm transition-colors hover:border-primary-border cursor-pointer space-y-2.5"
+                        className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-3.5 transition-colors hover:border-primary-border cursor-pointer space-y-2.5"
                       >
                         {/* Top row: avatar + info */}
                         <div className="flex items-center gap-3">
-                          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft border border-primary-border font-display text-base font-black text-primary">
+                          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-base font-semibold text-primary">
                             {row.name.slice(0, 1).toUpperCase()}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <span className="font-display text-sm font-bold leading-tight text-foreground group-hover:text-primary transition-colors block line-clamp-1">
+                            <span className="text-sm font-semibold leading-tight text-foreground group-hover:text-primary transition-colors block line-clamp-1">
                               {row.name}
                             </span>
                             {(row.title || row.university) && (
-                              <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-1">
+                              <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">
                                 {[row.title, row.university].filter(Boolean).join(" · ")}
                               </p>
                             )}
@@ -547,22 +516,22 @@ export function ProfessorsSection() {
                         {(row.lab_name || row.department || row.country || row.research_area) && (
                           <div className="mt-2 flex flex-wrap gap-1">
                             {row.lab_name && (
-                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
                                 <Beaker className="size-2.5 text-primary" /> {row.lab_name}
                               </span>
                             )}
                             {row.department && (
-                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
                                 <BookOpen className="size-2.5" /> {row.department}
                               </span>
                             )}
                             {row.country && (
-                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">
                                 <MapPin className="size-2.5" /> {row.country}
                               </span>
                             )}
                             {row.research_area && (
-                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground line-clamp-1">
+                              <span className="inline-flex items-center gap-0.5 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs font-semibold text-muted-foreground line-clamp-1">
                                 <FlaskConical className="size-3 shrink-0" /> {row.research_area}
                               </span>
                             )}
@@ -573,17 +542,17 @@ export function ProfessorsSection() {
                         {(row.email || row.phone || row.lab_link) && (
                           <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-2">
                             {row.email && (
-                              <a href={`mailto:${row.email}`} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground hover:text-primary hover:border-primary-border transition-colors">
+                              <a href={`mailto:${row.email}`} onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 text-xs font-semibold text-muted-foreground hover:text-primary hover:border-primary-border transition-colors">
                                 <Mail className="size-2.5" /> {row.email}
                               </a>
                             )}
                             {row.phone && (
-                              <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+                              <span className="inline-flex items-center gap-1 rounded-md border border-border/60 bg-muted/40 px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                                 <Phone className="size-2.5" /> {row.phone}
                               </span>
                             )}
                             {row.lab_link && (
-                              <a href={row.lab_link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 rounded-md border border-primary-border bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-primary-muted transition-colors">
+                              <a href={row.lab_link} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary hover:bg-primary-muted transition-colors">
                                 <ExternalLink className="size-2.5" /> Lab ↗
                               </a>
                             )}
@@ -592,7 +561,7 @@ export function ProfessorsSection() {
 
                         {/* Notes */}
                         {row.notes && (
-                          <p className="mt-2 line-clamp-1 rounded-lg bg-muted/30 px-2.5 py-1.5 text-[11px] text-muted-foreground">{row.notes}</p>
+                          <p className="mt-2 line-clamp-1 rounded-lg bg-muted/30 px-2.5 py-1.5 text-xs text-muted-foreground">{row.notes}</p>
                         )}
 
                         {/* Footer: status switcher + edit + delete */}
@@ -610,7 +579,7 @@ export function ProfessorsSection() {
                                   type="button"
                                   title={`Move to ${opt.label}`}
                                   className={cn(
-                                    "rounded-md border px-1.5 py-0.5 text-[11px] font-bold transition-colors hover:opacity-80 cursor-pointer",
+                                    "rounded-md border px-1.5 py-0.5 text-xs font-semibold transition-colors hover:opacity-80 cursor-pointer",
                                     sMeta.bg,
                                     sMeta.color,
                                   )}
@@ -666,22 +635,22 @@ export function ProfessorsSection() {
 
       {/* STAGE / STATUS CONFIGURATION MODAL */}
       <Dialog open={stageModalOpen} onOpenChange={setStageModalOpen}>
-        <DialogContent className="max-w-md rounded-3xl border-border bg-card p-6 space-y-4">
+        <DialogContent className="max-w-md rounded-2xl border-border bg-card p-6 space-y-4">
           <DialogHeader className="border-b border-border/40 pb-3">
-            <DialogTitle className="flex items-center gap-2 font-display text-base font-extrabold text-foreground">
+            <DialogTitle className="flex items-center gap-2 text-base font-semibold text-foreground">
               <SlidersHorizontal className="size-4 text-primary" />
               <span>Configure Professor Pipeline Stages</span>
             </DialogTitle>
           </DialogHeader>
 
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] text-muted-foreground">
             Customize the status options / pipeline columns for tracking professor contacts.
           </p>
 
           {/* Stage list with reordering, rename, and delete */}
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
             {editingStages.map((st: { id: string; name: string }, idx: number) => (
-              <div key={idx} className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 p-2 text-xs">
+              <div key={idx} className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/30 p-2 text-[13px]">
                 <div className="flex flex-col gap-0.5">
                   <button
                     type="button"
@@ -719,7 +688,7 @@ export function ProfessorsSection() {
                     arr[idx] = { ...arr[idx], name: e.target.value, id: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "_") };
                     setEditingStages(arr);
                   }}
-                  className="h-8 text-xs font-semibold rounded-lg flex-1"
+                  className="h-9 text-[13px] font-semibold rounded-lg flex-1"
                 />
                 {editingStages.length > 1 && (
                   <button
@@ -753,7 +722,7 @@ export function ProfessorsSection() {
                   }
                 }
               }}
-              className="h-9 text-xs rounded-xl flex-1"
+              className="h-9 text-[13px] rounded-xl flex-1"
             />
             <Button
               type="button"
@@ -768,21 +737,21 @@ export function ProfessorsSection() {
                   setNewStageName("");
                 }
               }}
-              className="h-9 rounded-xl text-xs font-bold px-3"
+              className="h-9 rounded-xl text-[13px] font-semibold px-3"
             >
               <Plus className="size-3.5 mr-1" /> Add Stage
             </Button>
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border/40">
-            <Button variant="muted" size="sm" onClick={() => setStageModalOpen(false)} className="rounded-xl text-xs">
+            <Button variant="muted" size="sm" onClick={() => setStageModalOpen(false)} className="rounded-xl text-[13px]">
               Cancel
             </Button>
             <Button
               size="sm"
               disabled={savingStages}
               onClick={() => void saveStageConfig()}
-              className="rounded-xl px-5 font-bold text-xs bg-primary text-primary-foreground shadow-md"
+              className="rounded-xl px-5 font-semibold text-[13px] bg-primary text-primary-foreground"
             >
               {savingStages ? "Saving..." : "Save Pipeline Stages"}
             </Button>
@@ -793,28 +762,28 @@ export function ProfessorsSection() {
       {/* VIEW-ONLY PROFESSOR DETAIL MODAL */}
       <Dialog open={Boolean(viewingProf)} onOpenChange={() => setViewingProf(null)}>
         {viewingProf && (
-          <DialogContent className="max-w-xl max-h-[90vh] flex flex-col overflow-hidden rounded-3xl border-border bg-card p-6 ">
+          <DialogContent className="max-w-xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl border-border bg-card p-6 ">
             <DialogHeader className="shrink-0 border-b border-border/40 pb-4 flex flex-row items-start justify-between gap-4">
               <div className="flex items-start gap-3">
-                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft border border-primary-border font-display text-lg font-black text-primary">
+                <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-lg font-semibold text-primary">
                   {viewingProf.name.slice(0, 1).toUpperCase()}
                 </div>
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="rounded-full bg-primary-soft border border-primary-border px-3 py-0.5 text-xs font-bold text-primary">
+                    <span className="rounded-full bg-primary-soft px-3 py-0.5 text-[13px] font-semibold text-primary">
                       {availableStatusOptions.find((o: { id: string; label: string }) => o.id === viewingProf.status)?.label || viewingProf.status}
                     </span>
                     {viewingProf.country && (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-[13px] font-medium text-muted-foreground">
                         <MapPin className="size-3" /> {viewingProf.country}
                       </span>
                     )}
                   </div>
-                  <DialogTitle className="font-display text-xl font-bold text-foreground">
+                  <DialogTitle className="text-xl font-semibold text-foreground">
                     {viewingProf.name}
                   </DialogTitle>
                   {(viewingProf.title || viewingProf.university) && (
-                    <p className="text-xs text-muted-foreground mt-0.5 font-medium">
+                    <p className="text-[13px] text-muted-foreground mt-0.5 font-medium">
                       {[viewingProf.title, viewingProf.university, viewingProf.department].filter(Boolean).join(" · ")}
                     </p>
                   )}
@@ -831,18 +800,18 @@ export function ProfessorsSection() {
               </button>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto space-y-4 py-4 text-xs">
+            <div className="flex-1 overflow-y-auto space-y-4 py-4 text-[13px]">
               {/* Contact Info Card */}
               <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-3">
-                <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
+                <h4 className="font-semibold text-foreground text-xs flex items-center gap-1.5">
                   <Mail className="size-3.5 text-primary" />
                   <span>Contact Channels & Links</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <span className="text-muted-foreground block text-[11px] font-semibold">Email</span>
+                    <span className="text-muted-foreground block text-xs font-semibold">Email</span>
                     {viewingProf.email ? (
-                      <a href={`mailto:${viewingProf.email}`} className="font-bold text-primary hover:underline">
+                      <a href={`mailto:${viewingProf.email}`} className="font-semibold text-primary hover:underline">
                         {viewingProf.email}
                       </a>
                     ) : (
@@ -850,19 +819,19 @@ export function ProfessorsSection() {
                     )}
                   </div>
                   <div>
-                    <span className="text-muted-foreground block text-[11px] font-semibold">Phone</span>
-                    <span className="font-bold text-foreground">{viewingProf.phone || "—"}</span>
+                    <span className="text-muted-foreground block text-xs font-semibold">Phone</span>
+                    <span className="font-semibold text-foreground">{viewingProf.phone || "—"}</span>
                   </div>
                   {viewingProf.lab_name && (
                     <div>
-                      <span className="text-muted-foreground block text-[11px] font-semibold">Lab Group</span>
-                      <span className="font-bold text-foreground">{viewingProf.lab_name}</span>
+                      <span className="text-muted-foreground block text-xs font-semibold">Lab Group</span>
+                      <span className="font-semibold text-foreground">{viewingProf.lab_name}</span>
                     </div>
                   )}
                   {viewingProf.lab_link && (
                     <div>
-                      <span className="text-muted-foreground block text-[11px] font-semibold">Faculty / Lab Website</span>
-                      <a href={viewingProf.lab_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold text-primary hover:underline">
+                      <span className="text-muted-foreground block text-xs font-semibold">Faculty / Lab Website</span>
+                      <a href={viewingProf.lab_link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                         Visit Lab Webpage <ExternalLink className="size-3" />
                       </a>
                     </div>
@@ -873,11 +842,11 @@ export function ProfessorsSection() {
               {/* Research Focus */}
               {viewingProf.research_area && (
                 <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-2">
-                  <h4 className="font-bold text-foreground text-[11px] flex items-center gap-1.5">
+                  <h4 className="font-semibold text-foreground text-xs flex items-center gap-1.5">
                     <Beaker className="size-3.5 text-primary" />
                     <span>Research Focus & Keywords</span>
                   </h4>
-                  <p className="text-xs text-foreground font-medium leading-relaxed">
+                  <p className="text-[13px] text-foreground font-medium leading-relaxed">
                     {viewingProf.research_area}
                   </p>
                 </div>
@@ -886,10 +855,10 @@ export function ProfessorsSection() {
               {/* Outreach Log & Notes */}
               {viewingProf.notes && (
                 <div className="rounded-2xl border border-border/60 bg-muted/20 p-4 space-y-2">
-                  <h4 className="font-bold text-foreground text-[11px]">
+                  <h4 className="font-semibold text-foreground text-xs">
                     Email draft and notes
                   </h4>
-                  <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                  <p className="text-[13px] text-muted-foreground leading-relaxed whitespace-pre-wrap">
                     {viewingProf.notes}
                   </p>
                 </div>
@@ -916,6 +885,7 @@ export function ProfessorsSection() {
         onCancel={() => setDeleteTarget(null)}
       />
     </div>
+    </WithSide>
   );
 }
 

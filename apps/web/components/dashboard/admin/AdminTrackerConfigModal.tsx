@@ -135,14 +135,14 @@ export function AdminTrackerConfigModal({
       <DialogContent className="max-w-[480px] max-h-[85vh] flex flex-col rounded-2xl border-border bg-card p-6 overflow-hidden">
         <DialogHeader className="shrink-0 flex flex-row items-center justify-between pb-3 border-b border-border/60">
           <div className="flex items-center gap-3">
-            <div className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary border border-primary-border">
+            <div className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
               <Plus className="size-5" />
             </div>
             <div>
-              <DialogTitle className="font-display text-lg font-bold text-foreground">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 {editSection ? "Edit field configuration" : "Create new field"}
               </DialogTitle>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[13px] text-muted-foreground">
                 Define sub-section tab, field type, placeholders, and options.
               </p>
             </div>
@@ -152,42 +152,42 @@ export function AdminTrackerConfigModal({
         <form onSubmit={handleSubmit} className="flex flex-col min-h-0 flex-1">
           <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-4 -mx-3.5">
             <div>
-              <Label className="text-xs font-semibold">Sub-section (Form Tab)</Label>
+              <Label className="text-[13px] font-semibold">Sub-section (Form Tab)</Label>
               <Input
                 disabled
                 value={subSection}
                 onChange={(e) => setSubSection(e.target.value)}
                 placeholder="e.g. Basic & Funding, Timeline & Dates"
-                className="mt-1 text-xs bg-muted/50 cursor-not-allowed opacity-80"
+                className="mt-1 text-[13px] bg-muted/50 cursor-not-allowed opacity-80"
               />
-              <p className="text-[11px] text-muted-foreground mt-1">Sub-section tab is fixed to the current tab column.</p>
+              <p className="text-xs text-muted-foreground mt-1">Sub-section tab is fixed to the current tab column.</p>
             </div>
 
             <div>
-              <Label className="text-xs font-semibold">Field Label / Title</Label>
+              <Label className="text-[13px] font-semibold">Field Label / Title</Label>
               <Input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Scholarship / College Program"
-                className="mt-1 text-xs"
+                className="mt-1 text-[13px]"
               />
             </div>
 
             <div>
-              <Label className="text-xs font-semibold">Description / Helper text</Label>
+              <Label className="text-[13px] font-semibold">Description / Helper text</Label>
               <Textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Helper note displayed under field..."
-                className="mt-1 text-xs resize-none"
+                className="mt-1 text-[13px] resize-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label className="text-xs font-semibold mb-1 block">Field Type</Label>
+                <Label className="text-[13px] font-semibold mb-1 block">Field Type</Label>
                 <SelectField
                   value={fieldType}
                   onChange={(val) => setFieldType(val)}
@@ -196,20 +196,20 @@ export function AdminTrackerConfigModal({
               </div>
 
               <div>
-                <Label className="text-xs font-semibold">Placeholder text</Label>
+                <Label className="text-[13px] font-semibold">Placeholder text</Label>
                 <Input
                   value={placeholder}
                   onChange={(e) => setPlaceholder(e.target.value)}
                   placeholder="e.g. e.g. Stanford Knight-Hennessy..."
-                  className="mt-1 text-xs"
+                  className="mt-1 text-[13px]"
                 />
               </div>
             </div>
 
             {(fieldType === "Select / Dropdown" || fieldType === "Multi-Select / Tags") && (
-              <div className="space-y-2.5 rounded-xl border border-primary-border bg-primary-soft p-3.5">
+              <div className="space-y-2.5 rounded-xl bg-primary-soft p-3.5">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-foreground">
+                  <Label className="text-[13px] font-semibold text-foreground">
                     Dropdown Options ({optionsList.filter((o) => o.trim()).length})
                   </Label>
                   <button
@@ -239,7 +239,7 @@ export function AdminTrackerConfigModal({
                         toast.error("Could not fetch tracker stages.");
                       }
                     }}
-                    className="text-[11px] font-bold text-primary hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                   >
                     Pre-fill Group By Stages
                   </button>
@@ -248,7 +248,7 @@ export function AdminTrackerConfigModal({
                 <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                   {optionsList.map((opt, idx) => (
                     <div key={idx} className="flex items-center gap-2">
-                      <span className="text-[11px] font-bold text-muted-foreground w-4 text-right shrink-0">
+                      <span className="text-xs font-semibold text-muted-foreground w-4 text-right shrink-0">
                         {idx + 1}.
                       </span>
                       <Input
@@ -275,7 +275,7 @@ export function AdminTrackerConfigModal({
                           }
                         }}
                         placeholder={`Option ${idx + 1} (e.g. Approved)`}
-                        className="h-8 text-xs bg-background"
+                        className="h-9 text-[13px] bg-background"
                       />
                       <button
                         type="button"
@@ -298,7 +298,7 @@ export function AdminTrackerConfigModal({
                   variant="outline"
                   size="sm"
                   onClick={() => setOptionsList([...optionsList, ""])}
-                  className="w-full h-8 text-xs font-bold gap-1.5 border-dashed border-primary-border text-primary hover:bg-primary-soft cursor-pointer"
+                  className="w-full h-9 text-[13px] font-semibold gap-1.5 border-dashed border-primary-border text-primary hover:bg-primary-soft cursor-pointer"
                 >
                   <Plus className="size-3.5" />
                   Add Option
@@ -309,8 +309,8 @@ export function AdminTrackerConfigModal({
             {/* Required Field Toggle Switch */}
             <div className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/40 p-3">
               <div>
-                <p className="text-xs font-bold text-foreground">Required field</p>
-                <p className="text-[11px] text-muted-foreground">Users must complete this field before submitting</p>
+                <p className="text-[13px] font-semibold text-foreground">Required field</p>
+                <p className="text-xs text-muted-foreground">Users must complete this field before submitting</p>
               </div>
               <button
                 type="button"
@@ -320,7 +320,7 @@ export function AdminTrackerConfigModal({
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block size-5 transform rounded-full bg-background shadow-lg ring-0 transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block size-5 transform rounded-full bg-background ring-0 transition duration-200 ease-in-out ${
                     required ? "translate-x-5" : "translate-x-0"
                   }`}
                 />

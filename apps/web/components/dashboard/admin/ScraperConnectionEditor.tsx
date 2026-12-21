@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, KeyRound, Loader2, PlugZap, Save, Server, Wand2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
+import { Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -85,21 +86,8 @@ export function ScraperConnectionEditor() {
   const dirtyUrl = data && url.trim().replace(/\/$/, "") !== data.url;
 
   return (
-    <div className="space-y-6">
-      <section className="space-y-5 rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-            <Server className="size-5" />
-          </span>
-          <div>
-            <h3 className="font-display text-base font-bold text-foreground">Scraper connection</h3>
-            <p className="text-sm text-muted-foreground">
-              The scraper, Ollama and the page fetcher can run on their own machine. Point the portal at it here. Scrape
-              studio uses this address for every run.
-            </p>
-          </div>
-        </div>
-
+    <Panel icon={Server} title="Scraper connection" note="The scraper, Ollama and the page fetcher can run on another computer. Scrape studio uses the address here for every run.">
+      <div className="space-y-6">
         <div className="space-y-2">
           <Label htmlFor="scraper-url">Scraper address</Label>
           <Input
@@ -107,9 +95,9 @@ export function ScraperConnectionEditor() {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://scraper.yourdomain.com"
-            className="rounded-xl font-mono text-sm"
+            className="h-10 font-mono text-[13px]"
           />
-          <p className="text-xs text-muted-foreground">{data ? FROM_LABEL[data.urlFrom] : null}</p>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">{data ? FROM_LABEL[data.urlFrom] : null}</p>
         </div>
 
         <div className="space-y-2">
@@ -122,15 +110,15 @@ export function ScraperConnectionEditor() {
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
               placeholder={data?.hasSecret ? "A secret is set. Type a new one to replace it." : "No secret set"}
-              className="rounded-xl font-mono text-sm"
+              className="h-10 font-mono text-[13px]"
               autoComplete="off"
               spellCheck={false}
             />
-            <Button type="button" variant="outline" className="shrink-0" onClick={() => setSecret(newSecret())}>
+            <Button type="button" variant="outline" className="h-10 shrink-0" onClick={() => setSecret(newSecret())}>
               <Wand2 className="size-3.5" /> Generate
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-[13px] leading-relaxed text-muted-foreground">
             The API sends this with every call and the scraper refuses calls without it. The scraper reads it from the same
             database, so saving it here sets it on both sides. It is never shown again after saving.
           </p>
@@ -186,7 +174,7 @@ export function ScraperConnectionEditor() {
                 ["Secret", result.secret],
               ] as const
             ).map(([label, check]) => (
-              <li key={label} className="flex items-start gap-3 px-4 py-3 text-sm">
+              <li key={label} className="flex items-start gap-3 px-4 py-3 text-[13px]">
                 {check.ok ? (
                   <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald" />
                 ) : (
@@ -194,13 +182,13 @@ export function ScraperConnectionEditor() {
                 )}
                 <div className="min-w-0">
                   <p className="font-semibold text-foreground">{label}</p>
-                  {check.detail && <p className="text-xs text-muted-foreground">{check.detail}</p>}
+                  {check.detail && <p className="text-[13px] leading-relaxed text-muted-foreground">{check.detail}</p>}
                 </div>
               </li>
             ))}
           </ul>
         )}
-      </section>
-    </div>
+      </div>
+    </Panel>
   );
 }

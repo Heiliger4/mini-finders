@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { RefreshCw } from "lucide-react";
+import { AppWindow, BadgeDollarSign, Clock, Compass, Eye, FileText, Globe, GraduationCap, HeartHandshake, MonitorSmartphone, RefreshCw, UserRound, Users } from "lucide-react";
+import Link from "next/link";
 import { PLANS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { cleanTitle } from "@/lib/scholarship";
-import { Button } from "@/components/ui/button";
+import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
+import { Band, Panel, SIDE, SideChoice } from "@/components/dashboard/kit";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Profile, Scholarship } from "@/lib/types";
 
@@ -106,223 +108,122 @@ export function TrafficSection() {
   }, [users.data]);
 
   const trend = stats.data?.trend ?? 0;
+  const best = daily.reduce((a, b) => (b.views > a.views ? b : a), daily[0]);
+  // A visitor who moves from one of our pages to another did not come from anywhere.
+  const sources = useMemo(() => {
+    const from = new Map<string, number>();
+    for (const r of data?.referrers ?? []) {
+      let name = r.name;
+      if (/^https?:/.test(name)) {
+        const host = new URL(name).hostname.replace(/^www\./, "");
+        if (host === window.location.hostname.replace(/^www\./, "")) continue;
+        name = host;
+      }
+      from.set(name === "Direct" ? "Typed the address or opened a link" : name, (from.get(name) ?? 0) + r.value);
+    }
+    return data && [...from].map(([name, value]) => ({ name, value }));
+  }, [data]);
+  const refresh = () => void Promise.all([traffic, stats, users, scholarships, creators].map((q) => q.refetch()));
+  const label = RANGES.find((r) => r.id === range)!.label;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Time range" className="flex rounded-lg border border-input bg-card p-1">
-          {RANGES.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              aria-pressed={range === r.id}
-              onClick={() => setRange(r.id)}
-              className={cn(
-                "h-8 cursor-pointer rounded-md px-3 text-sm font-medium transition-colors",
-                range === r.id ? "bg-primary-soft text-primary" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        <Button
-          variant="outline"
-          onClick={() => {
-            void traffic.refetch();
-            void stats.refetch();
-            void users.refetch();
-            void scholarships.refetch();
-            void creators.refetch();
-          }}
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <aside className={SIDE} aria-label="Time">
+        {RANGES.map((r) => <SideChoice key={r.id} on={range === r.id} onClick={() => setRange(r.id)} label={`Last ${r.label}`} />)}
+        <button type="button" onClick={refresh} className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:mt-1 lg:border-t lg:border-border"><RefreshCw className={cn("size-4", traffic.isFetching && "animate-spin")} /> Refresh</button>
+      </aside>
+
+      <div className={cn("grid min-w-0 grid-cols-1 gap-4 transition-opacity", traffic.isFetching && !traffic.isLoading && "opacity-90")}>
+        {traffic.isError && <p role="alert" className="rounded-xl border border-border bg-card px-5 py-4 text-sm">The numbers could not be loaded. Press Refresh to try again.</p>}
+        <Band
+          title={<><span className="block text-sm font-medium tracking-normal text-white/90">Page views, last {label}</span><span className="mt-1 block text-4xl tabular-nums tracking-[-0.04em] sm:text-5xl">{data ? nf(totalViews) : "\u2026"}</span></>}
+          action={best.views > 0 && days > 1 && <p className="text-right text-sm text-white/90">Best day<span className="block text-lg font-semibold text-white">{best.label}, {nf(best.views)}</span></p>}
+          facts={[
+            { icon: Eye, label: "Views today", value: stats.data && nf(stats.data.todayViews), note: stats.data && trend ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined },
+            { icon: UserRound, label: "Visitors, all time", value: stats.data && nf(stats.data.uniqueVisitors) },
+            { icon: Users, label: "Accounts", value: stats.data && nf(stats.data.users) },
+            { icon: BadgeDollarSign, label: "Paying accounts", value: users.data && nf(plans.paying), on: plans.paying > 0 },
+          ]}
         >
-          <RefreshCw className={cn("size-4", traffic.isFetching && "animate-spin")} /> Refresh
-        </Button>
-      </div>
-
-      {traffic.isError && (
-        <p role="alert" className="rounded-lg border border-border bg-card px-4 py-3 text-sm">
-          Traffic data could not be loaded. Use Refresh to try again.
-        </p>
-      )}
-
-      <dl className="dash-panel grid grid-cols-2 overflow-hidden lg:grid-cols-4">
-        <Stat label="Page views in this range" value={data ? nf(totalViews) : null} />
-        <Stat
-          label="Page views today"
-          value={stats.data ? nf(stats.data.todayViews) : null}
-          note={stats.data ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined}
-        />
-        <Stat label="Unique visitors, all time" value={stats.data ? nf(stats.data.uniqueVisitors) : null} />
-        <Stat label="Registered users" value={stats.data ? nf(stats.data.users) : null} />
-      </dl>
-
-      <div className={cn("space-y-6 transition-opacity", traffic.isFetching && !traffic.isLoading && "opacity-80")}>
-        <Panel title="Page views by day" note="Days are in UTC.">
-          <Chart loading={traffic.isLoading} empty={!daily.some((d) => d.views > 0)} height="h-72">
-            <AreaChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
-              <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} minTickGap={32} />
-              <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip content={<ViewsTooltip />} cursor={{ stroke: "hsl(var(--input))" }} />
-              <Area
-                type="linear"
-                dataKey="views"
-                stroke="hsl(var(--primary))"
-                strokeWidth={2}
-                fill="hsl(var(--primary))"
-                fillOpacity={0.1}
-                activeDot={{ r: 5, stroke: "hsl(var(--card))", strokeWidth: 2 }}
-                isAnimationActive={false}
-              />
-            </AreaChart>
-          </Chart>
-        </Panel>
-
-        <div className="grid gap-6 xl:grid-cols-2">
-          <Panel title="Most visited pages">
-            <Ranked rows={data?.paths} loading={traffic.isLoading} limit={8} fallback="/" />
-          </Panel>
-          <Panel title="Where visitors come from">
-            <Ranked rows={data?.referrers} loading={traffic.isLoading} limit={8} />
-          </Panel>
-        </div>
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-          <Panel title="Countries">
-            <Ranked rows={data?.countries} loading={traffic.isLoading} limit={6} share />
-          </Panel>
-          <Panel title="Devices">
-            <Ranked rows={data?.devices} loading={traffic.isLoading} limit={6} share />
-          </Panel>
-          <Panel title="Browsers">
-            <Ranked rows={data?.browsers} loading={traffic.isLoading} limit={6} share />
-          </Panel>
-        </div>
-
-        <Panel title="Page views by hour" note="Server time, added up across the range.">
-          <Chart loading={traffic.isLoading} empty={!hourly.some((h) => h.views > 0)} height="h-56">
-            <BarChart data={hourly} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barCategoryGap={3}>
-              <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
-              <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={2} />
-              <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
-              <Tooltip content={<ViewsTooltip />} cursor={{ fill: "hsl(var(--muted))" }} />
-              <Bar dataKey="views" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false} />
-            </BarChart>
-          </Chart>
-        </Panel>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        <Panel title="Accounts by plan">
-          <Ranked rows={plans.rows} loading={users.isLoading} limit={4} share keepOrder unit="accounts" />
-          <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-5">
-            <div>
-              <dt className="text-[13px] text-muted-foreground">Paying accounts</dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">{users.data ? nf(plans.paying) : "–"}</dd>
-            </div>
-            <div>
-              <dt className="text-[13px] text-muted-foreground">Monthly value at list price</dt>
-              <dd className="mt-1 text-xl font-semibold tabular-nums">{users.data ? `$${nf(plans.monthly)}` : "–"}</dd>
-            </div>
-          </dl>
-          <p className="mt-3 text-[13px] text-muted-foreground">
-            Accounts multiplied by plan price. For money received, check Polar and Chapa.
-          </p>
-        </Panel>
-        <Panel title="Most viewed scholarships" note="All time.">
-          <Ranked
-            rows={scholarships.data?.items.map((s) => ({ name: cleanTitle(s.title), value: s.view_count ?? 0 }))}
-            loading={scholarships.isLoading}
-            limit={8}
-          />
-        </Panel>
-      </div>
-
-      <Panel title="Counsellors and organisations">
-        {creators.isLoading ? (
-          <Skeleton className="h-32 w-full" />
-        ) : creators.data?.length ? (
-          <div className="-mx-5 overflow-x-auto sm:-mx-6">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-border text-left text-[13px] text-muted-foreground">
-                  <th className="px-5 pb-2.5 font-medium sm:px-6">Name</th>
-                  <th className="px-5 pb-2.5 text-right font-medium">Followers</th>
-                  <th className="px-5 pb-2.5 text-right font-medium sm:px-6">Guides</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {[...creators.data]
-                  .sort((a, b) => b.followerCount - a.followerCount || b.postCount - a.postCount)
-                  .slice(0, 10)
-                  .map((c) => (
-                    <tr key={c.id}>
-                      <td className="px-5 py-3 font-medium sm:px-6">{c.profile?.full_name ?? "Unnamed"}</td>
-                      <td className="px-5 py-3 text-right tabular-nums">{nf(c.followerCount)}</td>
-                      <td className="px-5 py-3 text-right tabular-nums sm:px-6">{nf(c.postCount)}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+          <div className="h-60 px-2 pb-3 sm:h-72 sm:px-5">
+            {traffic.isLoading ? <Skeleton className="h-full w-full bg-white/15" /> : (
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={daily} margin={{ top: 12, right: 12, left: -8, bottom: 0 }}>
+                  <defs><linearGradient id="views" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={0.45} /><stop offset="1" stopColor="#fff" stopOpacity={0.02} /></linearGradient></defs>
+                  <CartesianGrid stroke="#fff" strokeOpacity={0.16} vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} minTickGap={36} />
+                  <YAxis tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<ViewsTooltip />} cursor={{ stroke: "#fff", strokeOpacity: 0.5 }} />
+                  <Area type="monotone" dataKey="views" stroke="#fff" strokeWidth={3} fill="url(#views)" activeDot={{ r: 6, fill: "#ffb802", stroke: "#fff", strokeWidth: 2 }} animationDuration={700} />
+                </AreaChart>
+              </ResponsiveContainer>
+            )}
           </div>
-        ) : (
-          <Empty />
-        )}
-      </Panel>
-    </div>
-  );
-}
+        </Band>
 
-function Panel({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
-  return (
-    <section className="dash-panel min-w-0 p-5 sm:p-6">
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 className="text-base font-semibold">{title}</h2>
-        {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={FileText} title="Most visited pages"><Ranked rows={data?.paths} loading={traffic.isLoading} limit={8} fallback="/" link /></Panel>
+          <Panel icon={Compass} title="Where people come from"><Ranked rows={sources} loading={traffic.isLoading} limit={8} /></Panel>
+        </div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <Panel icon={Globe} title="Countries"><Ranked rows={data?.countries} loading={traffic.isLoading} limit={6} share /></Panel>
+          <Panel icon={MonitorSmartphone} title="Devices"><Ranked rows={data?.devices} loading={traffic.isLoading} limit={6} share /></Panel>
+          <Panel icon={AppWindow} title="Browsers"><Ranked rows={data?.browsers} loading={traffic.isLoading} limit={6} share /></Panel>
+        </div>
+        <Panel icon={Clock} title="Busiest hours" note="All days added up. A good time to post is just before the tallest bars.">
+          {traffic.isLoading ? <Skeleton className="h-56 w-full" /> : !hourly.some((h) => h.views > 0) ? <Empty /> : (
+            <div className="h-56 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={hourly} margin={{ top: 8, right: 8, left: -12, bottom: 0 }} barCategoryGap={3}>
+                  <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={2} />
+                  <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<ViewsTooltip />} cursor={{ fill: "hsl(var(--muted))" }} />
+                  <Bar dataKey="views" fill="hsl(var(--primary))" radius={[5, 5, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Panel>
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={GraduationCap} title="Most viewed scholarships" note="Since the beginning.">
+            <Ranked rows={scholarships.data?.items.map((s) => ({ name: cleanTitle(s.title), value: s.view_count ?? 0 }))} loading={scholarships.isLoading} limit={8} />
+          </Panel>
+          <Panel icon={BadgeDollarSign} title="Accounts by plan" note={users.data ? `Worth $${nf(plans.monthly)} a month at the listed prices. For money received, look in Polar and Chapa.` : undefined}>
+            <Ranked rows={plans.rows} loading={users.isLoading} limit={4} share keepOrder unit="accounts" />
+          </Panel>
+        </div>
+        <Panel icon={HeartHandshake} title="Counsellors and organisations" note="Those with the most followers.">
+          {creators.isLoading ? <Skeleton className="h-32 w-full" /> : !creators.data?.length ? <Empty /> : (
+            <ul className="grid gap-2 xl:grid-cols-2">
+              {[...creators.data].sort((a, b) => b.followerCount - a.followerCount || b.postCount - a.postCount).slice(0, 10).map((c) => (
+                <li key={c.id} className="flex items-center gap-3.5 rounded-xl bg-canvas px-4 py-3">
+                  <CreatorAvatar name={c.profile?.full_name ?? "Unnamed"} src={c.profile?.avatar_url} className="size-10" />
+                  <p className="min-w-0 flex-1 truncate text-sm font-medium">{c.profile?.full_name ?? "Unnamed"}</p>
+                  <p className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{nf(c.followerCount)} followers, {nf(c.postCount)} guides</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
       </div>
-      {children}
-    </section>
-  );
-}
-
-function Stat({ label, value, note }: { label: string; value: string | null; note?: string }) {
-  return (
-    <div className="flex flex-col p-5 sm:p-6 max-lg:odd:border-r max-lg:nth-[n+3]:border-t lg:not-first:border-l">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="mt-2 text-3xl font-semibold tabular-nums tracking-tight">{value ?? <Skeleton className="h-9 w-16" />}</dd>
-      {note && <dd className="mt-1 text-[13px] text-muted-foreground">{note}</dd>}
     </div>
   );
 }
 
-function Empty() {
-  return <p className="py-6 text-sm text-muted-foreground">Nothing recorded yet.</p>;
-}
-
-function Chart({ loading, empty, height, children }: { loading: boolean; empty: boolean; height: string; children: React.ReactElement }) {
-  if (loading) return <Skeleton className={cn("w-full", height)} />;
-  if (empty) return <Empty />;
-  return (
-    <div className={cn("w-full", height)}>
-      <ResponsiveContainer width="100%" height="100%">
-        {children}
-      </ResponsiveContainer>
-    </div>
-  );
-}
+const Empty = () => <p className="rounded-xl bg-canvas px-5 py-8 text-center text-sm text-muted-foreground">Nothing recorded yet.</p>;
 
 function ViewsTooltip({ active, payload, label }: { active?: boolean; payload?: Array<{ value?: number }>; label?: string }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-sm shadow-lg">
-      <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="font-semibold tabular-nums">{nf(payload[0].value ?? 0)} views</p>
+    <div className="rounded-lg border border-border bg-popover px-3.5 py-2.5 text-[13px] text-foreground shadow-lg">
+      <p className="text-muted-foreground">{label}</p>
+      <p className="text-sm font-semibold tabular-nums">{nf(payload[0].value ?? 0)} views</p>
     </div>
   );
 }
 
-/** A ranked list whose bars are proportional to the largest row, with the value written out. */
+/** A ranked list. The colour behind each row is as long as its share of the largest one. */
 function Ranked({
   rows,
   loading,
@@ -331,6 +232,7 @@ function Ranked({
   keepOrder = false,
   fallback = "Unknown",
   unit = "views",
+  link = false,
 }: {
   rows?: Count[];
   loading: boolean;
@@ -339,6 +241,8 @@ function Ranked({
   keepOrder?: boolean;
   fallback?: string;
   unit?: string;
+  /** The names are pages of this site. */
+  link?: boolean;
 }) {
   if (loading) return <Skeleton className="h-48 w-full" />;
   const all = rows ?? [];
@@ -347,19 +251,12 @@ function Ranked({
   const shown = (keepOrder ? all : [...all].sort((a, b) => b.value - a.value)).slice(0, limit);
   const max = Math.max(...shown.map((r) => r.value), 1);
   return (
-    <ul className="space-y-3.5">
+    <ul className="space-y-1.5">
       {shown.map((r) => (
-        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`}>
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            <span className="truncate">{r.name || fallback}</span>
-            <span className="shrink-0 font-medium tabular-nums">
-              {nf(r.value)}
-              {share && <span className="ml-2 inline-block w-9 text-right font-normal text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}
-            </span>
-          </div>
-          <div className="mt-1.5 h-1.5 rounded-full bg-muted" aria-hidden>
-            <div className="h-full rounded-full bg-primary" style={{ width: `${(r.value / max) * 100}%` }} />
-          </div>
+        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="relative flex h-10 items-center justify-between gap-4 overflow-hidden rounded-lg px-3.5 text-sm">
+          <span aria-hidden className="absolute inset-y-0 left-0 rounded-lg bg-primary-muted transition-[width] duration-700" style={{ width: `${Math.max(1.5, (r.value / max) * 100)}%` }} />
+          {link ? <Link href={r.name || fallback} className="relative truncate font-medium underline-offset-4 hover:underline">{r.name || fallback}</Link> : <span className="relative truncate font-medium">{r.name || fallback}</span>}
+          <span className="relative shrink-0 tabular-nums"><span className="font-semibold">{nf(r.value)}</span>{share && <span className="ml-2.5 inline-block w-11 text-right text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}</span>
         </li>
       ))}
     </ul>

@@ -34,7 +34,7 @@ function Progress({ row }: { row: TrackerRow }) {
           <span key={p.label} className={cn("h-1.5 w-5 rounded-full", p.state === "done" ? "bg-emerald-500" : p.state === "started" ? "bg-amber-400" : "bg-muted-foreground/25")} />
         ))}
       </span>
-      <span className="text-xs font-medium text-muted-foreground">{finished}/3</span>
+      <span className="text-[13px] font-medium text-muted-foreground">{finished}/3</span>
     </div>
   );
 }
@@ -47,12 +47,12 @@ function StagePill({ row, options, onChange }: { row: TrackerRow; options: Stage
       value={row.status}
       onChange={onChange}
       options={options.map((o) => ({ label: o.label, value: o.id }))}
-      className={cn("h-8 rounded-full border px-3 text-xs font-bold hover:brightness-95", tone)}
+      className={cn("h-9 rounded-full border px-3 text-[13px] font-semibold hover:brightness-95", tone)}
     />
   );
 }
 
-const th = "sticky top-0 z-10 whitespace-nowrap bg-muted px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground first:pl-5 last:pr-5";
+const th = "sticky top-0 z-10 whitespace-nowrap bg-muted px-4 py-3 text-left text-[13px] font-semibold uppercase tracking-wide text-muted-foreground first:pl-5 last:pr-5";
 
 export function ApplicationsList({
   rows,
@@ -99,7 +99,7 @@ export function ApplicationsList({
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[820px] border-collapse text-sm">
           <thead>
@@ -123,7 +123,7 @@ export function ApplicationsList({
                 <tr key={row.id} onClick={() => onOpen(row)} className="group cursor-pointer transition-colors hover:bg-primary-soft/60">
                   <td className="max-w-[26rem] py-3.5 pl-5 pr-4">
                     <p className="line-clamp-2 font-semibold leading-snug transition-colors group-hover:text-primary">{row.scholarship_title}</p>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px] text-muted-foreground">
                       {ext.target_term && <span>{ext.target_term}</span>}
                       <Badge tone={PRIORITY_TONE[row.priority ?? "medium"]} className="py-0 capitalize">
                         {row.priority ?? "medium"}
@@ -143,7 +143,7 @@ export function ApplicationsList({
                   <td className="px-4 py-3.5">
                     <div className="flex flex-col items-start gap-1">
                       <DeadlineBadge deadline={row.deadline} />
-                      {due && <span className="text-xs text-muted-foreground">{due}</span>}
+                      {due && <span className="text-[13px] text-muted-foreground">{due}</span>}
                     </div>
                   </td>
 

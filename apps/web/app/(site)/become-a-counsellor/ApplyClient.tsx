@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const BENEFITS = [
   ["Your own page", "Students find you by topic and language, and read what you can help with."],
-  ["Bookings handled for you", "Students pick a time on the Finders calendar, and you see each session in your dashboard."],
+  ["Your own calendar", "Students pick a time on your Cal.com page. You decide the hours, the length and the breaks."],
   ["Messages in one place", "Answer questions before anyone commits to a session."],
   ["Your price", "Offer a free first call, charge by the hour, or volunteer."],
 ];

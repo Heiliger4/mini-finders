@@ -23,6 +23,11 @@ function SkillMapPdf({ job, line, color, icon, stages, marks }: Props) {
             {/* A stage's name never stands alone at the foot of a page. */}
             <View wrap={false}>
               <Banner n={n + 1} title={s.title} note={s.goal} side={`${count(s.topics)} of ${s.topics.length}`} color={c} above={s.own && "What makes this job different"} />
+              {s.task && (
+                <View style={{ flexDirection: "row", gap: 16, borderRadius: 9, border: `1pt solid ${soft(c, 0.45)}`, paddingVertical: 9, paddingHorizontal: 12, marginBottom: 8 }}>
+                  {[["Do this", s.task.make], ["You can go on when", s.task.ready]].map(([k, v]) => <View key={k} style={{ flex: 1 }}><Text style={{ fontWeight: 600, color: c }}>{k}</Text><Text style={{ marginTop: 1, fontSize: 9.5 }}>{v}</Text></View>)}
+                </View>
+              )}
               {row(pairs[0], 0)}
             </View>
             {pairs.slice(1).map((pair, i) => row(pair, i + 1))}

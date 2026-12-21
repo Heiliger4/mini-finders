@@ -28,12 +28,21 @@ export type CounsellorFields = {
   languages: string[];
   city: string | null;
   price_note: string | null;
+  /** The counsellor's own page on Cal.com, where students book. */
+  cal_link: string | null;
 };
 /** What visitors see of a counsellor. */
 export type CounsellorInfo = CounsellorFields;
 
-/** The one Cal.com event every session is booked on. Which counsellor it is for travels with the booking. */
-export const CAL_EVENT = "kiduspaulos/counselor-booking";
+/** A Cal.com booking link in one shape, or null when it is something else. Pages from inside a Cal.com account do not count. */
+export function readCalLink(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const [, host, path] = value.trim().match(/^(?:https?:\/\/)?(?:www\.)?(cal\.com|cal\.eu)\/([^?#\s]+)/i) ?? [];
+  const parts = path?.split("/").filter(Boolean) ?? [];
+  if (!parts.length || parts.length > 3 || parts.some((p) => !/^[\w.+-]{1,80}$/.test(p))) return null;
+  if (/^(event-types|bookings?|settings|auth|apps?|availability|login|signup|pricing|blog|getting-started|workflows|insights)$/i.test(parts[0])) return null;
+  return `https://${host.toLowerCase()}/${parts.join("/")}`;
+}
 
 /** What a counsellor or a community helps with, for whom, and in which languages. */
 export type HelpFields = Pick<CounsellorFields, "topics" | "audiences" | "languages">;

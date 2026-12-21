@@ -90,7 +90,7 @@ export function AdSlider({ placement, large = false }: { placement: string; larg
 }
 
 /** One quiet horizontal placement, shared by every wide ad slot. */
-function AdStrip({ ad, onClick, children }: { ad: Ad; onClick: () => void; children?: React.ReactNode }) {
+export function AdStrip({ ad, onClick, children }: { ad: Ad; onClick: () => void; children?: React.ReactNode }) {
   return (
     <a
       href={ad.link_url || "#"}

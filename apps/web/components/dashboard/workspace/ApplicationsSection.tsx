@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertCircle, Calendar, CheckCircle2, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Trash2, X, MessageSquare, Search, CalendarClock, Briefcase, Trophy, ArrowUpDown, Hourglass, DollarSign } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle2, ExternalLink, FileCheck, FileText, GraduationCap, Kanban, LayoutList, Link2, Plus, Pencil, Trash2, X, MessageSquare, Search, CalendarClock, Briefcase, DollarSign } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
@@ -15,7 +15,9 @@ import {
 } from "@finders/shared";
 import { api } from "@/lib/api";
 import type { ProfessorContact, TrackerRow } from "@/lib/types";
+import { Nothing, SideChoice, SideLabel, Two, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { Badge } from "@/components/ui/card";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
@@ -99,7 +101,7 @@ function closingSoon(row: TrackerRow) {
   return days != null && days >= 0 && days <= 30 && row.status !== "accepted" && row.status !== "rejected";
 }
 
-export function ApplicationsSection() {
+export function ApplicationsSection({ nav }: { nav: React.ReactNode }) {
   const qc = useQueryClient();
   const [view, setView] = useState<"board" | "list">("board");
   const [open, setOpen] = useState(false);
@@ -354,152 +356,47 @@ export function ApplicationsSection() {
   }
 
 
-  return (
-    <div className="space-y-6">
-      {/* Summary */}
-      {all.length > 0 && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(
-            [
-              { label: "Tracked", value: stats.total, icon: Briefcase, tone: "text-primary bg-primary-soft", onClick: clearFilters },
-              { label: "Closing in 30 days", value: stats.soon, icon: CalendarClock, tone: "text-amber-600 bg-amber-500/10 dark:text-amber-400", onClick: () => setDueSoon((v) => !v), active: dueSoon },
-              { label: "In progress", value: stats.active, icon: Hourglass, tone: "text-blue-600 bg-blue-500/10 dark:text-blue-400" },
-              { label: "Accepted", value: stats.accepted, icon: Trophy, tone: "text-emerald-600 bg-emerald-500/10 dark:text-emerald-400" },
-            ] as Array<{ label: string; value: number; icon: React.ElementType; tone: string; onClick?: () => void; active?: boolean }>
-          ).map(({ label, value, icon: Icon, tone, onClick, active }) => (
-            <button
-              key={label}
-              type="button"
-              onClick={onClick}
-              disabled={!onClick}
-              aria-pressed={onClick ? Boolean(active) : undefined}
-              className={cn(
-                "flex items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors disabled:cursor-default",
-                onClick && "cursor-pointer hover:border-primary/50",
-                active ? "border-primary ring-2 ring-primary/20" : "border-border",
-              )}
-            >
-              <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", tone)}>
-                <Icon className="size-5" />
-              </span>
-              <span>
-                <span className="block text-2xl font-semibold leading-none tabular-nums">{value}</span>
-                <span className="mt-1 block text-xs text-muted-foreground">{label}</span>
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Toolbar */}
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search your applications"
-            aria-label="Search your applications"
-            className="h-11 w-full rounded-xl border border-input bg-card pl-10 pr-10 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-primary/15"
-          />
-          {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2.5 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <CustomSelect
-            value={priority}
-            onChange={setPriority}
-            options={[
-              { label: "Any priority", value: "all" },
-              ...PRIORITIES.map((p) => ({ label: `${p[0].toUpperCase()}${p.slice(1)} priority`, value: p })),
-            ]}
-            className="h-11 rounded-xl border border-input bg-card px-3.5 hover:border-primary/50"
-          />
-
-          <div className="relative">
-            <ArrowUpDown className="pointer-events-none absolute left-3.5 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
-            <CustomSelect
-              value={sort}
-              onChange={(v) => setSort(v as typeof sort)}
-              options={[
-                { label: "Newest first", value: "added" },
-                { label: "Deadline: soonest", value: "deadline" },
-                { label: "Priority", value: "priority" },
-                { label: "Title A to Z", value: "title" },
-              ]}
-              className="h-11 rounded-xl border border-input bg-card pl-10 pr-3.5 hover:border-primary/50"
-            />
-          </div>
-
-          <div className="flex rounded-xl border border-border bg-card p-1">
-            {(
-              [
-                ["board", "Board", Kanban],
-                ["list", "List", LayoutList],
-              ] as const
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setView(id)}
-                aria-pressed={view === id}
-                className={cn(
-                  "flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-colors",
-                  view === id ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <Icon className="size-4" /> {label}
-              </button>
-            ))}
-          </div>
-
-          <Button size="sm" onClick={startCreate} className="h-11 px-5">
-            <Plus className="size-4" /> Add application
-          </Button>
-        </div>
+  const stagesNow = view === "list" ? [{ id: "all", label: "All steps" }, ...availableStatusOptions] : [];
+  const side = (
+    <>
+      {nav}
+      <SideLabel>Show</SideLabel>
+      <SideChoice on={!dueSoon} icon={Briefcase} label="Everything" count={stats.total} onClick={clearFilters} />
+      <SideChoice on={dueSoon} icon={CalendarClock} label="Closing in 30 days" count={stats.soon} onClick={() => setDueSoon((v) => !v)} />
+      {stagesNow.length > 0 && <SideLabel>Step</SideLabel>}
+      {stagesNow.map((o: { id: string; label: string }) => <SideChoice key={o.id} on={stage === o.id} label={o.label} count={o.id === "all" ? visible.length : visible.filter((r) => r.status === o.id).length} onClick={() => setStage(o.id)} />)}
+      <SideLabel>Priority</SideLabel>
+      {["all", ...PRIORITIES].map((p) => <SideChoice key={p} on={priority === p} label={p === "all" ? "Any" : `${p[0].toUpperCase()}${p.slice(1)}`} onClick={() => setPriority(p)} />)}
+      <SideLabel>Order</SideLabel>
+      <div className="min-w-44 lg:px-1 lg:pb-1">
+        <CustomSelect value={sort} onChange={(v) => setSort(v as typeof sort)} options={[{ label: "Newest first", value: "added" }, { label: "Closing first", value: "deadline" }, { label: "Priority", value: "priority" }, { label: "Name, A to Z", value: "title" }]} className="h-10 w-full rounded-lg border border-input bg-card px-3" />
       </div>
+    </>
+  );
 
-      {/* Stage chips (list view) */}
-      {view === "list" && all.length > 0 && (
-        <div className="-mt-2 flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Filter by stage">
-          {[{ id: "all", label: "All" }, ...availableStatusOptions].map((opt: { id: string; label: string }) => {
-            const count = opt.id === "all" ? visible.length : visible.filter((r) => r.status === opt.id).length;
-            const on = stage === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => setStage(opt.id)}
-                className={cn(
-                  "inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-colors",
-                  on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground",
-                )}
-              >
-                {opt.label}
-                <span className={cn("rounded-full px-1.5 text-xs font-semibold tabular-nums", on ? "bg-primary-foreground/20" : "bg-muted")}>{count}</span>
-              </button>
-            );
-          })}
+  return (
+    <WithSide label="Trackers and filters" side={side}>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative min-w-52 flex-1">
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your applications" aria-label="Search your applications" className="h-10 w-full rounded-lg border border-input bg-card pl-10 pr-3 text-sm outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-primary/15" />
         </div>
-      )}
+        <Two value={view} onChange={setView} options={[["board", "Board", Kanban], ["list", "List", LayoutList]]} />
+        <Button onClick={startCreate}><Plus className="size-4" /> Add application</Button>
+      </div>
 
       {/* IN-PAGE TRACKER FORM CONTAINER (NO MODAL OVERLAY) */}
       {open && (
-        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
+              <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
                 <Briefcase className="size-4" />
               </span>
               <div>
-                <h3 className="font-display text-lg font-extrabold text-foreground">{editing ? "Edit College Application" : "Track New Application"}</h3>
-                <p className="text-xs text-muted-foreground">Fill in dates, requirements, essay draft links, and target details.</p>
+                <h3 className="text-lg font-semibold text-foreground">{editing ? "Edit this application" : "New application"}</h3>
+                <p className="text-[13px] text-muted-foreground">Only the name is needed. You can fill in the rest later.</p>
               </div>
             </div>
 
@@ -527,9 +424,9 @@ export function ApplicationsSection() {
                   type="button"
                   onClick={() => setActiveTab(tabLabel)}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors cursor-pointer select-none",
+                    "flex items-center gap-1.5 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors cursor-pointer select-none",
                     activeTab === tabLabel
-                      ? "bg-primary text-primary-foreground shadow-md "
+                      ? "bg-primary text-primary-foreground "
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted border border-border/40",
                   )}
                 >
@@ -611,7 +508,7 @@ export function ApplicationsSection() {
                       disabled={form.fee_waived}
                       className={cn(errors.application_fee && "border-urgent bg-urgent/5 focus:ring-urgent/20")}
                     />
-                    <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-foreground select-none">
+                    <label className="flex items-center gap-2 cursor-pointer text-[13px] font-semibold text-foreground select-none">
                       <input
                         type="checkbox"
                         checked={form.fee_waived}
@@ -667,7 +564,7 @@ export function ApplicationsSection() {
                         href={normalizeUrl(form.essay_url)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary-muted shrink-0 cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary-muted shrink-0 cursor-pointer"
                       >
                         <ExternalLink className="size-3.5" /> Open Doc
                       </a>
@@ -689,7 +586,7 @@ export function ApplicationsSection() {
             {(activeTab.includes("Checklist") || activeTab === "checklist") && (
               <div className="space-y-4">
                 <div>
-                  <Label className="mb-2 block text-xs font-bold text-muted-foreground">Application Requirements Checklist</Label>
+                  <Label className="mb-2 block text-[13px] font-semibold text-muted-foreground">Application Requirements Checklist</Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
                       { key: "transcript", label: "Official Transcript" },
@@ -702,7 +599,7 @@ export function ApplicationsSection() {
                         <label
                           key={item.key}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-xl border p-3 text-xs font-semibold cursor-pointer transition-colors select-none",
+                            "flex items-center gap-2.5 rounded-xl border p-3 text-[13px] font-semibold cursor-pointer transition-colors select-none",
                             checked ? "border-primary-border bg-primary-soft text-primary" : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground",
                           )}
                         >
@@ -778,7 +675,7 @@ export function ApplicationsSection() {
           </div>
 
           <div className="flex items-center justify-end border-t border-border/40 pt-4">
-            <Button onClick={() => void save()} className="rounded-xl px-6 text-xs font-bold shadow-md bg-primary text-primary-foreground">
+            <Button onClick={() => void save()} className="rounded-xl px-6 text-[13px] font-semibold bg-primary text-primary-foreground">
               Save
             </Button>
           </div>
@@ -787,15 +684,9 @@ export function ApplicationsSection() {
 
       {/* RENDER LIST OR BOARD */}
       {list.isLoading ? (
-        <AppLoadingState title="Loading Application Tracker..." description="Fetching your scholarship and university applications..." />
+        <AppLoadingState title="Opening your applications" description="One moment." />
       ) : !list.data?.length ? (
-        <div className="rounded-3xl border border-dashed border-border py-16 text-center bg-card/40">
-          <GraduationCap className="mx-auto size-10 text-primary opacity-60" />
-          <p className="mt-3 font-display text-lg font-bold text-foreground">No Applications Tracked Yet</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
-            Click &quot;Add Application&quot; above or click &quot;Track&quot; on any scholarship in the catalogue.
-          </p>
-        </div>
+        <div className="dash-panel flex min-h-80 rounded-2xl border border-border bg-card p-3"><Nothing icon={GraduationCap} title="No applications yet" action={<><ButtonLink href="/find">Find scholarships</ButtonLink><Button variant="outline" onClick={startCreate}><Plus className="size-4" /> Add your own</Button></>}>Press Track on any scholarship, and follow it here step by step.</Nothing></div>
       ) : view === "board" ? (
         /* Kanban board: all status columns on one row that scrolls sideways */
         <div className={BOARD_ROW_CLASS}>
@@ -811,8 +702,8 @@ export function ApplicationsSection() {
             return (
               <div key={status} className={BOARD_COLUMN_CLASS}>
                 <div className={cn("mb-3.5 flex items-center justify-between rounded-2xl px-3 py-2 border", cfg.badgeColor)}>
-                  <p className="text-xs font-extrabold">{cfg.label}</p>
-                  <span className="rounded-full bg-background px-2 py-0.5 text-xs font-extrabold shadow-xs">
+                  <p className="text-[13px] font-semibold">{cfg.label}</p>
+                  <span className="rounded-full bg-background px-2 py-0.5 text-[13px] font-semibold">
                     {items.length}
                   </span>
                 </div>
@@ -828,15 +719,15 @@ export function ApplicationsSection() {
                       <div
                         key={row.id}
                         onClick={() => openDetail(row)}
-                        className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 shadow-sm transition-colors hover:border-primary/50 cursor-pointer space-y-3"
+                        className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card p-4 transition-colors hover:border-primary/50 cursor-pointer space-y-3"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <span className="font-display font-bold text-sm text-foreground group-hover:text-primary transition text-left line-clamp-2 leading-tight block">
+                            <span className="font-semibold text-sm text-foreground group-hover:text-primary transition text-left line-clamp-2 leading-tight block">
                               {row.scholarship_title}
                             </span>
                             {ext.target_term && (
-                              <span className="text-[11px] font-semibold text-muted-foreground mt-0.5 block">
+                              <span className="text-xs font-semibold text-muted-foreground mt-0.5 block">
                                 {ext.target_term}
                               </span>
                             )}
@@ -870,26 +761,26 @@ export function ApplicationsSection() {
 
                         {/* Linked Professor / Advisor pill */}
                         {linkedProf && (
-                          <div className="flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-2.5 py-1 text-[11px] font-bold text-primary">
+                          <div className="flex items-center gap-1.5 rounded-xl bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
                             <GraduationCap className="size-3.5 shrink-0" />
                             <span className="truncate">{linkedProf.name} {linkedProf.university ? `· ${linkedProf.university}` : ""}</span>
                           </div>
                         )}
 
                         {/* Key Info Pills */}
-                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
                           <Badge tone={PRIORITY_TONE[row.priority ?? "medium"]}>{row.priority ?? "medium"}</Badge>
                           {row.amount && (
-                            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-[11px] font-bold text-primary">
+                            <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
                               {row.amount}
                             </span>
                           )}
                           {ext.fee_waived ? (
-                            <span className="rounded-md bg-emerald/10 px-2 py-0.5 text-[11px] font-bold text-emerald-400 border border-emerald/25">
+                            <span className="rounded-md bg-emerald/10 px-2 py-0.5 text-xs font-semibold text-emerald-400 border border-emerald/25">
                               Fee Waived 
                             </span>
                           ) : ext.application_fee ? (
-                            <span className="rounded-md bg-muted px-2 py-0.5 text-[11px] font-bold text-muted-foreground border border-border/40">
+                            <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground border border-border/40">
                               Fee: ${ext.application_fee}
                             </span>
                           ) : null}
@@ -898,7 +789,7 @@ export function ApplicationsSection() {
 
                         {/* Essay & Document Statuses */}
                         {(row.essay_status || row.documents_status) && (
-                          <div className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground font-semibold">
+                          <div className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground font-semibold">
                             {row.essay_status && (
                               <span className="rounded-md bg-muted/60 px-2 py-0.5">
                                 Essay: {row.essay_status.replaceAll("_", " ")}
@@ -913,14 +804,14 @@ export function ApplicationsSection() {
                         )}
 
                         {/* Quick Action Links & Checklist */}
-                        <div className="flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-2 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-1.5 border-t border-border/40 pt-2 text-xs">
                           {hasValidDoc && (
                             <a
                               href={normalizeUrl(ext.essay_url!)}
                               target="_blank"
                               rel="noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 font-bold text-primary hover:bg-primary-muted cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 font-semibold text-primary hover:bg-primary-muted cursor-pointer"
                             >
                               <FileText className="size-3" /> Essay Doc ↗
                             </a>
@@ -948,7 +839,7 @@ export function ApplicationsSection() {
                             </a>
                           )}
                           {checklistCount > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft border border-primary-border px-2 py-0.5 text-[11px] font-bold text-primary">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
                               <CheckCircle2 className="size-3" /> {checklistCount}/4 Ready
                             </span>
                           )}
@@ -956,7 +847,7 @@ export function ApplicationsSection() {
 
                         {/* Notes preview if present */}
                         {ext.user_notes && (
-                          <p className="text-[11px] text-muted-foreground bg-muted/30 p-2 rounded-lg flex gap-1.5 font-medium">
+                          <p className="text-xs text-muted-foreground bg-muted/30 p-2 rounded-lg flex gap-1.5 font-medium">
                             <MessageSquare className="mt-0.5 size-3 shrink-0" />
                             <span className="line-clamp-2">{ext.user_notes}</span>
                           </p>
@@ -999,6 +890,7 @@ export function ApplicationsSection() {
         }}
       />
     </div>
+    </WithSide>
   );
 }
 
@@ -1015,10 +907,10 @@ function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <Label className="text-xs font-bold text-foreground">{label}</Label>
+      <Label className="text-[13px] font-semibold text-foreground">{label}</Label>
       {children}
       {error && (
-        <div className="flex items-center gap-1.5 text-[11px] font-bold text-urgent mt-1 bg-urgent/10 border border-urgent/20 rounded-lg px-2.5 py-1">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-urgent mt-1 bg-urgent/10 border border-urgent/20 rounded-lg px-2.5 py-1">
           <AlertCircle className="size-3 shrink-0" />
           <span>{error}</span>
         </div>

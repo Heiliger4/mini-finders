@@ -102,7 +102,7 @@ export default function ManagerProfilePage() {
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2.5">
-            {c && <a href="#book" className={buttonStyles()}><CalendarDays className="size-4" /> Book a session</a>}
+            {c?.cal_link && <a href="#book" className={buttonStyles()}><CalendarDays className="size-4" /> Book a session</a>}
             {c && <MessageButton id={userId} name={profile.full_name ?? "this counsellor"} />}
             <FollowButton id={userId} name={profile.full_name ?? "them"} quiet={Boolean(c)} />
             </div>
@@ -156,7 +156,14 @@ export default function ManagerProfilePage() {
           <section id="book" aria-labelledby="book-title" className="scroll-mt-[calc(var(--nav-h)+1.5rem)]">
             <h2 id="book-title" className="text-lg font-semibold">Book a session</h2>
             <div className="mt-4">
-              <CalBooking counsellor={{ id: userId, name: profile.full_name ?? "this counsellor" }} />
+              {c.cal_link ? <CalBooking link={c.cal_link} name={profile.full_name ?? "this counsellor"} /> : (
+                <div className="rounded-xl border border-border bg-canvas px-6 py-14 text-center">
+                  <CalendarDays aria-hidden className="mx-auto size-9 text-primary" strokeWidth={1.5} />
+                  <p className="mt-4 text-lg font-semibold">No online calendar yet</p>
+                  <p className="mx-auto mb-5 mt-1 max-w-sm text-[15px] text-muted-foreground">Send a message and agree on a time together.</p>
+                  <MessageButton id={userId} name={profile.full_name ?? "this counsellor"} />
+                </div>
+              )}
             </div>
           </section>
         </div>

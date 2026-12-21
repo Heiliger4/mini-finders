@@ -6,6 +6,7 @@ import { BookOpen, FileText, Link2, RefreshCw, TextQuote, Trash2, UploadCloud, t
 import { toast } from "sonner";
 import { FUNDS, KNOWLEDGE_ALL } from "@finders/shared";
 import { Row } from "@/components/counsellors/CounsellorFields";
+import { SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input, Select } from "@/components/ui/input";
@@ -47,32 +48,20 @@ export function KnowledgeSection() {
   }
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <nav aria-label="Funds" className="dash-panel max-h-[70dvh] overflow-y-auto p-2 max-lg:hidden">
-        {[KNOWLEDGE_ALL, ...FUNDS.map((f) => f.slug)].map((slug) => (
-          <button key={slug} type="button" aria-current={fund === slug} onClick={() => setFund(slug)} className={cn("flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-[15px]", fund === slug ? "bg-primary-soft font-semibold text-primary" : "hover:bg-muted")}>
-            {fundName(slug)}
-            <span className="text-[13px] tabular-nums text-muted-foreground">{count(slug) || ""}</span>
-          </button>
-        ))}
-      </nav>
-      <Select aria-label="Fund" value={fund} onChange={(e) => setFund(e.target.value)} className="lg:hidden">
-        {[KNOWLEDGE_ALL, ...FUNDS.map((f) => f.slug)].map((slug) => <option key={slug} value={slug}>{fundName(slug)}</option>)}
-      </Select>
-
-      <div className="space-y-6">
+    <WithSide label="Funds" side={[KNOWLEDGE_ALL, ...FUNDS.map((f) => f.slug)].map((slug) => <SideChoice key={slug} on={fund === slug} label={fundName(slug)} count={count(slug) || undefined} onClick={() => setFund(slug)} />)}>
+      <div className="space-y-4">
         <AddKnowledge key={fund} fund={fund} onAdded={async () => void (await q.refetch())} />
-        <section>
-          <h2 className="text-lg font-semibold">Attached to {fund === KNOWLEDGE_ALL ? "every scholarship" : fundName(fund)}</h2>
+        <section className="dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="text-base font-semibold">Attached to {fund === KNOWLEDGE_ALL ? "every scholarship" : fundName(fund)}</h2>
           <p className="mt-1 text-sm text-muted-foreground">Quill also reads the published guides filed under this fund, without attaching them.</p>
           {q.isLoading ? (
             <Skeleton className="mt-4 h-40 w-full rounded-xl" />
           ) : items.length ? (
-            <ul className="dash-panel mt-4 divide-y divide-border">
+            <ul className="mt-4 grid gap-2">
               {items.map((i) => {
                 const Icon = KINDS.find((k) => k.id === i.kind)!.icon;
                 return (
-                  <li key={i.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 px-5 py-4">
+                  <li key={i.id} className="flex flex-wrap items-start gap-x-4 gap-y-3 rounded-xl bg-canvas px-4 py-3">
                     <Icon aria-hidden className="mt-1 size-4 shrink-0 text-primary" />
                     <div className="min-w-48 flex-1">
                       <p className="font-medium">{i.url ? <a href={i.url} target="_blank" rel="noreferrer noopener" className="underline-offset-4 hover:underline">{i.title}</a> : i.title}</p>
@@ -89,7 +78,7 @@ export function KnowledgeSection() {
               })}
             </ul>
           ) : (
-            <p className="dash-panel mt-4 px-6 py-10 text-center text-sm text-muted-foreground">{q.isError ? "We couldn\u2019t load this list." : "Nothing attached yet. The fund\u2019s official rules are the best thing to start with."}</p>
+            <p className="mt-4 rounded-xl bg-canvas px-6 py-10 text-center text-sm text-muted-foreground">{q.isError ? "We couldn\u2019t load this list." : "Nothing attached yet. The fund\u2019s official rules are the best thing to start with."}</p>
           )}
         </section>
       </div>
@@ -104,7 +93,7 @@ export function KnowledgeSection() {
           setRemoving(null);
         }}
       />
-    </div>
+    </WithSide>
   );
 }
 
@@ -137,8 +126,8 @@ function AddKnowledge({ fund, onAdded }: { fund: string; onAdded: () => Promise<
     setBusy(false);
   }
   return (
-    <form onSubmit={add} className="dash-panel p-5 sm:p-6">
-      <h2 className="text-lg font-semibold">Add something for Quill to read</h2>
+    <form onSubmit={add} className="dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <h2 className="text-base font-semibold">Add something for Quill to read</h2>
       <div role="group" aria-label="What to add" className="mt-4 flex flex-wrap gap-2">
         {KINDS.map((k) => (
           <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={cn("inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border px-3.5 text-sm font-medium", kind === k.id ? "border-primary bg-primary-soft text-primary" : "border-input hover:border-primary")}>

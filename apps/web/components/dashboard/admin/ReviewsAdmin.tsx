@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trash2 } from "lucide-react";
+import { Clock, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Row as Field } from "@/components/counsellors/CounsellorFields";
 import { Stars } from "@/components/reviews/ReviewWall";
+import { Nothing, NothingPage, SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input, Select } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,6 +22,8 @@ type Row = { id: string; name: string; about: string | null; counsellor: string 
 export function ReviewsAdmin() {
   const q = useQuery({ queryKey: ["admin-reviews"], queryFn: () => api<Row[]>("/admin/reviews") });
   const [busy, setBusy] = useState("");
+  const [picked, setPicked] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<Row | null>(null);
   async function decide(r: Row, decision: "approve" | "decline") {
     setBusy(r.id);
     try {
@@ -41,36 +45,37 @@ export function ReviewsAdmin() {
   if (q.isLoading) return <Skeleton className="h-64 w-full rounded-xl" />;
   const rows = [...(q.data ?? [])].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
   const add = <EnterReview onAdded={async () => void (await q.refetch())} />;
-  if (!rows.length) return <div>{add}<p className="dash-panel px-6 py-12 text-center text-sm text-muted-foreground">{q.isError ? "We couldn\u2019t load the reviews." : "No reviews yet. Students write them on a counsellor\u2019s page or on the reviews page."}</p></div>;
+  if (!rows.length) return <NothingPage icon={Star} title={q.isError ? "We couldn't load the reviews" : "No reviews yet"} action={add}>Students write them on a counsellor&apos;s page or on the reviews page.</NothingPage>;
+  const view = picked ?? (rows.some((r) => r.status === "pending") ? "pending" : "approved");
+  const shown = rows.filter((r) => r.status === view);
   return (
-    <div>
-    {add}
-    <ul className="space-y-4">
-      {rows.map((r) => (
-        <li key={r.id} className="dash-panel p-5 md:p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="font-semibold">{r.name}</p>
-              <p className="text-[13px] text-muted-foreground">
-                {[r.about, r.counsellor ? `About ${r.counsellor}` : "About Finders", new Date(r.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })].filter(Boolean).join(" · ")}
-              </p>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span className="rounded bg-muted px-2.5 py-1 text-[13px] font-semibold capitalize">{r.status}</span>
-              {r.status !== "approved" && <Button size="sm" disabled={busy === r.id} onClick={() => void decide(r, "approve")}>Approve</Button>}
-              {r.status !== "declined" && <Button size="sm" variant="outline" disabled={busy === r.id} onClick={() => void decide(r, "decline")}>{r.status === "approved" ? "Hide" : "Decline"}</Button>}
-              {r.entered && <Button size="sm" variant="outline" aria-label={`Delete the testimonial from ${r.name}`} disabled={busy === r.id} onClick={() => void erase(r)}><Trash2 className="size-4" /></Button>}
-            </div>
-          </div>
-          {r.met !== null && <p className={cn("mt-2 text-[13px] font-medium", r.met ? "text-emerald" : "text-amber")}>{r.met ? `${r.counsellor} has answered this student here.` : `No conversation between this person and ${r.counsellor} on Finders.`}</p>}
-          <Stars value={r.rating} className="mt-3" />
-          <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{r.body}</p>
-        </li>
-      ))}
-    </ul>
-    </div>
+    <WithSide label="Status" side={<>{VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={rows.filter((r) => r.status === v.id).length} onClick={() => setPicked(v.id)} />)}<div className="lg:mt-1 lg:border-t lg:border-border lg:pt-2.5">{add}</div></>}>
+      {!shown.length ? <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3"><Nothing icon={Star} title={view === "pending" ? "You have read them all" : "None here"} /></div> : (
+        <ul className="grid gap-4 2xl:grid-cols-2">
+          {shown.map((r) => (
+            <li key={r.id} className="dash-panel flex flex-col rounded-2xl border border-border bg-card p-5 sm:p-6">
+              <div className="flex items-start gap-3.5">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-[15px] font-semibold text-primary">{r.name[0]}</span>
+                <div className="min-w-0 flex-1"><p className="text-[15px] font-semibold">{r.name}</p>{r.about && <p className="text-[13px] text-muted-foreground">{r.about}</p>}</div>
+                <Stars value={r.rating} />
+              </div>
+              <p className="mt-4 whitespace-pre-line text-[15px] leading-relaxed">{r.body}</p>
+              {r.met !== null && <p className={cn("mt-3 text-[13px] font-medium", r.met ? "text-emerald" : "text-amber")}>{r.met ? `${r.counsellor} has answered this student here.` : `No conversation between this person and ${r.counsellor} on Finders.`}</p>}
+              <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-5">
+                <p className="mr-auto text-[13px] text-muted-foreground">About {r.counsellor ?? "Finders"}, {new Date(r.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+                {r.entered && <Button size="icon" variant="outline" aria-label={`Delete the testimonial from ${r.name}`} disabled={busy === r.id} onClick={() => setLeaving(r)}><Trash2 className="size-4" /></Button>}
+                {r.status !== "declined" && <Button variant="outline" disabled={busy === r.id} onClick={() => void decide(r, "decline")}>{r.status === "approved" ? "Hide" : "Decline"}</Button>}
+                {r.status !== "approved" && <Button disabled={busy === r.id} onClick={() => void decide(r, "approve")}>Publish</Button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ConfirmDialog open={leaving !== null} title="Delete this testimonial?" body="You cannot undo this. To only take it off the site, hide it." confirmLabel="Delete" onCancel={() => setLeaving(null)} onConfirm={async () => { if (leaving) await erase(leaving); setLeaving(null); }} />
+    </WithSide>
   );
 }
+const VIEWS = [{ id: "pending", label: "To read", icon: Clock }, { id: "approved", label: "Public", icon: Eye }, { id: "declined", label: "Hidden", icon: EyeOff }];
 
 const BLANK = { name: "", about: "", body: "", rating: 5, source_url: "", permission: false };
 
@@ -94,8 +99,8 @@ function EnterReview({ onAdded }: { onAdded: () => Promise<void> }) {
     setBusy(false);
   }
   return (
-    <div className="mb-6">
-      <div className="flex justify-end"><Button onClick={() => setOpen(true)}><Plus className="size-4" /> Add a testimonial you received</Button></div>
+    <div>
+      <Button className="w-full" onClick={() => setOpen(true)}><Plus className="size-4" /> Add one you got</Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[calc(100dvh-3rem)] overflow-y-auto">
           <form onSubmit={save}>

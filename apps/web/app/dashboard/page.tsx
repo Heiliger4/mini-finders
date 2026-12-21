@@ -34,6 +34,7 @@ const BillingSection = dynamic(() => import("@/components/dashboard/workspace/Bi
 const AiSection = dynamic(() => import("@/components/dashboard/ai/AiSection").then((mod) => mod.AiSection), { ssr: false, loading: SectionLoading });
 const AdminWorkspace = dynamic(() => import("@/components/dashboard/admin/AdminSection").then((mod) => mod.AdminWorkspace), { ssr: false, loading: SectionLoading });
 const RoleManagementAdmin = dynamic(() => import("@/components/dashboard/admin/RoleManagementAdmin").then((mod) => mod.RoleManagementAdmin), { ssr: false, loading: SectionLoading });
+const AiSettings = dynamic(() => import("@/components/dashboard/ai/AiSettings").then((mod) => mod.AiSettings), { ssr: false, loading: SectionLoading });
 const UnifiedTrackerView = dynamic(() => import("@/components/dashboard/workspace/UnifiedTrackerView").then((mod) => mod.UnifiedTrackerView), { ssr: false, loading: SectionLoading });
 
 import { useQuery } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ import { api } from "@/lib/api";
 const ALL_TABS: DashTab[] = [
   "overview",
   "ai",
+  "ai-settings",
   "profile",
   "tracker",
   "applications",
@@ -74,14 +76,15 @@ const ALL_TABS: DashTab[] = [
 const TITLES: Record<string, { title: string; subtitle: string }> = {
   overview: { title: "Welcome back", subtitle: "What is due next, and where each application stands." },
   ai: { title: "AI advisor", subtitle: "Ask about scholarships, share your résumé for tailored answers, and return to earlier chats." },
+  "ai-settings": { title: "AI settings", subtitle: "How the AI advisor answers you, and what it knows about you. Only you can see this." },
   profile: { title: "Profile", subtitle: "Your details, used to match scholarships to you." },
   tracker: { title: "Tracker", subtitle: "Every application and professor contact, stage by stage." },
   applications: { title: "Application tracker", subtitle: "Follow every scholarship from interest to outcome." },
   professors: { title: "Professor tracker", subtitle: "Labs, emails, and outreach status in one place." },
   saved: { title: "Saved scholarships", subtitle: "Your shortlist. Move one to the tracker when you start applying." },
-  billing: { title: "Billing", subtitle: "Plans, invoices, and what your current tier includes." },
+  billing: { title: "Billing", subtitle: "Your plan, what you have used, and the others." },
   messages: { title: "Messages", subtitle: "Your conversations with counsellors and students." },
-  sessions: { title: "Sessions", subtitle: "Booked through Cal.com, past 30 days and upcoming." },
+  sessions: { title: "Sessions", subtitle: "Upcoming, and the past 30 days." },
   counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
   community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
   knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
@@ -92,15 +95,15 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   reviews: { title: "Reviews", subtitle: "Read what students wrote before it is public." },
   onboarding: { title: "Counsellors & communities", subtitle: "Bring in individual counsellors and the communities that post." },
   manager: { title: "Posts", subtitle: "Scholarships, guides and profile opportunities you publish." },
-  users: { title: "Users & account roles", subtitle: "Assign roles and manage plans." },
-  roles: { title: "Roles & permissions", subtitle: "Control what each role can view, create, update, and delete across the app." },
-  auth: { title: "Auth studio", subtitle: "Users, sessions, providers, and verification codes." },
+  users: { title: "Users", subtitle: "Everyone with an account, and what they may do." },
+  roles: { title: "Roles & permissions", subtitle: "What each role may see and change." },
+  auth: { title: "Auth studio", subtitle: "Who signs in, from where, and how." },
   scholarships: { title: "Scrape studio", subtitle: "Add sites, review each source, then edit or delete the final catalogue." },
-  plans: { title: "Plan features", subtitle: "Turn features on, set caps, or make them unlimited." },
-  ads: { title: "Ads", subtitle: "Placements, creatives, and performance." },
-  traffic: { title: "Traffic", subtitle: "Devices, countries, and the pages people open." },
-  subscribers: { title: "Newsletter subscribers", subtitle: "Everyone who signed up for scholarship alerts from the popup or the home page." },
-  "system-settings": { title: "System settings", subtitle: "Configure dropdown options for countries, fields of study, categories, and levels." },
+  plans: { title: "Plan features", subtitle: "What each plan costs, and what people get." },
+  ads: { title: "Ads", subtitle: "Where they show, and how well they do." },
+  traffic: { title: "Traffic", subtitle: "How many people come, and what they open." },
+  subscribers: { title: "Newsletter", subtitle: "Write to the people who asked for scholarship alerts." },
+  "system-settings": { title: "System settings", subtitle: "The forms, lists and words the whole site uses." },
 };
 
 const ADMIN_TABS: DashTab[] = ["users", "roles", "auth", "scholarships", "plans", "ads", "traffic", "system-settings", "subscribers"];
@@ -226,6 +229,7 @@ export default function DashboardPage() {
       label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
+        ...(feats.chat !== false ? [{ id: "ai-settings" as const, label: "AI settings" }] : []),
         { id: "my-reviews" as const, label: "Your reviews" },
         { id: "counsellor" as const, label: "Counsellor profile" },
         // Only for people who have a plan to manage. Others meet plans when they reach a limit.
@@ -274,7 +278,7 @@ export default function DashboardPage() {
               { id: "plans" as const, label: "Plan features" },
               { id: "ads" as const, label: "Ads manager" },
               { id: "traffic" as const, label: "Traffic analytics" },
-              { id: "subscribers" as const, label: "Newsletter subscribers" },
+              { id: "subscribers" as const, label: "Newsletter" },
             ],
           },
         ]
@@ -309,6 +313,7 @@ export default function DashboardPage() {
     >
       {tab === "overview" && (canViewTab(me, "overview") ? <OverviewSection /> : <AccessDenied />)}
       {tab === "ai" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSection />)}
+      {tab === "ai-settings" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSettings />)}
       {tab === "profile" && (canViewTab(me, "profile") ? <ProfileSection /> : <AccessDenied />)}
       {isTrackerTab && (canViewTab(me, tab) ? (
         <UnifiedTrackerView initialTab={tab === "tracker" ? "applications" : tab} />

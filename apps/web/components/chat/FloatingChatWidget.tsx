@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { sessionId } from "@/lib/api";
 import { useAuth } from "@/components/providers/auth-provider";
 import { toast } from "sonner";
+import { asMessage, chatError, MessageField } from "@/components/chat/MessageField";
 import { cn } from "@/lib/cn";
 import { showPlanLimit } from "@/components/billing/PlanLimitDialog";
 
@@ -238,9 +239,13 @@ export function FloatingChatWidget() {
     }
   }, [messages, busy]);
 
-  async function send(text: string) {
-    const fileAttached = resumeName;
-    const fileUrlAttached = resumeFileUrl;
+  async function send(raw: string) {
+    const { content: text, file: long } = asMessage(raw);
+    // A very long message travels as a file, together with anything already attached.
+    const documentText = long ? [resume, long.text].filter(Boolean).join("\n\n") : resume;
+    if (long) setResume(documentText);
+    const fileAttached = resumeName || long?.name;
+    const fileUrlAttached = resumeFileUrl || long?.url;
     const next = [
       ...messages,
       {
@@ -269,7 +274,7 @@ export function FloatingChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           messages: next,
-          resumeText: resume || undefined,
+          resumeText: documentText || undefined,
           fileBase64: b64ToSend || undefined,
           fileMimeType: mimeToSend || undefined,
           sessionId: sessionId(),
@@ -328,9 +333,9 @@ export function FloatingChatWidget() {
       const msg =
         err instanceof Error && err.name === "AbortError"
           ? ""
-          : err instanceof Error
-          ? err.message
-          : "The advisor is unavailable right now. Try again in a moment.";
+          : chatError(err);
+      // Nothing left this computer, so give the text back.
+      if (err instanceof TypeError) setInput((now) => now || raw);
       if (msg) setMessages([...next, { role: "assistant", content: msg }]);
     } finally {
       setBusy(false);
@@ -736,7 +741,7 @@ export function FloatingChatWidget() {
         className="flex flex-col gap-2 border-t border-border/60 bg-card p-3.5 sm:p-4"
         onSubmit={(e) => {
           e.preventDefault();
-          if (input.trim()) void send(input.trim());
+          if (input.trim() && !busy) void send(input.trim());
         }}
       >
         {resumeName && (
@@ -750,6 +755,7 @@ export function FloatingChatWidget() {
               onClick={() => {
                 setResume("");
                 setResumeName("");
+                setResumeBase64("");
               }}
               className="ml-2 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
               title="Remove document"
@@ -759,10 +765,10 @@ export function FloatingChatWidget() {
           </div>
         )}
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-end gap-2">
           <label
             className={cn(
-              "grid size-10 cursor-pointer place-items-center rounded-xl transition-colors shrink-0",
+              "grid size-11 cursor-pointer place-items-center rounded-xl transition-colors shrink-0",
               resumeName
                 ? "bg-primary-muted text-primary font-bold shadow-sm"
                 : "text-muted-foreground hover:bg-muted hover:text-primary"
@@ -781,11 +787,12 @@ export function FloatingChatWidget() {
             />
           </label>
 
-          <input
+          <MessageField
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onValue={setInput}
+            onSend={() => { if (input.trim() && !busy) void send(input.trim()); }}
             placeholder="Ask a question" aria-label="Ask the advisor"
-            className="h-11 flex-1 min-w-0 rounded-lg border border-input bg-card px-3.5 text-sm outline-none transition-[border-color,box-shadow] focus:border-primary focus:ring-3 focus:ring-primary/15"
+            className="flex-1 px-3.5 py-[9px]"
           />
           <Button type="submit" size="icon" disabled={busy} aria-label="Send" className="size-11 shrink-0">
             <Send className="size-4" />

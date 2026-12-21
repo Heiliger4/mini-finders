@@ -1,10 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Video } from "lucide-react";
+import { CalendarDays, Video } from "lucide-react";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useAuth } from "@/components/providers/auth-provider";
+import { Chip, Nothing, Panel } from "@/components/dashboard/kit";
 import { buttonStyles } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,11 +19,11 @@ export function SessionsSection() {
   const { asCounsellor = [], asStudent = [], all } = q.data ?? {};
   const counsellor = (b: Booking) => b.counsellor?.profile?.full_name || b.counsellor?.name;
   return (
-    <div className="space-y-10">
-      {all && <List title="Every session on the calendar" rows={all} who={(b) => `${b.attendee_name || b.attendee_email || "Student"} with ${counsellor(b) ?? "no counsellor chosen"}`} contact={(b) => b.attendee_email} empty="No bookings yet. They appear here once the Cal.com webhook is connected (see the README)." />}
-      {me?.isCounsellor && (!all || asCounsellor.length > 0) && <List title="Booked with you" rows={asCounsellor} who={(b) => b.attendee_name || b.attendee_email || "Student"} contact={(b) => b.attendee_email} empty="Nobody has booked yet. New bookings will appear here." />}
+    <div className="grid grid-cols-1 gap-4">
+      {all && <List title="All sessions" rows={all} who={(b) => `${b.attendee_name || b.attendee_email || "Student"} with ${counsellor(b) ?? "no counsellor chosen"}`} contact={(b) => b.attendee_email} empty="No bookings yet. They appear here when a counsellor has connected their Cal.com." />}
+      {me?.isCounsellor && (!all || asCounsellor.length > 0) && <List title="Booked with you" rows={asCounsellor} who={(b) => b.attendee_name || b.attendee_email || "Student"} contact={(b) => b.attendee_email} empty="No bookings to show. To see them here, open Counsellor profile and connect your Cal.com." />}
       {(!me?.isCounsellor || asStudent.length > 0) && (
-        <List title="Sessions you booked" rows={asStudent} who={(b) => counsellor(b) ?? "Finders"} empty="You have no sessions. They appear here when you book with the same email as your account, once that email is confirmed." action />
+        <List title="Sessions you booked" rows={asStudent} who={(b) => counsellor(b) ?? "Finders"} empty="No sessions to show. Cal.com emails you every booking, so look there first. Use the same email as your account to see them here too." action />
       )}
     </div>
   );
@@ -31,44 +32,35 @@ export function SessionsSection() {
 function List({ title, rows, who, contact, empty, action }: { title: string; rows: Booking[]; who: (b: Booking) => string; contact?: (b: Booking) => string | null; empty: string; action?: boolean }) {
   const now = new Date().toISOString();
   const upcoming = rows.filter((b) => b.ends_at >= now && b.status !== "cancelled");
-  const rest = rows.filter((b) => !upcoming.includes(b)).reverse();
+  const past = rows.filter((b) => !upcoming.includes(b)).reverse();
+  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   return (
-    <section>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {rows.length === 0 ? (
-        <div className="dash-panel mt-4 px-6 py-12 text-center">
-          <p className="mx-auto max-w-md text-sm leading-relaxed text-muted-foreground">{empty}</p>
-          {action && <ButtonLink href="/counsellors" className="mt-5">Find a counsellor</ButtonLink>}
-        </div>
-      ) : (
-        [["Upcoming", upcoming], ["Past and cancelled", rest]].map(([label, list]) =>
-          (list as Booking[]).length ? (
-            <div key={label as string} className="mt-5">
-              <h3 className="text-[13px] font-medium text-muted-foreground">{label as string}</h3>
-              <ul className="dash-panel mt-2 divide-y divide-border">
-                {(list as Booking[]).map((b) => {
+    <Panel icon={CalendarDays} title={title}>
+      {!rows.length ? <Nothing icon={CalendarDays} title="No sessions" action={action && <ButtonLink href="/counsellors">Find a counsellor</ButtonLink>}>{empty}</Nothing> : (
+        <div className="space-y-6">
+          {[{ label: "Coming up", list: upcoming, live: true }, { label: "Past and cancelled", list: past, live: false }].filter((x) => x.list.length).map(({ label, list, live }) => (
+            <section key={label}>
+              <h3 className="mb-2 text-[13px] font-medium text-muted-foreground">{label}</h3>
+              <ul className="grid gap-2">
+                {list.map((b) => {
                   const d = new Date(b.starts_at);
-                  const live = label === "Upcoming";
                   return (
-                    <li key={b.uid} className={cn("flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4", !live && "text-muted-foreground")}>
-                      <div className="w-28 shrink-0">
-                        <p className="font-semibold">{d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</p>
-                        <p className="text-sm tabular-nums">{d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })} to {new Date(b.ends_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</p>
+                    <li key={b.uid} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-canvas p-3">
+                      <span className={cn("grid size-14 shrink-0 place-content-center rounded-xl text-center leading-tight", live ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground")}><span className="text-lg font-semibold tabular-nums">{d.getDate()}</span><span className="text-xs">{d.toLocaleDateString("en-GB", { month: "short" })}</span></span>
+                      <div className="min-w-40 flex-1">
+                        <p className="truncate text-[15px] font-semibold">{who(b)}</p>
+                        <p className="truncate text-[13px] text-muted-foreground">{d.toLocaleDateString("en-GB", { weekday: "long" })}, {time(b.starts_at)} to {time(b.ends_at)}{contact?.(b) ? `. ${contact(b)}` : ""}</p>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{who(b)}</p>
-                        <p className="truncate text-[13px] text-muted-foreground">{b.title}{contact?.(b) ? ` · ${contact(b)}` : ""}</p>
-                      </div>
-                      {b.status !== "confirmed" && <span className="rounded bg-muted px-2 py-1 text-xs font-semibold capitalize">{b.status}</span>}
-                      {live && b.meeting_url && <a href={b.meeting_url} target="_blank" rel="noreferrer" className={buttonStyles({ size: "sm" })}><Video className="size-4" /> Join</a>}
+                      {b.status !== "confirmed" && <Chip tone={b.status === "pending" ? "wait" : "plain"} className="capitalize">{b.status}</Chip>}
+                      {live && b.meeting_url && <a href={b.meeting_url} target="_blank" rel="noreferrer" className={buttonStyles()}><Video className="size-4" /> Join</a>}
                     </li>
                   );
                 })}
               </ul>
-            </div>
-          ) : null,
-        )
+            </section>
+          ))}
+        </div>
       )}
-    </section>
+    </Panel>
   );
 }

@@ -48,7 +48,7 @@ export function CommunityPanel({ id }: { id: string }) {
   if (!q.data) return q.isError ? <p className="dash-panel px-6 py-12 text-center text-sm text-muted-foreground">This community could not be opened.</p> : <Skeleton className="h-96 w-full rounded-xl" />;
   const changed = () => Promise.all([q.refetch(), qc.invalidateQueries({ queryKey: ["community-history", id] }), qc.invalidateQueries({ queryKey: ["creators"] })]);
   return (
-    <div className="space-y-10">
+    <div className="grid grid-cols-1 gap-4">
       {!q.data.active && <p className="rounded-lg bg-amber/10 px-4 py-3 text-sm text-amber">This community is paused. Its page is hidden and the team cannot post.</p>}
       <Details key={`${q.data.name}${q.data.avatar_url}`} community={q.data} onChanged={changed} />
       <Team community={q.data} onChanged={changed} />
@@ -67,7 +67,7 @@ function Details({ community: c, onChanged }: { community: Community; onChanged:
   };
   if (!c.canManage)
     return (
-      <div className="dash-panel flex items-center gap-4 p-5">
+      <div className="dash-panel flex items-center gap-4 rounded-2xl border border-border bg-card p-5">
         <CreatorAvatar name={c.name} src={c.avatar_url} className="size-14 text-lg" />
         <div>
           <p className="text-lg font-semibold">{c.name}</p>
@@ -77,7 +77,7 @@ function Details({ community: c, onChanged }: { community: Community; onChanged:
     );
   return (
     <form
-      className="dash-panel p-5 md:p-7"
+      className="dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         void run(async () => {
@@ -87,7 +87,7 @@ function Details({ community: c, onChanged }: { community: Community; onChanged:
         });
       }}
     >
-      <h2 className="text-lg font-semibold">Public page</h2>
+      <h2 className="text-base font-semibold">Public page</h2>
       <div className="mt-5 flex items-center gap-4">
         <CreatorAvatar name={form.name} src={form.avatar_url} className="size-16 text-xl" />
         <label className="cursor-pointer text-sm font-medium text-primary underline-offset-4 hover:underline">
@@ -145,12 +145,12 @@ function Team({ community: c, onChanged }: { community: Community; onChanged: ()
     }
   }
   return (
-    <section>
-      <h2 className="text-lg font-semibold">Admins</h2>
+    <section className="dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
+      <h2 className="text-base font-semibold">Admins</h2>
       <p className="mt-1 text-sm text-muted-foreground">Everyone signs in with their own account. Owners also manage this page and the team.</p>
-      <ul className="dash-panel mt-4 divide-y divide-border">
+      <ul className="mt-4 grid gap-2">
         {c.members.map((m) => (
-          <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 py-4">
+          <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-canvas px-4 py-3">
             <CreatorAvatar name={m.name} src={m.avatar} className="size-10" />
             <div className="min-w-48 flex-1">
               <p className="font-medium">{m.name}{m.me && " (you)"}</p>
@@ -226,10 +226,10 @@ function History({ id, members }: { id: string; members: Member[] }) {
   });
   const items = q.data?.items ?? [];
   return (
-    <section>
+    <section className="dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">History</h2>
+          <h2 className="text-base font-semibold">History</h2>
           <p className="mt-1 text-sm text-muted-foreground">Every change to this community. It cannot be edited.</p>
         </div>
         <LabeledSelect label="By">
@@ -237,9 +237,9 @@ function History({ id, members }: { id: string; members: Member[] }) {
         </LabeledSelect>
       </div>
       {items.length ? (
-        <ol className={cn("dash-panel mt-4 divide-y divide-border", q.isPlaceholderData && "opacity-50")}>
+        <ol className={cn("mt-4 grid gap-2", q.isPlaceholderData && "opacity-50")}>
           {items.map((c) => (
-            <li key={c.id} className="px-5 py-4">
+            <li key={c.id} className="rounded-xl bg-canvas px-4 py-3">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                 <p className="text-[15px]">
                   <span className="font-semibold">{c.actor_name}</span> {c.entity === "member" && c.action === "edited" ? "changed the role of" : c.action} {ENTITY[c.entity]} <span className="font-medium">{c.title}</span>
@@ -262,7 +262,7 @@ function History({ id, members }: { id: string; members: Member[] }) {
           ))}
         </ol>
       ) : (
-        <p className="dash-panel mt-4 px-6 py-10 text-center text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "Nothing has changed yet."}</p>
+        <p className="mt-4 rounded-xl bg-canvas px-6 py-10 text-center text-sm text-muted-foreground">{q.isLoading ? "Loading…" : "Nothing has changed yet."}</p>
       )}
       <CompactPagination page={page} pages={Math.max(1, Math.ceil((q.data?.count ?? 0) / 20))} onChange={setPage} total={q.data?.count ?? 0} pageSize={20} />
     </section>

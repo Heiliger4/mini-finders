@@ -1,12 +1,15 @@
-import { CustomSelect } from "@/components/ui/custom-select";
+"use client";
 
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import { Button } from "@/components/ui/button";
+import { BarChart3, BookOpen, Briefcase, Check, CreditCard, Crown, FileText, GraduationCap, LayoutDashboard, Lock, Megaphone, PenLine, RotateCcw, Settings as SettingsIcon, Shield, SlidersHorizontal, UserRound, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
-import { RotateCcw, Save, Check, Crown, Briefcase, UserCheck, SlidersHorizontal, LayoutDashboard, UserRound, BookOpen, GraduationCap, PenLine, Users, Shield, Sparkles, Megaphone, BarChart3, Lock, FileText, CreditCard, Settings as SettingsIcon, Eye, Plus, Pencil, Trash2 } from "lucide-react";
+import { Panel, SideChoice, WithSide } from "@/components/dashboard/kit";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TableSkeleton } from "@/components/ui/skeleton";
+import { api } from "@/lib/api";
+import { cn } from "@/lib/cn";
 
 export type RoleType = "super_admin" | "admin" | "manager" | "user";
 
@@ -19,42 +22,14 @@ export type ModulePermission = {
   canDelete: boolean;
 };
 
-const ROLES: Array<{
-  id: RoleType;
-  label: string;
-  tag?: string;
-  description: string;
-  icon: React.ElementType;
-}> = [
-  {
-    id: "super_admin",
-    label: "Super Admin",
-    tag: "ROOT",
-    description: "Highest level authority. Unlimited platform access and staff control.",
-    icon: Sparkles,
-  },
-  {
-    id: "admin",
-    label: "Admin",
-    tag: "FULL",
-    description: "Full system administration and catalogue configuration.",
-    icon: Crown,
-  },
-  {
-    id: "manager",
-    label: "Moderator",
-    description: "Manage group staff, pipeline, and cases.",
-    icon: Shield,
-  },
-  {
-    id: "user",
-    label: "Staff",
-    description: "Follow up assigned applicants.",
-    icon: UserCheck,
-  },
+const ROLES: { id: RoleType; label: string; description: string; icon: LucideIcon }[] = [
+  { id: "super_admin", label: "Super admin", description: "Everything, other admins too", icon: Crown },
+  { id: "admin", label: "Admin", description: "Runs the site", icon: Shield },
+  { id: "manager", label: "Manager", description: "Posts for a community", icon: PenLine },
+  { id: "user", label: "Member", description: "Everyone else", icon: UserRound },
 ];
 
-const MODULE_ICONS: Record<string, React.ElementType> = {
+const MODULE_ICONS: Record<string, LucideIcon> = {
   overview: LayoutDashboard,
   profile: UserRound,
   applications: Briefcase,
@@ -76,6 +51,7 @@ export function RoleManagementAdmin() {
   const [selectedRole, setSelectedRole] = useState<RoleType>("manager");
   const [localPerms, setLocalPerms] = useState<ModulePermission[]>([]);
   const [saving, setSaving] = useState(false);
+  const [asking, setAsking] = useState(false);
 
   const query = useQuery({
     queryKey: ["admin-roles-permissions"],
@@ -117,7 +93,7 @@ export function RoleManagementAdmin() {
       });
       await qc.invalidateQueries({ queryKey: ["admin-roles-permissions"] });
       await qc.invalidateQueries({ queryKey: ["my-permissions"] });
-      toast.success(`Permissions updated for ${selectedRole.toUpperCase()} role!`);
+      toast.success("Saved");
     } catch {
       toast.error("Failed to update role permissions.");
     } finally {
@@ -134,7 +110,7 @@ export function RoleManagementAdmin() {
       setLocalPerms(res);
       await qc.invalidateQueries({ queryKey: ["admin-roles-permissions"] });
       await qc.invalidateQueries({ queryKey: ["my-permissions"] });
-      toast.success(`Reset ${selectedRole.toUpperCase()} permissions to default.`);
+      toast.success("Back to the first settings");
     } catch {
       toast.error("Failed to reset role permissions.");
     } finally {
@@ -148,274 +124,45 @@ export function RoleManagementAdmin() {
 
   if (query.isLoading) return <TableSkeleton rows={8} />;
 
-  const activeRoleConfig = ROLES.find((r) => r.id === selectedRole)!;
-
+  const role = ROLES.find((r) => r.id === selectedRole)!;
+  const RIGHTS = [["canView", "See"], ["canCreate", "Add"], ["canUpdate", "Change"], ["canDelete", "Delete"]] as const;
   return (
-    <div className="space-y-6">
-      {/* Mobile-Only Horizontal Role Selector Pills */}
-      <div className="flex lg:hidden overflow-x-auto gap-2 pb-2 no-scrollbar">
-        {ROLES.map((role) => {
-          const Icon = role.icon;
-          const isSelected = role.id === selectedRole;
-          return (
-            <button
-              key={role.id}
-              onClick={() => setSelectedRole(role.id)}
-              className={`flex items-center gap-2 shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors border cursor-pointer ${
-                isSelected
-                  ? "border-primary/50 bg-primary-soft text-primary shadow-sm"
-                  : "border-border/40 bg-card text-muted-foreground hover:bg-muted"
-              }`}
-            >
-              <Icon className="size-4 text-primary" />
-              <span>{role.label}</span>
-              {role.tag && (
-                <span className="rounded bg-primary-muted px-1 py-0.2 text-[11px] font-black text-primary">
-                  {role.tag}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        {/* Left Side: Roles Selector Card Container (Visible on lg screens) */}
-        <div className="hidden lg:block">
-          <div className="rounded-2xl border border-primary-border bg-card p-5 space-y-4">
-            <div>
-              <h3 className="text-sm font-bold text-foreground">Roles</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">Select a role to manage its permissions.</p>
-            </div>
-
-            <div className="space-y-2.5">
-              {ROLES.map((role) => {
-                const Icon = role.icon;
-                const isSelected = role.id === selectedRole;
+    <WithSide label="Roles" side={ROLES.map((r) => <SideChoice key={r.id} on={r.id === selectedRole} icon={r.icon} label={r.label} note={r.description} onClick={() => setSelectedRole(r.id)} />)}>
+      <Panel
+        icon={role.icon}
+        title={`What ${/^[aeiou]/i.test(role.label) ? "an" : "a"} ${role.label.toLowerCase()} can do`}
+        note="Tick what this role may do in each part of the dashboard."
+        action={<div className="flex gap-2.5"><Button variant="outline" disabled={saving} onClick={() => setAsking(true)}><RotateCcw className="size-4" /> Reset</Button><Button disabled={saving || !isDirty} onClick={() => void handleSave()}>{saving ? "Saving\u2026" : "Save"}</Button></div>}
+      >
+        <div className="-mx-5 overflow-x-auto sm:-mx-6">
+          <table className="w-full min-w-[30rem] text-left">
+            <thead>
+              <tr className="border-b border-border text-[13px] text-muted-foreground">
+                <th scope="col" className="px-5 pb-2.5 font-medium sm:px-6">Part</th>
+                {RIGHTS.map(([k, label]) => <th key={k} scope="col" className="w-24 pb-2.5 text-center font-medium">{label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {localPerms.map((perm) => {
+                const Icon = MODULE_ICONS[perm.resource] || SlidersHorizontal;
                 return (
-                  <button
-                    key={role.id}
-                    onClick={() => setSelectedRole(role.id)}
-                    className={`group w-full text-left rounded-xl p-3.5 transition-colors duration-200 cursor-pointer border ${
-                      isSelected
-                        ? "border-primary/50 bg-primary-soft shadow-lg ring-1 ring-primary/30"
-                        : "border-border/30 bg-background/30 hover:border-border/60 hover:bg-background"
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`grid size-10 shrink-0 place-items-center rounded-xl border transition-colors ${
-                          isSelected
-                            ? "border-primary/50 bg-primary-muted text-primary"
-                            : "border-border/50 bg-muted/40 text-muted-foreground group-hover:text-foreground"
-                        }`}
-                      >
-                        <Icon className="size-5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-foreground">{role.label}</span>
-                          {role.tag && (
-                            <span className="rounded bg-primary-muted px-1.5 py-0.5 text-[11px] font-black text-primary">
-                              {role.tag}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{role.description}</p>
-                      </div>
-                    </div>
-                  </button>
+                  <tr key={perm.resource} className="border-b border-border last:border-0 hover:bg-canvas">
+                    <th scope="row" className="px-5 py-2.5 font-normal sm:px-6"><span className="flex items-center gap-3 text-sm font-medium"><Icon aria-hidden className="size-4.5 shrink-0 text-primary" /> {perm.label}</span></th>
+                    {RIGHTS.map(([k, label]) => (
+                      <td key={k} className="py-1 text-center">
+                        <button type="button" role="checkbox" aria-checked={perm[k]} aria-label={`${label}: ${perm.label}`} onClick={() => togglePerm(perm.resource, k)} className="mx-auto grid size-10 cursor-pointer place-items-center rounded-lg hover:bg-muted">
+                          <span className={cn("grid size-6 place-items-center rounded-md border-2", perm[k] ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card")}>{perm[k] && <Check className="size-4" strokeWidth={3} />}</span>
+                        </button>
+                      </td>
+                    ))}
+                  </tr>
                 );
               })}
-            </div>
-          </div>
+            </tbody>
+          </table>
         </div>
-
-        {/* Right Side: Edit role permissions Matrix Card */}
-        <div className="rounded-2xl border border-primary-border bg-card p-3.5 sm:p-6 space-y-4 sm:space-y-5 min-w-0 max-w-full overflow-hidden">
-          {/* Header Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-border/40 pb-4 sm:pb-5">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="flex size-9 sm:size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary border border-primary-border mt-0.5 sm:mt-0">
-                <Shield className="size-4.5 sm:size-5.5" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-foreground truncate">Edit role permissions</h3>
-                  {/* Role Dropdown Selector Pill */}
-                  <CustomSelect
-                    value={selectedRole}
-                    onChange={(val) => setSelectedRole(val as RoleType)}
-                    options={ROLES.map((r) => ({ value: r.id, label: r.label }))}
-                    className="border-primary-border bg-primary-soft text-primary hover:bg-primary-muted text-xs h-7 px-2.5"
-                  />
-                </div>
-                <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 line-clamp-1 sm:line-clamp-none">
-                  Configure module capabilities for each role.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void handleReset()}
-                disabled={saving}
-                className="h-8.5 sm:h-9 w-full sm:w-auto rounded-xl border-border/50 bg-background/40 text-xs font-medium text-muted-foreground hover:border-primary-border hover:text-foreground transition-colors justify-center px-2 sm:px-3"
-              >
-                <RotateCcw className="size-3.5 mr-1 sm:mr-1.5" />
-                Reset
-              </Button>
-              <Button
-                size="sm"
-                onClick={() => void handleSave()}
-                disabled={saving || !isDirty}
-                className={`h-8.5 sm:h-9 w-full sm:w-auto rounded-xl px-3 sm:px-5 text-xs font-semibold transition-colors shadow-md  justify-center ${
-                  isDirty
-                    ? "bg-primary text-primary-foreground font-bold hover:bg-primary/90 "
-                    : "bg-primary-muted text-primary-foreground/60 opacity-60"
-                }`}
-              >
-                {saving ? "Saving…" : "Save changes"}
-              </Button>
-            </div>
-          </div>
-
-          {/* Module Actions Info Banner with Legend */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-muted-foreground gap-2 px-0.5">
-            <div className="text-xs">
-              Modules & actions for <strong className="text-foreground capitalize">{activeRoleConfig.label}</strong>
-            </div>
-
-            {/* Allowed / Not allowed Legend */}
-            <div className="flex items-center gap-3 sm:gap-4 text-[11px]">
-              <div className="flex items-center gap-1.5">
-                <span className="grid size-4 place-items-center rounded bg-primary text-primary-foreground">
-                  <Check className="size-3 stroke-[3]" />
-                </span>
-                <span className="text-primary font-medium">Allowed</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="size-4 rounded border border-border/60 bg-background/50" />
-                <span className="text-muted-foreground">Not allowed</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Permissions Matrix Table with Touch Scroll & Clearance for Floating UI */}
-          <div className="overflow-x-auto rounded-xl border border-border/40 bg-background/40 w-full min-w-0 touch-pan-x no-scrollbar pb-16 sm:pb-0">
-            <table className="w-full text-left text-xs min-w-[340px] sm:min-w-[520px]">
-              <thead>
-                <tr className="border-b border-border/40 bg-muted/20 text-[11px] sm:text-[11px] font-bold text-muted-foreground/80">
-                  <th className="py-2.5 sm:py-3 px-2 sm:px-4">Module</th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Eye className="size-3.5 text-primary" aria-hidden />
-                      <span className="max-sm:sr-only">View</span>
-                    </span>
-                  </th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Plus className="size-3.5 text-primary" aria-hidden />
-                      <span className="max-sm:sr-only">Create</span>
-                    </span>
-                  </th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Pencil className="size-3.5 text-primary" aria-hidden />
-                      <span className="max-sm:sr-only">Update</span>
-                    </span>
-                  </th>
-                  <th className="py-2.5 sm:py-3 px-1 sm:px-4 text-center">
-                    <span className="inline-flex items-center gap-1.5">
-                      <Trash2 className="size-3.5 text-primary" aria-hidden />
-                      <span className="max-sm:sr-only">Delete</span>
-                    </span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/30 font-medium">
-                {localPerms.map((perm) => {
-                  const Icon = MODULE_ICONS[perm.resource] || SlidersHorizontal;
-                  return (
-                    <tr key={perm.resource} className="hover:bg-primary-soft transition-colors">
-                      <td className="py-2 sm:py-2.5 px-2 sm:px-4 min-w-0">
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <span className="grid size-6 sm:size-7 place-items-center rounded-lg bg-primary-soft text-primary border border-primary-border shrink-0">
-                            <Icon className="size-3 sm:size-3.5" />
-                          </span>
-                          <span className="font-semibold text-foreground text-[11px] sm:text-sm truncate max-w-[110px] sm:max-w-none">{perm.label}</span>
-                        </div>
-                      </td>
-
-                      {/* View Checkbox */}
-                      <td className="py-2 sm:py-2.5 px-1 sm:px-4 text-center">
-                        <button
-                          type="button"
-                          onClick={() => togglePerm(perm.resource, "canView")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
-                            perm.canView
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
-                              : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
-                          }`}
-                        >
-                          <Check className="size-2.5 sm:size-3 stroke-[3]" />
-                        </button>
-                      </td>
-
-                      {/* Create Checkbox */}
-                      <td className="py-2 sm:py-2.5 px-1 sm:px-4 text-center">
-                        <button
-                          type="button"
-                          onClick={() => togglePerm(perm.resource, "canCreate")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
-                            perm.canCreate
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
-                              : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
-                          }`}
-                        >
-                          <Check className="size-2.5 sm:size-3 stroke-[3]" />
-                        </button>
-                      </td>
-
-                      {/* Update Checkbox */}
-                      <td className="py-2 sm:py-2.5 px-1 sm:px-4 text-center">
-                        <button
-                          type="button"
-                          onClick={() => togglePerm(perm.resource, "canUpdate")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
-                            perm.canUpdate
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
-                              : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
-                          }`}
-                        >
-                          <Check className="size-2.5 sm:size-3 stroke-[3]" />
-                        </button>
-                      </td>
-
-                      {/* Delete Checkbox */}
-                      <td className="py-2 sm:py-2.5 px-1 sm:px-4 text-center">
-                        <button
-                          type="button"
-                          onClick={() => togglePerm(perm.resource, "canDelete")}
-                          className={`inline-flex size-4.5 sm:size-5.5 items-center justify-center rounded border transition-colors cursor-pointer ${
-                            perm.canDelete
-                              ? "border-primary bg-primary text-primary-foreground shadow-sm "
-                              : "border-border/70 bg-background/40 text-transparent hover:border-primary/50"
-                          }`}
-                        >
-                          <Check className="size-2.5 sm:size-3 stroke-[3]" />
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
+      </Panel>
+      <ConfirmDialog open={asking} danger={false} title={`Reset ${role.label.toLowerCase()}?`} body="This role goes back to what it could do at the start. Your ticks here are lost." confirmLabel="Reset" onCancel={() => setAsking(false)} onConfirm={async () => { await handleReset(); setAsking(false); }} />
+    </WithSide>
   );
 }

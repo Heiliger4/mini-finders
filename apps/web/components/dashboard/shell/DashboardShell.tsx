@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Feather, Plane, School, BarChart3, BookOpen, CalendarDays, HeartHandshake,
+import { Bot, Feather, Plane, School, BarChart3, BookOpen, CalendarDays, HeartHandshake,
   Star, MessageCircle, Bookmark, Briefcase, ChevronDown, CreditCard, GraduationCap, KeyRound, LayoutDashboard, Layers, Megaphone, PanelLeftClose, PanelLeftOpen, PenLine, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, Users, Mail } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type DashTab =
   | "overview"
   | "ai"
+  | "ai-settings"
   | "profile"
   | "tracker"
   | "applications"
@@ -42,6 +43,7 @@ type Group = { id: string; label: string; items: Item[] };
 const ICONS = {
   overview: LayoutDashboard,
   ai: Sparkles,
+  "ai-settings": Bot,
   profile: UserRound,
   tracker: Briefcase,
   applications: Briefcase,

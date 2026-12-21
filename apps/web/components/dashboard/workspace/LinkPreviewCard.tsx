@@ -80,20 +80,20 @@ export function LinkPreviewCard({
           placeholder="https://example.com/document"
           value={urlInput}
           onChange={(e) => setUrlInput(e.target.value)}
-          className="flex-1 text-xs"
+          className="flex-1 text-[13px]"
         />
         <Input
           placeholder="Label (optional, e.g. Portal Link)"
           value={labelInput}
           onChange={(e) => setLabelInput(e.target.value)}
-          className="w-full sm:w-44 text-xs"
+          className="w-full sm:w-44 text-[13px]"
         />
         <Button
           type="button"
           onClick={() => void addLink()}
           disabled={loading || !urlInput.trim()}
           size="sm"
-          className="h-9 px-4 text-xs shrink-0"
+          className="h-9 px-4 text-[13px] shrink-0"
         >
           {loading ? <Loader2 className="size-3.5 animate-spin" /> : <Link2 className="size-3.5 mr-1" />}
           Add Link
@@ -105,7 +105,7 @@ export function LinkPreviewCard({
           {links.map((link) => (
             <div
               key={link.id}
-              className="group relative flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-xs transition hover:border-primary-border hover:bg-muted/30"
+              className="group relative flex items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-3 transition hover:border-primary-border hover:bg-muted/30"
             >
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
                 <div className="grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-muted/60 text-muted-foreground">
@@ -117,10 +117,10 @@ export function LinkPreviewCard({
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-semibold text-foreground">
+                  <p className="truncate text-[13px] font-semibold text-foreground">
                     {link.label || link.title || link.domain}
                   </p>
-                  <p className="truncate text-[11px] text-muted-foreground">{link.domain || link.url}</p>
+                  <p className="truncate text-xs text-muted-foreground">{link.domain || link.url}</p>
                 </div>
               </div>
 

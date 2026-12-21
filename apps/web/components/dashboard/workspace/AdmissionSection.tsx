@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, Plane, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ADMISSION_LEVELS, ADMISSION_STEPS, PROFILE_FIELDS, type AdmissionUniversity } from "@finders/shared";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
+import { Chip, NothingPage, Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input, Select } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,18 +32,19 @@ export function AdmissionSection() {
   const own = q.data.filter((c) => c.role === "student");
   const helping = q.data.filter((c) => c.role === "helper");
   return (
-    <div className="space-y-12">
+    <div className="space-y-8">
       {me?.isAdmin && <Assign />}
-      {helping.length > 0 && <section><h2 className="mb-4 text-lg font-semibold">Students you help</h2><div className="space-y-5">{helping.map((c) => <One key={c.id + c.status} c={c} onSaved={() => void q.refetch()} />)}</div></section>}
+      {helping.length > 0 && <section><h2 className="mb-3 text-base font-semibold">Students you help</h2><div className="space-y-5">{helping.map((c) => <One key={c.id + c.status} c={c} onSaved={() => void q.refetch()} />)}</div></section>}
       {own.length > 0 ? (
-        <section>{(helping.length > 0 || me?.isAdmin) && <h2 className="mb-4 text-lg font-semibold">Your own applications</h2>}<div className="space-y-5">{own.map((c) => <One key={c.id + c.status} c={c} onSaved={() => void q.refetch()} />)}</div></section>
+        <section>{(helping.length > 0 || me?.isAdmin) && <h2 className="mb-3 text-base font-semibold">Your own applications</h2>}<div className="space-y-5">{own.map((c) => <One key={c.id + c.status} c={c} onSaved={() => void q.refetch()} />)}</div></section>
       ) : (
         !helping.length && !me?.isAdmin && (
-          <div className="dash-panel max-w-2xl p-7 md:p-9">
-            <h2 className="text-xl font-semibold">Apply abroad with someone beside you</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">Send us your list of universities. We choose a counsellor, and you follow each application here together.</p>
-            <div className="mt-6 flex flex-wrap gap-3"><ButtonLink href="/admission-help">Ask for help</ButtonLink><ButtonLink href="/universities" variant="outline">Make a shortlist</ButtonLink></div>
-          </div>
+          <Panel icon={Plane} title="Apply abroad with someone beside you" note="We choose a counsellor, and you follow each university here together.">
+            <ol className="grid gap-3 md:grid-cols-3">
+              {[["Send your list", "Tell us what you want to study, and where."], ["Meet your counsellor", "We pick someone who knows those countries."], ["Follow each step", "Papers, tests, offers and visas, in one place."]].map(([t, n], i) => <li key={t} className="rounded-xl bg-canvas p-5"><span className="grid size-8 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span><p className="mt-3.5 text-[15px] font-semibold">{t}</p><p className="mt-0.5 text-sm text-muted-foreground">{n}</p></li>)}
+            </ol>
+            <div className="mt-6 flex flex-wrap gap-2.5"><ButtonLink href="/admission-help">Ask for help</ButtonLink><ButtonLink href="/universities" variant="outline">Make a shortlist first</ButtonLink></div>
+          </Panel>
         )
       )}
     </div>
@@ -55,6 +58,7 @@ function One({ c, onSaved }: { c: Mine; onSaved: () => void }) {
   const [add, setAdd] = useState("");
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
+  const [closing, setClosing] = useState(false);
   const helper = c.role === "helper";
   const open = ["new", "active"].includes(c.status);
   const other = helper ? c.student : c.helper;
@@ -85,13 +89,13 @@ function One({ c, onSaved }: { c: Mine; onSaved: () => void }) {
     }
   }
   return (
-    <article className="dash-panel overflow-hidden">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border p-5 md:p-7">
-        <div><h3 className="text-xl font-semibold tracking-[-0.01em]">{helper ? c.student.name : what(c)}</h3><p className="mt-1 text-sm text-muted-foreground">{helper ? what(c) : STATUS[c.status]}{c.budget ? `. Budget: ${c.budget}` : ""}</p></div>
+    <article className="dash-panel overflow-hidden rounded-2xl border border-border bg-card">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border p-5 md:p-6">
+        <div><h3 className="text-lg font-semibold tracking-[-0.01em]">{helper ? c.student.name : what(c)}</h3><p className="mt-1 text-sm text-muted-foreground">{helper ? what(c) : STATUS[c.status]}{c.budget ? `. Budget: ${c.budget}` : ""}</p></div>
         {other && <p className="flex items-center gap-3 text-sm"><CreatorAvatar name={other.name} src={other.avatar ?? undefined} className="size-10" /><span><span className="block text-muted-foreground">{helper ? "Student" : "Your counsellor"}</span><strong>{other.name}</strong></span></p>}
       </header>
       <div className="grid lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div className="p-5 md:p-7">
+        <div className="p-5 md:p-6">
           <h4 className="font-semibold">Universities</h4>
           {list.length ? (
             <ul className="mt-3 divide-y divide-border border-y border-border">
@@ -107,15 +111,16 @@ function One({ c, onSaved }: { c: Mine; onSaved: () => void }) {
           {open && list.length < 8 && <form className="mt-4 flex gap-2.5" onSubmit={(e) => { e.preventDefault(); if (add.trim()) put([...list, { name: add.trim(), url: null, status: "planned" }]); setAdd(""); }}><Input aria-label="Add a university" placeholder="Add a university" maxLength={160} value={add} onChange={(e) => setAdd(e.target.value)} /><Button type="submit" variant="outline"><Plus className="size-4" /> Add</Button></form>}
           {helper && <details className="mt-6"><summary className="cursor-pointer text-sm font-medium text-primary">What the student wrote</summary><p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{c.about}</p></details>}
         </div>
-        <div className="space-y-6 border-border bg-canvas p-5 max-lg:border-t md:p-7 lg:border-l">
+        <div className="space-y-6 border-border bg-canvas p-5 max-lg:border-t md:p-6 lg:border-l">
           <div>
             <h4 className="font-semibold">Next step</h4>
             {helper && open ? <><Textarea aria-label="Next step for the student" className="mt-2" rows={4} maxLength={2000} placeholder="Book IELTS for January. Send me your transcript by Friday." value={note} onChange={(e) => setNote(e.target.value)} /><Button size="sm" className="mt-2.5" disabled={busy || note === (c.note ?? "")} onClick={() => void save({ note }, "Saved. The student sees it here.")}>Save</Button></> : <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed">{c.note || (c.helper ? "Your counsellor writes here what to do next." : "We are choosing a counsellor for you. Begin with your papers while you wait.")}</p>}
           </div>
           {open && c.helper && <form onSubmit={write}><h4 className="font-semibold">Write to {other!.name}</h4><Textarea required aria-label="Message" className="mt-2" rows={3} maxLength={4000} value={words} onChange={(e) => setWords(e.target.value)} /><Button size="sm" type="submit" className="mt-2.5" disabled={busy}>Send</Button></form>}
-          {open && (helper ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void save({ status: "done" }, "Finished")}>Mark as finished</Button> : <Button size="sm" variant="ghost" disabled={busy} onClick={() => window.confirm("Close this request? You can send a new one later.") && void save({ status: "closed" }, "Closed")}>Close this request</Button>)}
+          {open && (helper ? <Button size="sm" variant="outline" disabled={busy} onClick={() => void save({ status: "done" }, "Finished")}>Mark as finished</Button> : <Button size="sm" variant="ghost" disabled={busy} onClick={() => setClosing(true)}>Close this request</Button>)}
         </div>
       </div>
+      <ConfirmDialog open={closing} title="Close this request?" body="You can send a new one later." confirmLabel="Close it" onCancel={() => setClosing(false)} onConfirm={async () => { setClosing(false); await save({ status: "closed" }, "Closed"); }} />
     </article>
   );
 }
@@ -135,12 +140,12 @@ function Assign() {
     <section>
       <h2 className="text-lg font-semibold">All requests</h2>
       <p className="mb-4 mt-1 text-sm text-muted-foreground">Choose who helps each student. Counsellors who chose the topic of admission and visas come first.</p>
-      {!rows.length ? <p className="dash-panel px-6 py-10 text-center text-sm text-muted-foreground">Nobody has asked yet.</p> : (
-        <ul className="dash-panel divide-y divide-border">
+      {!rows.length ? <NothingPage icon={Plane} title="Nobody has asked yet">Requests come from the Admission help page.</NothingPage> : (
+        <ul className="dash-panel divide-y divide-border rounded-2xl border border-border bg-card">
           {rows.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-4 p-5">
               <div className="min-w-60 flex-1"><p className="font-semibold">{c.student.name}</p><p className="text-[13px] text-muted-foreground">{c.student.email} · {what(c)} · {c.universities.length} universities</p><p className="mt-1.5 line-clamp-2 text-sm">{c.about}</p></div>
-              <span className="text-[13px] font-medium text-muted-foreground">{STATUS[c.status]}</span>
+              <Chip tone={c.status === "new" ? "wait" : c.status === "active" ? "good" : "plain"}>{STATUS[c.status]}</Chip>
               {["new", "active"].includes(c.status) && <><Select aria-label={`Counsellor for ${c.student.name}`} className="w-52" disabled={busy === c.id} value={c.helper?.id ?? ""} onChange={(e) => e.target.value && void change(c, { helper_id: e.target.value })}><option value="">Choose a counsellor</option>{q.data!.helpers.filter((h) => h.id !== c.student.id).map((h) => <option key={h.id} value={h.id}>{h.name}</option>)}</Select><Button size="sm" variant="ghost" disabled={busy === c.id} onClick={() => void change(c, { status: "closed" })}>Close</Button></>}
             </li>
           ))}

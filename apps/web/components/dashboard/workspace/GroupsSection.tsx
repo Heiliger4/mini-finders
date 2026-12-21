@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Copy, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, Copy, Plus, School, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { RIASEC, STYLES, TEAM_MINIMUM, type Answers, type GroupSummary } from "@finders/shared";
 import { Row } from "@/components/counsellors/CounsellorFields";
 import { Radar } from "@/components/guidance/test/Radar";
 import { TestReport } from "@/components/guidance/test/TestReport";
+import { NothingPage } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Input } from "@/components/ui/input";
@@ -27,7 +28,7 @@ export function GroupsSection() {
   if (q.isLoading) return <Skeleton className="h-72 w-full rounded-xl" />;
   if (open) return <OneGroup id={open} onBack={() => { setOpen(null); void q.refetch(); }} />;
   if (!q.data?.length)
-    return <div className="dash-panel max-w-2xl p-7 md:p-9"><h2 className="text-xl font-semibold">Give the test to a group</h2><p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">For a class, a team, or people who come to you.</p><div className="mt-6 flex flex-wrap gap-3"><ButtonLink href="/for-schools">For schools</ButtonLink><ButtonLink href="/for-companies" variant="outline">For companies</ButtonLink><ButtonLink href="/your-own-test" variant="outline">Under your name</ButtonLink></div></div>;
+    return <NothingPage icon={School} title="Give the career test to a group" action={<><ButtonLink href="/for-schools">For schools</ButtonLink><ButtonLink href="/for-companies" variant="outline">For companies</ButtonLink><ButtonLink href="/your-own-test" variant="outline">Under your name</ButtonLink></>}>For a class, a team, or people who come to you.</NothingPage>;
   return <div className="space-y-8">{q.data.map((o) => <OneOrg key={o.id} org={o} onOpen={setOpen} onChange={() => void q.refetch()} />)}</div>;
 }
 
@@ -59,12 +60,12 @@ function OneOrg({ org: o, onOpen, onChange }: { org: Org; onOpen: (id: string) =
     setBusy(false);
   }
   return (
-    <section className="dash-panel overflow-hidden">
-      <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border p-5 md:p-7">
+    <section className="dash-panel overflow-hidden rounded-2xl border border-border bg-card">
+      <header className="flex flex-wrap items-center justify-between gap-5 border-b border-border p-5 md:p-6">
         <div className="flex items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a logo from any address */}
           {look.logo_url && <img src={look.logo_url} alt="" className="h-12 max-w-32 object-contain" />}
-          <div><h2 className="text-xl font-semibold">{o.name}</h2><p className="text-sm text-muted-foreground">{o.status === "approved" ? `${o.groups.length} ${o.groups.length === 1 ? noun : noun === "class" ? "classes" : `${noun}s`}` : o.status === "pending" ? "We are reading your request" : "Not approved. Write to us if you think this is a mistake."}</p></div>
+          <div><h2 className="text-lg font-semibold">{o.name}</h2><p className="text-sm text-muted-foreground">{o.status === "approved" ? `${o.groups.length} ${o.groups.length === 1 ? noun : noun === "class" ? "classes" : `${noun}s`}` : o.status === "pending" ? "We are reading your request" : "Not approved. Write to us if you think this is a mistake."}</p></div>
         </div>
         {o.status === "approved" && (
           <div className="flex items-center gap-2.5">
@@ -79,7 +80,7 @@ function OneOrg({ org: o, onOpen, onChange }: { org: Org; onOpen: (id: string) =
             {o.groups.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 md:px-7">
                 <div className="min-w-40 flex-1"><p className="font-semibold">{g.name}</p><p className="text-[13px] text-muted-foreground">{g._count.results} {many}{g.open ? "" : " · closed"}</p></div>
-                <span className="font-mono text-xl font-semibold tracking-[0.12em]">{g.code}</span>
+                <span className="font-mono text-lg font-semibold tracking-[0.12em]">{g.code}</span>
                 <Button size="sm" variant="outline" onClick={() => copy(g.code)}><Copy className="size-4" /> Copy link</Button>
                 <Button size="sm" onClick={() => onOpen(g.id)}>Open</Button>
               </li>

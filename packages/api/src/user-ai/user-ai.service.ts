@@ -110,10 +110,10 @@ export class UserAiService {
       ? data.rules.map((s) => String(s).trim()).filter(Boolean)
       : typeof data.customInstructions === "string"
         ? data.customInstructions.split("\n").map((s) => s.trim()).filter(Boolean)
-        : [];
+        : null;
 
-    const rulesJson = JSON.stringify(rulesList);
-    const instJson = rulesList.join("\n");
+    // Saving documents alone leaves the rules as they are.
+    const rules = rulesList && { custom_instructions: rulesList.join("\n"), rules: JSON.stringify(rulesList) };
     const docsJson = Array.isArray(data.documents) ? JSON.stringify(data.documents) : undefined;
     const storedKey = data.openRouterKey !== undefined ? this.storedKey(data.openRouterKey) : undefined;
 
@@ -121,14 +121,13 @@ export class UserAiService {
       where: { user_id: userId },
       create: {
         user_id: userId,
-        custom_instructions: instJson,
-        rules: rulesJson,
+        rules: "[]",
+        ...rules,
         documents: docsJson ?? "[]",
         ...(storedKey !== undefined ? { openrouter_key: storedKey } : {}),
       },
       update: {
-        custom_instructions: instJson,
-        rules: rulesJson,
+        ...rules,
         ...(docsJson !== undefined ? { documents: docsJson } : {}),
         ...(storedKey !== undefined ? { openrouter_key: storedKey } : {}),
       },

@@ -1,11 +1,11 @@
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Headers, HttpCode, NotFoundException, Param, Post, Put, Req } from "@nestjs/common";
-import { readHelp } from "@finders/shared";
+import { readCalLink, readHelp } from "@finders/shared";
 import { Prisma, PrismaClient } from "@prisma/client";
 import { findOrCreateLogin, readEmail } from "../auth/temporary-login";
 import { OptionalAuth, Public, Roles } from "../common/decorators";
 import { Limit } from "../common/limits";
 import { isAdmin } from "../common/roles";
-import { readCalBooking, validCalSignature } from "./cal-webhook";
+import { calSecret, readCalBooking, validCalSignature } from "./cal-webhook";
 
 type Req = { authUser: { id: string; email?: string; emailVerified?: boolean }; roles?: string[] };
 
@@ -16,6 +16,8 @@ export function readFields(body: Record<string, unknown>) {
   const { topics, audiences, languages } = readHelp(body);
   if (!headline) throw new BadRequestException("Write one line on what you help with.");
   if (!topics.length || !languages.length) throw new BadRequestException("Choose at least one topic and one language.");
+  const cal_link = readCalLink(body.cal_link);
+  if (text(body.cal_link, 500) && !cal_link) throw new BadRequestException("That is not a Cal.com booking link. It looks like cal.com/your-name/30min.");
   const years = Math.floor(Number(body.years));
   return {
     headline,
@@ -26,6 +28,7 @@ export function readFields(body: Record<string, unknown>) {
     years: years > 0 && years < 70 ? years : null,
     city: text(body.city, 80),
     price_note: text(body.price_note, 120),
+    cal_link,
   };
 }
 
@@ -92,8 +95,8 @@ export class CounsellorsController {
     }
     const { user, login } = app.user ? { user: app.user, login: undefined } : await findOrCreateLogin(this.prisma, app);
     const user_id = user.id;
-    const { headline, credentials, years, topics, audiences, languages, city, price_note } = app;
-    const fields = { headline, credentials, years, topics, audiences, languages, city, price_note };
+    const { headline, credentials, years, topics, audiences, languages, city, price_note, cal_link } = app;
+    const fields = { headline, credentials, years, topics, audiences, languages, city, price_note, cal_link };
     await this.prisma.$transaction([
       // An older application from the same account gives way to this one.
       this.prisma.counsellorApplication.deleteMany({ where: { user_id, id: { not: id } } }),
@@ -121,7 +124,7 @@ export class CounsellorsController {
   }
 
   // Sessions people booked with me, sessions I booked with my confirmed email, and for admins
-  // every session on the calendar.
+  // every session we know of.
   @Get("bookings")
   async bookings(@Req() req: Req) {
     const { id, email, emailVerified } = req.authUser;
@@ -141,22 +144,29 @@ export class CounsellorsController {
     return { asCounsellor, asStudent, all };
   }
 
-  // Cal.com calls this when someone books, moves or cancels a session.
+  // What a counsellor pastes into their own Cal.com, so their bookings show here too.
+  @Get("me/calendar")
+  async calendar(@Req() req: Req) {
+    await this.mine(req);
+    return { path: `/api/counsellors/cal-webhook/${req.authUser.id}`, secret: calSecret(req.authUser.id) };
+  }
+
+  // A counsellor's Cal.com calls this when someone books, moves or cancels a session with them.
+  // The secret is theirs alone, so nobody can add to another counsellor's sessions.
   @Public()
   @HttpCode(200)
-  @Post("cal-webhook")
-  async calWebhook(@Headers("x-cal-signature-256") signature: string | undefined, @Req() req: { rawBody?: Buffer; body?: unknown }) {
-    if (!validCalSignature(process.env.CAL_WEBHOOK_SECRET, signature, req.rawBody)) throw new ForbiddenException("Bad signature");
+  @Post("cal-webhook/:counsellor")
+  async calWebhook(@Param("counsellor") counsellor_id: string, @Headers("x-cal-signature-256") signature: string | undefined, @Req() req: { rawBody?: Buffer; body?: unknown }) {
+    if (!validCalSignature(calSecret(counsellor_id), signature, req.rawBody)) throw new ForbiddenException("Bad signature");
+    if (!(await this.prisma.counsellorProfile.count({ where: { user_id: counsellor_id } }))) throw new ForbiddenException("Not a counsellor");
     const booking = readCalBooking(req.body);
     if (!booking) return { ok: true };
-    const { uid, replaces, counsellor, data } = booking;
-    // A moved booking has a new id. It keeps its counsellor even if Cal.com leaves the tag out.
-    const before = replaces ? await this.prisma.counsellorBooking.findUnique({ where: { uid: replaces }, select: { counsellor_id: true } }) : null;
-    const known = counsellor ? await this.prisma.counsellorProfile.findUnique({ where: { user_id: counsellor }, select: { user_id: true } }) : null;
-    const counsellor_id = known?.user_id ?? before?.counsellor_id ?? null;
+    const { uid, replaces, data } = booking;
+    const before = await this.prisma.counsellorBooking.findUnique({ where: { uid }, select: { counsellor_id: true } });
+    if (before && before.counsellor_id !== counsellor_id) return { ok: true };
     await this.prisma.$transaction([
-      ...(replaces ? [this.prisma.counsellorBooking.deleteMany({ where: { uid: replaces } })] : []),
-      this.prisma.counsellorBooking.upsert({ where: { uid }, create: { uid, counsellor_id, ...data }, update: { ...data, ...(counsellor_id ? { counsellor_id } : {}) } }),
+      ...(replaces ? [this.prisma.counsellorBooking.deleteMany({ where: { uid: replaces, counsellor_id } })] : []),
+      this.prisma.counsellorBooking.upsert({ where: { uid }, create: { uid, counsellor_id, ...data }, update: data }),
     ]);
     return { ok: true };
   }

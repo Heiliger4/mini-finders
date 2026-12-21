@@ -84,9 +84,9 @@ export function ReviewQueue() {
   const total = listings.length + conflicts.length;
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
+    <section className="space-y-4 dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div>
-        <h3 className="font-display text-lg font-bold">
+        <h3 className="text-base font-semibold">
           Review queue {total > 0 && <span className="ml-1 rounded-full bg-amber/10 px-2 py-0.5 text-sm text-amber-700 dark:text-amber-300">{total}</span>}
         </h3>
         <p className="text-sm text-muted-foreground">Possible duplicates the matcher was not sure about, and scholarships whose sources disagree.</p>
@@ -104,21 +104,21 @@ export function ReviewQueue() {
           {listings.map((item) => (
             <div key={item.id} className="grid gap-3 rounded-xl border border-border/60 p-4 md:grid-cols-2">
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">New listing from {host(item.src)}</p>
+                <p className="text-[13px] text-muted-foreground">New listing from {host(item.src)}</p>
                 <a href={item.url} target="_blank" rel="noreferrer" className="font-semibold hover:underline">
                   {item.title}
                 </a>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-[13px] text-muted-foreground">
                   {show(item.facts?.provider)} · {show(item.facts?.country)} · {show(item.facts?.study_level)} · deadline {show(item.facts?.deadline)}
                 </p>
               </div>
               <div className="min-w-0">
-                <p className="text-xs text-muted-foreground">
+                <p className="text-[13px] text-muted-foreground">
                   Existing scholarship · {item.match_reason ?? "similar"}
                   {item.match_score != null && ` · score ${item.match_score.toFixed(2)}`}
                 </p>
                 <p className="font-semibold">{item.candidate?.title ?? "—"}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-[13px] text-muted-foreground">
                   {show(item.candidate?.provider)} · {show(item.candidate?.country)} · {show(item.candidate?.study_level)} · deadline {show(item.candidate?.deadline)}
                 </p>
               </div>
@@ -154,13 +154,13 @@ export function ReviewQueue() {
                 {item.fields.map((field) => (
                   <li key={field.field}>
                     <span className="font-medium capitalize">{label(field.field)}</span>: saved as <span className="font-medium">{show(field.value)}</span>
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-[13px] text-muted-foreground">
                       {field.sources.map((source) => `${host(source.src)} says ${show(source.value)}`).join(" · ")}
                     </span>
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-muted-foreground">If the saved value is wrong, fix it with the edit button in the catalogue below.</p>
+              <p className="text-[13px] text-muted-foreground">If the saved value is wrong, fix it with the edit button in the catalogue below.</p>
               <Button
                 size="sm"
                 variant="outline"

@@ -19,6 +19,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { LabeledSelect } from "@/components/ui/search-field";
 import type { BlogPost, Scholarship } from "@/lib/types";
+import { Nothing, SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, Textarea } from "@/components/ui/input";
 import { VideoListEditor } from "@/components/dashboard/VideoListEditor";
@@ -43,9 +44,9 @@ function FormField({
 }) {
   return (
     <div className={className}>
-      <Label className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+      <Label className="mb-2 flex items-center gap-1.5 text-[13px] font-semibold text-muted-foreground">
         {label}
-        {required && <span className="text-primary font-bold">*</span>}
+        {required && <span className="text-primary font-semibold">*</span>}
       </Label>
       {children}
     </div>
@@ -91,58 +92,20 @@ function Tabs() {
   const schCount = scholarships.data?.count ?? 0;
 
   return (
-    <div className="space-y-8">
-      {/* Sub-navigation Header Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center ">
-        {/* 2 Main Tabs: Blogs & Opportunities */}
-        <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-border/60 bg-card p-1.5 shadow-sm">
-          <button
-            onClick={() => setTab("blogs")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
-              tab === "blogs"
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
-            }`}
-          >
-            <FileText className="size-4" />
-            <span>Blogs & Guides</span>
-            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[11px] font-extrabold">
-              {postCount}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setTab("opportunities")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
-              tab === "opportunities"
-                ? "bg-primary text-primary-foreground shadow-md"
-                : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
-            }`}
-          >
-            <GraduationCap className="size-4" />
-            <span>Opportunities</span>
-            <span className="ml-1.5 rounded-full bg-primary-foreground/20 px-2 py-0.5 text-[11px] font-extrabold">
-              {schCount}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setTab("profile")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold transition-colors duration-200 cursor-pointer ${
-              tab === "profile" ? "bg-primary text-primary-foreground shadow-md" : "text-muted-foreground hover:bg-primary-soft hover:text-foreground"
-            }`}
-          >
-            <Award className="size-4" />
-            <span>Profile building</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Tab Contents */}
+    <WithSide
+      label="What to post"
+      side={
+        <>
+          <SideChoice on={tab === "blogs"} icon={FileText} label="Guides" count={postCount} onClick={() => setTab("blogs")} />
+          <SideChoice on={tab === "opportunities"} icon={GraduationCap} label="Scholarships" count={schCount} onClick={() => setTab("opportunities")} />
+          <SideChoice on={tab === "profile"} icon={Award} label="Profile building" onClick={() => setTab("profile")} />
+        </>
+      }
+    >
       {tab === "blogs" && <BlogsManagerTab />}
       {tab === "opportunities" && <OpportunitiesManagerTab />}
       {tab === "profile" && <ProfileOpportunitiesTab community={acting} />}
-    </div>
+    </WithSide>
   );
 }
 
@@ -280,48 +243,37 @@ function BlogsManagerTab() {
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search blogs by title or excerpt..."
+            placeholder="Search your guides"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10 h-10 rounded-xl border-border/60 bg-card"
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold mr-2">
-            <span className="inline-flex items-center gap-1 rounded-xl bg-primary-soft border border-primary-border px-3 py-1.5 font-bold text-primary">
-              Published: {publishedCount}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-xl bg-muted px-3 py-1.5 font-bold text-muted-foreground">
-              Drafts: {draftCount}
-            </span>
-          </div>
-
-          <Button onClick={startCreate} className="h-10 gap-1.5">
-            <Plus className="size-4" />
-            <span>Add Blog</span>
-          </Button>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-muted-foreground"><span className="font-semibold tabular-nums text-foreground">{publishedCount}</span> public, <span className="font-semibold tabular-nums text-foreground">{draftCount}</span> {draftCount === 1 ? "draft" : "drafts"}</p>
+          <Button onClick={startCreate}><Plus className="size-4" /> New guide</Button>
         </div>
       </div>
 
       {/* IN-PAGE ADD / EDIT PLATE FOR BLOGS */}
       {plateOpen && (
-        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
+              <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
                 <Sparkles className="size-4" />
               </span>
               <div>
-                <h3 className="font-display text-lg font-extrabold text-foreground">
-                  {editingId ? "Edit Blog Article" : "Create New Blog"}
+                <h3 className="text-lg font-semibold text-foreground">
+                  {editingId ? "Edit this guide" : "New guide"}
                 </h3>
-                <p className="text-xs text-muted-foreground">
-                  Write, polish with AI, and publish guides for applicants.
+                <p className="text-[13px] text-muted-foreground">
+                  Write it in your own words first. AI can tidy it afterwards.
                 </p>
               </div>
             </div>
@@ -340,12 +292,12 @@ function BlogsManagerTab() {
           {/* Form Content */}
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <FormField label="Article Title *" required className="lg:col-span-2">
+              <FormField label="Title" required className="lg:col-span-2">
                 <Input
                   placeholder="e.g. 10 Tips to Win the Chevening Scholarship"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
 
@@ -353,7 +305,7 @@ function BlogsManagerTab() {
                 <Select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="h-11 rounded-xl capitalize"
+                  className="h-10 rounded-xl capitalize"
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -363,18 +315,18 @@ function BlogsManagerTab() {
                 </Select>
               </FormField>
 
-              <FormField label="Short Tagline / Excerpt" className="sm:col-span-2 lg:col-span-3">
+              <FormField label="One line about it" className="sm:col-span-2 lg:col-span-3">
                 <Input
-                  placeholder="High-level single sentence preview..."
+                  placeholder="What people learn from it"
                   value={excerpt}
                   onChange={(e) => setExcerpt(e.target.value)}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
             </div>
 
             <fieldset>
-              <legend className="text-xs font-semibold text-muted-foreground">Funds this guide is about</legend>
+              <legend className="text-[13px] font-semibold text-muted-foreground">Funds this guide is about</legend>
               <p className="mt-1 text-[13px] text-muted-foreground">It appears on those funds&apos; pages. For a new guide, leave empty to work it out from the title.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {FUNDS.map((f) => (
@@ -393,7 +345,7 @@ function BlogsManagerTab() {
 
             {/* Cover Asset Upload */}
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-muted-foreground">Cover Image Asset</Label>
+              <Label className="text-[13px] font-semibold text-muted-foreground">Picture</Label>
               <div className="flex items-center gap-4 rounded-2xl border border-dashed border-border p-3.5 bg-muted/20">
                 {cover ? (
                   <div className="relative size-20 rounded-xl overflow-hidden border border-primary-border shrink-0">
@@ -412,9 +364,9 @@ function BlogsManagerTab() {
                   </div>
                 )}
                 <div className="space-y-1">
-                  <label className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary-muted transition cursor-pointer">
+                  <label className="inline-flex items-center gap-1.5 rounded-xl bg-primary-soft px-3.5 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary-muted transition cursor-pointer">
                     <UploadCloud className="size-3.5" />
-                    <span>{cover ? "Change Cover" : "Upload Cover Image"}</span>
+                    <span>{cover ? "Change picture" : "Choose a picture"}</span>
                     <input
                       type="file"
                       accept="image/*"
@@ -437,7 +389,7 @@ function BlogsManagerTab() {
                       }}
                     />
                   </label>
-                  <p className="text-[11px] text-muted-foreground">High resolution banner image for article listings.</p>
+                  <p className="text-xs text-muted-foreground">A wide picture works best.</p>
                 </div>
               </div>
             </div>
@@ -445,9 +397,9 @@ function BlogsManagerTab() {
             {/* Rich Editor + Polish by AI Button */}
             <div className="space-y-2">
               <div className="flex items-center justify-between border-b border-border/40 pb-2">
-                <Label className="text-xs font-bold text-primary flex items-center gap-1.5">
+                <Label className="text-[13px] font-semibold text-primary flex items-center gap-1.5">
                   <FileEdit className="size-3.5" />
-                  <span>Article Content & Guide Draft</span>
+                  <span>Text</span>
                 </Label>
 
                 {/* POLISH BY AI BUTTON */}
@@ -457,10 +409,10 @@ function BlogsManagerTab() {
                   variant="outline"
                   onClick={() => void handlePolishWithAi()}
                   disabled={isPolishing}
-                  className="flex items-center gap-1.5 rounded-xl border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-primary-foreground transition cursor-pointer shadow-xs"
+                  className="flex items-center gap-1.5 rounded-xl border-primary-border bg-primary-soft px-3 py-1.5 text-[13px] font-semibold text-primary hover:bg-primary hover:text-primary-foreground transition cursor-pointer"
                 >
                   <Sparkles className={`size-3.5 ${isPolishing ? "animate-spin" : ""}`} />
-                  <span>{isPolishing ? "Polishing..." : "Polish by AI"}</span>
+                  <span>{isPolishing ? "Tidying\u2026" : "Tidy with AI"}</span>
                 </Button>
               </div>
 
@@ -468,21 +420,21 @@ function BlogsManagerTab() {
             </div>
 
             <fieldset>
-              <legend className="text-xs font-semibold text-muted-foreground">Videos</legend>
+              <legend className="text-[13px] font-semibold text-muted-foreground">Videos</legend>
               <p className="mb-3 mt-1 text-[13px] text-muted-foreground">They play at the end of the guide, in this order.</p>
               <VideoListEditor videos={videos} onChange={setVideos} max={MAX_GUIDE_VIDEOS} notes />
             </fieldset>
 
             {/* Publish Immediately Checkbox (UNCHECKED BY DEFAULT) */}
             <div className="pt-2">
-              <label className="flex items-center gap-2.5 cursor-pointer text-xs font-bold text-foreground select-none">
+              <label className="flex items-center gap-2.5 cursor-pointer text-[13px] font-semibold text-foreground select-none">
                 <input
                   type="checkbox"
                   checked={published}
                   onChange={(e) => setPublished(e.target.checked)}
                   className="size-4 rounded accent-primary cursor-pointer"
                 />
-                <span>Publish immediately on save</span>
+                <span>Make it public when I save</span>
               </label>
             </div>
           </div>
@@ -492,7 +444,7 @@ function BlogsManagerTab() {
             <Button
               onClick={() => void submitForm()}
               disabled={isSubmitting}
-              className="rounded-xl px-8 text-xs font-bold shadow-md bg-primary text-primary-foreground transition-colors"
+              className="rounded-xl px-8 text-[13px] font-semibold bg-primary text-primary-foreground transition-colors"
             >
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
@@ -502,15 +454,9 @@ function BlogsManagerTab() {
 
       {/* POSTS LIST GRID */}
       {list.isLoading ? (
-        <AppLoadingState title="Loading Articles..." description="Fetching your published blogs & application guides..." />
+        <AppLoadingState title="Opening your guides" description="One moment." />
       ) : !filtered.length ? (
-        <div className="rounded-3xl border border-dashed border-border/60 py-16 text-center bg-card/40">
-          <BookOpen className="mx-auto size-10 text-primary opacity-60" />
-          <p className="mt-3 font-display text-lg font-bold text-foreground">No articles created yet</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
-            Click &quot;Add Blog&quot; above to draft articles and publish to your audience.
-          </p>
-        </div>
+        <div className="dash-panel flex min-h-80 rounded-2xl border border-border bg-card p-3"><Nothing icon={BookOpen} title={search ? "Nothing matches that search" : "No guides yet"} action={!search && <Button onClick={startCreate}><Plus className="size-4" /> Write the first one</Button>}>{search ? undefined : "Share what you know about a scholarship. AI can help you tidy it."}</Nothing></div>
       ) : (
         <div className="grid gap-4">
           {filtered.map((p) => (
@@ -519,7 +465,7 @@ function BlogsManagerTab() {
               className="group relative flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-colors hover:border-primary-border sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex items-start gap-4">
-                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border overflow-hidden">
+                <div className="relative flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary overflow-hidden">
                   {p.cover_image_url ? (
                     <img loading="lazy" decoding="async" src={p.cover_image_url} alt="" className="size-full object-cover" />
                   ) : (
@@ -528,13 +474,13 @@ function BlogsManagerTab() {
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <h4 className="font-bold text-foreground group-hover:text-primary transition-colors text-base">
+                    <h4 className="font-semibold text-foreground group-hover:text-primary transition-colors text-base">
                       {p.title}
                     </h4>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold   ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold   ${
                         p.published
-                          ? "bg-primary-soft text-primary border border-primary-border"
+                          ? "bg-primary-soft text-primary"
                           : "bg-muted text-muted-foreground border border-border/50"
                       }`}
                     >
@@ -549,14 +495,14 @@ function BlogsManagerTab() {
                       )}
                     </span>
                     {p.category && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-secondary/50 px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-secondary/50 px-2.5 py-0.5 text-xs font-medium text-secondary-foreground">
                         <Tag className="size-3" />
                         {p.category}
                       </span>
                     )}
                   </div>
                   {p.excerpt && (
-                    <p className="text-xs text-muted-foreground line-clamp-1">{p.excerpt}</p>
+                    <p className="text-[13px] text-muted-foreground line-clamp-1">{p.excerpt}</p>
                   )}
                 </div>
               </div>
@@ -575,9 +521,9 @@ function BlogsManagerTab() {
                 <Button
                   size="sm"
                   variant={p.published ? "outline" : "primary"}
-                  className={`h-9 rounded-xl text-xs font-semibold cursor-pointer ${
+                  className={`h-9 rounded-xl text-[13px] font-semibold cursor-pointer ${
                     !p.published
-                      ? "bg-primary text-primary-foreground shadow-sm "
+                      ? "bg-primary text-primary-foreground "
                       : "border-border/60 hover:text-primary"
                   }`}
                   onClick={async () => {
@@ -759,11 +705,11 @@ function OpportunitiesManagerTab() {
   return (
     <div className="space-y-6">
       {/* Top Action Bar */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search by title, university or country..."
+            placeholder="Title, university or country"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -773,32 +719,26 @@ function OpportunitiesManagerTab() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-xl border border-primary-border bg-primary-soft px-3 py-1.5 text-xs font-bold text-primary mr-2">
-            <GraduationCap className="size-3.5" /> Total: {total}
-          </span>
-
-          <Button onClick={startCreate} className="h-10 gap-1.5">
-            <Plus className="size-4" />
-            <span>Add Opportunity</span>
-          </Button>
+        <div className="flex items-center gap-4">
+          <p className="text-sm text-muted-foreground"><span className="font-semibold tabular-nums text-foreground">{total.toLocaleString("en-US")}</span> {total === 1 ? "scholarship" : "scholarships"}</p>
+          <Button onClick={startCreate}><Plus className="size-4" /> New scholarship</Button>
         </div>
       </div>
 
       {/* IN-PAGE ADD / EDIT PLATE FOR OPPORTUNITIES */}
       {plateOpen && (
-        <div className="rounded-3xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
+        <div className="rounded-2xl border border-primary-border bg-card p-6 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b border-border/40 pb-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary">
+              <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
                 <Award className="size-4" />
               </span>
               <div>
-                <h3 className="font-display text-lg font-extrabold text-foreground">
-                  {editingId ? "Edit Scholarship Opportunity" : "Post Scholarship Opportunity"}
+                <h3 className="text-lg font-semibold text-foreground">
+                  {editingId ? "Edit this scholarship" : "New scholarship"}
                 </h3>
-                <p className="text-xs text-muted-foreground">
-                  List official grants, fellowships, and university funding programs.
+                <p className="text-[13px] text-muted-foreground">
+                  Copy the facts from the official page.
                 </p>
               </div>
             </div>
@@ -817,12 +757,12 @@ function OpportunitiesManagerTab() {
           {/* Form Content */}
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <FormField label="Scholarship Title *" required className="sm:col-span-2">
+              <FormField label="Title" required className="sm:col-span-2">
                 <Input
                   placeholder="e.g. Chevening Excellence Scholarship 2025"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
 
@@ -831,7 +771,7 @@ function OpportunitiesManagerTab() {
                   placeholder="e.g. UK Government / Oxford"
                   value={form.provider}
                   onChange={(e) => setForm({ ...form, provider: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
 
@@ -839,7 +779,7 @@ function OpportunitiesManagerTab() {
                 <Select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 >
                   {categories.map((c) => (
                     <option key={c} value={c}>
@@ -853,7 +793,7 @@ function OpportunitiesManagerTab() {
                 <Select
                   value={form.study_level}
                   onChange={(e) => setForm({ ...form, study_level: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 >
                   {studyLevels.map((c) => (
                     <option key={c} value={c}>
@@ -867,7 +807,7 @@ function OpportunitiesManagerTab() {
                 <Select
                   value={form.region}
                   onChange={(e) => setForm({ ...form, region: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 >
                   {regions.map((c) => (
                     <option key={c} value={c}>
@@ -881,7 +821,7 @@ function OpportunitiesManagerTab() {
                 <Select
                   value={form.country}
                   onChange={(e) => setForm({ ...form, country: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 >
                   <option value="">Select country…</option>
                   {countries.map((c) => (
@@ -896,7 +836,7 @@ function OpportunitiesManagerTab() {
                 <Select
                   value={form.fields_of_study}
                   onChange={(e) => setForm({ ...form, fields_of_study: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 >
                   <option value="">Select field of study…</option>
                   {fieldsOfStudy.map((f) => (
@@ -912,7 +852,7 @@ function OpportunitiesManagerTab() {
                   placeholder="e.g. Full tuition + £1,400 monthly stipend"
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
             </div>
@@ -945,7 +885,7 @@ function OpportunitiesManagerTab() {
                   placeholder="https://chevening.org/apply"
                   value={form.application_link}
                   onChange={(e) => setForm({ ...form, application_link: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
 
@@ -954,7 +894,7 @@ function OpportunitiesManagerTab() {
                   placeholder="e.g. Free / $50"
                   value={form.application_fee}
                   onChange={(e) => setForm({ ...form, application_fee: e.target.value })}
-                  className="h-11 rounded-xl"
+                  className="h-10 rounded-xl"
                 />
               </FormField>
             </div>
@@ -969,8 +909,8 @@ function OpportunitiesManagerTab() {
                 <div className="flex items-center gap-3">
                   <Sparkles className="size-5 text-primary" />
                   <div>
-                    <p className="text-xs font-bold text-foreground">Fully Funded</p>
-                    <p className="text-[11px] text-muted-foreground">Covers tuition & living expenses</p>
+                    <p className="text-[13px] font-semibold text-foreground">Fully Funded</p>
+                    <p className="text-xs text-muted-foreground">Covers tuition & living expenses</p>
                   </div>
                 </div>
                 <input
@@ -989,8 +929,8 @@ function OpportunitiesManagerTab() {
                 <div className="flex items-center gap-3">
                   <Star className="size-5 text-primary" />
                   <div>
-                    <p className="text-xs font-bold text-foreground">Feature on Homepage</p>
-                    <p className="text-[11px] text-muted-foreground">Pin to top hero showcases</p>
+                    <p className="text-[13px] font-semibold text-foreground">Feature on Homepage</p>
+                    <p className="text-xs text-muted-foreground">Pin to top hero showcases</p>
                   </div>
                 </div>
                 <input
@@ -1008,7 +948,7 @@ function OpportunitiesManagerTab() {
             <Button
               onClick={() => void submitForm()}
               disabled={isSubmitting}
-              className="rounded-xl px-8 text-xs font-bold shadow-md bg-primary text-primary-foreground transition-colors"
+              className="rounded-xl px-8 text-[13px] font-semibold bg-primary text-primary-foreground transition-colors"
             >
               {isSubmitting ? "Saving..." : "Save"}
             </Button>
@@ -1020,10 +960,10 @@ function OpportunitiesManagerTab() {
       {list.isLoading ? (
         <AppLoadingState title="Loading Opportunities..." description="Fetching scholarships, grants, and fellowship listings..." />
       ) : !filtered.length ? (
-        <div className="rounded-3xl border border-dashed border-border/60 py-16 text-center bg-card/40">
+        <div className="rounded-2xl border border-dashed border-border/60 py-16 text-center bg-card/40">
           <GraduationCap className="mx-auto size-10 text-primary opacity-60" />
-          <p className="mt-3 font-display text-lg font-bold text-foreground">No scholarships listed</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-sm mx-auto">
+          <p className="mt-3 text-lg font-semibold text-foreground">No scholarships listed</p>
+          <p className="mt-1 text-[13px] text-muted-foreground max-w-sm mx-auto">
             Click &quot;Add Opportunity&quot; above to list official grants and funding programs.
           </p>
         </div>
@@ -1031,7 +971,7 @@ function OpportunitiesManagerTab() {
         <div className="overflow-hidden rounded-2xl border border-border/60 bg-card ">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm border-collapse">
-              <thead className="border-b border-border/60 bg-muted/60 text-xs font-bold text-muted-foreground">
+              <thead className="border-b border-border/60 bg-muted/60 text-[13px] font-semibold text-muted-foreground">
                 <tr>
                   <th className="px-6 py-4">Title & Opportunity</th>
                   <th className="px-6 py-4">Country & Region</th>
@@ -1045,31 +985,31 @@ function OpportunitiesManagerTab() {
                   <tr key={s.id} className="transition-colors hover:bg-primary-soft group">
                     <td className="px-6 py-4 font-semibold text-foreground">
                       <div className="flex items-center gap-3">
-                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary border border-primary-border">
+                        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
                           <Award className="size-4" />
                         </div>
                         <div>
-                          <p className="font-bold text-foreground group-hover:text-primary transition-colors">
+                          <p className="font-semibold text-foreground group-hover:text-primary transition-colors">
                             {s.title}
                           </p>
-                          {s.provider && <p className="text-xs text-muted-foreground">{s.provider}</p>}
+                          {s.provider && <p className="text-[13px] text-muted-foreground">{s.provider}</p>}
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-xs font-medium">
+                    <td className="px-6 py-4 text-[13px] font-medium">
                       <div className="flex items-center gap-1.5 text-foreground">
                         <Globe className="size-3.5 text-primary" />
                         <span>{s.country || "Global"}</span>
                       </div>
-                      {s.region && <span className="text-[11px] text-muted-foreground">{s.region}</span>}
+                      {s.region && <span className="text-xs text-muted-foreground">{s.region}</span>}
                     </td>
-                    <td className="px-6 py-4 text-xs">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-xs font-medium text-primary border border-primary-border">
+                    <td className="px-6 py-4 text-[13px]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-1 text-[13px] font-medium text-primary border border-primary-border">
                         {s.category || "General"}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/80 px-3 py-1 text-xs font-bold text-foreground border border-border/50">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-muted/80 px-3 py-1 text-[13px] font-semibold text-foreground border border-border/50">
                         <Eye className="size-3.5 text-primary" />
                         {s.view_count ?? 0}
                       </span>
