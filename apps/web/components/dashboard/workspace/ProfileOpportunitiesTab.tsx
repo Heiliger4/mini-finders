@@ -60,6 +60,7 @@ export function ProfileOpportunitiesTab({ community }: { community: string }) {
           <Row label="Official link" wide><Input required type="url" placeholder="https://" value={form.url} onChange={(e) => set({ url: e.target.value })} /></Row>
           <Row label="What it is, in one to three sentences" wide><Textarea required rows={3} maxLength={1200} value={form.summary} onChange={(e) => set({ summary: e.target.value })} /></Row>
           <Row label="How it helps an application (optional)" wide><Textarea rows={2} maxLength={500} value={form.helps ?? ""} onChange={(e) => set({ helps: e.target.value })} /></Row>
+          <Row label="Full details (optional). Start a heading with ## and a bullet with a dash" wide><Textarea rows={10} maxLength={12000} placeholder={"## What you get\n- A monthly allowance\n- Return flights"} value={form.details ?? ""} onChange={(e) => set({ details: e.target.value })} /></Row>
         </div>
         <Picks label="Who it suits. Leave empty for everyone." options={PROFILE_STAGES} value={form.stages} onChange={(stages) => set({ stages })} />
         <Picks label="Departments. Leave empty for any." options={PROFILE_FIELDS} value={form.fields} onChange={(fields) => set({ fields })} />
@@ -91,7 +92,7 @@ export function ProfileOpportunitiesTab({ community }: { community: string }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Volunteering, internships, certificates and competitions for the Build your profile page.</p>
+        <p className="text-sm text-muted-foreground">Volunteering, internships, fellowships, startup grants, training, certificates and competitions for the Build your profile page.</p>
         <Button onClick={() => { setEditing(null); setForm(BLANK); }}>
           <Plus className="size-4" /> Post an opportunity
         </Button>

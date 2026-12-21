@@ -15,7 +15,9 @@ export function FundsSection() {
   const counts = useQuery({ queryKey: ["funds"], queryFn: () => api<FundCount[]>("/scholarships/funds") });
   const count = (slug: string) => counts.data?.find((f) => f.slug === slug)?.count;
   if (counts.isError) return null;
-  const major = FUNDS.filter((f) => f.major && (counts.isLoading || (count(f.slug) ?? 0) > 0));
+  const shown = FUNDS.filter((f) => f.major && (counts.isLoading || (count(f.slug) ?? 0) > 0));
+  const major = shown.filter((f) => !f.directory);
+  const directories = shown.filter((f) => f.directory);
   if (major.length === 0) return null;
 
   return (
@@ -37,6 +39,19 @@ export function FundsSection() {
             </Link>
           </li>
         </ul>
+
+        {directories.length > 0 && (
+          <>
+            <SectionHeading className="mt-16" title="Browse by country" description="Each country's own list of scholarships. Filter it by your nationality." href="/funds/countries" linkLabel="All countries" />
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {directories.map((f) => (
+                <li key={f.slug}>
+                  <FundCard fund={f} count={count(f.slug)} />
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </section>
   );

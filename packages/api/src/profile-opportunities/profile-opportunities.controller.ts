@@ -28,6 +28,7 @@ function readBody(body: Record<string, unknown>) {
     summary,
     url,
     helps: text(body.helps, 500),
+    details: text(body.details, 12_000),
     stages: known(PROFILE_STAGES, body.stages),
     fields: known(PROFILE_FIELDS, body.fields),
     format: PROFILE_FORMATS.find((f) => f.id === body.format)?.id ?? "online",
@@ -77,7 +78,7 @@ export class ProfileOpportunitiesController {
       ],
     };
     // A short, hand-kept list: read it once, then filter and count each choice from the same rows.
-    const rows = await this.prisma.profileOpportunity.findMany({ where, orderBy: [{ deadline: { sort: "asc", nulls: "last" } }, { created_at: "desc" }, { title: "asc" }], omit: { author_id: true } });
+    const rows = await this.prisma.profileOpportunity.findMany({ where, orderBy: [{ deadline: { sort: "asc", nulls: "last" } }, { created_at: "desc" }, { title: "asc" }], omit: { author_id: true, details: true } });
     const picked = GROUP_KEYS.map((key) => [key, csv(query[key])] as const);
     const passes = (row: Row, skip?: string) => picked.every(([key, ids]) => key === skip || !ids.length || ids.some((id) => GROUPS[key].has(row, id)));
     const found = rows.filter((row) => passes(row));

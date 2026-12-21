@@ -1,0 +1,54 @@
+{
+ "fund": "mastercard",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/",
+  "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/"
+ ],
+ "rows": [
+  {
+   "region": "Global",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "africa",
+   "title": "Mastercard Foundation Scholars Program: Universities in Africa",
+   "provider": "Mastercard Foundation",
+   "country": "Global",
+   "fully_funded": true,
+   "amount": "Full scholarship, set by each partner",
+   "duration": "Full degree",
+   "short_summary": "Fully funded study at partner universities across Africa, from Ashesi and Makerere to Pretoria and Gondar.",
+   "description": "The Mastercard Foundation pays, and its partner universities choose the scholars. It has committed more than 58,000 scholarships, mostly for young Africans who have talent and a record of service but little money.\n\nPartners include African Institute for Mathematical Sciences (AIMS), African Leadership University, Ashesi University, Carnegie Mellon University Africa, Kwame Nkrumah University of Science and Technology, Makerere University, United States International University Africa, University of Abomey-Calavi, University of Cape Town, University of Gondar, University of Pretoria, 2iE and others.\n\nMany of these take bachelor's students, which the partners overseas mostly do not.",
+   "benefits": "Each partner sets its own package. Expect tuition, housing, living costs, travel and mentoring, with help to move into work afterwards.",
+   "eligibility": "Usually you are a citizen of an African country, have strong grades, come from a family with little money, and have led or helped in your community. Partners set their own age limits and countries. Women, refugees and people with disabilities get special encouragement.",
+   "nationality_restrictions": "Mostly African countries",
+   "application_procedure": "1. Search the list of partners on the Foundation's page.\n2. Open the partner's own page and check that it takes applications this year.\n3. Apply to the university. There is no central form.\n\nThe Foundation never asks for money. It warns about Facebook posts that charge an application fee.",
+   "important_dates": "Each partner has its own deadline. Many fall between October and March.",
+   "application_link": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
+   "official_website": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
+   "source_url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/"
+  },
+  {
+   "region": "Global",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "overseas",
+   "title": "Mastercard Foundation Scholars Program: Universities Outside Africa",
+   "provider": "Mastercard Foundation",
+   "country": "Global",
+   "fully_funded": true,
+   "amount": "Full scholarship, set by each partner",
+   "duration": "Full degree",
+   "short_summary": "Fully funded study for young Africans at partners such as Edinburgh, McGill, British Columbia and Sciences Po.",
+   "description": "The Mastercard Foundation pays, and its partner universities choose the scholars. It has committed more than 58,000 scholarships, mostly for young Africans who have talent and a record of service but little money.\n\nPartners include University of Edinburgh, University of British Columbia, McGill University, University of Toronto, Sciences Po, UC Berkeley, Arizona State University, American University of Beirut, EARTH University and others.\n\nMost overseas places are for master's degrees. Some partners finish their programme and stop taking new scholars, so ask before you apply.",
+   "benefits": "Each partner sets its own package. Expect tuition, housing, living costs, travel and mentoring, with help to move into work afterwards.",
+   "eligibility": "Usually you are a citizen of an African country, have strong grades, come from a family with little money, and have led or helped in your community. Partners set their own age limits and countries. Women, refugees and people with disabilities get special encouragement.",
+   "nationality_restrictions": "Mostly African countries",
+   "application_procedure": "1. Search the list of partners on the Foundation's page.\n2. Open the partner's own page and check that it takes applications this year.\n3. Apply to the university. There is no central form.\n\nThe Foundation never asks for money. It warns about Facebook posts that charge an application fee.",
+   "important_dates": "Each partner has its own deadline. Many fall between October and March.",
+   "application_link": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
+   "official_website": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/",
+   "source_url": "https://mastercardfdn.org/en/what-we-do/our-programs/mastercard-foundation-scholars-program/where-to-apply/"
+  }
+ ]
+}

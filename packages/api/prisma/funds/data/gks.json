@@ -1,0 +1,60 @@
+{
+ "fund": "gks",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://www.studyinkorea.go.kr/"
+ ],
+ "rows": [
+  {
+   "region": "Asia",
+   "provider": "NIIED, Korean Government",
+   "country": "South Korea",
+   "fully_funded": true,
+   "application_link": "https://www.studyinkorea.go.kr/",
+   "official_website": "https://www.studyinkorea.go.kr/",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "undergraduate",
+   "title": "Global Korea Scholarship (GKS): Bachelor's and Associate Degrees",
+   "replaces": [
+    "Global Korea Scholarship (GKS) 2027"
+   ],
+   "amount": "Full tuition and 14.4 million KRW a year",
+   "duration": "3 to 7 years, with a Korean language year",
+   "short_summary": "A fully funded first degree in Korea, starting with a year of Korean. 286 places for 2027, 156 of them through embassies.",
+   "description": "The Korean government pays for one year of Korean and then your whole degree. For 2027 there were 286 places. The Embassy Track had 156 for 74 countries, with one to four places for each. The University Track had 100 places in science and engineering, open to every country, and 30 for associate degrees.",
+   "benefits": "Tuition: up to 5 million KRW from the government, and the university pays the rest\nKorean language course\nOne economy flight\nAn allowance of 13.56 million KRW in the language year and 14.4 million KRW a year in the degree. It has to cover living costs, housing and health insurance",
+   "eligibility": "You are under 25 and have finished high school. You and your parents are not Korean citizens. Your average must meet one of these: 80 out of 100, the top 20% of your class, or a GPA of 2.64/4.0, 2.80/4.3, 2.91/4.5 or 3.23/5.0.\n\nYou cannot apply if you already have a bachelor's degree, or finished high school in Korea.",
+   "required_documents": "Application form and personal statement\nLetter of recommendation\nHigh school certificate and transcript\nProof of citizenship for you and your parents\nHealth form\nTOPIK or English results, if you have them",
+   "language_requirement": "No Korean needed. TOPIK 5 or 6 lets you skip the language year",
+   "nationality_restrictions": "74 countries by embassy, all countries by university",
+   "application_procedure": "Choose one track only.\nEmbassy Track: apply online on Study in Korea. You name up to three universities, and one must be a regional (Type B) university.\nUniversity Track: apply to one university, in the way it asks.",
+   "important_dates": "The 2027 Embassy Track was open from 15 to 30 September 2026. University Track dates fell between September and November 2026. Expect the 2028 round in September 2027.",
+   "source_url": "https://kecmx.net/wp-content/uploads/2026/09/2027-GKS-U-Application-Guidelines-English.pdf"
+  },
+  {
+   "region": "Asia",
+   "provider": "NIIED, Korean Government",
+   "country": "South Korea",
+   "fully_funded": true,
+   "application_link": "https://www.studyinkorea.go.kr/",
+   "official_website": "https://www.studyinkorea.go.kr/",
+   "study_level": "Masters, PhD",
+   "category": "Masters",
+   "key": "graduate",
+   "title": "Global Korea Scholarship (GKS): Master's and PhD",
+   "amount": "Full tuition and 16.56 million KRW a year",
+   "duration": "3 years (master's) or 4 years (PhD), with a Korean language year",
+   "short_summary": "A fully funded master's or PhD in Korea. The next round is expected in February 2027.",
+   "description": "The graduate part of the Global Korea Scholarship, and by far the larger one. In 2026 the general programme had 776 places for 143 countries, and there were more for research and development fields and other schemes.",
+   "benefits": "Tuition: up to 5 million KRW from the government, and the university covers the admission fee\nKorean language course\nOne economy flight\nAn allowance of 14.4 million KRW in the language year and 16.56 million KRW a year in the degree",
+   "eligibility": "You are under 40. University teachers from developing countries can be under 45. You have a bachelor's degree for the master's, or a master's degree for the PhD. Your average must meet one of these: 80 out of 100, the top 20% of your class, or a GPA of 2.64/4.0, 2.80/4.3, 2.91/4.5 or 3.23/5.0.",
+   "required_documents": "Application form\nPersonal statement\nStudy plan or research proposal\nLetters of recommendation\nDegree certificates and transcripts\nProof of citizenship for you and your parents\nTOPIK or English results, if you have them",
+   "language_requirement": "No Korean needed for most programmes. TOPIK 5 or 6 lets you skip the language year",
+   "nationality_restrictions": "Countries with a quota in the yearly guidelines",
+   "application_procedure": "Embassy Track: apply online on Study in Korea and name up to three universities, with at least one regional (Type B) university.\nUniversity Track: apply to one university, in person or by post, as it asks.\nYou can use only one track.",
+   "important_dates": "The 2026 round ran from 12 to 25 February 2026, with final results later in spring. The 2027 guidelines were not out when we checked in December 2026. Prepare your documents now.",
+   "source_url": "https://isc.inu.ac.kr/sites/isc/files/2026%20GKS-G%20Application%20Guidelines%20(English).pdf"
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "fund": "more-governments",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://www.studyinflanders.be/scholarships/master-mind-scholarships"
+ ],
+ "rows": [
+  {
+   "region": "Global",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "master-mind",
+   "title": "Master Mind Scholarship, Flanders (Belgium)",
+   "provider": "Flemish Government",
+   "country": "Belgium",
+   "fully_funded": false,
+   "funding_type": "Fee waiver and stipend",
+   "amount": "€5,375 or €10,750 a year, and lower fees",
+   "duration": "The full master's",
+   "short_summary": "A grant and a tuition waiver for a master's at a Flemish university. The call for 2027/28 is open now.",
+   "description": "The Flemish government's award for excellent students from around the world. The university chooses its candidates and decides which of the two amounts it gives.",
+   "benefits": "€5,375 or €10,750 a year\nYou pay only the fee that European students pay",
+   "eligibility": "You apply for a master's, or its preparatory programme, at a Flemish university, school of arts or the Antwerp Maritime Academy. You have not already got a degree there and are not already studying there.",
+   "application_procedure": "Apply for the scholarship at the university itself. Each one has its own page and its own internal deadline.",
+   "important_dates": "The call for 2027/28 is open. Universities close their own rounds first, often in January or February.",
+   "application_link": "https://www.studyinflanders.be/scholarships/master-mind-scholarships",
+   "official_website": "https://www.studyinflanders.be/scholarships/master-mind-scholarships",
+   "source_url": "https://www.studyinflanders.be/scholarships/master-mind-scholarships"
+  },
+  {
+   "region": "Global",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "azerbaijan",
+   "title": "Heydar Aliyev International Education Grant, Azerbaijan",
+   "provider": "Government of Azerbaijan",
+   "country": "Azerbaijan",
+   "fully_funded": true,
+   "amount": "Fully funded",
+   "duration": "Full degree",
+   "short_summary": "The government of Azerbaijan pays for bachelor's, master's and other degrees. Your own ministry has to nominate you.",
+   "description": "For citizens of countries in the Organisation of Islamic Cooperation and the Non-Aligned Movement, and of small island states.",
+   "eligibility": "Your average grade is at least 70 out of 100, and your country's authorities nominate you.",
+   "nationality_restrictions": "OIC, Non-Aligned Movement and small island states",
+   "application_procedure": "1. Ask the ministry of education or foreign affairs in your country, or the Azerbaijani embassy, about nomination.\n2. If you are nominated, register on Azerbaijan's admission portal.\n\nPeople who apply without a nomination are not considered.",
+   "important_dates": "In 2026 nominations closed around 15 April, and registration ran from 18 May to 1 June. The 2027 dates were not out when we checked.",
+   "application_link": "https://studyinazerbaijan.edu.az/en/scholarships",
+   "official_website": "https://studyinazerbaijan.edu.az/en/scholarships",
+   "source_url": "https://studyinazerbaijan.edu.az/en/scholarships"
+  },
+  {
+   "region": "Global",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "brunei",
+   "title": "Brunei Darussalam Government Scholarship (BDGS)",
+   "provider": "Government of Brunei",
+   "country": "Brunei",
+   "fully_funded": true,
+   "amount": "Tuition, housing and about BND 650 a month",
+   "duration": "Full diploma or degree",
+   "short_summary": "Free study at four public institutions in Brunei, with housing and a monthly allowance.",
+   "description": "For diplomas, bachelor's and master's degrees at Universiti Brunei Darussalam, UNISSA, Universiti Teknologi Brunei and Politeknik Brunei.",
+   "benefits": "Tuition\nAccommodation\nA monthly allowance, about BND 650 in notices for past rounds",
+   "eligibility": "Foreign students who have not studied in Brunei before. Permanent residents of Brunei cannot apply. The call gives the age limits.",
+   "application_procedure": "Apply online through Brunei's Ministry of Foreign Affairs. Many countries must also endorse you through their own ministry, so start there.",
+   "important_dates": "Notices for 2027/28 give 15 February 2027 as the deadline. We could not open the ministry's own page to confirm it, so check it there first.",
+   "application_link": "https://www.mfa.gov.bn/",
+   "official_website": "https://www.mfa.gov.bn/",
+   "source_url": "https://www.mfa.gov.bn/"
+  }
+ ]
+}

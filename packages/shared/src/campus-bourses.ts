@@ -1,4 +1,6 @@
-// The categories of Campus Bourses, the grant directory of Campus France. Each grant keeps its
+// The categories every country directory filters by. They started with Campus Bourses, the grant
+// directory of Campus France. Internships (t03) and travel money (t04) are left out: directories
+// hold scholarships only, and internships go to /build-profile. Each grant keeps its
 // codes in scholarships.tags, such as "t01 t03 s16 f07": a letter for the group, then two digits.
 
 type Choice = { id: string; label: string };
@@ -6,8 +8,6 @@ type Choice = { id: string; label: string };
 export const GRANT_TYPES: Choice[] = [
   { id: "t01", label: "Study" },
   { id: "t02", label: "Research" },
-  { id: "t03", label: "Internship" },
-  { id: "t04", label: "Travel" },
   { id: "t05", label: "Lower tuition fees" },
   { id: "t06", label: "Lower student costs" },
 ];
@@ -48,6 +48,7 @@ export const GRANT_FUNDERS: Choice[] = [
   { id: "f09", label: "Regions and cities" },
   { id: "f10", label: "Companies and banks" },
   { id: "f11", label: "Foundations and associations" },
+  { id: "f12", label: "Government and public bodies" },
 ];
 
 export const GRANT_STATUS: Choice[] = [

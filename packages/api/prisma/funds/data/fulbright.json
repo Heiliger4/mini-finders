@@ -1,0 +1,56 @@
+{
+ "fund": "fulbright",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://foreign.fulbrightonline.org/about/foreign-student-program",
+  "https://foreign.fulbrightonline.org/about/foreign-student-program"
+ ],
+ "rows": [
+  {
+   "region": "Americas",
+   "study_level": "Masters, PhD",
+   "category": "Masters",
+   "key": "foreign-student",
+   "title": "Fulbright Foreign Student Program",
+   "replaces": [
+    "Fulbright Foreign Student Program"
+   ],
+   "provider": "Fulbright",
+   "country": "United States",
+   "fully_funded": null,
+   "amount": "Set by each country's Fulbright office",
+   "duration": "1 year or the full degree",
+   "short_summary": "Graduate study or research in the United States, for people from more than 160 countries. About 4,000 awards a year.",
+   "description": "The United States government's best-known scholarship, for graduate students, young professionals and artists. There is no single application: the Fulbright Commission or US embassy in your country runs it, with its own subjects, dates and rules.",
+   "benefits": "Each country sets its own package. Many cover tuition, flights, a living allowance and health insurance. Read the page of your country's office for the exact list.",
+   "eligibility": "You are not a US citizen, you live in a participating country, and you have a bachelor's degree. Countries add their own rules on grades, English and work. If your country is not in the list on the official page, you cannot apply.",
+   "required_documents": "Your country's office gives the list. Expect essays on your study plan and yourself, three references, transcripts and an English test.",
+   "nationality_restrictions": "More than 160 participating countries",
+   "application_procedure": "1. Choose your country on the official page and read its rules.\n2. Apply through your Fulbright office or US embassy.\n3. Ask how placement works. In many countries IIE applies to universities for you. In others you apply yourself.",
+   "important_dates": "Each country has its own deadline, most often between February and October of the year before you travel.",
+   "application_link": "https://foreign.fulbrightonline.org/apply",
+   "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+   "official_website": "https://foreign.fulbrightonline.org/apply"
+  },
+  {
+   "region": "Americas",
+   "study_level": "Postdoc",
+   "category": "Research Grants",
+   "key": "visiting-scholar",
+   "title": "Fulbright Visiting Scholar Program",
+   "provider": "Fulbright",
+   "country": "United States",
+   "fully_funded": null,
+   "amount": "Set by each country's Fulbright office",
+   "duration": "Usually 3 to 12 months",
+   "short_summary": "Research or teaching at a US university, for professors and experienced researchers from other countries.",
+   "description": "For university teachers and researchers who want to work with colleagues in the United States and bring the link home.",
+   "eligibility": "You are not a US citizen, and you have a PhD or equal experience in your field.",
+   "application_procedure": "Apply through the Fulbright Commission or US embassy in your country. An invitation letter from a US university helps.",
+   "important_dates": "Each country has its own deadline.",
+   "application_link": "https://foreign.fulbrightonline.org/apply",
+   "source_url": "https://foreign.fulbrightonline.org/about/foreign-student-program",
+   "official_website": "https://foreign.fulbrightonline.org/apply"
+  }
+ ]
+}

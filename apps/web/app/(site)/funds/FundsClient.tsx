@@ -31,7 +31,9 @@ const VALUES: Record<keyof Picks, (fund: Fund, value: string) => boolean> = {
   country: (f, v) => f.hosts.includes(v) || f.hosts[0] === "Global",
 };
 
-export function FundsClient() {
+/** `directories`: the country directories instead of the funds. Same cards, same filters. */
+export function FundsClient({ directories = false }: { directories?: boolean }) {
+  const path = directories ? "/funds/countries" : "/funds";
   const sp = useSearchParams();
   const [q, setQ] = useState("");
   const [picks, setPicks] = useState<Picks>(() => Object.fromEntries(KEYS.map((k) => [k, (sp.get(k) ?? "").split(",").filter(Boolean)])) as Picks);
@@ -46,10 +48,10 @@ export function FundsClient() {
     for (const key of KEYS) if (picks[key].length) p.set(key, picks[key].join(","));
     if (page > 1) p.set("page", String(page));
     const qs = p.toString();
-    window.history.replaceState(null, "", qs ? `/funds?${qs}` : "/funds");
-  }, [picks, page]);
+    window.history.replaceState(null, "", qs ? `${path}?${qs}` : path);
+  }, [picks, page, path]);
 
-  const all = FUNDS.filter((f) => !counts.data || (count(f.slug) ?? 0) > 0).sort((a, b) => Number(b.major) - Number(a.major));
+  const all = FUNDS.filter((f) => Boolean(f.directory) === directories && (!counts.data || (count(f.slug) ?? 0) > 0)).sort((a, b) => Number(b.major) - Number(a.major));
   const term = q.trim().toLowerCase();
   // Choices in one group widen the list; each group narrows it.
   const passes = (fund: Fund, skip?: keyof Picks) =>
@@ -122,11 +124,11 @@ export function FundsClient() {
             setQ(next);
             setPage(1);
           },
-          label: "Search funds",
-          placeholder: "Search funds by name or country",
+          label: directories ? "Search countries" : "Search funds",
+          placeholder: directories ? "Search by country" : "Search funds by name or country",
         }}
         count={shown.length}
-        noun={["fund", "funds"]}
+        noun={directories ? ["country directory", "country directories"] : ["fund", "funds"]}
         resultsRef={top}
       >
         {shown.length ? (
@@ -151,7 +153,7 @@ export function FundsClient() {
           </>
         ) : (
           <NoResults
-            title="No fund matches these filters"
+            title={directories ? "No directory matches these filters" : "No fund matches these filters"}
             body="Other scholarships might. Try the same filters in the full catalogue."
             action="Clear filters"
             onClick={clear}

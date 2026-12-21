@@ -551,6 +551,8 @@ model ProfileOpportunity {
   provider   String    @db.VarChar(200)
   summary    String
   helps      String?
+  // The rest of the page. A line that starts with "## " is a heading, "- " a bullet.
+  details    String?
   url        String
   // Empty means everyone, or any department. Ids are in @finders/shared (profile.ts).
   stages     String[]  @default([])

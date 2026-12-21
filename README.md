@@ -92,6 +92,11 @@ pnpm funds:import             # write it
 pnpm funds:import si ares     # only these funds and their guides
 ```
 
+**Country directories** (Campus Bourses, Study Australia, grants.at and others) are funds with `directory: true`. They
+have their own tab on `/funds/countries`, filter by nationality, type, subject and funder, and hold scholarships only.
+Internships, fellowships, startup grants and short training go to `/build-profile` (`pnpm profile:more`).
+Awards written by hand are in `prisma/funds/awards.ts`; `collect` checks that their pages still say the same.
+
 Collecting needs `pdftotext` (poppler-utils). Importing again updates the same listings. Before the
 first import, run `pnpm db:push` to add the `fund` and `funds` columns. Update each fund's `status` text in
 `funds.ts` when a new round opens; it disappears by itself after its `until` date.

@@ -124,7 +124,7 @@ function activeChips(f: FindFiltersState, directory = false): { label: string; c
   if (f.q.trim()) chips.push({ label: `\u201c${f.q.trim()}\u201d`, clear: { q: "" } });
   const label = (options: readonly { id: string; label: string }[], id: string) => options.find((o) => o.id === id)?.label ?? id;
   for (const id of f.nationality) chips.push({ label: `For ${id}`, clear: { nationality: f.nationality.filter((v) => v !== id) } });
-  if (f.only && f.nationality.length) chips.push({ label: "Not open to every country", clear: { only: false } });
+  if (f.only && f.nationality.length) chips.push({ label: "Names my country", clear: { only: false } });
   if (f.status) chips.push({ label: label(GRANT_STATUS, f.status), clear: { status: "" } });
   for (const [key, options] of [["grant", GRANT_TYPES], ["subject", GRANT_SUBJECTS], ["funder", GRANT_FUNDERS]] as const)
     for (const id of f[key]) chips.push({ label: label(options, id), clear: { [key]: f[key].filter((v) => v !== id) } });
@@ -259,7 +259,7 @@ export default function FindClient({ fund: slug }: { fund?: string }) {
             options: fund?.directory ? DIRECTORY_SORTS : SORTS,
           }}
           count={count}
-          noun={fund?.directory ? ["grant", "grants"] : ["scholarship", "scholarships"]}
+          noun={["scholarship", "scholarships"]}
           status={list.isLoading ? "Searching\u2026" : undefined}
           resultsRef={resultsRef}
         >
@@ -336,8 +336,8 @@ export function FundHeader({ slug }: { slug: string }) {
   return (
     <header className="border-b border-border bg-canvas">
       <div className="page-shell py-8 md:py-12">
-        <Link href="/funds" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
-          <ArrowLeft className="size-4" /> All funds
+        <Link href={fund.directory ? "/funds/countries" : "/funds"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          <ArrowLeft className="size-4" /> {fund.directory ? "All country directories" : "All funds"}
         </Link>
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
           <div>

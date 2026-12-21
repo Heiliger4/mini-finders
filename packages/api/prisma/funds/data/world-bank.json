@@ -1,0 +1,60 @@
+{
+ "fund": "world-bank",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+  "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+ ],
+ "rows": [
+  {
+   "region": "Global",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "window-1",
+   "title": "Joint Japan/World Bank Graduate Scholarship 2027: Window 1",
+   "provider": "World Bank",
+   "country": "Global",
+   "fully_funded": true,
+   "amount": "Tuition, flights, insurance and living costs",
+   "duration": "Up to 2 years",
+   "deadline": "2027-02-26",
+   "short_summary": "A fully funded master's in a development subject, for professionals from developing countries. This round runs from 18 January to 26 February 2027.",
+   "description": "For people who already work on development in their country and want a master's in a related subject, such as economic policy, tax policy or infrastructure management. You can use it only for one of 44 master's programmes at 24 universities in the United States, Europe, Africa, Oceania and Japan. The two rounds cover different programmes.",
+   "benefits": "Tuition\nEconomy flights at the start and end, with US$600 travel money for each trip\nBasic medical insurance\nA monthly allowance for all living costs, set by country\n\nIt does not cover visa costs, family, a computer or field trips.",
+   "eligibility": "You are a citizen of a developing country on the World Bank's list, with no developed-country citizenship.\nYou earned your bachelor's degree at least 3 years before the deadline.\nYou have at least 3 years of paid development work since then, within the last 6 years.\nYou are in a full-time paid job when you apply. People from fragile and conflict states can be an exception.\nYou have an unconditional admission offer, except for funding, from one of the 44 programmes. It must be outside your own country.",
+   "required_documents": "Unconditional admission letter\nTwo professional recommendations\nProof of work and degrees\nCV",
+   "nationality_restrictions": "Developing countries on the World Bank's list",
+   "application_procedure": "1. Choose from the list of 44 participating programmes.\n2. Apply for admission now. Without an unconditional offer you cannot apply for the scholarship.\n3. The university puts eligible people on a list, and they get the link to the form.\n4. Apply before the window closes.",
+   "important_dates": "Window 1: 18 January to 26 February 2027. Which window you use depends on your programme.",
+   "fields_of_study": "Economic policy, tax policy, infrastructure, health, environment and other development subjects",
+   "application_link": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+   "official_website": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+   "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+  },
+  {
+   "region": "Global",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "window-2",
+   "title": "Joint Japan/World Bank Graduate Scholarship 2027: Window 2",
+   "provider": "World Bank",
+   "country": "Global",
+   "fully_funded": true,
+   "amount": "Tuition, flights, insurance and living costs",
+   "duration": "Up to 2 years",
+   "deadline": "2027-05-21",
+   "short_summary": "A fully funded master's in a development subject, for professionals from developing countries. This round runs from 29 March to 21 May 2027.",
+   "description": "For people who already work on development in their country and want a master's in a related subject, such as economic policy, tax policy or infrastructure management. You can use it only for one of 44 master's programmes at 24 universities in the United States, Europe, Africa, Oceania and Japan. The two rounds cover different programmes.",
+   "benefits": "Tuition\nEconomy flights at the start and end, with US$600 travel money for each trip\nBasic medical insurance\nA monthly allowance for all living costs, set by country\n\nIt does not cover visa costs, family, a computer or field trips.",
+   "eligibility": "You are a citizen of a developing country on the World Bank's list, with no developed-country citizenship.\nYou earned your bachelor's degree at least 3 years before the deadline.\nYou have at least 3 years of paid development work since then, within the last 6 years.\nYou are in a full-time paid job when you apply. People from fragile and conflict states can be an exception.\nYou have an unconditional admission offer, except for funding, from one of the 44 programmes. It must be outside your own country.",
+   "required_documents": "Unconditional admission letter\nTwo professional recommendations\nProof of work and degrees\nCV",
+   "nationality_restrictions": "Developing countries on the World Bank's list",
+   "application_procedure": "1. Choose from the list of 44 participating programmes.\n2. Apply for admission now. Without an unconditional offer you cannot apply for the scholarship.\n3. The university puts eligible people on a list, and they get the link to the form.\n4. Apply before the window closes.",
+   "important_dates": "Window 2: 29 March to 21 May 2027. Which window you use depends on your programme.",
+   "fields_of_study": "Economic policy, tax policy, infrastructure, health, environment and other development subjects",
+   "application_link": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+   "official_website": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp",
+   "source_url": "https://www.worldbank.org/en/programs/scholarships/jj-wbgsp"
+  }
+ ]
+}

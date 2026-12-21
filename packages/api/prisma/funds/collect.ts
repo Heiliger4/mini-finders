@@ -8,7 +8,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ANY_COUNTRY, fundOf, GRANT_FUNDERS, WORLD_COUNTRIES } from "@finders/shared";
+import { ANY_COUNTRY, findCountry, fundOf, GRANT_FUNDERS, GRANT_SUBJECTS, WORLD_COUNTRIES } from "@finders/shared";
+import { AWARDS } from "./awards";
 import type { FundFile, FundRow } from "./types";
 
 const UA = "Mozilla/5.0 (compatible; FindersBot/1.0)";
@@ -1367,6 +1368,273 @@ async function campusBourses(): Promise<FundFile> {
   return file("campus-bourses", [`${BOURSES}/`, `${BOURSES_API}/sgetgrants/en`], rows);
 }
 
+// ---- Awards written by hand, each from its own official page ----
+
+const awards = (fund: string) => async (): Promise<FundFile> => {
+  const set = AWARDS[fund];
+  for (const [url, facts] of Object.entries(set.says ?? {})) {
+    const source = await page(url).catch(() => null);
+    if (source) mustSay(fund, inline(source), facts);
+    else console.log(`${fund}: ${url} did not answer, not rechecked`);
+  }
+  const rows = set.rows.map((r): FundRow => ({ region: set.region, ...r, official_website: r.official_website ?? r.application_link, source_url: r.source_url ?? r.official_website ?? r.application_link }));
+  return file(fund, [set.official, ...Object.keys(set.says ?? {})], rows);
+};
+
+// ---- Country directories. Each keeps its grants' subjects, funders and nationalities as codes
+// (campus-bourses.ts in @finders/shared), so every directory page has the same filters. ----
+
+const ALL_SUBJECTS = GRANT_SUBJECTS.map((s) => s.id);
+const SUBJECT_WORDS: Array<[RegExp, string]> = [
+  [/agri|food|forest|veterin|animal/i, "s01"], [/architect|urban|planning|building|construction/i, "s02"], [/\barts?\b|music|design|creative|performing|fashion|film/i, "s03"], [/biolog|life science|biotech/i, "s04"],
+  [/chemi|material/i, "s05"], [/communicat|journal|media/i, "s06"], [/\blaw\b|legal/i, "s07"], [/environment|earth|geo|climate|marine/i, "s08"], [/comput|information tech|informatic|artificial|cyber/i, "s09"],
+  [/language|literature|linguist/i, "s10"], [/business|management|finance|account|commerce|marketing/i, "s11"], [/math|statistic/i, "s12"], [/physic|astro/i, "s13"], [/health|medic|nurs|pharma|dent|psycholog|social work|welfare/i, "s14"],
+  [/educat|teach/i, "s15"], [/engineer|technical science|technolog/i, "s16"], [/econom|politic|international relation/i, "s17"], [/humanit|social science|histor|philosoph|theolog|societ|cultur/i, "s18"], [/\bsports?\b/i, "s19"], [/touris|hospitality/i, "s20"], [/transport|logistic|aviation/i, "s21"],
+];
+const subjectsIn = (text: string) => SUBJECT_WORDS.filter(([re]) => re.test(text)).map(([, id]) => id);
+const isGerman = (text: string) => (text.match(/\b(und|der|die|das|für|ist|werden|oder|mit|eine|nicht|auf|sind)\b/gi) ?? []).length > 6;
+const countryNamed = (name: string) => findCountry(squash(name.replace(/^(.*?) - (.*)$/, "$1").replace("Cote d'Ivoire", "Ivory Coast").replace("Palestinian territories", "Palestine").replace("Syrian Arab Republic", "Syria").replace(/^Lao People's.*/, "Laos").replace(/^Congo - Democratic.*/, "DR Congo")))?.name;
+
+// Australia: the Study Australia search, run by the Australian government.
+const AUS = "https://search.studyaustralia.gov.au/scholarships";
+type AusAward = { id: string; name: string; description: string | null; eligibility: string | null; closing_date: string | null; web_address: string | null; amount_comment: string | null; amount_annual: number | null; number_per_year: number | null; is_all_fos: boolean; is_for_international_students: boolean; country_of_citizenship: { name?: string }; level_of_studies: { level_of_study_id: number }[]; field_of_studies: { name: string }[]; organisations: { name: string; organisation_type?: { ds_key: string } }[] };
+// Not scholarships for a degree, or not for new students.
+const NOT_A_SCHOLARSHIP = /\b(prize|travel|travelling|emergency|accommodation|loan|exchange|mobility|study tours?|study abroad|sport|choir|boarding|medal|homestay|english language|elicos|foundation (studies|program)|college academic|high school|vacation|internship|placement|bursary|chair|years? \d+)\b/i;
+
+async function australia(): Promise<FundFile> {
+  const read = async (n: number) => {
+    const html = await page(`${AUS}?page=${n}`);
+    return (JSON.parse(decode(/data-page="([^"]+)"/.exec(html)?.[1] ?? "{}")) as { props: { scholarships: { meta: { total: number }; data: AusAward[] } } }).props.scholarships;
+  };
+  const first = await read(1);
+  const all = new Map(first.data.map((a) => [a.id, a]));
+  for (let n = 2; n <= Math.ceil(first.meta.total / first.data.length); n += 3) {
+    for (const part of await Promise.all([n, n + 1, n + 2].filter((i) => i <= Math.ceil(first.meta.total / first.data.length)).map(read))) for (const a of part.data) all.set(a.id, a);
+    await pause(250);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const year = Number(today.slice(0, 4));
+  const day = (text: string | null) => (text && !Number.isNaN(Date.parse(`${text} UTC`)) ? new Date(`${text} UTC`).toISOString().slice(0, 10) : null);
+  const rows: FundRow[] = [];
+  for (const a of all.values()) {
+    const levels = new Set(a.level_of_studies.map((l) => l.level_of_study_id));
+    const about = linesOf(a.description ?? "");
+    const who = linesOf((a.eligibility ?? "").replace(/;\s*/g, "\n"));
+    const deadline = day(a.closing_date);
+    const years = [...`${a.name} ${about} ${who}`.matchAll(/\b(20[12]\d)\b/g)].map((m) => Number(m[1]));
+    const type = a.organisations[0]?.organisation_type?.ds_key ?? "";
+    const old = years.length > 0 && Math.max(...years) < year;
+    if (!a.is_for_international_students || !a.web_address || !/^https?:\/\/\S+$/.test(a.web_address)) continue;
+    if ((levels.size && !levels.has(1) && !levels.has(2)) || !["university", "high_edu_institution"].includes(type)) continue;
+    if (NOT_A_SCHOLARSHIP.test(a.name) || old || (deadline && deadline < today) || about.length < 120 || who.length < 120) continue;
+    const text = `${a.name} ${about}`;
+    const phd = /\b(phd|doctoral|doctorate|dphil|higher degree by research|HDR)\b/i.test(text);
+    const study = [levels.has(1) && !phd ? "Undergraduate" : "", levels.has(2) && !(phd && !/master/i.test(text)) ? "Masters" : "", phd || /\bresearch (training|scholarship)/i.test(a.name) ? "PhD" : ""].filter(Boolean).join(", ") || "Any";
+    const org = a.organisations[0].name.replace(/^The /, "");
+    const from = a.country_of_citizenship?.name ? countryNamed(a.country_of_citizenship.name) : (WORLD_COUNTRIES.find((c) => new RegExp(`\\b${c.name}\\b`).test(a.name) && c.name !== "Australia")?.name ?? null);
+    const amount = squash(a.amount_comment ?? "").replace(/\.$/, "") || (a.amount_annual ? `A$${a.amount_annual.toLocaleString("en-US")} a year` : "");
+    const waiver = /tuition fee|fee (waiver|reduction|remission)|\d+% (off|tuition|reduction|of)/i.test(`${a.name} ${about} ${amount}`);
+    rows.push({
+      key: a.id,
+      title: a.name.toLowerCase().includes(org.toLowerCase().split(" (")[0]) ? squash(a.name) : `${squash(a.name)}, ${org.split(" (")[0]}`,
+      provider: org.split(" (")[0],
+      host_university: org.split(" (")[0],
+      country: "Australia",
+      region: "Australia & Oceania",
+      study_level: study,
+      category: "General",
+      fully_funded: null,
+      amount: amount && amount.length <= 60 ? amount : null,
+      short_summary: sentences(about, 300),
+      description: about,
+      benefits: amount.length > 60 ? amount : amount ? `${amount}${a.number_per_year ? `\n\n${a.number_per_year} offered each year.` : ""}` : "The university's page gives the amount.",
+      eligibility: who,
+      nationality_restrictions: from ? from : "International students",
+      application_procedure: "Open the university's page for the form and the documents. Some of these scholarships are automatic: you are considered when you apply for the course.",
+      important_dates: deadline ? `Closes on ${new Date(deadline).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}. Check the university's page too.` : "Study Australia gives no closing date. Look for this year's date on the university's page.",
+      deadline,
+      fields_of_study: a.is_all_fos ? "All subjects" : a.field_of_studies.map((f) => f.name).slice(0, 5).join(", ") || null,
+      application_link: a.web_address,
+      official_website: a.web_address,
+      source_url: AUS,
+      country_eligibility: from ? [from] : [ANY_COUNTRY],
+      tags: [phd ? "t02" : "t01", ...(waiver ? ["t05"] : []), ...(a.is_all_fos || !a.field_of_studies.length ? ALL_SUBJECTS : subjectsIn(a.field_of_studies.map((f) => f.name).join(" "))), "f07"].join(" "),
+    });
+  }
+  return file("australia", [AUS], rows);
+}
+
+// Austria: grants.at, the database of OeAD, Austria's agency for education.
+const OEAD = "https://ajs.scholarships.at";
+
+async function austria(): Promise<FundFile> {
+  const ask = async (method: string, body: Record<string, string>) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await fetch(`${OEAD}/${method}`, { method: "POST", headers: { "content-type": "application/json; charset=utf-8", "user-agent": UA }, body: JSON.stringify(body), signal: AbortSignal.timeout(40_000) });
+        if (!res.ok) throw new Error(`${res.status} ${method}`);
+        return (await res.json()) as unknown;
+      } catch (err) {
+        if (attempt >= 3) throw err;
+        await pause(3000);
+      }
+    }
+  };
+  const list = (await ask("STIMAEntrySearchForText", { TemplateID: "44", SearchText: "", LanguageID: "0" })) as { StipFoeID: number; HZGID: number; StipName: string; FoerderArtID: number }[];
+  // Whole degrees, semesters and research stays. Prizes, travel money and work placements are left out.
+  const wanted = [...new Map(list.filter((g) => [11, 2, 3].includes(g.FoerderArtID)).map((g) => [`${g.StipFoeID}_${g.HZGID}`, g])).values()];
+  const rows: FundRow[] = [];
+  const read = async (g: (typeof wanted)[number]) => {
+    const { html } = (await ask("GetDetailHtml", { StipFoeID: String(g.StipFoeID), HZGID: String(g.HZGID), LangID: "0", TemplateID: "44", LabelCol: "3" })) as { html: string };
+    const f = new Map([...html.matchAll(/<label>([\s\S]*?)<\/label><\/div><div class="grain-data[^>]*>([\s\S]*?)<\/div><\/div>(?=<div class="row"|<\/div>|$)/g)].map((m) => [inline(m[1]).replace(/:$/, ""), m[2]]));
+    const get1 = (name: string) => linesOf((f.get(name) ?? "").replace(/<\/?(p|span)[^>]*>/gi, "<br>"));
+    const to = get1("Target country");
+    const from = get1("Country of origin");
+        // Grants to come to Austria. Ones for the whole world are mostly for people who leave it.
+    if (!/Austria/.test(to) || to.split(/[;\n]/).length > 4 || /^Austria$/.test(from) || /\babroad\b|\bprizes?\b|\baward\b|discontinued/i.test(g.StipName)) return;
+    const benefits = get1("Grant benefit paid");
+    const advice = get1("Advice on how to apply");
+    const quota = get1("Quota");
+    if (benefits.length + advice.length < 300 || advice.length < 120 || isGerman(`${benefits} ${advice}`) || isGerman(g.StipName)) return;
+    const groups = get1("Target group");
+    const levels = [/Undergraduates/.test(groups) ? "Undergraduate" : "", /(^|\n)Graduates|Postgraduates/.test(groups) ? "Masters" : "", /PhD students/.test(groups) ? "PhD" : "", /post docs|Researchers/i.test(groups) ? "Postdoc" : ""].filter(Boolean);
+    const area = get1("Area of study or research").replace(/\n/g, ", ");
+    const every = /^All\b/.test(from);
+    const countries = every ? [] : [...new Set(from.split(/[;\n]/).flatMap((c) => countryNamed(c) ?? []))].sort();
+    const apply = get1("Where to apply");
+    const links = [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => decode(m[1])).filter((u) => !/grants\.at|scholarships\.at/.test(u));
+    const own = "https://grants.at/en/";
+    const closes = get1("Closing date for applications").split("\n").filter((l) => !isGerman(l)).join("\n");
+    const dated = /\b(\d{1,2})\.(\d{1,2})\.(20\d\d)\b/.exec(closes);
+    const iso = dated ? `${dated[3]}-${dated[2].padStart(2, "0")}-${dated[1].padStart(2, "0")}` : null;
+    const funder = get1("Funding organisation").split("\n")[0].replace(/[;,\s]+$/, "");
+    const site = links[0] ?? own;
+    rows.push({
+      key: String(g.StipFoeID),
+      title: squash(decode(g.StipName)),
+      provider: funder && funder.length <= 90 && !/see the office/i.test(funder) ? funder : "OeAD, Austria",
+      country: "Austria",
+      region: "Europe",
+      study_level: levels.join(", ") || "Any",
+      category: "General",
+      fully_funded: null,
+      duration: get1("Duration").length <= 60 ? get1("Duration").replace(/\n/g, " ") || null : null,
+      short_summary: `${g.FoerderArtID === 3 ? "A research grant" : g.FoerderArtID === 2 ? "A grant for a semester or a year" : "A scholarship for a whole degree"} in Austria${every || !countries.length ? "" : countries.length <= 3 ? ` for people from ${listWords(countries)}` : ` for people from ${countries.length} countries`}. ${sentences(benefits.split("\n").find((l) => l.length > 40) ?? benefits, 200)}`,
+      description: advice || benefits,
+      benefits: [benefits, get1("Duration").length > 60 ? `Duration: ${get1("Duration")}` : "", quota ? `Places: ${quota.replace(/\n/g, " ")}` : ""].filter(Boolean).join("\n\n") || null,
+      eligibility: [`Level: ${groups.replace(/\n/g, ", ")}.`, every ? "Open to every nationality." : `Nationality: ${countries.length > 40 ? `${countries.length} countries. Use the nationality filter to check yours.` : `${listWords(countries)}.`}`].join("\n\n"),
+      nationality_restrictions: every ? "Every nationality" : countries.length <= 6 ? listWords(countries) : `${countries.length} countries`,
+      application_procedure: [apply && !isGerman(apply) ? `Where to apply:\n${apply}` : "", get1("Selection procedure")].filter(Boolean).join("\n\n") || "Follow the steps on the official website.",
+      important_dates: closes ? `Closing date in the Austrian database:\n${closes}` : "The database gives no date. Check the official website.",
+      deadline: iso,
+      fields_of_study: area,
+      application_link: site,
+      official_website: site,
+      source_url: own,
+      country_eligibility: every || !countries.length ? [ANY_COUNTRY] : countries,
+      tags: [g.FoerderArtID === 3 ? "t02" : "t01", ...(/Natural.*Technical.*Social|all (areas|subjects|fields)/i.test(area) || !area ? ALL_SUBJECTS : subjectsIn(area)), /universit/i.test(funder) ? "f07" : /ministry|city|land|federal|oead|fund/i.test(funder) || !funder ? "f12" : "f11"].join(" "),
+      in_catalogue: !fundOf({ title: g.StipName }),
+    });
+  };
+  for (let i = 0; i < wanted.length; i += 4) {
+    await Promise.all(wanted.slice(i, i + 4).map(read));
+    await pause(150);
+  }
+  return file("austria", ["https://grants.at/en/"], rows);
+}
+
+// Japan: the scholarship search of Study in Japan, run by JASSO, the government's student agency.
+const JASSO = "https://www.studyinjapan.go.jp/en/search-for-scholarships";
+
+async function japan(): Promise<FundFile> {
+  const items = new Map<string, number>();
+  for (let offset = 0; offset < 2000; offset += 25) {
+    const html = await page(`${JASSO}/tuition-reduction_search.php?offset=${offset}&go=ofs&limit=25&narabikae=2&school_name=`);
+    if (offset > 0 && offset % 200 === 0) console.log(`japan: ${items.size} scholarships after ${offset} entries`);
+    const before = items.size;
+    for (const m of html.matchAll(/mid=([\w-]+)'([\s\S]*?)(?=detail\.php|m_pager|$)/g)) if (/-scholarship/.test(m[2])) items.set(m[1], Number(/:(\d{4})\//.exec(m[2])?.[1] ?? 0));
+    // Past the end the site shows an empty list.
+    if (!/mid=/.test(html) || (items.size === before && offset > 600)) break;
+    await pause(200);
+  }
+  const year = new Date().getFullYear();
+  const rows: FundRow[] = [];
+  const read = async (mid: string) => {
+    const own = `${JASSO}/detail.php?lang=en&mid=${mid}`;
+    const html = await page(own);
+    const cell = (label: string) => squash(inline(new RegExp(`<th[^>]*>\\s*${label}[^<]*</th>\\s*(?:<td>[：:\\s]*</td>)?\\s*<td[^>]*>([\\s\\S]*?)</td>`).exec(html)?.[1] ?? ""));
+    // One block of the page: its heading, then rows of a label and a value.
+    const block = (title: string) => new RegExp(`<h3[^>]*>\\s*${title}[\\s\\S]*?</h3>([\\s\\S]*?)(?=<h3|</section>)`).exec(html)?.[1] ?? "";
+    const pairs = (title: string) =>
+      [...block(title).matchAll(/<th[^>]*>([\s\S]*?)<\/th>(?:\s*<td[^>]*>([\s\S]*?)<\/td>)?/g)].map((m) => [inline(m[1]), inline(m[2] ?? "")]).filter(([k, v]) => (v && !/^(No|None|Not specified|-|See special notes)$/i.test(v)) || (!v && k.length > 25));
+    const say = (title: string) => pairs(title).map(([k, v]) => (v ? (/^special notes?$/i.test(k) ? v : `${k}: ${v}`) : k)).join("\n");
+    const name = inline(/<h2 class="lead-box-ttl">([\s\S]*?)<\/h2>/.exec(html)?.[1] ?? "");
+    const org = inline(/<p class="school-name">([\s\S]*?)<\/p>/.exec(html)?.[1] ?? "");
+    const levelText = [...(/scholarship-target-course">([\s\S]*?)<\/dd>/.exec(html)?.[1] ?? "").matchAll(/<span>([^<]+)</g)].map((m) => inline(m[1])).join(", ");
+    const levels = [/Bachelor/.test(levelText) ? "Undergraduate" : "", /Master|Professional|research students/i.test(levelText) ? "Masters" : "", /Doctoral/.test(levelText) ? "PhD" : ""].filter(Boolean);
+    const yen = cell("Amount of scholarship");
+    const unit = cell("Unit of receiving period");
+    const plain = (text: string) => (/^(Other|Undecided|None|-|See special notes)$/i.test(text) ? "" : text.replace(/(\d)\s*Year\(s\)/, "$1 years").replace(/^1 years$/, "1 year"));
+    const period = plain(cell("Benefit period"));
+    const count = plain(cell("Number of students").replace(/(\d)\s*Person/i, "$1 people"));
+    const need = say("Qualification requirement")
+      .split("\n")
+      .filter((l) => !/^(Provision of residential status|Restriction on scholarship)/.test(l))
+      .map((l) => l.replace(/^Special circumstances for multiple scholarships: /, "If you have another scholarship: ").replace(/^School in Japan: /, "Schools: "))
+      .join("\n");
+    const age = cell("Age Requirement");
+    const major = say("Major of Study");
+    const regions = squash(inline(block("Designated Region")));
+    const region = /^(Asia|Middle East|Africa|Oceania|North America|Central|Europe)[A-Za-z, ]*/.exec(regions)?.[0].replace(/\s*Specific$/, "").trim() ?? "";
+    const special = cell("Specific countries/regions");
+    const only = special.length < 160 ? [...new Set(special.split(/[,、;]| and /).flatMap((c) => countryNamed(c) ?? []))] : [];
+    const when = say("Application period").replace(/^Period: /, "");
+    const notes = [...html.matchAll(/<dt>\s*Special notes:?\s*<\/dt>\s*<div\s*>([\s\S]*?)<\/div>/g)].map((m) => inline(m[1])).join(" ");
+    const choose = pairs("Selection process").filter(([, v]) => /^yes/i.test(v)).map(([k]) => k.toLowerCase());
+    if (!name || !org || !levels.length || !/\d/.test(yen)) return;
+    const areas = region.split(/,\s*/).flatMap((r) => (/Central and South/.test(r) ? ["South America", "North America"] : /Oceania/.test(r) ? ["Australia & Oceania"] : /Middle East/.test(r) ? [] : [r])).filter(Boolean);
+    const everywhere = areas.length >= 5 || !areas.length;
+    const countries = only.length ? only : everywhere ? [] : WORLD_COUNTRIES.filter((c) => areas.includes(c.region)).map((c) => c.name);
+    const money = `${yen.replace(/(\d)\s*Yen/i, "$1 yen").replace(/\s+/g, " ")}${unit ? (/month/i.test(unit) ? " a month" : /year/i.test(unit) ? " a year" : /one time/i.test(unit) ? ", paid once" : `, ${unit.toLowerCase()}`) : ""}`;
+    const link = [...html.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => decode(m[1])).find((u) => !/studyinjapan|jasso\.go|mext\.go|mofa\.go|google|gstatic|cdnjs|jsdelivr|facebook|twitter|youtube|instagram|\/\/x\.com/.test(u)) ?? own;
+    const school = /universit|college|institute|school/i.test(org);
+    const arrive = /Yes/i.test(cell("Notification of scholarship availability before arrival"));
+    rows.push({
+      key: mid,
+      title: name.toLowerCase().includes(org.toLowerCase()) ? name : `${name}, ${org}`,
+      provider: org,
+      host_university: /universit|college/i.test(org) ? org : null,
+      country: "Japan",
+      region: "Asia",
+      study_level: levels.join(", "),
+      category: "General",
+      fully_funded: false,
+      amount: money.length <= 60 ? money : null,
+      duration: period && period.length <= 60 ? period : null,
+      short_summary: `${money.length <= 60 ? `Pays ${money}` : "A scholarship"} for international students in Japan, from ${org}. ${arrive ? "You can hear the result before you arrive in Japan." : "Usually for students already admitted or studying in Japan."}`,
+      description: `${org} gives this scholarship to international students at ${school && !/found/i.test(org) ? "its own school" : "schools in Japan"}. Levels: ${levelText.toLowerCase()}.${notes ? `\n\n${notes}` : ""}`,
+      benefits: [`Amount: ${money}.`, period ? `Paid for: ${period}.` : "", count ? `Places: ${count}.` : ""].filter(Boolean).join("\n"),
+      eligibility: [`Level: ${levelText}.`, age && !/^(No|None)$/i.test(age) ? `Age: ${age.replace(/^Yes\s*/i, "")}.` : "", need ? `Requirements:\n${need}` : "", special && !/^(No|None)$/i.test(special) ? `Countries: ${special}` : everywhere ? "Open to every nationality." : `Regions: ${region}.`, major && !/^(No|None|Not specified)$/i.test(major) ? `Subjects:\n${major}` : ""].filter(Boolean).join("\n\n"),
+      nationality_restrictions: only.length ? listWords(only) : everywhere ? "Every nationality" : region,
+      application_procedure: `${choose.length ? `Selection: ${choose.join(", ")}.\n\n` : ""}${school ? "Ask the school's international office for the form." : "Read the call on the organisation's own website."} Many Japanese foundations ask your university to recommend you, so tell your international office that you are interested.`,
+      important_dates: when ? `Application period: ${when}. Check this year's dates on the official website.` : "The database gives no date. Check the official website.",
+      application_link: link,
+      official_website: link,
+      source_url: own,
+      country_eligibility: countries.length ? countries : [ANY_COUNTRY],
+      tags: ["t01", ...(major && !/^(No|None|Not specified)$/i.test(major) && subjectsIn(major).length ? subjectsIn(major) : ALL_SUBJECTS), /universit|college|school/i.test(org) ? "f07" : /prefect|city|government|ministry/i.test(org) ? "f12" : "f11"].join(" "),
+      in_catalogue: !fundOf({ title: name }),
+    });
+  };
+  // Records nobody has updated for years are left out.
+  const fresh = [...items].filter(([, updated]) => updated >= year - 4).map(([mid]) => mid);
+  for (let i = 0; i < fresh.length; i += 4) {
+    await Promise.all(fresh.slice(i, i + 4).map(read));
+    await pause(150);
+  }
+  return file("japan", [`${JASSO}/tuition-reduction_search.php?lang=en`], rows);
+}
+
 // ---- output ----
 
 function saved(fund: string): FundRow[] {
@@ -1383,7 +1651,12 @@ function file(fund: string, sources: string[], rows: FundRow[]): FundFile {
     row.title = squash(row.title).slice(0, 250);
     const n = (seen.get(row.title.toLowerCase()) ?? 0) + 1;
     seen.set(row.title.toLowerCase(), n);
-    if (n > 1) row.title = `${row.title} (${row.key})`;
+    // The same name for another level says so. Only then does a code tell two apart.
+    if (n > 1) {
+      const level = `${row.title} (${row.study_level})`;
+      row.title = seen.has(level.toLowerCase()) ? `${row.title} (${row.key})` : level;
+      seen.set(row.title.toLowerCase(), 1);
+    }
   }
   return { fund, collected_at: new Date().toISOString().slice(0, 10), sources, rows };
 }
@@ -1404,6 +1677,10 @@ const COLLECTORS: Record<string, () => Promise<FundFile>> = {
   ares,
   "china-regional": chinaRegional,
   "campus-bourses": campusBourses,
+  australia,
+  austria,
+  japan,
+  ...Object.fromEntries(Object.keys(AWARDS).map((fund) => [fund, awards(fund)])),
 };
 
 async function main() {

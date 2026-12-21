@@ -1,6 +1,8 @@
 // A guide to each major fund, written from the fund's own published rules.
 // import.ts loads them, under the site's own author. `checked` is when the sources were read:
 // when a new round opens, re-read the sources, edit the text, and change the date.
+import { MORE_GUIDES } from "./guides-more";
+
 const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
 
 export type FundGuide = { slug: string; fund: string; title: string; excerpt: string; cover: string; body: string; sources: Array<[string, string]> };
@@ -911,6 +913,7 @@ export const FUND_GUIDES: FundGuide[] = [
       ["Tuition fees in France, Campus France", "https://www.campusfrance.org/en/tuition-fees-France"],
     ],
   },
+  ...MORE_GUIDES,
 ];
 
 export const guideHtml = (g: FundGuide) =>
@@ -921,4 +924,4 @@ export const guideHtml = (g: FundGuide) =>
 <ul>
 ${g.sources.map(([name, url]) => `<li><a href="${url}">${name}</a></li>`).join("\n")}
 </ul>
-<p><em>Checked against these official pages on ${LATER[g.fund] ?? checked}. Rules change every round, so confirm them before you apply.</em></p>`;
+<p><em>Checked against these official pages on ${LATER[g.fund] ?? (MORE_GUIDES.includes(g) ? LATER.si : checked)}. Rules change every round, so confirm them before you apply.</em></p>`;

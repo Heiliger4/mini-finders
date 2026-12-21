@@ -3,6 +3,9 @@
 export const PROFILE_KINDS = [
   { id: "volunteer", label: "Volunteering", one: "Volunteering" },
   { id: "internship", label: "Internships", one: "Internship" },
+  { id: "fellowship", label: "Fellowships", one: "Fellowship" },
+  { id: "startup", label: "Startup grants", one: "Startup grant" },
+  { id: "training", label: "Short training", one: "Short training" },
   { id: "certificate", label: "Free certificates", one: "Certificate" },
   { id: "competition", label: "Competitions", one: "Competition" },
   { id: "degree", label: "Online degrees", one: "Online degree" },
@@ -43,6 +46,8 @@ export type ProfileItem = {
   summary: string;
   /** What it shows on a scholarship application or CV. */
   helps: string | null;
+  /** The rest of the page, in full. "## " starts a heading and "- " a bullet. The list leaves it out. */
+  details?: string | null;
   url: string;
   /** Who it suits (ids from PROFILE_STAGES). Empty: everyone. */
   stages: string[];

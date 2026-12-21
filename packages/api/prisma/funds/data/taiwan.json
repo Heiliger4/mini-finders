@@ -1,0 +1,56 @@
+{
+ "fund": "taiwan",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://www.icdf.org.tw/wSite/ct?xItem=12505&ctNode=31562&mp=2"
+ ],
+ "rows": [
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "icdf",
+   "title": "TaiwanICDF International Higher Education Scholarship 2027",
+   "provider": "TaiwanICDF",
+   "country": "Taiwan",
+   "fully_funded": true,
+   "amount": "Full tuition, flights, housing and a monthly stipend",
+   "duration": "Full degree",
+   "deadline": "2027-03-15",
+   "short_summary": "A full scholarship for degrees in Taiwan taught in English, for students from Taiwan's partner countries. Open until 15 March 2027.",
+   "description": "Taiwan's development agency works with universities on set degree programmes in fields such as agriculture, public health, engineering and business. The catalogue for 2027 lists every programme you can choose.",
+   "benefits": "Tuition and fees\nA monthly stipend: NT$18,000 for a master's, from a university's page about the scheme\nReturn flight\nHousing\nTextbooks\nInsurance",
+   "eligibility": "You are a citizen of a country on TaiwanICDF's list and meet the admission rules of the university. Bachelor's places are only for countries with diplomatic ties to Taiwan. You cannot hold another Taiwan government scholarship at the same time.",
+   "required_documents": "Nationality document\nHighest degree and transcripts\nProof of language\nRecommendation letters\nApplication form",
+   "nationality_restrictions": "Countries on TaiwanICDF's list",
+   "application_procedure": "You need two applications, and both have deadlines:\n1. The TaiwanICDF online form.\n2. The admission form of the university you choose.",
+   "important_dates": "Open from 1 December 2026 to 15 March 2027. University deadlines differ: in the 2027 catalogue some fall between 25 February and 31 March.",
+   "application_link": "https://www.icdf.org.tw/wSite/ct?xItem=12507&ctNode=31564&mp=2",
+   "official_website": "https://www.icdf.org.tw/wSite/ct?xItem=12507&ctNode=31564&mp=2",
+   "source_url": "https://www.icdf.org.tw/wSite/ct?xItem=12507&ctNode=31564&mp=2"
+  },
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "moe",
+   "title": "MOE Taiwan Scholarship",
+   "provider": "Ministry of Education, Taiwan",
+   "country": "Taiwan",
+   "fully_funded": false,
+   "funding_type": "Tuition and stipend",
+   "amount": "NT$15,000 to 20,000 a month, plus tuition help",
+   "duration": "Full degree",
+   "short_summary": "Taiwan's main government scholarship for degree students. You apply through its office in your country.",
+   "description": "The Ministry of Education pays part of your tuition and a monthly stipend for a bachelor's, master's or PhD at a Taiwanese university. Many universities add their own support on top.",
+   "benefits": "Up to NT$40,000 of tuition a semester\nNT$15,000 a month for undergraduates\nNT$20,000 a month for graduate students\n\nIt does not cover flights.",
+   "eligibility": "You are not a Taiwanese citizen or overseas compatriot student, and you have good grades. Each Taiwan office adds the places and rules for its country.",
+   "required_documents": "Application form\nPassport copy\nHighest degree and transcripts\nProof that you applied to a university in Taiwan\nProof of Chinese or English\nTwo recommendation letters",
+   "application_procedure": "Send the application to the Taiwan representative office for your country. Apply to the university yourself, separately.",
+   "important_dates": "Each office sets its own dates, usually in February and March. The 2027 dates were not published when we checked.",
+   "application_link": "https://taiwanscholarship.moe.gov.tw/web/index.aspx",
+   "official_website": "https://taiwanscholarship.moe.gov.tw/web/index.aspx",
+   "source_url": "https://oia.nycu.edu.tw/oia/en/app/data/view?module=nycu0012&id=792&serno=e7c94bd5-8226-473c-98cf-6a5bcccdc45a"
+  }
+ ]
+}

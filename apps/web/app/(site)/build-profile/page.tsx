@@ -4,8 +4,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { DEFAULT_OG } from "@/lib/seo";
 import { BuildProfileClient } from "./BuildProfileClient";
 
-const title = "Build Your Profile: Volunteering, Internships and Free Certificates";
-const description = "Volunteering, internships, free certificates and competitions that strengthen a scholarship application. Filter by high school stream or college department.";
+const title = "Build Your Profile: Internships, Fellowships, Startup Grants and Training";
+const description = "Internships, fellowships, startup grants, short training, volunteering and free certificates that strengthen an application. Filter by high school stream or college department.";
 
 export const metadata: Metadata = {
   title,
@@ -19,7 +19,7 @@ export default function BuildProfilePage() {
     <>
       <PageHeader
         title="Build your profile"
-        description="Scholarships reward what you have done, not only your grades. Find volunteering, internships, free certificates and competitions that fit what you study."
+        description="Scholarships reward what you have done, not only your grades. Find internships, fellowships, startup grants, short training, volunteering and free certificates that fit what you study."
       />
       <Suspense>
         <BuildProfileClient />

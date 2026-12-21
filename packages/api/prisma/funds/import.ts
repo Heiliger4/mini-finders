@@ -217,6 +217,11 @@ async function main() {
   for (const name of readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
     const file = JSON.parse(readFileSync(join(dir, name), "utf8")) as FundFile;
     if (GUIDES || !wanted(file.fund)) continue;
+    if (file.fund === "campus-bourses") {
+      // Directories hold scholarships only: internships go to /build-profile, travel money nowhere.
+      await internships(file);
+      file.rows = file.rows.filter((row) => !isInternship(row) && /\bt0[1256]\b/.test(row.tags ?? ""));
+    }
     const ids = tagged.get(file.fund) ?? [];
     const listed = await prisma.scholarship.findMany({ where: { OR: [{ fund: file.fund }, { id: { in: ids } }, { id: { in: file.rows.map((row) => idFor(file.fund, row.key)) } }] } });
     const official = new Set(listed.filter((s) => s.source_site?.startsWith(OFFICIAL)).map((s) => s.id));
@@ -257,7 +262,6 @@ async function main() {
     const gone = [...official].filter((id) => !keep.has(id));
     if (!DRY && gone.length) await prisma.scholarship.updateMany({ where: { id: { in: gone } }, data: { in_catalogue: false, fund: null } });
     console.log(`${file.fund}: ${created} added, ${updated} refreshed, ${joined} already listed, ${gone.length} no longer offered${DRY ? " (dry run, nothing written)" : ""}`);
-    if (file.fund === "campus-bourses") await internships(file);
   }
 
   // 3. The site's own guide to each fund, under the same author as its other guides.

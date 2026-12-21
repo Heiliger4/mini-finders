@@ -1,0 +1,57 @@
+{
+ "fund": "swiss-excellence",
+ "collected_at": "2026-12-21",
+ "sources": [
+  "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+  "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "PhD, Postdoc",
+   "category": "PhD",
+   "key": "research",
+   "title": "Swiss Government Excellence Scholarship: Early Career Researchers",
+   "replaces": [
+    "Swiss Government Excellence Scholarships"
+   ],
+   "provider": "Swiss Confederation (SERI)",
+   "country": "Switzerland",
+   "fully_funded": true,
+   "amount": "CHF 2,450 a month",
+   "duration": "Set in each year's call",
+   "short_summary": "Research or a PhD in Switzerland for people with a master's degree, from 183 countries.",
+   "description": "You do your own research at any Swiss public university, at ETH Zurich or EPFL, or at one of four federal research institutes. The project and the supervisor decide the result, so contact professors months before the call.",
+   "benefits": "CHF 2,450 a month\nOther support is set out in the call for your country",
+   "eligibility": "You have a master's degree, are no older than 35, and have a supervisor in Switzerland who agrees in writing to guide your research. All subjects count.",
+   "required_documents": "Application form\nCV and list of publications\nMotivation letter\nResearch proposal\nLetter from your supervisor in Switzerland\nReferences\nDegrees and transcripts",
+   "nationality_restrictions": "183 countries",
+   "application_procedure": "1. Find a supervisor and agree on a project.\n2. Open your country's page when the call is published.\n3. Send the application to the Swiss embassy or consulate.\n\nApplying is free. The Swiss government warns about fake offers that ask for money.",
+   "important_dates": "The 2027/28 round opened on 20 August 2026, with results by the end of May 2027. The 2028/29 round is published from August 2027. Embassy deadlines usually fall in autumn.",
+   "application_link": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+   "official_website": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+   "source_url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "art",
+   "title": "Swiss Government Excellence Scholarship: Arts",
+   "provider": "Swiss Confederation (SERI)",
+   "country": "Switzerland",
+   "fully_funded": true,
+   "amount": "A monthly scholarship",
+   "duration": "First master's degree",
+   "short_summary": "A first master's in art or music in Switzerland, for students from a small number of countries.",
+   "description": "For artists who want an initial master's degree at a Swiss arts school. The quality of your work is what counts most.",
+   "eligibility": "You are from one of the countries on the art scholarship list, have a bachelor's degree in the arts, and have not started a master's.",
+   "nationality_restrictions": "A limited number of countries",
+   "application_procedure": "Check that your country is on the list for art scholarships. Then send your application and samples of your work to the Swiss embassy or consulate.",
+   "important_dates": "The next round is published from August 2027.",
+   "application_link": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+   "official_website": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships",
+   "source_url": "https://www.sbfi.admin.ch/en/swiss-government-excellence-scholarships"
+  }
+ ]
+}

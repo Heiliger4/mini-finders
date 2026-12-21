@@ -167,23 +167,23 @@ function DirectoryFilters({ value, onChange, facets }: { value: FindFiltersState
             onChange={() => onChange({ only: !value.only })}
             className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[hsl(var(--primary))]"
           />
-          Leave out grants open to every country
+          Only scholarships that name my country
         </label>
       </Section>
       <Section title="Applications">
-        <Checks options={GRANT_STATUS} counts={facets?.status} chosen={value.status ? [value.status] : []} onToggle={(id) => onChange({ status: value.status === id ? "" : id })} />
+        <Checks options={GRANT_STATUS} hideEmpty counts={facets?.status} chosen={value.status ? [value.status] : []} onToggle={(id) => onChange({ status: value.status === id ? "" : id })} />
       </Section>
       <Section title="Level">
-        <Checks options={GRANT_LEVELS} counts={facets?.type} chosen={value.type} onToggle={(id) => toggle("type", id)} />
+        <Checks options={GRANT_LEVELS} counts={facets?.type} chosen={value.type} onToggle={(id) => toggle("type", id)} hideEmpty />
       </Section>
-      <Section title="Type of grant">
-        <Checks options={GRANT_TYPES} counts={facets?.codes} chosen={value.grant} onToggle={(id) => toggle("grant", id)} />
+      <Section title="Type">
+        <Checks options={GRANT_TYPES} counts={facets?.codes} chosen={value.grant} onToggle={(id) => toggle("grant", id)} hideEmpty />
       </Section>
       <Section title="Subject">
-        <Checks options={GRANT_SUBJECTS} counts={facets?.codes} chosen={value.subject} onToggle={(id) => toggle("subject", id)} show={8} />
+        <Checks options={GRANT_SUBJECTS} counts={facets?.codes} chosen={value.subject} onToggle={(id) => toggle("subject", id)} show={8} hideEmpty />
       </Section>
       <Section title="Funded by">
-        <Checks options={GRANT_FUNDERS} counts={facets?.codes} chosen={value.funder} onToggle={(id) => toggle("funder", id)} />
+        <Checks options={GRANT_FUNDERS} counts={facets?.codes} chosen={value.funder} onToggle={(id) => toggle("funder", id)} hideEmpty />
       </Section>
     </>
   );
