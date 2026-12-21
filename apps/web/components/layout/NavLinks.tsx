@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
-import { ArrowRight, Building2, Gauge, Landmark, Laptop, LibraryBig, Milestone, School, Stamp, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, Gauge, Landmark, Laptop, LibraryBig, Milestone, School, Stamp, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, Globe2, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { FUNDS } from "@finders/shared";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -29,6 +30,12 @@ const SCHOLARSHIP_MENU: Entry[] = [
   { label: "Fellowships", note: "Professional and research", href: "/find?type=fellowships", icon: Award },
   { label: "Exchange", note: "Semesters and summer schools", href: "/find?category=Exchange%20Program", icon: Plane },
   { label: "Closing soon", note: "Due in the next 3 months", href: "/find?deadlineMonths=3&sort=deadline", icon: CalendarClock },
+];
+
+const DIRECTORIES = FUNDS.filter((f) => f.directory);
+const FUNDS_MENU: (Entry & { count: number })[] = [
+  { label: "Funds", note: "One scholarship, all its programmes", href: "/funds", icon: Landmark, count: FUNDS.length - DIRECTORIES.length },
+  { label: "Country directories", note: "One country, many scholarships", href: "/funds/countries", icon: Globe2, count: DIRECTORIES.length },
 ];
 
 // Grouped by who it is for.
@@ -74,10 +81,10 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
   },
 ];
 
-type MenuId = "find" | "guidance";
+type MenuId = "find" | "funds" | "guidance";
 const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: MenuId }[] = [
   { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: "find" },
-  { id: "funds", label: "Funds", href: "/funds", match: ["/funds"] },
+  { id: "funds", label: "Funds", href: "/funds", match: ["/funds"], menu: "funds" },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
   { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/professional-guidance", "/guidance", "/reviews", "/careers", "/universities", "/programmes", "/admission-help", "/for-schools", "/for-companies", "/your-own-test", "/counsellor-training"], menu: "guidance" },
   { id: "build", label: "Build profile", href: "/build-profile", match: ["/build-profile"] },
@@ -86,7 +93,7 @@ const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: 
 
 /**
  * Desktop links. A soft highlight slides to whatever is hovered, and back to the current
- * page. The Scholarships menu opens on hover, or from its arrow by keyboard or tap.
+ * page. Menus open on hover, or from their arrow by keyboard or tap.
  */
 export function NavLinks({ path, className }: { path: string; className?: string }) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -161,7 +168,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
                 onClick={() => setMenu(null)}
                 className={cn(
                   "flex h-11 items-center whitespace-nowrap rounded-xl text-[15px] font-medium transition-colors",
-                  item.menu ? "pl-2 pr-0.5 xl:pl-3 xl:pr-1" : "px-2 xl:px-3",
+                  item.menu ? "pl-1.5 pr-0.5 xl:pl-3 xl:pr-1" : "px-1.5 xl:px-3",
                   active ? "text-primary" : hovered === item.id ? "text-foreground" : "text-foreground/75",
                 )}
               >
@@ -173,7 +180,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   aria-label={`${item.label} menu`}
                   aria-expanded={open}
                   onClick={() => setMenu(open ? null : (item.menu ?? null))}
-                  className={cn("grid h-11 w-7 cursor-pointer place-items-center rounded-lg", active ? "text-primary" : "text-muted-foreground")}
+                  className={cn("grid h-11 w-5 cursor-pointer xl:w-7 place-items-center rounded-lg", active ? "text-primary" : "text-muted-foreground")}
                 >
                   <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
                 </button>
@@ -187,10 +194,12 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className={cn("absolute top-full z-10 pt-3.5", item.menu === "guidance" ? "-left-[25rem]" : "-left-60")}
+                  className={cn("absolute top-full z-10 pt-3.5", item.menu === "guidance" ? "-left-[25rem]" : item.menu === "funds" ? "-left-24" : "-left-60")}
                 >
                   <div className="overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl">
-                    {item.menu === "guidance" ? <GuidancePanel onPick={() => setMenu(null)} /> : <ScholarshipsPanel onPick={() => setMenu(null)} />}
+                    {item.menu === "guidance" && <GuidancePanel onPick={() => setMenu(null)} />}
+                    {item.menu === "funds" && <FundsPanel onPick={() => setMenu(null)} />}
+                    {item.menu === "find" && <ScholarshipsPanel onPick={() => setMenu(null)} />}
                   </div>
                 </motion.div>
               )}
@@ -202,7 +211,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
   );
 }
 
-function EntryLink({ entry, onPick }: { entry: Entry; onPick: () => void }) {
+function EntryLink({ entry, onPick }: { entry: Entry & { count?: number }; onPick: () => void }) {
   return (
     <Link href={entry.href} onClick={onPick} className="group flex items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-muted">
       <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
@@ -212,7 +221,33 @@ function EntryLink({ entry, onPick }: { entry: Entry; onPick: () => void }) {
         <span className="block text-sm font-semibold">{entry.label}</span>
         <span className="block text-[13px] text-muted-foreground">{entry.note}</span>
       </span>
+      {entry.count !== undefined && <span className="ml-auto pl-3 text-[13px] tabular-nums text-muted-foreground">{entry.count}</span>}
     </Link>
+  );
+}
+
+function FundsPanel({ onPick }: { onPick: () => void }) {
+  return (
+    <div className="w-[380px]">
+      <div className="p-3">
+        {FUNDS_MENU.map((entry) => (
+          <EntryLink key={entry.href} entry={entry} onPick={onPick} />
+        ))}
+      </div>
+      <div className="border-t border-band-border bg-band p-3 text-band-foreground">
+        <p className="px-2.5 pb-1 pt-1 text-[13px] text-band-muted">Go straight to a country</p>
+        <ul className="grid grid-cols-2">
+          {DIRECTORIES.map((f) => (
+            <li key={f.slug}>
+              <Link href={`/funds/${f.slug}`} onClick={onPick} className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors hover:bg-card">
+                <CountryFlag country={f.country} className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover" />
+                {f.country}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
   );
 }
 

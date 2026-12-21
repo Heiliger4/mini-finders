@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Compass,
   CreditCard,
+  Globe2,
   GraduationCap,
   LayoutDashboard,
   Mail,
@@ -41,6 +42,7 @@ import { canViewTab } from "@/lib/permissions";
 const LINKS = [
   { href: "/find", label: "Browse scholarships", icon: GraduationCap },
   { href: "/funds", label: "Funds", icon: Landmark },
+  { href: "/funds/countries", label: "Country directories", icon: Globe2 },
   { href: "/guides", label: "Guides", icon: BookOpen },
   { href: "/student-guidance", label: "Student guidance", icon: School },
   { href: "/professional-guidance", label: "Professional guidance", icon: Briefcase },
@@ -55,6 +57,8 @@ const LINKS = [
 ];
 
 function isActive(path: string, href: string) {
+  // Country directories have their own link, though their page sits under Funds.
+  if (href === "/funds" && path === "/funds/countries") return false;
   return path === href || path.startsWith(`${href}/`) || (href === "/find" && path.startsWith("/scholarship/"));
 }
 

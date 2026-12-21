@@ -8,6 +8,7 @@ const COLUMNS = [
     links: [
       { href: "/find", label: "Scholarships" },
       { href: "/funds", label: "Funds" },
+      { href: "/funds/countries", label: "Country directories" },
       { href: "/guides", label: "Guides" },
     ],
   },
