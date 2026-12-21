@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { PROFILE_FIELDS, PROFILE_STAGES, PROGRAMME_KINDS, type ProfileItem } from "@finders/shared";
 import { formatOf, kindOf, OpportunityCard } from "@/components/profile/OpportunityCard";
+import { LinkedText } from "@/components/ui/linked-text";
 import { buttonStyles } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { formatDeadline } from "@/lib/scholarship";
@@ -83,11 +84,11 @@ function Details({ text }: { text: string }) {
                 Array.isArray(b) ? (
                   <ul key={b[0]} className="list-disc space-y-1.5 pl-5 marker:text-primary">
                     {b.map((li) => (
-                      <li key={li}>{li}</li>
+                      <li key={li}><LinkedText>{li}</LinkedText></li>
                     ))}
                   </ul>
                 ) : (
-                  <p key={b}>{b}</p>
+                  <p key={b}><LinkedText>{b}</LinkedText></p>
                 ),
               )}
             </div>
@@ -173,7 +174,7 @@ export default async function OpportunityPage({ params }: Props) {
         {item.details && item.helps && (
           <section>
             <h2 className="text-lg font-semibold">For your application</h2>
-            <p className="mt-4 border-t border-border pt-3.5 text-[15px] leading-relaxed text-muted-foreground">{item.helps}</p>
+            <p className="mt-4 border-t border-border pt-3.5 text-[15px] leading-relaxed text-muted-foreground"><LinkedText>{item.helps}</LinkedText></p>
           </section>
         )}
         </div>

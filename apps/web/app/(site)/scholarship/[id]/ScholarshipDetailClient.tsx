@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { autolinkHtml } from "@/lib/autolink";
+import { LinkedText } from "@/components/ui/linked-text";
 import { sanitizeContentHtml } from "@/lib/sanitize";
 import { toast } from "sonner";
 import { fundBySlug } from "@finders/shared";
@@ -145,7 +147,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
   const yt = youtubeId(s.youtube_url);
   const html =
     s.generated_content && /<(h2|p|ul|ol)\b/i.test(s.generated_content)
-      ? sanitizeContentHtml(s.generated_content)
+      ? autolinkHtml(sanitizeContentHtml(s.generated_content))
       : "";
   // A page built from the extracted facts already has eligibility, documents and language
   // sections, so the fold-out boxes below it would only repeat them.
@@ -265,7 +267,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
           )}
 
           {/* The facts-built page opens with an Overview that starts with this same text. */}
-          {summary && !builtFromFacts && <p className="mt-10 text-lg leading-relaxed text-foreground">{summary}</p>}
+          {summary && !builtFromFacts && <p className="mt-10 text-lg leading-relaxed text-foreground"><LinkedText>{summary}</LinkedText></p>}
           {yt && (
             <iframe
               className="mt-8 aspect-video w-full rounded-xl border border-border"
@@ -284,7 +286,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
               <div className="h-3 w-2/3 animate-pulse rounded bg-muted" />
             </div>
           ) : s.description ? (
-            <p className="mt-10 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">{s.description}</p>
+            <p className="mt-10 whitespace-pre-wrap text-base leading-relaxed text-muted-foreground"><LinkedText>{s.description}</LinkedText></p>
           ) : null}
 
           {!builtFromFacts && sections.length > 0 && (
@@ -295,7 +297,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
                     {k}
                     <Plus className="size-5 text-muted-foreground transition-transform group-open:rotate-45" />
                   </summary>
-                  <p className="whitespace-pre-line pb-6 text-[15px] leading-relaxed text-muted-foreground">{v}</p>
+                  <p className="whitespace-pre-line pb-6 text-[15px] leading-relaxed text-muted-foreground"><LinkedText>{String(v)}</LinkedText></p>
                 </details>
               ))}
             </div>
@@ -323,7 +325,7 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
                 {closes ? (
                   <DeadlineBadge deadline={s.deadline} />
                 ) : (
-                  <p className="line-clamp-6 text-sm leading-relaxed text-muted-foreground">{s.important_dates || "Check the official site for dates."}</p>
+                  <p className="line-clamp-6 text-sm leading-relaxed text-muted-foreground"><LinkedText>{s.important_dates || "Check the official site for dates."}</LinkedText></p>
                 )}
               </div>
               <div className="mt-6 flex flex-col gap-2.5">

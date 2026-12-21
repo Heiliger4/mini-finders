@@ -430,7 +430,7 @@ body {
 .prose-finders p { color: hsl(var(--muted-foreground)); line-height: 1.8; margin: 1rem 0; }
 .prose-finders ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1.5rem; color: hsl(var(--muted-foreground)); line-height: 1.8; }
 .prose-finders li { margin-bottom: 0.75rem; }
-.prose-finders a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; }
+.prose-finders a { color: hsl(var(--primary)); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .prose-finders ol { list-style-type: decimal; margin-left: 1.5rem; margin-bottom: 1.5rem; color: hsl(var(--muted-foreground)); line-height: 1.8; }
 .prose-finders li strong, .prose-finders p strong { color: hsl(var(--foreground)); font-weight: 600; }
 /* Guides carry boxes (email templates, callouts) with a text colour written into their
