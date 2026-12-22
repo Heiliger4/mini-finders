@@ -167,7 +167,9 @@
     background: radial-gradient(520px circle at var(--mx, 70%) var(--my, 40%), hsl(var(--primary) / 0.16), transparent 62%);
   }
   .hero-float { animation: hero-float 7s ease-in-out infinite; }
-  .aurora-blob { position: absolute; border-radius: 9999px; filter: blur(80px); animation: aurora-drift 22s ease-in-out infinite; will-change: transform; }
+  /* A soft round glow. A radial mask, not filter: blur(), which the browser clips to a
+     rectangle on animated layers and leaves a hard edge across the hero. */
+  .aurora-blob { position: absolute; border-radius: 9999px; -webkit-mask-image: radial-gradient(closest-side, #000 15%, transparent); mask-image: radial-gradient(closest-side, #000 15%, transparent); animation: aurora-drift 22s ease-in-out infinite; will-change: transform; }
   .ticker-track { animation: ticker 70s linear infinite; }
   .ticker:is(:hover, :focus-within) .ticker-track { animation-play-state: paused; }
   /* Giant outlined name at the foot of every page. Each letter fills in under the pointer. */
@@ -467,6 +469,14 @@ body {
   background: hsl(var(--card));
   box-shadow: 0 1px 2px hsl(var(--shadow) / 0.04);
 }
+}
+
+/* The faint dot grid behind a number on the dashboard, fading to the left. */
+.dash-dots {
+  background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1.2px);
+  background-size: 7px 7px;
+  -webkit-mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, #000, transparent);
 }
 
 .shimmer {

@@ -14,6 +14,11 @@ export type PlanFeatures = {
   aiImages: boolean;
   resumeChat: boolean;
   ownApiChat: boolean;
+  // Paid help with applying. Free accounts see these pages, with an upgrade in place of the tool.
+  counsellors: boolean;
+  admissionHelp: boolean;
+  practice: boolean;
+  shortlist: boolean;
 };
 
 export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
@@ -31,6 +36,10 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     aiImages: false,
     resumeChat: false,
     ownApiChat: false,
+    counsellors: false,
+    admissionHelp: false,
+    practice: false,
+    shortlist: false,
   },
   basic: {
     chat: true,
@@ -46,6 +55,10 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     aiImages: false,
     resumeChat: false,
     ownApiChat: false,
+    counsellors: true,
+    admissionHelp: true,
+    practice: true,
+    shortlist: true,
   },
   pro: {
     chat: true,
@@ -61,6 +74,10 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     aiImages: true,
     resumeChat: true,
     ownApiChat: true,
+    counsellors: true,
+    admissionHelp: true,
+    practice: true,
+    shortlist: true,
   },
   premium: {
     chat: true,
@@ -76,6 +93,10 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     aiImages: true,
     resumeChat: true,
     ownApiChat: true,
+    counsellors: true,
+    admissionHelp: true,
+    practice: true,
+    shortlist: true,
   },
 };
 
@@ -92,7 +113,7 @@ export const FREE_PLAN = {
     `${PLAN_FEATURES.free.professorLimit} professor contacts`,
     "Live catalogue with official apply links",
     "Filters, deadline colours, and share",
-    "Guides, creators, and a dashboard",
+    "Guides, the timeline and a dashboard",
   ],
 };
 
@@ -109,9 +130,11 @@ export const PLANS = [
       "40 saved scholarships",
       "20 tracked applications",
       "15 professor contacts",
+      "Message and book counsellors",
+      "Admission help from a counsellor",
+      "Essay and interview practice",
+      "University shortlist",
       "AI-written scholarship articles",
-      "Deadline colours and share",
-      "Follow creators and read guides",
     ],
   },
   {
@@ -122,6 +145,7 @@ export const PLANS = [
     etb: 6499,
     polarEnv: "POLAR_PRO_PRODUCT_ID",
     features: [
+      "Everything in Basic, with higher limits",
       "300 AI chats / day plus resume upload",
       "200 saved scholarships",
       "100 tracked applications",
@@ -174,7 +198,11 @@ export const PLAN_COMPARE = [
   { group: "Creation", label: "AI-written articles", free: false, basic: true, pro: true, premium: true },
   { group: "Creation", label: "AI cover images", free: false, basic: false, pro: true, premium: true },
   { group: "Creation", label: "Priority generation", free: false, basic: false, pro: true, premium: true },
-  { group: "Access", label: "Guides and creators", free: true, basic: true, pro: true, premium: true },
+  { group: "Help", label: "Message and book counsellors", free: false, basic: true, pro: true, premium: true },
+  { group: "Help", label: "Admission help", free: false, basic: true, pro: true, premium: true },
+  { group: "Help", label: "Essay and interview practice", free: false, basic: true, pro: true, premium: true },
+  { group: "Help", label: "University shortlist", free: false, basic: true, pro: true, premium: true },
+  { group: "Access", label: "Guides and counsellor profiles", free: true, basic: true, pro: true, premium: true },
   { group: "Access", label: "Dashboard workspace", free: true, basic: true, pro: true, premium: true },
   { group: "Access", label: "Follow creators", free: true, basic: true, pro: true, premium: true },
   { group: "Access", label: "Email notifications", free: true, basic: true, pro: true, premium: true },

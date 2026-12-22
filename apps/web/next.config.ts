@@ -82,6 +82,23 @@ const nextConfig: NextConfig = {
       { source: "/creators", destination: "/counsellors", permanent: true },
       { source: "/manager/:userId", destination: "/counsellors/:userId", permanent: true },
       { source: "/guide/:slug", destination: "/guides/:slug", permanent: true },
+      // Career pages that moved out of Finders (to the runsh project). Old links land on the
+      // closest scholarship page instead of a 404.
+      { source: "/guidance/roadmap", destination: "/guidance/timeline", permanent: true },
+      { source: "/guidance/test", destination: "/student-guidance", permanent: true },
+      { source: "/guidance/career-audit", destination: "/student-guidance", permanent: true },
+      { source: "/guidance/change-direction", destination: "/guidance/fellowships", permanent: true },
+      { source: "/guidance/find-a-job", destination: "/guidance/fellowships", permanent: true },
+      { source: "/guidance/choose-a-field", destination: "/student-guidance", permanent: true },
+      { source: "/professional-guidance", destination: "/guidance/fellowships", permanent: true },
+      { source: "/careers/:path*", destination: "/student-guidance", permanent: true },
+      { source: "/programmes", destination: "/build-profile", permanent: true },
+      { source: "/for-schools", destination: "/student-guidance", permanent: true },
+      { source: "/for-companies", destination: "/student-guidance", permanent: true },
+      { source: "/your-own-test", destination: "/become-a-counsellor", permanent: true },
+      { source: "/guidance/study-abroad", destination: "/guidance/timeline#papers", permanent: true },
+      { source: "/guidance/funded-study", destination: "/guidance/fellowships", permanent: true },
+      { source: "/t/:code", destination: "/student-guidance", permanent: false },
     ];
   },
 };

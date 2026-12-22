@@ -97,7 +97,7 @@ export function TermsClient() {
                 Finders (“the Platform”, “we”, “us”) provides an intelligent scholarship discovery index, application tracker, AI-driven guidance advisor, and educational guides for students worldwide.
               </p>
               <p className="text-base leading-relaxed text-muted-foreground">
-                Our listings are aggregated from verified public domain sources, partner feeds, and official institutional managers. Access to basic search, guide browsing, and application tracking is provided free of charge. Paid tiers unlock expanded workspace capacity and enhanced AI advisor capabilities.
+                Our listings are aggregated from verified public domain sources, partner feeds, and the communities and counsellors who post on the platform. Access to basic search, guide browsing, and application tracking is provided free of charge. Paid tiers unlock expanded workspace capacity and enhanced AI advisor capabilities.
               </p>
             </section>
 
@@ -129,7 +129,7 @@ export function TermsClient() {
               <div className="rounded-2xl border border-primary-border bg-primary-soft p-4 text-xs text-primary">
                 <p className="font-bold">Important Notice:</p>
                 <p className="mt-1 leading-relaxed opacity-90">
-                  Finders is an independent scholarship directory. Unless explicitly noted with a verified manager badge, we are not affiliated with, endorsed by, or partnered with universities or external scholarship foundations listed on the platform.
+                  Finders is an independent scholarship directory. Unless explicitly noted with a verified community badge, we are not affiliated with, endorsed by, or partnered with universities or external scholarship foundations listed on the platform.
                 </p>
               </div>
               <p className="text-base leading-relaxed text-muted-foreground">

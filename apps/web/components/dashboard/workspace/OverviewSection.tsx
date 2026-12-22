@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Bookmark, Bot, Briefcase, CalendarClock, Eye, GraduationCap, HeartHandshake, Inbox, Map as MapIcon, PenLine, Plane, School, Search, Star, Trophy, UserRound, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bookmark, Bot, Briefcase, CalendarClock, Eye, GraduationCap, HeartHandshake, Inbox, Map as MapIcon, PenLine, Plane, Search, Star, Trophy, UserRound, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
 import { RichAdBanner } from "@/components/ads/Ads";
+import { StudentOverview } from "@/components/dashboard/workspace/StudentOverview";
 import { Band, ON_BLUE, Panel, type Fact } from "@/components/dashboard/kit";
 import { useAuth } from "@/components/providers/auth-provider";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
@@ -50,6 +51,7 @@ export function OverviewSection() {
   const open = (recs.data?.items ?? []).filter((s) => (daysUntil(s.deadline) ?? 0) >= 0).slice(0, 3);
 
   if (admin) return <AdminOverview due={due} loading={tracker.isLoading} top={top.data?.items} />;
+  if (!staff) return <StudentOverview />;
 
   const [title, note, href, press] = first
     ? [`${first.row.scholarship_title} closes ${inDays(first.left)}`, "Finish what is missing, then send it a few days early.", "/dashboard?tab=tracker", "Open your tracker"]
@@ -91,7 +93,7 @@ export function OverviewSection() {
       </div>
       <nav aria-label="Where to next" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Door href="/dashboard?tab=ai" icon={Bot} title="Ask the advisor" note="Answers from real listings" />
-        <Door href="/guidance/roadmap" icon={MapIcon} title="Career roads" note="What to learn for 336 jobs" />
+        <Door href="/guidance/timeline" icon={MapIcon} title="Your timeline" note="What closes each month" />
         <Door href="/counsellors" icon={HeartHandshake} title="Talk to a counsellor" note="Someone who has done it" />
         <Door href="/build-profile" icon={Star} title="Build your profile" note="Free courses and volunteering" />
       </nav>
@@ -108,13 +110,11 @@ function AdminOverview({ due, loading, top }: { due: DueRow[]; loading: boolean;
   const stats = useQuery({ queryKey: ["admin-stats"], queryFn: () => api<{ scholarships: number; todayViews: number; trend: number; uniqueVisitors: number; users: number }>("/admin/stats") });
   const reviews = useQuery({ queryKey: ["admin-reviews"], queryFn: () => api<Waiting>("/admin/reviews") });
   const people = useQuery({ queryKey: ["counsellor-applications"], queryFn: () => api<Waiting>("/counsellors/applications") });
-  const orgs = useQuery({ queryKey: ["admin-test-orgs"], queryFn: () => api<Waiting>("/admin/test-orgs") });
   const cases = useQuery({ queryKey: ["admin-admissions"], queryFn: () => api<{ cases: Waiting }>("/admin/admissions") });
   const count = (list: Waiting | undefined, status: string) => list?.filter((x) => x.status === status).length;
   const jobs = [
     { icon: UserRoundPlus, label: "People who want to be counsellors", n: count(people.data, "pending"), href: "/dashboard?tab=onboarding" },
     { icon: Star, label: "Reviews to read", n: count(reviews.data, "pending"), href: "/dashboard?tab=reviews" },
-    { icon: School, label: "Schools and teams that asked", n: count(orgs.data, "pending"), href: "/dashboard?tab=test-orgs" },
     { icon: Plane, label: "Students who need admission help", n: count(cases.data?.cases, "new"), href: "/dashboard?tab=admission" },
   ];
   const total = jobs.reduce((n, j) => n + (j.n ?? 0), 0);

@@ -235,6 +235,30 @@ export const NEW: NewRow[] = [
     important_dates: "Applications are looked at every month. They must arrive by:\n30 November for the A trimester\n31 May for the B trimester\n31 August for the C trimester",
     application_link: "https://www.waikato.ac.nz/study/scholarships/find-a-scholarship/vice-chancellors-international-excellence-scholarship/", official_website: "https://www.waikato.ac.nz/study/scholarships/find-a-scholarship/vice-chancellors-international-excellence-scholarship/",
   },
+  // Seen on Telegram on 18 December 2026. Facts read on the official pages on 22 December 2026.
+  {
+    key: "pearson-toronto", title: "Lester B. Pearson International Scholarship, University of Toronto", provider: "University of Toronto", host_university: "University of Toronto", country: "Canada", region: "Americas", study_level: "Undergraduate", category: "Undergraduate", fully_funded: true,
+    amount: "Tuition, books, incidental fees and residence, for four years", duration: "Four years",
+    short_summary: "About 37 international students a year get a full first degree at the University of Toronto: tuition, books, fees and residence for four years. Your school has to nominate you.",
+    description: "The University of Toronto's most selective award for international students who are starting a first undergraduate degree. It looks for outstanding grades, creativity and leadership in your school and community. Each year about 37 students are named Pearson Scholars.",
+    benefits: "Tuition, books, incidental fees and full residence support, for four years.",
+    eligibility: "You are an international student, which means a non-Canadian who needs a study permit.\n\nYou are in your final year of secondary school in 2026/2027, or graduated no earlier than June 2026, and you would start at the University of Toronto in September 2027.\n\nYou cannot apply if you have already started at a university or college, or if you start studying anywhere in January 2027.\n\nYour school must nominate you. Each school can nominate one student a year.",
+    application_procedure: "1. Ask your school to nominate you. Schools nominate through the University of Toronto's form.\n2. Apply to an undergraduate programme at the University of Toronto.\n3. Send the Pearson scholarship application and documents by the deadline.\n\nThe University does not work with agents for this scholarship.",
+    important_dates: "9 October 2026: school nominations closed\n16 October 2026: University of Toronto application deadline\n6 November 2026: Pearson application deadline\nFrom the end of January 2027: the first results; every nominee hears by April 2027\n\nThe next round is for students starting in September 2028.",
+    deadline: "2026-11-06",
+    application_link: "https://future.utoronto.ca/pearson/", official_website: "https://future.utoronto.ca/pearson/",
+  },
+  {
+    key: "erfurt-doctoral", title: "University of Erfurt Doctoral Scholarships", provider: "University of Erfurt", host_university: "University of Erfurt", country: "Germany", region: "Europe", study_level: "PhD", category: "PhD", fully_funded: false, funding_type: "Stipend only",
+    amount: "€1,400 a month, plus supplements where they apply", duration: "Three years, and one more year on application",
+    short_summary: "€1,400 a month for three years for an outstanding doctoral project in one of the University of Erfurt's graduate centres. The call runs once a year, usually from 1 August to 30 September.",
+    description: "The University of Erfurt in Germany funds outstanding doctoral projects in its programme-certified graduate centres. The scholarship is offered once a year.",
+    benefits: "€1,400 a month, plus supplements where they apply.\n\nThree years of basic funding, and a fourth year if you apply for it. It can be extended further for childcare, family responsibilities, a disability or a serious chronic illness.",
+    eligibility: "A doctoral project in one of the University of Erfurt's certified graduate centres. The university's statute and information sheet set the full rules, so read them before you apply.\n\nYou need proof of current health insurance.",
+    important_dates: "Usually 1 August to 30 September each year: the call is open\n\nThe 2027 call is not out yet.",
+    application_link: "https://www.uni-erfurt.de/en/forschung/informationen-fuer/promovierende-promotionsinteressierte/fundings-during-the-doctorate",
+    official_website: "https://www.uni-erfurt.de/en/forschung/informationen-fuer/promovierende-promotionsinteressierte/fundings-during-the-doctorate",
+  },
 ];
 
 export const KNOWN: KnownRow[] = [

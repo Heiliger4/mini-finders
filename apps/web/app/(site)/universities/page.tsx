@@ -5,6 +5,7 @@ import { Band, NextSteps } from "@/components/guidance/kit";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { DEFAULT_OG } from "@/lib/seo";
 import { UniversitiesClient } from "./UniversitiesClient";
+import { PaidPage } from "@/components/plans/PaidHelp";
 
 const title = "University Shortlist: Where Could You Get In?";
 const description = "Compare 1,080 US universities by your SAT, grades and budget with official admission numbers, and see how to apply in eight other countries.";
@@ -23,7 +24,7 @@ const COUNTRIES: { name: string; pay: string; enter: string; apply: string; href
 
 export default function UniversitiesPage() {
   return (
-    <>
+    <PaidPage feature="shortlist" title="Where could you get in?" note="Put in your scores and budget and see your chances at 1,080 universities, from their own published numbers. The shortlist comes with every paid plan." gets={["Your chances at 1,080 universities, from their published entry numbers", "Costs a year and what most students pay", "A shortlist you can keep and compare", "Counsellors, admission help, and essay and interview practice"]}>
       <PageHeader title="Where could you get in?" description="Tell us your scores and budget. We compare them with the official numbers of 1,080 universities in the United States." />
       <Suspense><UniversitiesClient /></Suspense>
       <Band tone="tint" title="Other countries" lead="They do not publish entry numbers for each university, so nobody can honestly guess your chance. This is how it works there.">
@@ -45,9 +46,9 @@ export default function UniversitiesPage() {
       </Band>
       <NextSteps title="You have a list. Now apply" steps={[
         { label: "Get help with your applications", note: "A counsellor goes through the list, the papers and the dates with you.", href: "/admission-help" },
-        { label: "Make a plan by month", note: "Tests, papers, visa and flight.", href: "/guidance/study-abroad" },
+        { label: "Make a plan by month", note: "Tests, papers, visa and flight.", href: "/guidance/timeline" },
         { label: "Find someone to pay for it", note: "Open scholarships for a first degree.", href: "/find?type=undergraduate" },
       ]} />
-    </>
+    </PaidPage>
   );
 }

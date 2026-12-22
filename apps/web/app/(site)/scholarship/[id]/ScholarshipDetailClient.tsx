@@ -17,6 +17,9 @@ import { Badge } from "@/components/ui/card";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { SectionHeading } from "@/components/layout/PageHeader";
+import { ScholarshipTimeline } from "@/components/scholarship/ScholarshipTimeline";
+import { PapersBoard } from "@/components/guidance/tools/PapersBoard";
+import { papersFor } from "@/lib/papers";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
@@ -265,6 +268,13 @@ export function ScholarshipDetailClient({ id, initialData }: { id: string; initi
               </dl>
             </section>
           )}
+
+          <ScholarshipTimeline s={s} />
+          <section aria-labelledby="papers" className="mt-10">
+            <h2 id="papers" className="heading-section">Your papers for this scholarship</h2>
+            <p className="mt-2 text-[15px] text-muted-foreground">From what this listing asks for. Tick them off as you go: it is kept in this browser.</p>
+            <div className="mt-5"><PapersBoard name={`scholarship-${s.id}`} items={papersFor(s)} /></div>
+          </section>
 
           {/* The facts-built page opens with an Overview that starts with this same text. */}
           {summary && !builtFromFacts && <p className="mt-10 text-lg leading-relaxed text-foreground"><LinkedText>{summary}</LinkedText></p>}

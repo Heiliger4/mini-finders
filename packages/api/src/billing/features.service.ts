@@ -34,7 +34,15 @@ const UNLIMITED: PlanFeatures = {
   aiImages: true,
   resumeChat: true,
   ownApiChat: true,
+  counsellors: true,
+  admissionHelp: true,
+  practice: true,
+  shortlist: true,
 };
+
+// Set in code (plans.ts) for now, not in plan_entitlements: a custom plan that is not free gets them.
+const HELP = ["counsellors", "admissionHelp", "practice", "shortlist"] as const;
+const helpFor = (plan: string) => Object.fromEntries(HELP.map((k) => [k, PLAN_FEATURES[plan as PlanId]?.[k] ?? plan !== "free"])) as Pick<PlanFeatures, (typeof HELP)[number]>;
 
 const KEYS: Array<keyof PlanFeatures> = [
   "chat",
@@ -85,6 +93,7 @@ export class FeaturesService {
       aiImages: false,
       resumeChat: false,
       ownApiChat: false,
+      ...helpFor(plan),
     };
     if (!row) return fallback;
     return {
@@ -101,6 +110,7 @@ export class FeaturesService {
       aiImages: row.aiImages,
       resumeChat: row.resumeChat,
       ownApiChat: row.ownApiChat,
+      ...helpFor(plan),
     };
   }
 
@@ -127,6 +137,7 @@ export class FeaturesService {
       aiImages: false,
       resumeChat: false,
       ownApiChat: false,
+      ...helpFor(plan),
     };
     const polarEnvVal = fallbackMeta.polarEnv ? process.env[fallbackMeta.polarEnv] : null;
 
@@ -152,6 +163,7 @@ export class FeaturesService {
       aiImages: row?.aiImages ?? fallbackEntitlements.aiImages,
       resumeChat: row?.resumeChat ?? fallbackEntitlements.resumeChat,
       ownApiChat: row?.ownApiChat ?? fallbackEntitlements.ownApiChat,
+      ...helpFor(plan),
     };
   }
 
@@ -237,6 +249,12 @@ export class FeaturesService {
     if (!userId) return { ...(await this.entitlementsForPlan("free")), plan: "free" };
     const plan = await this.planForUser(userId, roles);
     return { ...(await this.entitlementsForPlan(plan ?? "free")), plan: plan ?? "free" };
+  }
+
+  /** Stops a free account at a paid help feature, with the upgrade message the website knows. */
+  async requireHelp(userId: string, roles: string[], key: (typeof HELP)[number], what: string) {
+    if (roles.includes("manager")) return;
+    if (!(await this.forUser(userId, roles))[key]) throw planLimit(`${what} comes with a paid plan. Upgrade to keep going.`);
   }
 
   private readonly lastChecked = new Map<string, number>();

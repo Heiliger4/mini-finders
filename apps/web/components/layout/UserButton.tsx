@@ -65,7 +65,7 @@ export function UserButton() {
     : me.isAdmin
       ? "Admin"
       : me.isManager
-        ? "Manager"
+        ? "Staff"
         : planName
           ? `${planName[0].toUpperCase()}${planName.slice(1)} plan`
           : "Free plan";

@@ -1,9 +1,10 @@
 import { BadRequestException, Body, Controller, Get, NotFoundException, Param, Post, Query, Req } from "@nestjs/common";
 import { PrismaClient } from "@prisma/client";
 import { Limit } from "../common/limits";
+import { FeaturesService } from "../billing/features.service";
 import { sendAppEmail } from "../mail/mail";
 
-type Req = { authUser: { id: string; name?: string } };
+type Req = { authUser: { id: string; name?: string }; roles?: string[] };
 const PERSON = { select: { id: true, name: true, image: true, profile: { select: { full_name: true, avatar_url: true } } } } as const;
 const MAX = 4000;
 const PAGE = 50;
@@ -15,7 +16,10 @@ const person = (p: Person) => ({ id: p.id, name: p.profile?.full_name || p.name,
 // signed-in person is one of the two.
 @Controller("messages")
 export class MessagesController {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly features: FeaturesService,
+  ) {}
 
   @Get()
   async conversations(@Req() req: Req) {
@@ -55,6 +59,8 @@ export class MessagesController {
   async start(@Param("counsellorId") counsellorId: string, @Body() body: { body?: string }, @Req() req: Req) {
     const me = req.authUser.id;
     if (me === counsellorId) throw new BadRequestException("You cannot message yourself.");
+    // Writing to a counsellor is paid help. Replies in a conversation already started stay open.
+    await this.features.requireHelp(me, req.roles ?? [], "counsellors", "Messaging a counsellor");
     const counsellor = await this.prisma.counsellorProfile.findFirst({ where: { user_id: counsellorId, published: true }, select: { user_id: true } });
     if (!counsellor) throw new NotFoundException("This person is not taking messages.");
     const text = this.read(body);

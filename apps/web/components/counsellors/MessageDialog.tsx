@@ -10,6 +10,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useHelpAction } from "@/components/plans/PaidHelp";
 
 /** "Message" button: a short first message, then the conversation continues in the dashboard. */
 export function MessageButton({ id, name, className, size }: { id: string; name: string; className?: string; size?: "sm" | "lg" }) {
@@ -19,6 +20,7 @@ export function MessageButton({ id, name, className, size }: { id: string; name:
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const paid = useHelpAction("counsellors", `message ${name}`);
   if (me?.user?.id === id) return null;
 
   async function send(e: React.FormEvent) {
@@ -41,10 +43,7 @@ export function MessageButton({ id, name, className, size }: { id: string; name:
         size={size}
         variant="outline"
         className={className}
-        onClick={() => {
-          if (me) return setOpen(true);
-          toast(`Sign in to message ${name}`, { description: "An account is free.", action: { label: "Sign in", onClick: () => router.push("/auth") } });
-        }}
+        onClick={() => paid(() => setOpen(true))}
       >
         <MessageCircle className="size-4" /> Message
       </Button>

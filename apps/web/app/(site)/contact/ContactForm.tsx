@@ -15,7 +15,7 @@ const DEFAULT_TOPICS = [
   "General question",
   "A listing or deadline",
   "Billing or plans",
-  "Manager or publisher access",
+  "Post as a community or counsellor",
   "A bug on the site",
 ];
 
@@ -116,7 +116,7 @@ export function ContactForm({ email }: { email: string }) {
     <div>
       <PageHeader
         title="Contact us"
-        description="Ask about a listing, manager access, or billing, or report a problem. We read every message and aim to reply within two working days."
+        description="Ask about a listing, posting as a community, or billing, or report a problem. We read every message and aim to reply within two working days."
       />
 
       <div className="page-shell grid gap-12 py-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16">

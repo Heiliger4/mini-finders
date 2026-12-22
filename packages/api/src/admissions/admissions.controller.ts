@@ -3,8 +3,9 @@ import { ADMISSION_LEVELS, ADMISSION_STEPS, PROFILE_FIELDS } from "@finders/shar
 import { PrismaClient } from "@prisma/client";
 import { Roles } from "../common/decorators";
 import { Limit } from "../common/limits";
+import { FeaturesService } from "../billing/features.service";
 
-type Req = { authUser: { id: string } };
+type Req = { authUser: { id: string }; roles?: string[] };
 const text = (v: unknown, max: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 const PERSON = { select: { id: true, name: true, email: true, image: true, profile: { select: { full_name: true, avatar_url: true } } } } as const;
 const person = <T extends { id: string; name: string; image: string | null; profile: { full_name: string | null; avatar_url: string | null } | null }>(p: T | null) => p && { id: p.id, name: p.profile?.full_name || p.name, avatar: p.profile?.avatar_url || p.image };
@@ -23,7 +24,10 @@ export function readUniversities(value: unknown) {
 // both keep the same list of applications.
 @Controller()
 export class AdmissionsController {
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly features: FeaturesService,
+  ) {}
 
   /** My own requests, and those of students I help. */
   @Get("admissions")
@@ -36,6 +40,7 @@ export class AdmissionsController {
   @Limit(5)
   @Post("admissions")
   async ask(@Body() body: Record<string, unknown>, @Req() req: Req) {
+    await this.features.requireHelp(req.authUser.id, req.roles ?? [], "admissionHelp", "Admission help");
     const user_id = req.authUser.id;
     const level = ADMISSION_LEVELS.find((l) => l.id === body.level)?.id;
     const field = PROFILE_FIELDS.find((f) => f.id === body.field)?.id;

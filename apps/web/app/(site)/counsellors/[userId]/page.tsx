@@ -9,6 +9,7 @@ import { CalBooking } from "@/components/counsellors/CalBooking";
 import { FollowButton } from "@/components/counsellors/FollowButton";
 import { ReviewWall, Stars, type ReviewList } from "@/components/reviews/ReviewWall";
 import { MessageButton } from "@/components/counsellors/MessageDialog";
+import { PaidPage, useHelp } from "@/components/plans/PaidHelp";
 import { buttonStyles } from "@/components/ui/button";
 import { LabeledSelect, SearchField } from "@/components/ui/search-field";
 import { cn } from "@/lib/cn";
@@ -35,6 +36,7 @@ const SORTS = [
 
 export default function ManagerProfilePage() {
   const { userId } = useParams<{ userId: string }>();
+  const help = useHelp("counsellors");
   const [picked, setTab] = useState<"posts" | "scholarships" | "followers" | null>(null);
   const m = useQuery({
     queryKey: ["manager", userId],
@@ -76,6 +78,20 @@ export default function ManagerProfilePage() {
 
   const profile = m.data.profile;
   const c = m.data.counsellor;
+  // A person who counsels is paid help: the whole page needs a paid plan. A community's page stays open.
+  if (c && !help.ready) return <ParticleLoader label="Opening this profile" />;
+  if (c && !help.allowed) {
+    return (
+      <PaidPage
+        feature="counsellors"
+        title={`Talk to ${profile.full_name ?? "this counsellor"}`}
+        note="Counsellor profiles, messages and booking come with every paid plan."
+        gets={["See every counsellor, what they help with, their price and reviews", "Message a counsellor before you book", "Book a session on their own calendar", "Admission help, essay and interview practice, and the university shortlist"]}
+      >
+        {null}
+      </PaidPage>
+    );
+  }
   // A counsellor's page leads with help and booking, so empty lists are left out of it.
   const tabs = ([
     { id: "scholarships", label: "Scholarships", count: m.data.scholarshipCount },
@@ -156,7 +172,9 @@ export default function ManagerProfilePage() {
           <section id="book" aria-labelledby="book-title" className="scroll-mt-[calc(var(--nav-h)+1.5rem)]">
             <h2 id="book-title" className="text-lg font-semibold">Book a session</h2>
             <div className="mt-4">
-              {c.cal_link ? <CalBooking link={c.cal_link} name={profile.full_name ?? "this counsellor"} /> : (
+              {c.cal_link ? (
+                <CalBooking link={c.cal_link} name={profile.full_name ?? "this counsellor"} />
+              ) : (
                 <div className="rounded-xl border border-border bg-canvas px-6 py-14 text-center">
                   <CalendarDays aria-hidden className="mx-auto size-9 text-primary" strokeWidth={1.5} />
                   <p className="mt-4 text-lg font-semibold">No online calendar yet</p>

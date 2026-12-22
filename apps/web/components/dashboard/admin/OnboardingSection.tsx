@@ -86,16 +86,17 @@ export function OnboardingSection() {
           { icon: UserRound, label: "Counsellors", value: String(counsellors.length), on: counsellors.length > 0 },
           { icon: UsersRound, label: "Communities", value: String(communities.length), on: communities.length > 0 },
           { icon: Clock, label: "Not signed in yet", value: String(counsellors.filter((p) => p.waiting).length), on: counsellors.some((p) => p.waiting) },
-          { icon: CircleHelp, label: "Managers to sort", value: String(unsorted.length), on: unsorted.length > 0 },
+          ...(unsorted.length > 0 ? [{ icon: CircleHelp, label: "Old accounts to move", value: String(unsorted.length), on: true }] : []),
         ]}
       />
       <Panel icon={Inbox} title="Applications" note="Sent from the Become a counsellor page. If you approve one, they become an individual counsellor."><CounsellorApplications /></Panel>
 
       {unsorted.length > 0 && (
-        <Group title="Managers to sort" note="They joined before communities and individuals were separate. They can still post until you choose.">
+        <Group title="Old accounts to move" note="Every account that posts is now a community or an individual. These joined before that. Their posts and followers move with them.">
           {unsorted.map((p) => (
             <Line key={p.id} person={p} detail={`${p.email} · ${p.posts} posts`}>
-              <Button size="sm" onClick={() => setSorting(p)}>Choose type</Button>
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setSorting(p)}>Make individual</Button>
+              <Button size="sm" disabled={busy} onClick={() => void act(`/admin/onboarding/sort/${p.id}/community`, { method: "POST" }, `${p.name} is now a community`)}>Make it a community</Button>
             </Line>
           ))}
         </Group>

@@ -15,11 +15,9 @@ const COLUMNS = [
   {
     title: "Guidance",
     links: [
-      { href: "/student-guidance", label: "For students" },
-      { href: "/professional-guidance", label: "For professionals" },
-      { href: "/careers", label: "Career library" },
+      { href: "/student-guidance", label: "Scholarship guidance" },
+      { href: "/guidance/timeline", label: "Timeline" },
       { href: "/universities", label: "University shortlist" },
-      { href: "/programmes", label: "Online degrees" },
       { href: "/build-profile", label: "Build your profile" },
       { href: "/counsellors", label: "Counsellors" },
       { href: "/become-a-counsellor", label: "Become a counsellor" },
@@ -28,8 +26,6 @@ const COLUMNS = [
   {
     title: "Company",
     links: [
-      { href: "/for-schools", label: "For schools" },
-      { href: "/for-companies", label: "For companies" },
       { href: "/about", label: "About" },
       { href: "/reviews", label: "Student reviews" },
       { href: "/contact", label: "Contact" },

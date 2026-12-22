@@ -38,6 +38,24 @@ const PAIRS: Pair[] = [
   { keep: "57d12829", drop: ["69e42df6"] }, // Saskatchewan
   { keep: "2d6ba938", drop: ["c9381395"] }, // Gates Cambridge
   { keep: "f2303da7", drop: ["2042d2ae"] }, // Lund University Global Scholarship
+  // Six listings of one scholarship, split by monthly amount and by where you apply from. The official
+  // page describes one scholarship, with the amount set by the length of your degree.
+  {
+    keep: "efe8d2a9",
+    drop: ["6765acef", "de8786d6", "d43be444", "91f4ff78", "f5dcb8b6"],
+    official: true,
+    set: {
+      title: "Honjo International Scholarship Foundation Scholarship for Foreign Students",
+      study_level: "Masters, PhD",
+      amount: "¥180,000 to ¥230,000 a month, by the length of your degree",
+      benefits: "¥230,000 a month for a degree of one to two years\n¥210,000 a month for a three-year degree\n¥180,000 a month for a degree longer than three years\n\nPaid every month for the minimum time needed to finish the degree. About ten scholarships a year.",
+      eligibility: "Foreign students who study, or plan to study, for a master's or doctorate at a graduate school in Japan. All nationalities and research fields.\n\nYou can apply from abroad if a Japanese graduate school has accepted you. You apply directly: your university does not have to select you first.",
+      important_dates: "1 September to 31 October 2026: applications for 2027, now closed\n31 January 2027: document screening results\n8 February 2027: interviews, in Tokyo or by video\n31 March 2027: final results",
+      deadline: new Date("2026-10-31"),
+      application_link: "https://www.hisf.or.jp/en/scholarship/foreigner/",
+      official_website: "https://www.hisf.or.jp/en/scholarship/foreigner/",
+    },
+  },
   { keep: "7e0c1e34", drop: ["7cdcc5a1"] }, // Mastercard Foundation at Sciences Po
   { keep: "1e4950ba", drop: ["11351e0b"] }, // Chinese Government Scholarship
   { keep: "2ab841cd", drop: ["5575c238"] }, // ETH Zurich Excellence Scholarship

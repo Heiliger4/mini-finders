@@ -66,6 +66,7 @@ export type Scholarship = {
   needs_proficiency_test?: string[] | null;
   work_experience_required?: boolean | null;
   application_opens?: string | null;
+  start_date?: string | null;
   funding_type?: string | null;
   monthly_stipend?: string | null;
   host_university?: string | null;
@@ -185,6 +186,10 @@ export type Me = {
     aiImages: boolean;
     resumeChat: boolean;
     ownApiChat: boolean;
+    counsellors?: boolean;
+    admissionHelp?: boolean;
+    practice?: boolean;
+    shortlist?: boolean;
     plan?: string;
   };
   subscription: {
