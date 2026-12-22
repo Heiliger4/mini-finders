@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
-import { ArrowRight, Building2, Gauge, Landmark, Laptop, LibraryBig, Milestone, School, Stamp, Award, BookOpen, Briefcase, CalendarClock, ChevronDown, Compass, Globe2, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Route, Star, UsersRound, type LucideIcon } from "lucide-react";
+import { ArrowRight, Landmark, Milestone, Award, BookOpen, CalendarClock, ChevronDown, Globe2, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { FUNDS } from "@finders/shared";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
@@ -41,29 +41,13 @@ const FUNDS_MENU: (Entry & { count: number })[] = [
 // Grouped by who it is for.
 const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
   {
-    title: "Student guidance",
+    title: "Scholarship guidance",
     href: "/student-guidance",
     entries: [
-      { label: "Choose a field", note: "Stream, department, degree", href: "/guidance/choose-a-field", icon: Compass },
-      { label: "Career library", note: "45 careers from the inside", href: "/careers", icon: LibraryBig },
-      { label: "Career roadmap", note: "What to learn, in order", href: "/guidance/roadmap", icon: Milestone },
+      { label: "Timeline", note: "Deadlines and papers", href: "/guidance/timeline", icon: Milestone },
       { label: "University shortlist", note: "Where you could get in", href: "/universities", icon: Landmark },
-      { label: "Study abroad", note: "Your plan, month by month", href: "/guidance/study-abroad", icon: Plane },
-      { label: "Admission help", note: "Apply with a counsellor", href: "/admission-help", icon: HeartHandshake },
       { label: "Essays and interviews", note: "Practise with a timer", href: "/guidance/essays-and-interviews", icon: PenLine },
-    ],
-  },
-  {
-    title: "Professional guidance",
-    href: "/professional-guidance",
-    entries: [
-      { label: "Career audit", note: "Twelve honest questions", href: "/guidance/career-audit", icon: Gauge },
-      { label: "Change direction", note: "Plan your next field", href: "/guidance/change-direction", icon: Route },
-      { label: "Find a job", note: "CV check, LinkedIn, boards", href: "/guidance/find-a-job", icon: Briefcase },
-      { label: "Online degrees", note: "Study from home, real prices", href: "/programmes?kind=degree", icon: Laptop },
-      { label: "For professionals", note: "Programmes and courses", href: "/programmes?kind=executive", icon: BookOpen },
-      { label: "Funded study", note: "Awards that value experience", href: "/guidance/funded-study", icon: GraduationCap },
-      { label: "Fellowships", note: "For professionals", href: "/guidance/fellowships", icon: Microscope },
+      { label: "Admission help", note: "Apply with a counsellor", href: "/admission-help", icon: HeartHandshake },
     ],
   },
   {
@@ -72,9 +56,6 @@ const GUIDANCE_MENU: { title: string; href: string; entries: Entry[] }[] = [
     entries: [
       { label: "Become a counsellor", note: "Your hours, your price", href: "/become-a-counsellor", icon: HeartHandshake },
       { label: "Counsellor training", note: "Free, with a certificate", href: "/counsellor-training", icon: Award },
-      { label: "For schools", note: "The test for a whole class", href: "/for-schools", icon: School },
-      { label: "For companies", note: "See how your team works", href: "/for-companies", icon: Building2 },
-      { label: "Your own test", note: "Under your name and logo", href: "/your-own-test", icon: Stamp },
       { label: "Bring your community", note: "Post scholarships and guides", href: "/contact", icon: UsersRound },
       { label: "Student reviews", note: "What others found here", href: "/reviews", icon: Star },
     ],
@@ -86,7 +67,7 @@ const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: 
   { id: "find", label: "Browse", href: "/find", match: ["/find", "/scholarship"], menu: "find" },
   { id: "funds", label: "Funds", href: "/funds", match: ["/funds"], menu: "funds" },
   { id: "guides", label: "Guides", href: "/guides", match: ["/guides"] },
-  { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/professional-guidance", "/guidance", "/reviews", "/careers", "/universities", "/programmes", "/admission-help", "/for-schools", "/for-companies", "/your-own-test", "/counsellor-training"], menu: "guidance" },
+  { id: "guidance", label: "Guidance", href: "/student-guidance", match: ["/student-guidance", "/guidance", "/reviews", "/universities", "/admission-help", "/counsellor-training"], menu: "guidance" },
   { id: "build", label: "Build profile", href: "/build-profile", match: ["/build-profile"] },
   { id: "counsellors", label: "Counsellors", href: "/counsellors", match: ["/counsellors", "/become-a-counsellor"] },
 ];
@@ -194,7 +175,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 4 }}
                   transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className={cn("absolute top-full z-10 pt-3.5", item.menu === "guidance" ? "-left-[25rem]" : item.menu === "funds" ? "-left-24" : "-left-60")}
+                  className={cn("absolute top-full z-10 pt-3.5", item.menu === "guidance" ? "-left-64" : item.menu === "funds" ? "-left-24" : "-left-60")}
                 >
                   <div className="overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-2xl">
                     {item.menu === "guidance" && <GuidancePanel onPick={() => setMenu(null)} />}
@@ -253,10 +234,9 @@ function FundsPanel({ onPick }: { onPick: () => void }) {
 
 function GuidancePanel({ onPick }: { onPick: () => void }) {
   return (
-    <div className="w-[860px]">
-    <div className="grid grid-cols-3 divide-x divide-border">
+    <div className="grid w-[640px] grid-cols-2 divide-x divide-border">
       {GUIDANCE_MENU.map((column, i) => (
-        <div key={column.title} className={cn("p-4", i === 2 && "bg-band")}>
+        <div key={column.title} className={cn("p-4", i === 1 && "bg-band")}>
           <Link href={column.href} onClick={onPick} className="group flex items-center gap-1.5 px-2.5 pb-2 pt-1 text-[15px] font-semibold text-primary underline-offset-4 hover:underline">
             {column.title} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
@@ -265,11 +245,6 @@ function GuidancePanel({ onPick }: { onPick: () => void }) {
           ))}
         </div>
       ))}
-    </div>
-      <Link href="/guidance/test" onClick={onPick} className="group flex items-center justify-between gap-6 bg-primary px-6 py-4 text-primary-foreground transition-colors hover:bg-primary-hover">
-        <span><span className="font-semibold">Free career test</span><span className="ml-3 text-sm opacity-85">Six minutes. See which fields fit you.</span></span>
-        <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
-      </Link>
     </div>
   );
 }

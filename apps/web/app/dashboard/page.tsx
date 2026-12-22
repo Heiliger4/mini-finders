@@ -27,8 +27,6 @@ const KnowledgeSection = dynamic(() => import("@/components/dashboard/admin/Know
 const ReviewsAdmin = dynamic(() => import("@/components/dashboard/admin/ReviewsAdmin").then((mod) => mod.ReviewsAdmin), { ssr: false, loading: SectionLoading });
 const OnboardingSection = dynamic(() => import("@/components/dashboard/admin/OnboardingSection").then((mod) => mod.OnboardingSection), { ssr: false, loading: SectionLoading });
 const AdmissionSection = dynamic(() => import("@/components/dashboard/workspace/AdmissionSection").then((mod) => mod.AdmissionSection), { ssr: false, loading: SectionLoading });
-const GroupsSection = dynamic(() => import("@/components/dashboard/workspace/GroupsSection").then((mod) => mod.GroupsSection), { ssr: false, loading: SectionLoading });
-const TestOrgsAdmin = dynamic(() => import("@/components/dashboard/admin/TestOrgsAdmin").then((mod) => mod.TestOrgsAdmin), { ssr: false, loading: SectionLoading });
 const ManagerSection = dynamic(() => import("@/components/dashboard/workspace/ManagerSection").then((mod) => mod.ManagerSection), { ssr: false, loading: SectionLoading });
 const BillingSection = dynamic(() => import("@/components/dashboard/workspace/BillingSection").then((mod) => mod.BillingSection), { ssr: false, loading: SectionLoading });
 const AiSection = dynamic(() => import("@/components/dashboard/ai/AiSection").then((mod) => mod.AiSection), { ssr: false, loading: SectionLoading });
@@ -55,8 +53,6 @@ const ALL_TABS: DashTab[] = [
   "sessions",
   "my-reviews",
   "admission",
-  "groups",
-  "test-orgs",
   "counsellor",
   "community",
   "onboarding",
@@ -90,8 +86,6 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
   "my-reviews": { title: "Your reviews", subtitle: "Tell other students what helped you." },
   admission: { title: "Admission help", subtitle: "University applications you follow together with a counsellor." },
-  groups: { title: "Groups", subtitle: "Classes, teams and groups that take the career test." },
-  "test-orgs": { title: "Schools & teams", subtitle: "Who may give the career test to a group." },
   reviews: { title: "Reviews", subtitle: "Read what students wrote before it is public." },
   onboarding: { title: "Counsellors & communities", subtitle: "Bring in individual counsellors and the communities that post." },
   manager: { title: "Posts", subtitle: "Scholarships, guides and profile opportunities you publish." },
@@ -155,6 +149,11 @@ export default function DashboardPage() {
     enabled: Boolean(me),
   });
 
+  // Counts beside Tracker, Saved and Messages. The same queries as those pages, so they are shared.
+  const trackerCount = useQuery({ queryKey: ["tracker"], queryFn: () => api<unknown[]>("/tracker"), enabled: Boolean(me?.user) });
+  const savedCount = useQuery({ queryKey: ["saved"], queryFn: () => api<unknown[]>("/saved"), enabled: Boolean(me?.user) });
+  const unread = useQuery({ queryKey: ["messages", "unread"], queryFn: () => api<{ count: number }>("/messages/unread"), enabled: Boolean(me?.user), refetchInterval: 60_000 });
+
   useEffect(() => {
     if (!loading && (!me || !me.user)) {
       router.replace("/auth");
@@ -216,12 +215,11 @@ export default function DashboardPage() {
       id: "tools",
       label: "Work",
       items: [
-        { id: "tracker" as const, label: "Tracker" },
-        ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved scholarships" }] : []),
-        { id: "messages" as const, label: "Messages" },
+        { id: "tracker" as const, label: "Tracker", count: trackerCount.data?.length },
+        ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved scholarships", count: savedCount.data?.length }] : []),
+        { id: "messages" as const, label: "Messages", count: unread.data?.count },
         { id: "sessions" as const, label: "Sessions" },
         { id: "admission" as const, label: "Admission help" },
-        ...(me.hasTestOrg ? [{ id: "groups" as const, label: "Groups" }] : []),
       ],
     },
     {
@@ -257,7 +255,6 @@ export default function DashboardPage() {
               { id: "users" as const, label: "Users & roles" },
               { id: "onboarding" as const, label: "Onboarding" },
               { id: "reviews" as const, label: "Reviews" },
-              { id: "test-orgs" as const, label: "Schools & teams" },
               { id: "roles" as const, label: "Roles & permissions" },
               { id: "auth" as const, label: "Auth studio" },
             ],
@@ -326,8 +323,6 @@ export default function DashboardPage() {
       {tab === "my-reviews" && <MyReviewsSection />}
       {tab === "sessions" && <SessionsSection />}
       {tab === "admission" && <AdmissionSection />}
-      {tab === "groups" && <GroupsSection />}
-      {tab === "test-orgs" && (canViewTab(me, "test-orgs") ? <TestOrgsAdmin /> : <AccessDenied />)}
       {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
       {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}
       {tab === "knowledge" && (canViewTab(me, "knowledge") ? <KnowledgeSection /> : <AccessDenied />)}

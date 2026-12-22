@@ -71,8 +71,8 @@ export default function AboutPage() {
           <div>
             <h2 className="heading-section">What we are</h2>
             <p className="mt-5 text-base leading-relaxed text-band-muted">
-              Finders is built for students who apply across countries and funding types. Listings come from public sources and from managers
-              who publish on the platform. We write summaries and add cover images so you can scan faster.
+              Finders is built for students who apply across countries and funding types. Listings come from official sources and from the communities
+              and counsellors who post on the platform. We write summaries and add cover images so you can scan faster.
             </p>
           </div>
           <div>

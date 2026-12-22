@@ -8,18 +8,16 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CheckCircle2, Search } from "lucide-react";
 import { STUDY_LEVELS } from "@finders/shared";
 import { api } from "@/lib/api";
-import type { BlogPost, Scholarship } from "@/lib/types";
+import type { Scholarship } from "@/lib/types";
 import { cleanCountry, cleanTitle, daysUntil } from "@/lib/scholarship";
 import { ScholarshipCard } from "@/components/scholarship/ScholarshipCard";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ButtonLink } from "@/components/ui/button-link";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
-import { GuideCard } from "@/components/guides/GuideCard";
 import { BoardingPass } from "@/components/home/BoardingPass";
 import { HeroGlobe } from "@/components/home/HeroGlobe";
 import { FundsSection } from "@/components/home/FundsSection";
-import { ServicesSection } from "@/components/home/ServicesSection";
 import { SignupBand } from "@/components/home/SignupBand";
 import { VideoSection } from "@/components/home/VideoSection";
 import type { Video } from "@/lib/youtube";
@@ -27,7 +25,7 @@ import { cn } from "@/lib/cn";
 import { SectionHeading } from "@/components/layout/PageHeader";
 import { useNewsletterSubscribe } from "@/components/newsletter/NewsletterSignup";
 import { useAuth } from "@/components/providers/auth-provider";
-import { CardGridSkeleton, GuideCardSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { CardGridSkeleton, Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { FaqAccordion, type FaqItem } from "@/components/ui/faq-accordion";
@@ -37,35 +35,14 @@ const AdSlider = dynamic(() => import("@/components/ads/Ads").then((mod) => mod.
 const RichAdBanner = dynamic(() => import("@/components/ads/Ads").then((mod) => mod.RichAdBanner), { ssr: false });
 
 // Every shortcut uses a real filter, so none of them opens an empty page.
+// Partial awards and tuition-only awards: help for people a full scholarship passed over.
+const LOW_COST = "type=scholarships&funding=partial,tuition";
+
 const SHORTCUTS = [
   { label: "Fully funded", href: "/find?funding=full" },
   { label: "Closing in 3 months", href: "/find?deadlineMonths=3&sort=deadline" },
   { label: "Europe", href: "/find?region=Europe" },
   { label: "STEM", href: "/find?q=STEM" },
-];
-
-const BROWSE = [
-  { label: "Undergraduate", note: "First degrees and bachelor's awards", href: "/find?type=undergraduate" },
-  { label: "Master's", note: "Taught and research master's funding", href: "/find?type=masters" },
-  { label: "PhD", note: "Doctoral positions and studentships", href: "/find?type=phd" },
-  { label: "Fellowships", note: "Professional and research fellowships", href: "/find?type=fellowships" },
-  { label: "Exchange programmes", note: "Semesters, internships, and summer schools", href: "/find?category=Exchange%20Program" },
-  { label: "Fully funded", note: "Tuition and living costs both covered", href: "/find?funding=full" },
-];
-
-const PROMISES = [
-  {
-    title: "Official links, always free",
-    body: "Every listing points to the sponsor's or university's own page. Apply links are never placed behind a paid plan.",
-  },
-  {
-    title: "No application fees, ever",
-    body: "Finders never charges you to apply. If a sponsor has a fee, you pay it on their site and nowhere else.",
-  },
-  {
-    title: "Funding described honestly",
-    body: "We say fully funded only when an award covers both tuition and living costs. Otherwise we show what the source states.",
-  },
 ];
 
 const HOME_FAQS: FaqItem[] = [
@@ -75,7 +52,7 @@ const HOME_FAQS: FaqItem[] = [
   },
   {
     q: "How often are scholarships updated?",
-    a: "New listings arrive continuously from public sources and from managers who publish on the platform. We colour-code deadlines so you can see what is still open, closing soon, or expired. Expired cards stay visible briefly so you can tell why a programme dropped off, then they are cleaned up.",
+    a: "New listings arrive continuously from official sources and from the communities and counsellors who post here. We colour-code deadlines so you can see what is still open, closing soon, or expired. Expired cards stay visible briefly so you can tell why a programme dropped off, then they are cleaned up.",
   },
   {
     q: "Can I trust the application links?",
@@ -134,30 +111,15 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
     queryKey: ["closing-soon", 10],
     queryFn: () => api<{ items: Scholarship[] }>("/scholarships?deadlineMonths=3&funding=full&sort=deadline&limit=10"),
   });
-  const featured = useQuery({
-    queryKey: ["featured"],
-    queryFn: () => api<{ items: Scholarship[] }>("/scholarships?fullyFunded=true&sort=view_count&limit=24"),
-  });
-  const latest = useQuery({
-    queryKey: ["latest"],
-    queryFn: () => api<{ items: Scholarship[] }>("/scholarships?sort=created_at&limit=12"),
-  });
-  const blogs = useQuery({
-    queryKey: ["home-blogs"],
-    queryFn: () => api<{ items: BlogPost[] }>("/blogs?limit=3"),
+  const lowCost = useQuery({
+    queryKey: ["partial-low-tuition"],
+    // From today: sorted by deadline, the first page would otherwise be calls that just closed.
+    queryFn: () => api<{ items: Scholarship[] }>(`/scholarships?${LOW_COST}&from=${new Date().toISOString().slice(0, 10)}&sort=deadline&limit=24`),
   });
   const faqs = useQuery({
     queryKey: ["faqs"],
     queryFn: () => api<Array<{ id: string; question: string; answer: string }>>("/faqs?limit=20"),
   });
-  const destinations = useQuery({
-    queryKey: ["destinations"],
-    queryFn: () =>
-      api<Array<{ id: string; country: string; image_url: string | null; scholarship_count: number | null }>>(
-        "/destinations?limit=8",
-      ),
-  });
-
   const faqItems = (() => {
     const seen = new Set(HOME_FAQS.map((item) => item.q.toLowerCase()));
     const extras = (faqs.data ?? [])
@@ -166,12 +128,12 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
     return [...HOME_FAQS, ...extras];
   })();
 
-  const featuredItems = stillOpen(featured.data?.items, 6);
-  const latestItems = stillOpen(latest.data?.items, 6);
+  // Fully funded awards that also offer partial places have their own sections: keep this one partial.
+  const lowCostItems = stillOpen(lowCost.data?.items.filter((s) => !s.fully_funded), 6);
 
   // Every main request failed: the API is down or the visitor is offline. Say so,
   // instead of showing zeros and empty sections as if there were no scholarships.
-  const unreachable = stats.isError && featured.isError && latest.isError;
+  const unreachable = stats.isError && lowCost.isError;
 
   function search(e: React.FormEvent) {
     e.preventDefault();
@@ -194,7 +156,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
       >
         <div aria-hidden className="hero-spot pointer-events-none absolute inset-0 -z-10 transition-[background-position] duration-300" />
         <div aria-hidden className="hero-aurora pointer-events-none absolute inset-0 -z-10">
-          <span className="aurora-blob left-[52%] top-[-18%] size-[34rem] bg-primary/25" />
+          <span className="aurora-blob left-[48%] top-[4%] size-[40rem] bg-primary/30" />
           <span className="aurora-blob -left-[6%] bottom-[-30%] size-[28rem] bg-[hsl(190_90%_55%/0.2)] [animation-delay:-6s]" />
           <span className="aurora-blob right-[-8%] top-[30%] size-[24rem] bg-[hsl(280_80%_65%/0.16)] [animation-delay:-11s]" />
         </div>
@@ -315,7 +277,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
         <section className="page-shell pt-8">
           <div role="alert" className="flex flex-col items-start gap-3 rounded-xl border border-amber/40 bg-amber/10 px-5 py-4 text-sm text-amber sm:flex-row sm:items-center sm:justify-between">
             <p>
-              <span className="font-semibold">We can&apos;t reach the server right now.</span> Scholarships and guides will appear once the
+              <span className="font-semibold">We can&apos;t reach the server right now.</span> Scholarships will appear once the
               connection is back.
             </p>
             <Button
@@ -324,9 +286,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
               onClick={() => {
                 void stats.refetch();
                 void closing.refetch();
-                void featured.refetch();
-                void latest.refetch();
-                void blogs.refetch();
+                void lowCost.refetch();
               }}
             >
               Try again
@@ -355,24 +315,19 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
       )}
 
       <FundsSection />
-      <ServicesSection />
-
-      <section aria-label="Promoted" className="page-shell pt-10 empty:hidden md:pt-14">
-        <AdSlider placement="home-hero" large />
-      </section>
-
-      {(featured.isLoading || featuredItems.length > 0) && (
+      {(lowCost.isLoading || lowCostItems.length > 0) && (
         <section className="page-shell py-16 md:py-20">
           <SectionHeading
-            title="Most viewed, fully funded"
-            description="The open awards other applicants look at most."
-            href="/find?funding=full&sort=view_count"
+            title="Partial and low tuition"
+            description="Awards that pay part of the cost or cut the tuition fee. Fewer people apply for them, so your chances are often better."
+            href={`/find?${LOW_COST}`}
+            linkLabel="See all"
           />
-          {featured.isLoading ? (
+          {lowCost.isLoading ? (
             <CardGridSkeleton count={6} />
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {featuredItems.map((s) => (
+              {lowCostItems.map((s) => (
                 <ScholarshipCard key={s.id} item={s} className="max-sm:nth-[n+4]:hidden" />
               ))}
             </div>
@@ -381,101 +336,11 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
         </section>
       )}
 
-      <section className="bg-band text-band-foreground">
-        <div className="page-shell py-16 md:py-24">
-          <h2 className="heading-section max-w-2xl">What you can count on from us</h2>
-          <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-12">
-            {PROMISES.map((p) => (
-              <div key={p.title} className="border-t border-band-border pt-6">
-                <h3 className="text-lg font-semibold">{p.title}</h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-band-muted">{p.body}</p>
-              </div>
-            ))}
-          </div>
-          <Link href="/about" className="group mt-10 inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
-            How Finders works
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
+      <section aria-label="Promoted" className="page-shell pt-10 empty:hidden md:pt-14">
+        <AdSlider placement="home-hero" large />
       </section>
 
-      <section className="page-shell py-16 md:py-24">
-        <SectionHeading title="Browse by what you need" href="/find" linkLabel="Open the full catalogue" />
-        <ul className="grid gap-x-10 border-t border-border md:grid-cols-2">
-          {BROWSE.map((b) => (
-            <li key={b.label} className="border-b border-border">
-              <Link href={b.href} className="group flex items-center justify-between gap-4 py-5">
-                <span>
-                  <span className="block text-lg font-semibold tracking-[-0.01em] transition-colors group-hover:text-primary">{b.label}</span>
-                  <span className="mt-0.5 block text-sm text-muted-foreground">{b.note}</span>
-                </span>
-                <ArrowRight className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {destinations.data?.length ? (
-          <div className="mt-12">
-            <h3 className="text-base font-semibold">Popular countries</h3>
-            <ul className="mt-4 flex flex-wrap gap-2.5">
-              {destinations.data.map((d) => (
-                <li key={d.id}>
-                  <Link
-                    href={`/find?country=${encodeURIComponent(d.country)}`}
-                    className="inline-flex items-center gap-2.5 rounded-lg border border-input px-4 py-2.5 text-sm font-medium transition-colors hover:border-foreground/40 hover:bg-muted"
-                  >
-                    <CountryFlag country={d.country} className="h-3.5 w-5 shrink-0 rounded-[2px] object-cover" />
-                    {d.country}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </section>
-
-      {(latest.isLoading || latestItems.length > 0) && (
-        <section className="border-y border-border bg-canvas">
-          <div className="page-shell py-16 md:py-24">
-            <SectionHeading title="Recently added" description="New listings as they reach the catalogue." href="/find" />
-            {latest.isLoading ? (
-              <CardGridSkeleton count={6} />
-            ) : (
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {latestItems.map((s) => (
-                  <ScholarshipCard key={s.id} item={s} className="max-sm:nth-[n+4]:hidden" />
-                ))}
-              </div>
-            )}
-            <BrowseAll total={stats.data?.total} />
-            <div className="mt-10 empty:hidden">
-              <RichAdBanner placement="home-after-latest" />
-            </div>
-          </div>
-        </section>
-      )}
-
-      {(blogs.isLoading || blogs.data?.items.length) ? (
-        <section className="border-t border-border">
-          <div className="page-shell py-16 md:py-24">
-            <SectionHeading
-              title="Guides for a stronger application"
-              description="Writing essays, preparing for interviews, and budgeting for life abroad."
-              href="/guides"
-              linkLabel="All guides"
-            />
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {blogs.isLoading
-                ? Array.from({ length: 3 }).map((_, i) => <GuideCardSkeleton key={i} />)
-                : blogs.data?.items.map((b) => <GuideCard key={b.id} post={b} />)}
-            </div>
-            <div className="mt-10 empty:hidden">
-              <RichAdBanner placement="home-after-guides" />
-            </div>
-          </div>
-        </section>
-      ) : null}
-
+      <FundsSection countries />
       <VideoSection videos={videos} />
       <ReviewsSection />
 
@@ -500,7 +365,7 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
       <div className="page-shell pb-16 empty:hidden md:pb-24">
         <RichAdBanner placement="home-pre-cta" />
       </div>
-      <SignupBand signedIn={Boolean(me)} examples={featuredItems} />
+      <SignupBand signedIn={Boolean(me)} examples={stillOpen(closing.data?.items, 6)} />
       <NewsletterBand />
     </div>
   );

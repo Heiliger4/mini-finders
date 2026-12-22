@@ -28,7 +28,7 @@ export default function FellowshipsPage() {
   return (
     <>
       <GuideHero
-        back={{ href: "/professional-guidance", label: "Professional guidance" }}
+        back={{ href: "/student-guidance", label: "Scholarship guidance" }}
         title="A fellowship backs the person, not the degree"
         lead="It pays for time to lead, research or build something, and puts you among people doing the same. Some last a month, some two years."
         actions={<><ButtonLink href="#open" size="lg">See what is open</ButtonLink><ButtonLink href="#kinds" variant="outline" size="lg">Find my kind</ButtonLink></>}

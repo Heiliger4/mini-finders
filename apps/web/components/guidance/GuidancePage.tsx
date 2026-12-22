@@ -3,14 +3,19 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { GuidanceCounsellors } from "@/components/guidance/GuidanceCounsellors";
 import { GuideHero, NextSteps } from "@/components/guidance/kit";
-import { Radar } from "@/components/guidance/test/Radar";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { ButtonLink } from "@/components/ui/button-link";
+
+const TEASER = [
+  ["January", "Stipendium Hungaricum, Swedish universities"],
+  ["February", "Swedish Institute, Türkiye Bursları"],
+  ["April", "Most Australia Awards rounds"],
+];
 
 export type Door = { title: string; body: string; href: string; art: ReactNode };
 export type Stage = { title: string; body: string; steps: { label: string; note: string; href: string }[] };
 
-/** A guidance home: the career test, the custom pages with their tools, then steps by stage. */
+/** A guidance home: the timeline, the custom pages with their tools, then steps by stage. */
 export function GuidancePage({
   title,
   lead,
@@ -42,15 +47,22 @@ export function GuidancePage({
         lead={lead}
         actions={
           <>
-            <ButtonLink href="/guidance/test" size="lg">Take the career test</ButtonLink>
+            <ButtonLink href="/find" size="lg">Find scholarships</ButtonLink>
             <ButtonLink href={href} variant="outline" size="lg">Talk to a counsellor</ButtonLink>
           </>
         }
         visual={
-          <Link href="/guidance/test" className="group mx-auto block w-full max-w-md rounded-2xl border border-border bg-background p-5 shadow-[0_24px_60px_-24px_hsl(var(--shadow)/0.28)] transition-transform duration-300 hover:-translate-y-1 sm:p-7">
-            <Radar values={[34, 88, 52, 76, 41, 29]} className="mx-auto w-full max-w-xs" />
-            <span className="mt-2 flex items-center justify-between gap-4 border-t border-border pt-5">
-              <span><span className="block text-lg font-semibold">What is your shape?</span><span className="text-[15px] text-muted-foreground">Six minutes, free, no account</span></span>
+          <Link href="/guidance/timeline" className="group mx-auto block w-full max-w-md rounded-2xl border border-border bg-background p-5 shadow-[0_24px_60px_-24px_hsl(var(--shadow)/0.28)] transition-transform duration-300 hover:-translate-y-1 sm:p-7">
+            <ol className="space-y-4">
+              {TEASER.map(([when, what], i) => (
+                <li key={when} className="flex items-start gap-4">
+                  <span className={`mt-1 size-3 shrink-0 rounded-full ${i === 0 ? "bg-primary" : "border-2 border-primary/60"}`} />
+                  <span><span className="block text-sm font-semibold text-primary">{when}</span><span className="text-[15px] text-muted-foreground">{what}</span></span>
+                </li>
+              ))}
+            </ol>
+            <span className="mt-5 flex items-center justify-between gap-4 border-t border-border pt-5">
+              <span><span className="block text-lg font-semibold">Your scholarship timeline</span><span className="text-[15px] text-muted-foreground">What closes each month, free</span></span>
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground"><ArrowRight className="size-5 transition-transform group-hover:translate-x-0.5" /></span>
             </span>
           </Link>

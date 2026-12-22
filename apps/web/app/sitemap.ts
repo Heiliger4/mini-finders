@@ -3,7 +3,6 @@ import { api } from "@/lib/api";
 import type { BlogPost, Scholarship } from "@/lib/types";
 
 import { FUND_SLUGS } from "@finders/shared";
-import { CAREERS } from "@/lib/careers";
 import { getAppUrl } from "@/lib/url";
 
 // Rebuilt at most once an hour, so new scholarships and guides show up without a deploy.
@@ -38,26 +37,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/become-a-counsellor",
     "/build-profile",
     "/student-guidance",
-    "/professional-guidance",
     "/reviews",
-    "/careers",
-    ...CAREERS.map((c) => `/careers/${c.id}`),
     "/universities",
-    "/programmes",
     "/admission-help",
-    "/for-schools",
-    "/for-companies",
-    "/your-own-test",
     "/counsellor-training",
-    "/guidance/roadmap",
-    "/guidance/career-audit",
-    "/guidance/test",
-    "/guidance/choose-a-field",
-    "/guidance/study-abroad",
+    "/guidance/timeline",
     "/guidance/essays-and-interviews",
-    "/guidance/change-direction",
-    "/guidance/find-a-job",
-    "/guidance/funded-study",
     "/guidance/fellowships",
     "/terms",
     "/privacy",

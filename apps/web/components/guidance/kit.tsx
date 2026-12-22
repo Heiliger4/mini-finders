@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { ButtonLink } from "@/components/ui/button-link";
 import { cn } from "@/lib/cn";
 
 /** Top of a guidance page: what it is for, on the left; the page's own drawing on the right. */
@@ -24,10 +23,10 @@ export function GuideHero({ back, title, lead, actions, visual }: { back: { href
   );
 }
 
-export function Band({ id, title, lead, tone = "plain", children }: { id?: string; title: string; lead?: string; tone?: "plain" | "tint"; children: ReactNode }) {
+export function Band({ id, title, lead, tone = "plain", wide = false, children }: { id?: string; title: string; lead?: string; tone?: "plain" | "tint"; /** Wider than the page, for a tool that needs the room. */ wide?: boolean; children: ReactNode }) {
   return (
     <section id={id} className={cn("scroll-mt-[calc(var(--nav-h)+0.5rem)]", tone === "tint" && "border-y border-border bg-canvas")}>
-      <div className="page-shell py-16 md:py-24">
+      <div className={cn("py-16 md:py-24", wide ? "mx-auto w-full max-w-[1760px] px-4 sm:px-6 lg:px-10" : "page-shell")}>
         <div className="max-w-2xl">
           <h2 className="heading-section">{title}</h2>
           {lead && <p className="mt-3 text-[17px] leading-relaxed text-muted-foreground">{lead}</p>}
@@ -61,20 +60,5 @@ export function NextSteps({ title, steps }: { title: string; steps: { label: str
         </ol>
       </div>
     </section>
-  );
-}
-
-/** An invitation to the career test, for pages where the choice is still open. */
-export function TestInvite() {
-  return (
-    <div className="grid gap-8 overflow-hidden rounded-2xl bg-primary p-7 text-primary-foreground md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
-      <div className="max-w-xl">
-        <h2 className="font-serif text-3xl font-medium tracking-[-0.015em]">Not sure what suits you?</h2>
-        <p className="mt-2.5 text-[17px] leading-relaxed opacity-90">Answer 64 short questions about what you enjoy and how you work. You get a full report in about six minutes, free.</p>
-      </div>
-      <ButtonLink href="/guidance/test" size="lg" variant="outline" className="border-transparent bg-background text-foreground hover:bg-background/90">
-        Take the career test <ArrowRight className="size-4" />
-      </ButtonLink>
-    </div>
   );
 }

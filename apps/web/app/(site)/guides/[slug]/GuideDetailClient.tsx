@@ -1,5 +1,8 @@
 "use client";
 
+import { FundTimeline } from "@/components/guides/FundTimeline";
+import { PapersBoard } from "@/components/guidance/tools/PapersBoard";
+import { PAPERS } from "@/lib/papers";
 import { LazyImage } from "@/components/scholarship/LazyImage";
 import { stockCover } from "@/lib/cover";
 import Link from "next/link";
@@ -9,7 +12,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, Share2 } from "lucide-react";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
 import { ButtonLink } from "@/components/ui/button-link";
-import { formatCategory } from "@finders/shared";
+import { formatCategory, fundBySlug } from "@finders/shared";
 import { api, ApiError } from "@/lib/api";
 import type { BlogPost } from "@/lib/types";
 import { AdSlider } from "@/components/ads/Ads";
@@ -95,6 +98,14 @@ export function GuideDetailClient({ slug, initialData }: { slug: string; initial
           <div className="relative aspect-[16/8] w-full overflow-hidden rounded-xl border border-border bg-muted">
             <LazyImage src={p.cover_image_url || stockCover(p.id)} alt="" fallbackId={p.id} priority sizes="(max-width: 800px) 100vw, 768px" />
           </div>
+          <FundTimeline funds={p.funds} name={p.funds?.map((f) => fundBySlug(f)?.name).find(Boolean)} />
+          {p.funds?.length ? (
+            <section aria-labelledby="papers" className="mt-14 border-t border-border pt-10">
+              <h2 id="papers" className="heading-section">Papers to collect</h2>
+              <p className="mt-2 text-[15px] text-muted-foreground">What almost every application asks for. Start with the ones other people have to give you. Your ticks are kept in this browser.</p>
+              <div className="mt-6"><PapersBoard name={`guide-${p.slug}`} items={PAPERS} /></div>
+            </section>
+          ) : null}
           <div className="prose-finders mt-10" dangerouslySetInnerHTML={{ __html: html }} />
           {p.videos?.length ? (
             <section className="mt-14 border-t border-border pt-10">
