@@ -62,10 +62,10 @@ export function CountryCounts() {
                     <CountryFlag country={c.name} className="h-5 w-7 shrink-0 rounded-[3px] object-cover shadow-sm" />
                     <span className="truncate">{c.name}</span>
                   </h3>
-                  <p className="shrink-0 text-right">
+                  <div className="shrink-0 text-right">
                     {counts.isPending ? <Skeleton className="h-7 w-8" /> : <span className="block font-serif text-2xl font-medium leading-none tabular-nums text-primary">{n ?? "\u2013"}</span>}
                     <span className="text-[12px] text-muted-foreground">listings</span>
-                  </p>
+                  </div>
                 </div>
                 <p className="mt-1 text-[13px] text-muted-foreground">{c.region}</p>
                 <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-border pt-4 text-[14px] font-semibold text-primary">
