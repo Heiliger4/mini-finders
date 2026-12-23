@@ -12,6 +12,7 @@ import { asMessage, chatError, MessageField } from "@/components/chat/MessageFie
 import { AssistantMessageContent } from "@/components/chat/AssistantMessageContent";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
+import { useHelp, useHelpAction } from "@/components/plans/PaidHelp";
 import { ButtonLink } from "@/components/ui/button-link";
 import Link from "next/link";
 
@@ -94,7 +95,9 @@ export function AiSection() {
   const entitlements = me?.features;
   const historyLimit = entitlements?.chatHistoryLimit ?? 4;
   const chatPerDay = entitlements?.chatPerDay ?? 15;
-  const resumeUnlocked = entitlements?.resumeChat ?? false;
+  // Attaching a CV: gone when the plan lacks it and the admin set it to hide, otherwise it asks to upgrade.
+  const cv = useHelp("resumeChat");
+  const cvAction = useHelpAction("resumeChat", "attach a CV");
 
   const isDailyLimitReached = chatPerDay < 10000 && dailyCount >= chatPerDay;
   const isHistoryLimitReached = historyLimit < 10000 && sessions.length >= historyLimit;
@@ -346,6 +349,7 @@ export function AiSection() {
   }
 
   async function onFile(file: File) {
+    if (!cv.allowed) return cvAction(() => {});
     if (file.size > 5_242_880) {
       toast.error("File size must be under 5MB");
       return;
@@ -722,8 +726,9 @@ export function AiSection() {
               >
                 <div className="relative min-w-0 flex-1">
                   {/* Attach File Button Inside Input Box */}
-                  <label
+                  {!cv.hidden && <label
                     title="Attach document or resume (PDF, TXT, DOC)"
+                    onClick={(e) => { if (!cv.allowed) { e.preventDefault(); cvAction(() => {}); } }}
                     className={cn(
                       "absolute bottom-2 left-2 z-10 flex size-8 sm:bottom-2.5 sm:left-2.5 sm:size-9 items-center justify-center rounded-xl transition-colors cursor-pointer",
                       resumeName
@@ -738,7 +743,7 @@ export function AiSection() {
                       className="hidden"
                       onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])}
                     />
-                  </label>
+                  </label>}
 
                   <MessageField
                     aria-label="Ask the advisor"

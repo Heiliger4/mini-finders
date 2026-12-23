@@ -10,3 +10,4 @@ export * from "./videos.js";
 export * from "./quill.js";
 export * from "./assessment.js";
 export * from "./admission.js";
+export * from "./writing.js";

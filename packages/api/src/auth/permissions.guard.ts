@@ -32,6 +32,7 @@ export function resourceForPath(path: string): string | null {
   if (p.includes("/admin/scrape")) return "scholarships";
   if (p.includes("/trackers/admin")) return "applications";
   if (p.includes("/admin/knowledge")) return "scholarships";
+  if (p.includes("/admin/writing-questions")) return "writing-questions";
   if (p.includes("/admin/scholarships")) return "scholarships";
   if (/\/scholarships(\/|$)/.test(p) && !/\/(view|content|image|related|stats)/.test(p)) {
     return "scholarships";

@@ -137,6 +137,8 @@ export class QuillController {
 
   private async prepare(id: string, req: Req) {
     const user_id = req.authUser.id;
+    // Quill can be switched off for a plan in the plan settings.
+    await this.features.requireHelp(user_id, req.roles ?? [], "quill", "Quill, the writing helper,");
     const [app, { background, cv_text }, profile, key, model] = await Promise.all([this.own(id, req), this.background(user_id), this.prisma.profile.findUnique({ where: { id: user_id } }), this.userAi.keyForChat(user_id), this.userAi.modelForChat(user_id)]);
     if (!key && !this.ai.ready()) throw new BadRequestException("Quill is not switched on yet.");
     const name = profile?.full_name || req.authUser.name || "";

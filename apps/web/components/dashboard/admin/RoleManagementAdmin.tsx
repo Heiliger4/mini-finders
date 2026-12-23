@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, BookOpen, Briefcase, Check, CreditCard, Crown, FileText, GraduationCap, LayoutDashboard, Lock, Megaphone, PenLine, RotateCcw, Settings as SettingsIcon, Shield, SlidersHorizontal, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, BookOpen, FilePen, ListChecks, Briefcase, Check, CreditCard, Crown, FileText, GraduationCap, LayoutDashboard, Lock, Megaphone, PenLine, RotateCcw, Settings as SettingsIcon, Shield, SlidersHorizontal, UserRound, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,8 @@ const MODULE_ICONS: Record<string, LucideIcon> = {
   traffic: BarChart3,
   roles: Lock,
   notes: FileText,
+  writing: FilePen,
+  "writing-questions": ListChecks,
 };
 
 export function RoleManagementAdmin() {

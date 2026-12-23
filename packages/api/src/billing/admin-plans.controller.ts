@@ -7,6 +7,17 @@ import { Roles } from "../common/decorators";
 export class AdminPlansController {
   constructor(private readonly features: FeaturesService) {}
 
+  // What a paid feature does when a plan lacks it: a preview with an upgrade, or nothing at all.
+  @Get("modes")
+  modes() {
+    return this.features.modes();
+  }
+
+  @Patch("modes")
+  saveModes(@Body() body: Record<string, string>) {
+    return this.features.saveModes(body ?? {});
+  }
+
   @Get()
   list() {
     return this.features.listPlans();

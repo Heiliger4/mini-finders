@@ -7,6 +7,7 @@ import { OpenRouterService } from "../openrouter/openrouter.service";
 import { FeaturesService } from "../billing/features.service";
 import { SystemSettingsService } from "../system-settings/system-settings.service";
 import { UserAiService } from "../user-ai/user-ai.service";
+import { answersForAdvisor } from "../writing/writing.prompt";
 
 @Controller("chat")
 export class ChatController {
@@ -67,7 +68,7 @@ export class ChatController {
         : Promise.resolve({ customInstructions: "", rules: [] as string[], documents: [] }),
     ]);
 
-    const [profile, tracker] = userId
+    const [profile, tracker, writing] = userId
       ? await Promise.all([
           this.prisma.profile.findUnique({ where: { id: userId } }),
           this.prisma.applicationTracker.findMany({
@@ -75,8 +76,10 @@ export class ChatController {
             orderBy: { created_at: "desc" },
             take: 20,
           }),
+          // What they told the writing studio, so the advisor knows them as well as it does.
+          this.prisma.writingProject.findMany({ where: { user_id: userId }, orderBy: { updated_at: "desc" }, take: 3, select: { title: true, answers: true, extra: true } }),
         ])
-      : [null, []];
+      : [null, [], []];
 
     const studentName = profile?.full_name ?? "Scholar";
 
@@ -110,6 +113,9 @@ ${userAiSettings.rules.map((rule, idx) => `${idx + 1}. ${rule}`).join("\n")}
 
     const profileContext = profile
       ? `## Student Profile:\nName: ${profile.full_name}\nCountry: ${profile.country}\nField: ${profile.field_of_study}\nLevel: ${profile.study_level}\nBio: ${profile.bio ?? ""}`
+      : "";
+    const writingContext = writing.length
+      ? `## What the student told the writing studio (their own words, per scholarship; use these facts to make advice specific):\n${answersForAdvisor(writing)}`
       : "";
     const trackerContext = tracker.length
       ? `## Tracked Applications:\n${tracker
@@ -185,6 +191,7 @@ ${adminKnowledgeDocsContext}
 
 4. 🥈 PRIORITY 4 — STUDENT PROFILE & APPLICATION TRACKER:
 ${profileContext || "Student Name: Scholar"}
+${writingContext}
 ${trackerContext}
 Use the student's name (${studentName}), field, level, country, and LinkedIn experience to personalize guidance.
 

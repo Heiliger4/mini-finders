@@ -14,6 +14,8 @@ const TAB_RESOURCE: Record<string, string> = {
   applications: "applications",
   professors: "professors",
   saved: "saved",
+  writing: "writing",
+  "writing-questions": "writing-questions",
   manager: "manager",
   onboarding: "users",
   reviews: "users",
@@ -39,6 +41,7 @@ const ADMIN_RESOURCES = new Set([
   "traffic",
   "system-settings",
   "scholarships",
+  "writing-questions",
 ]);
 
 export function canViewResource(me: Me | null | undefined, resource: string) {

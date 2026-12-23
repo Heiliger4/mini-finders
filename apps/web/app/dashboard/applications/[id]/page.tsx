@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/card";
 import { ParticleLoader } from "@/components/ui/particle-loader";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Quill } from "@/components/quill/Quill";
+import { PaidNote, useHelp } from "@/components/plans/PaidHelp";
 import { ButtonLink } from "@/components/ui/button-link";
 import { PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } from "@/components/dashboard/workspace/application-helpers";
 
@@ -87,6 +88,7 @@ function TopBar({ pager }: { pager: Pager }) {
 export default function ApplicationPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { me, loading } = useAuth();
+  const quill = useHelp("quill");
   const router = useRouter();
 
   useEffect(() => {
@@ -181,7 +183,7 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
 
       <div className="mt-7">
         {/* Keyed: moving to the next application starts with its own documents. */}
-        <Quill key={row.id} application={row.id} title={row.scholarship_title} />
+        {quill.allowed ? <Quill key={row.id} application={row.id} title={row.scholarship_title} /> : !quill.hidden && quill.ready && <PaidNote name="Quill, the writing helper," note="It drafts letters and essays for this application." />}
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">

@@ -9,23 +9,23 @@ export type Fact = { icon: LucideIcon; label: string; value?: string | null; not
 /** The coloured opening of a dashboard page: what it is about, one action, and its numbers. */
 export function Band({ title, note, action, facts, children }: { title: ReactNode; note?: ReactNode; action?: ReactNode; facts: Fact[]; children?: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-2xl bg-[#1949c8] text-white">
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5 px-5 pb-6 pt-6 sm:px-6 sm:pt-6">
+    <section className="dash-rise overflow-hidden rounded-[1.25rem] bg-primary text-primary-foreground shadow-[0_12px_32px_-18px_hsl(var(--primary)/0.6)]">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 px-5 py-4">
         <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em]">{title}</h2>
-          {note && <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/90">{note}</p>}
+          <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>
+          {note && <p className="mt-1 max-w-xl text-[13px] leading-relaxed text-primary-foreground/85">{note}</p>}
         </div>
         {action}
       </div>
       {children}
-      <dl className={cn("grid grid-cols-2 gap-px bg-white/20", facts.length === 3 ? "xl:grid-cols-3" : "2xl:grid-cols-4")}>
+      <dl className={cn("grid grid-cols-2 gap-px bg-primary-foreground/20", facts.length === 3 ? "xl:grid-cols-3" : "2xl:grid-cols-4")}>
         {facts.map(({ icon: Icon, label, value, note: small, on = true, href }) => (
-          <div key={label} className="relative flex items-center gap-4 bg-[#1540b2] px-5 py-3.5 sm:px-6 sm:py-4">
-            <span aria-hidden className={cn("grid size-9 shrink-0 place-items-center rounded-xl max-sm:hidden", on ? "bg-white text-[#1949c8]" : "border border-dashed border-white/60 text-white")}><Icon className="size-5" /></span>
+          <div key={label} className="relative flex items-center gap-3 bg-[hsl(var(--primary-hover))] px-5 py-3">
+            <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-lg max-sm:hidden", on ? "bg-primary-foreground text-primary" : "border border-dashed border-primary-foreground/60 text-primary-foreground")}><Icon className="size-4" /></span>
             <div className="min-w-0">
-              <dt className="text-[13px] text-white/85">{label}</dt>
-              <dd className="truncate text-lg font-semibold tabular-nums">{value == null ? <Skeleton className="mt-1 h-6 w-16 bg-white/25" /> : href ? <Link href={href} className="underline-offset-4 after:absolute after:inset-0 hover:underline">{value}</Link> : value}</dd>
-              {small && <dd className="text-[13px] text-white/85">{small}</dd>}
+              <dt className="text-[12px] text-primary-foreground/80">{label}</dt>
+              <dd className="truncate text-[15px] font-semibold tabular-nums">{value == null ? <Skeleton className="mt-1 h-6 w-16 bg-primary-foreground/25" /> : href ? <Link href={href} className="underline-offset-4 after:absolute after:inset-0 hover:underline">{value}</Link> : value}</dd>
+              {small && <dd className="text-[12px] text-primary-foreground/80">{small}</dd>}
             </div>
           </div>
         ))}
@@ -34,22 +34,22 @@ export function Band({ title, note, action, facts, children }: { title: ReactNod
   );
 }
 /** A button that stands on the blue. */
-export const ON_BLUE = "bg-white text-[#1949c8] hover:bg-white/90";
+export const ON_BLUE = "bg-primary-foreground text-primary hover:bg-primary-foreground/90";
 
 export function Panel({ icon: Icon, title, note, action, className, children }: { icon?: LucideIcon; title: ReactNode; note?: ReactNode; action?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className={cn("dash-panel flex min-w-0 flex-col rounded-2xl border border-border bg-card p-5 sm:p-6", className)}>
+    <section className={cn("dash-surface flex min-w-0 flex-col p-4 sm:p-5", className)}>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="flex min-w-0 items-start gap-4">
-          {Icon && <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary"><Icon className="size-5" /></span>}
+        <div className="flex min-w-0 items-start gap-3">
+          {Icon && <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg border border-primary-border/70 bg-primary-soft text-primary"><Icon className="size-4" /></span>}
           <div className={cn("min-w-0", Icon && !note && "self-center")}>
-            <h2 className="text-base font-semibold tracking-[-0.01em]">{title}</h2>
-            {note && <p className="mt-1 max-w-2xl text-sm leading-relaxed text-muted-foreground">{note}</p>}
+            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">{title}</h2>
+            {note && <p className="mt-0.5 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">{note}</p>}
           </div>
         </div>
         {action}
       </div>
-      <div className="mt-6 flex min-w-0 flex-1 flex-col">{children}</div>
+      <div className="mt-4 flex min-w-0 flex-1 flex-col">{children}</div>
     </section>
   );
 }
@@ -72,7 +72,7 @@ export const Chip = ({ tone = "plain", className, children }: { tone?: keyof typ
 
 /** A page with its choices in the left column. */
 export const WithSide = ({ side, label, children }: { side: ReactNode; label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[14rem_minmax(0,1fr)]">
+  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
     <aside className={SIDE} aria-label={label}>{side}</aside>
     <div className="min-w-0">{children}</div>
   </div>
@@ -81,7 +81,7 @@ export const WithSide = ({ side, label, children }: { side: ReactNode; label: st
 export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn("relative h-6 w-10 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", on ? "bg-primary" : "bg-input")}>
-      <span className={cn("absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow transition-transform", on && "translate-x-4")} />
+      <span className={cn("absolute left-0.5 top-0.5 size-5 rounded-full bg-primary-foreground shadow transition-transform", on && "translate-x-4")} />
     </button>
   );
 }
@@ -91,7 +91,7 @@ export function SideChoice({ on, onClick, icon: Icon, label, note, count, mark }
   return (
     <button type="button" aria-pressed={on} onClick={onClick} className={cn("flex min-h-9.5 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors max-lg:w-auto max-lg:shrink-0", on ? "bg-primary-soft font-semibold text-primary" : "text-foreground hover:text-primary")}>
       {Icon && <Icon className={cn("size-4 shrink-0", !on && "text-muted-foreground")} />}
-      <span className="min-w-0 flex-1"><span className="block leading-snug max-lg:whitespace-nowrap">{label}{mark && <span className="ml-2 inline-block size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</span>{note && <span className="mt-0.5 block text-[13px] font-normal leading-snug text-muted-foreground max-lg:hidden">{note}</span>}</span>
+      <span className="min-w-0 flex-1"><span className="block truncate whitespace-nowrap leading-snug" title={label}>{label}{mark && <span className="ml-2 inline-block size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</span>{note && <span className="mt-0.5 block text-[13px] font-normal leading-snug text-muted-foreground max-lg:hidden">{note}</span>}</span>
       {count !== undefined && <span className={cn("text-[13px] tabular-nums", on ? "text-primary" : count ? "text-muted-foreground" : "text-muted-foreground/60")}>{count.toLocaleString("en-US")}</span>}
     </button>
   );

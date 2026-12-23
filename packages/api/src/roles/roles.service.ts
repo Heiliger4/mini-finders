@@ -17,6 +17,7 @@ export const RESOURCES_LIST = [
   { resource: "applications", label: "Applications Tracker" },
   { resource: "professors", label: "Professor Contacts" },
   { resource: "saved", label: "Saved Scholarships" },
+  { resource: "writing", label: "Writing Studio (essays and resume)" },
   { resource: "manager", label: "Manager Tools" },
   { resource: "scholarships", label: "Scholarships Administration" },
   { resource: "users", label: "Users & Account Roles" },
@@ -25,6 +26,7 @@ export const RESOURCES_LIST = [
   { resource: "ads", label: "Ads Management" },
   { resource: "traffic", label: "Traffic Insights" },
   { resource: "roles", label: "Roles & Permissions" },
+  { resource: "writing-questions", label: "Writing Questions for each fund" },
 ];
 
 @Injectable()
@@ -37,7 +39,7 @@ export class RolesService {
       if (role === "super_admin" || role === "admin") {
         map[r.resource] = { canView: true, canCreate: true, canUpdate: true, canDelete: true };
       } else if (role === "manager") {
-        const isManagerRes = ["overview", "profile", "applications", "professors", "saved", "manager", "scholarships"].includes(r.resource);
+        const isManagerRes = ["overview", "profile", "applications", "professors", "saved", "writing", "manager", "scholarships"].includes(r.resource);
         const isTraffic = r.resource === "traffic";
         map[r.resource] = {
           canView: isManagerRes || isTraffic,
@@ -47,7 +49,7 @@ export class RolesService {
         };
       } else {
         // user
-        const isUserRes = ["overview", "profile", "applications", "professors", "saved"].includes(r.resource);
+        const isUserRes = ["overview", "profile", "applications", "professors", "saved", "writing"].includes(r.resource);
         map[r.resource] = {
           canView: isUserRes,
           canCreate: isUserRes,

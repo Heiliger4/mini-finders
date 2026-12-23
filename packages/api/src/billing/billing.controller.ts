@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Header,
   Headers,
   UnauthorizedException,
   Param,
@@ -14,7 +15,7 @@ import { createHmac } from "crypto";
 import { PrismaClient } from "@prisma/client";
 import { ConfigService } from "@nestjs/config";
 import { Public } from "../common/decorators";
-import { Limit } from "../common/limits";
+import { Limit, PUBLIC_CACHE } from "../common/limits";
 import { validWebhook } from "./webhook-signature";
 import { FeaturesService } from "./features.service";
 import { PLANS, type PlanId } from "./plans";
@@ -33,6 +34,14 @@ export class BillingController {
     private readonly config: ConfigService,
     private readonly features: FeaturesService,
   ) {}
+
+  // Public: whether a paid page shows a preview or is hidden for people without it.
+  @Public()
+  @Get("feature-modes")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  featureModes() {
+    return this.features.modes();
+  }
 
   @Public()
   @Get("plans")

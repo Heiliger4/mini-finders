@@ -19,6 +19,11 @@ export type PlanFeatures = {
   admissionHelp: boolean;
   practice: boolean;
   shortlist: boolean;
+  // Quill, the writing helper on each tracked application, and browsing without ads.
+  quill: boolean;
+  adFree: boolean;
+  // The writing studio: essays and a LaTeX resume for one scholarship, saved to Google Drive.
+  writer: boolean;
 };
 
 export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
@@ -40,6 +45,9 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     admissionHelp: false,
     practice: false,
     shortlist: false,
+    quill: true,
+    adFree: false,
+    writer: false,
   },
   basic: {
     chat: true,
@@ -59,6 +67,9 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     admissionHelp: true,
     practice: true,
     shortlist: true,
+    quill: true,
+    adFree: false,
+    writer: true,
   },
   pro: {
     chat: true,
@@ -78,6 +89,9 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     admissionHelp: true,
     practice: true,
     shortlist: true,
+    quill: true,
+    adFree: true,
+    writer: true,
   },
   premium: {
     chat: true,
@@ -97,6 +111,9 @@ export const PLAN_FEATURES: Record<PlanId, PlanFeatures> = {
     admissionHelp: true,
     practice: true,
     shortlist: true,
+    quill: true,
+    adFree: true,
+    writer: true,
   },
 };
 

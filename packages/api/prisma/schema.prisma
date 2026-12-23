@@ -69,6 +69,8 @@ model User {
   training              TrainingResult?
   admissionCases        AdmissionCase[]        @relation("CaseStudent")
   admissionHelps        AdmissionCase[]        @relation("CaseHelper")
+  writingProjects       WritingProject[]
+  driveConnection       DriveConnection?
   reviewsWritten        Review[]               @relation("ReviewAuthor")
   reviewsReceived       Review[]               @relation("ReviewCounsellor")
 
@@ -1096,4 +1098,82 @@ model CustomTrackerData {
 
   @@index([user_id, tracker_slug])
   @@map("custom_tracker_data")
+}
+
+// Questions the writing studio asks before it writes, set by an admin for each fully funded fund.
+// fund is a slug from FUNDS in @finders/shared, or "default" for every other scholarship.
+model FundQuestion {
+  id         String   @id @default(uuid())
+  fund       String   @db.VarChar(40)
+  // essay | resume | both
+  use        String   @default("both") @db.VarChar(10)
+  question   String   @db.Text
+  hint       String   @default("") @db.Text
+  position   Int      @default(0)
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([fund])
+  @@map("fund_questions")
+}
+
+// One scholarship a student is writing for: their answers, and the essays and resume made from them.
+model WritingProject {
+  id              String            @id @default(uuid())
+  user_id         String
+  // The listing, when it is in the catalogue. Kept as a plain id: a removed listing keeps the project.
+  scholarship_id  String?
+  title           String            @db.VarChar(300)
+  fund            String?           @db.VarChar(40)
+  // [{ question, answer, use }]: the questions as they were asked, so later edits by an admin do not change them.
+  answers         Json              @default("[]")
+  // Anything else the student wants the writing to use.
+  extra           String            @default("") @db.Text
+  drive_folder_id String?
+  created_at      DateTime          @default(now())
+  updated_at      DateTime          @updatedAt
+  user            User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  documents       WritingDocument[]
+
+  @@index([user_id])
+  @@map("writing_projects")
+}
+
+model WritingDocument {
+  id            String         @id @default(uuid())
+  project_id    String
+  user_id       String
+  // essay | resume
+  kind          String         @db.VarChar(20)
+  title         String         @db.VarChar(200)
+  // For an essay: what to write, such as the fund's essay question.
+  prompt        String         @default("") @db.Text
+  // An essay is Markdown. A resume is ResumeData (@finders/shared) as JSON; the LaTeX is made from it.
+  content       String         @default("") @db.Text
+  drive_file_id String?
+  drive_url     String?
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+  project       WritingProject @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@index([project_id])
+  @@index([user_id])
+  @@map("writing_documents")
+}
+
+// A student's Google Drive, connected only to save their writing. The drive.file scope lets
+// Finders see only the files it created.
+model DriveConnection {
+  user_id       String    @id
+  email         String?
+  access_token  String    @db.Text
+  refresh_token String?   @db.Text
+  expires_at    DateTime?
+  // The "Finders" folder in their Drive.
+  folder_id     String?
+  connected_at  DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+  user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("drive_connections")
 }

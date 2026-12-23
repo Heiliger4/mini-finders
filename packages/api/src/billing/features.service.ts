@@ -38,11 +38,26 @@ const UNLIMITED: PlanFeatures = {
   admissionHelp: true,
   practice: true,
   shortlist: true,
+  quill: true,
+  adFree: true,
+  writer: true,
 };
 
-// Set in code (plans.ts) for now, not in plan_entitlements: a custom plan that is not free gets them.
-const HELP = ["counsellors", "admissionHelp", "practice", "shortlist"] as const;
-const helpFor = (plan: string) => Object.fromEntries(HELP.map((k) => [k, PLAN_FEATURES[plan as PlanId]?.[k] ?? plan !== "free"])) as Pick<PlanFeatures, (typeof HELP)[number]>;
+// Switches kept outside plan_entitlements, in system_settings under "plan-extras", so they need no
+// change to the database's tables: { plans: { [planId]: { [feature]: on } }, modes: { [feature]: "preview" | "hide" } }.
+// The defaults come from plans.ts; a custom plan that is not free gets them on.
+export const EXTRAS = ["counsellors", "admissionHelp", "practice", "shortlist", "quill", "adFree", "writer"] as const;
+export type Extra = (typeof EXTRAS)[number];
+export type ExtraMode = "preview" | "hide";
+/** Features that, when a plan lacks them, can show a preview with an upgrade or be hidden. */
+export const MODE_KEYS = ["chat", "saves", "applications", "professors", "resumeChat", "ownApiChat", "counsellors", "admissionHelp", "practice", "shortlist", "quill", "writer"] as const;
+export type ModeKey = (typeof MODE_KEYS)[number];
+type Extras = { plans: Record<string, Partial<Record<Extra, boolean>>>; modes: Partial<Record<ModeKey, ExtraMode>> };
+const EXTRAS_KEY = "plan-extras";
+let extrasNow: Extras = { plans: {}, modes: {} };
+let extrasAt = 0;
+const helpFor = (plan: string) =>
+  Object.fromEntries(EXTRAS.map((k) => [k, extrasNow.plans[plan]?.[k] ?? PLAN_FEATURES[plan as PlanId]?.[k] ?? plan !== "free"])) as Pick<PlanFeatures, Extra>;
 
 const KEYS: Array<keyof PlanFeatures> = [
   "chat",
@@ -76,7 +91,42 @@ export class FeaturesService {
 
   private readonly planRows = new TtlCache<PlanEntitlement | null>();
 
+  /** Reads the extra switches again when they are more than a minute old. */
+  private async freshExtras(force = false) {
+    if (!force && Date.now() - extrasAt < 60_000) return extrasNow;
+    const row = await this.prisma.systemSetting.findUnique({ where: { key: EXTRAS_KEY } }).catch(() => null);
+    try {
+      const parsed = row ? (JSON.parse(row.value) as Partial<Extras>) : {};
+      extrasNow = { plans: parsed.plans ?? {}, modes: parsed.modes ?? {} };
+    } catch {
+      extrasNow = { plans: {}, modes: {} };
+    }
+    extrasAt = Date.now();
+    return extrasNow;
+  }
+
+  private async writeExtras(next: Extras) {
+    await this.prisma.systemSetting.upsert({ where: { key: EXTRAS_KEY }, create: { key: EXTRAS_KEY, value: JSON.stringify(next) }, update: { value: JSON.stringify(next) } });
+    extrasNow = next;
+    extrasAt = Date.now();
+  }
+
+  /** Whether each paid feature, when a plan lacks it, shows a preview with an upgrade or is hidden. */
+  async modes(): Promise<Record<ModeKey, ExtraMode>> {
+    const ex = await this.freshExtras();
+    return Object.fromEntries(MODE_KEYS.map((k) => [k, ex.modes[k] ?? "preview"])) as Record<ModeKey, ExtraMode>;
+  }
+
+  async saveModes(modes: Partial<Record<string, string>>) {
+    const ex = await this.freshExtras(true);
+    const next: Extras = { plans: ex.plans, modes: { ...ex.modes } };
+    for (const k of MODE_KEYS) if (modes[k] === "preview" || modes[k] === "hide") next.modes[k] = modes[k] as ExtraMode;
+    await this.writeExtras(next);
+    return this.modes();
+  }
+
   async entitlementsForPlan(plan: string): Promise<PlanFeatures> {
+    await this.freshExtras();
     // Read on most signed-in requests, edited rarely: see TtlCache.
     const row = await this.planRows.get(plan, () => this.prisma.planEntitlement.findUnique({ where: { id: plan } }));
     const fallback = PLAN_FEATURES[plan as PlanId] ?? {
@@ -114,8 +164,9 @@ export class FeaturesService {
     };
   }
 
-  async getFullPlan(plan: string): Promise<PlanConfigDetails> {
-    const row = await this.prisma.planEntitlement.findUnique({ where: { id: plan } });
+  async getFullPlan(plan: string, known?: PlanEntitlement | null): Promise<PlanConfigDetails> {
+    await this.freshExtras();
+    const row = known !== undefined ? known : await this.prisma.planEntitlement.findUnique({ where: { id: plan } });
     const fallbackMeta = PLAN_FALLBACKS[plan] ?? {
       name: plan.charAt(0).toUpperCase() + plan.slice(1),
       tagline: "Custom subscription tier",
@@ -169,9 +220,11 @@ export class FeaturesService {
 
   async listPlans(): Promise<PlanConfigDetails[]> {
     const defaultIds = ["free", "basic", "pro", "premium"];
-    const customRows = await this.prisma.planEntitlement.findMany({ select: { id: true } });
-    const allIds = Array.from(new Set([...defaultIds, ...customRows.map((r) => r.id)]));
-    const plans = await Promise.all(allIds.map((id) => this.getFullPlan(id)));
+    // One query for every plan's row, instead of one per plan.
+    const stored = await this.prisma.planEntitlement.findMany();
+    const byId = new Map(stored.map((r) => [r.id, r]));
+    const allIds = Array.from(new Set([...defaultIds, ...stored.map((r) => r.id)]));
+    const plans = await Promise.all(allIds.map((id) => this.getFullPlan(id, byId.get(id) ?? null)));
     const hasPopular = plans.some((p) => p.popular);
     if (!hasPopular) {
       return plans.map((p) => ({ ...p, popular: p.id === "pro" }));
@@ -180,6 +233,14 @@ export class FeaturesService {
   }
 
   async savePlan(id: string, data: Partial<PlanConfigDetails>) {
+    // The extra switches live in system_settings, not in the plan's row.
+    const extra = EXTRAS.filter((k) => typeof (data as Record<string, unknown>)[k] === "boolean");
+    if (extra.length) {
+      const ex = await this.freshExtras(true);
+      const next: Extras = { modes: ex.modes, plans: { ...ex.plans, [id]: { ...ex.plans[id] } } };
+      for (const k of extra) next.plans[id][k] = Boolean((data as Record<string, unknown>)[k]);
+      await this.writeExtras(next);
+    }
     const current = await this.getFullPlan(id);
     const updateData: Record<string, any> = {};
 
@@ -252,7 +313,7 @@ export class FeaturesService {
   }
 
   /** Stops a free account at a paid help feature, with the upgrade message the website knows. */
-  async requireHelp(userId: string, roles: string[], key: (typeof HELP)[number], what: string) {
+  async requireHelp(userId: string, roles: string[], key: Extra, what: string) {
     if (roles.includes("manager")) return;
     if (!(await this.forUser(userId, roles))[key]) throw planLimit(`${what} comes with a paid plan. Upgrade to keep going.`);
   }

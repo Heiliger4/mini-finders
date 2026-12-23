@@ -161,6 +161,8 @@ export function HomePageClient({ videos }: { videos: Video[] }) {
           <span className="aurora-blob right-[-8%] top-[30%] size-[24rem] bg-[hsl(280_80%_65%/0.16)] [animation-delay:-11s]" />
         </div>
         <HeroPlane />
+        {/* The glow and the stars fade into the page at the top, instead of stopping in a line under the menu. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-gradient-to-b from-background via-background/70 to-transparent" />
         <div className="page-shell grid pb-10 pt-12 md:pt-16 lg:min-h-[600px] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center lg:py-4">
           <div className="relative z-10 min-w-0">
             <h1 className="heading-hero">

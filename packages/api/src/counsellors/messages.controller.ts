@@ -2,6 +2,7 @@ import { BadRequestException, Body, Controller, Get, NotFoundException, Param, P
 import { PrismaClient } from "@prisma/client";
 import { Limit } from "../common/limits";
 import { FeaturesService } from "../billing/features.service";
+import { emailLayout } from "../mail/layout";
 import { sendAppEmail } from "../mail/mail";
 
 type Req = { authUser: { id: string; name?: string }; roles?: string[] };
@@ -144,7 +145,16 @@ export class MessagesController {
       to: recipient.email,
       subject: `New message from ${name.replace(/[\r\n]+/g, " ")} on Finders`,
       text: `${name} sent you a message on Finders. Read it and reply: ${link}`,
-      html: `<p>${esc(name)} sent you a message on Finders.</p><p><a href="${link}">Read it and reply</a></p>`,
+      html: emailLayout({
+        title: `New message from ${name}`,
+        preheader: `${name} wrote to you on Finders.`,
+        eyebrow: "Messages",
+        heading: `${name} wrote to you`,
+        accent: name,
+        body: `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 6px;background:#f4f7fd;border:1px solid #e2eaf5;border-radius:16px;"><tr><td style="padding:16px 18px;font-size:15px;line-height:1.6;color:#3b4a63;">${esc(body.length > 280 ? `${body.slice(0, 280).trimEnd()}\u2026` : body).replace(/\n/g, "<br>")}</td></tr></table>`,
+        button: { label: "Read and reply", url: link },
+        footer: "You get this when someone writes to you and you have not read their last message. Finders never asks for your password.",
+      }),
     }).catch(() => undefined);
   }
 }
