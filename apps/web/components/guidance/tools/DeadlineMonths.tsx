@@ -47,6 +47,9 @@ export function DeadlineMonths() {
   const r = results[picked];
   const count = counts[picked];
 
+  // The months depend on today's date: wait for the browser, so the server never draws a guess.
+  if (clock === null) return <div className="h-[34rem] animate-pulse rounded-3xl border border-border bg-card" />;
+
   return (
     <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[0_30px_80px_-40px_hsl(var(--shadow)/0.35)]">
       {/* Twelve months, as tall as their deadlines. */}

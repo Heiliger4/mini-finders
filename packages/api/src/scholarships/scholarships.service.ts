@@ -197,6 +197,18 @@ export class ScholarshipsService {
     };
   }
 
+  // How many listings each country has, matched exactly as the country filter on /find matches,
+  // so a card's number is what its link shows. A few at a time, to spare the connection pool.
+  async countryCounts(names: string[]) {
+    const out: Record<string, number> = {};
+    for (let i = 0; i < names.length; i += 6) {
+      const batch = names.slice(i, i + 6);
+      const counts = await Promise.all(batch.map((country) => this.prisma.scholarship.count({ where: this.buildWhere({ country }) })));
+      batch.forEach((name, n) => (out[name] = counts[n]));
+    }
+    return out;
+  }
+
   // How many open listings each major fund has, for the home page cards.
   async funds() {
     const rows = await this.prisma.scholarship.groupBy({

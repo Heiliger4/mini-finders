@@ -51,6 +51,14 @@ export class ScholarshipsController {
   }
 
   @Public()
+  @Get("country-counts")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  countryCounts(@Query("names") names?: string) {
+    const list = Array.from(new Set((names ?? "").split(",").map((n) => n.trim()).filter(Boolean))).slice(0, 80);
+    return this.scholarships.countryCounts(list);
+  }
+
+  @Public()
   @Get("facets")
   @Header("Cache-Control", PUBLIC_CACHE)
   facets(@Query("fund") fund?: string) {
