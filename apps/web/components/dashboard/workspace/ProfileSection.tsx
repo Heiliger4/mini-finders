@@ -119,19 +119,19 @@ export function ProfileSection() {
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <section className="flex flex-wrap items-center gap-x-6 gap-y-5 rounded-2xl bg-[#1949c8] p-5 text-white sm:p-6">
+      <section className="flex flex-wrap items-center gap-x-6 gap-y-5 rounded-2xl bg-primary p-5 text-primary-foreground sm:p-6">
         <label className="group relative shrink-0 cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-white">
-          <CreatorAvatar name={displayName} src={photo} className="size-24 border-4 border-white text-2xl" />
-          <span className="absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-white text-[#1949c8] shadow-md transition-transform group-hover:scale-110"><Camera className="size-4.5" /><span className="sr-only">Change your photo</span></span>
+          <CreatorAvatar name={displayName} src={photo} className="size-24 border-4 border-primary-foreground text-2xl" />
+          <span className="absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-primary-foreground text-primary shadow-md transition-transform group-hover:scale-110"><Camera className="size-4.5" /><span className="sr-only">Change your photo</span></span>
           <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && void avatar(e.target.files[0])} />
         </label>
         <div className="min-w-0 flex-1">
-          <h2 className="flex flex-wrap items-center gap-2.5 text-xl font-semibold tracking-[-0.02em]">{displayName}{(me?.isAdmin || me?.isManager) && <Chip className="bg-white text-[#1949c8]">{me.isSuperAdmin ? "Super admin" : me.isAdmin ? "Admin" : "Manager"}</Chip>}</h2>
-          <p className="mt-0.5 truncate text-sm text-white/90">{me?.user.email}</p>
+          <h2 className="flex flex-wrap items-center gap-2.5 text-xl font-semibold tracking-[-0.02em]">{displayName}{(me?.isAdmin || me?.isManager) && <Chip className="bg-primary-foreground text-primary">{me.isSuperAdmin ? "Super admin" : me.isAdmin ? "Admin" : "Manager"}</Chip>}</h2>
+          <p className="mt-0.5 truncate text-sm text-primary-foreground/90">{me?.user.email}</p>
         </div>
         <div className="w-full sm:w-72">
           <p className="flex justify-between text-sm"><span>Filled in</span><span className="font-semibold tabular-nums">{percent}%</span></p>
-          <div role="progressbar" aria-label="Profile filled in" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white transition-[width] duration-500" style={{ width: `${percent}%` }} /></div>
+          <div role="progressbar" aria-label="Profile filled in" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="mt-2 h-2 overflow-hidden rounded-full bg-primary-foreground/25"><div className="h-full rounded-full bg-primary-foreground transition-[width] duration-500" style={{ width: `${percent}%` }} /></div>
         </div>
       </section>
 
@@ -324,7 +324,8 @@ function LinkedInConnectCard({
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-canvas p-4">
           <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">{oauthReady ? "Connect it and the advisor knows your name, photo and email from there. We never see your password." : "This is not switched on yet."}</p>
-          <Button type="button" disabled={!oauthReady || loading} onClick={handleConnect} className="bg-[#0A66C2] text-white hover:bg-[#084e96]">Connect LinkedIn</Button>
+          {/* Usable at once: it only goes to LinkedIn. The status check can finish meanwhile. */}
+          <Button type="button" disabled={!oauthReady} onClick={handleConnect} className="bg-[#0A66C2] text-white hover:bg-[#084e96]">Connect LinkedIn</Button>
         </div>
       )}
       {isConnected && <p className="mt-3 text-[13px] text-muted-foreground">LinkedIn shares only your name, photo and email with us, not your work history.</p>}

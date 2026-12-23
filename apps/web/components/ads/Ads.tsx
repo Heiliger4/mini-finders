@@ -6,11 +6,16 @@ import { ArrowRight } from "lucide-react";
 import { api, sessionId } from "@/lib/api";
 import type { Ad } from "@/lib/types";
 import { usePathname } from "@/lib/navigation";
+import { useAuth } from "@/components/providers/auth-provider";
 
 function useAds(placement: string) {
+  const { me } = useAuth();
+  // Plans with "No ads" see none. Admins still do, to check them.
+  const noAds = Boolean(me?.features?.adFree && !me?.isAdmin);
   return useQuery({
     queryKey: ["ads", placement],
     queryFn: () => api<Ad[]>(`/ads?placement=${placement}`),
+    enabled: !noAds,
   });
 }
 

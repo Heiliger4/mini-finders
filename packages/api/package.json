@@ -19,7 +19,8 @@
     "listings:links": "ts-node prisma/official-links.ts",
     "samples:seed": "ts-node prisma/seed-samples.ts",
     "lint": "eslint \"src/**/*.ts\"",
-    "test": "jest"
+    "test": "jest",
+    "writing:questions": "TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\"}' ts-node prisma/seed-writing-questions.ts"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"

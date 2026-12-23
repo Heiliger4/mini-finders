@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Bot, Briefcase, Check, Crown, FileText, Flame, Gem, GraduationCap, History, ImageIcon, KeyRound, Layers, Pencil, Plus, Rocket, RotateCcw, ShieldCheck, Sparkles, Sprout, Star, Trash2, Trophy, X, Zap, type LucideIcon } from "lucide-react";
+import { Bookmark, Bot, FilePen, Briefcase, Check, Crown, Eye, EyeOff, FileText, HeartHandshake, Landmark, Megaphone, MessagesSquare, PenLine, Plane, Flame, Gem, GraduationCap, History, ImageIcon, KeyRound, Layers, Pencil, Plus, Rocket, RotateCcw, ShieldCheck, Sparkles, Sprout, Star, Trash2, Trophy, X, Zap, type LucideIcon } from "lucide-react";
 import { FREE_PLAN, PLANS } from "@finders/shared";
 import { toast } from "sonner";
 import { Switch } from "@/components/dashboard/kit";
@@ -13,7 +13,8 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
-type Switches = { chat: boolean; saves: boolean; applications: boolean; professors: boolean; aiArticles: boolean; aiImages: boolean; resumeChat: boolean; ownApiChat: boolean };
+type Switches = { chat: boolean; saves: boolean; applications: boolean; professors: boolean; aiArticles: boolean; aiImages: boolean; resumeChat: boolean; ownApiChat: boolean; counsellors: boolean; admissionHelp: boolean; practice: boolean; shortlist: boolean; quill: boolean; adFree: boolean; writer: boolean };
+type Mode = "preview" | "hide";
 type Limits = { chatPerDay: number; chatHistoryLimit: number; saveLimit: number; trackerLimit: number; professorLimit: number };
 type PlanRow = Switches & Limits & { id: string; name?: string; tagline?: string; usd?: number; etb?: number; polarProductId?: string | null; popular?: boolean };
 type Details = Pick<PlanRow, "id" | "name" | "tagline" | "usd" | "etb" | "polarProductId" | "popular">;
@@ -25,7 +26,7 @@ const ICONS: Record<string, LucideIcon> = { free: Sprout, basic: Star, pro: Zap,
 const OTHER_ICONS = [Flame, Rocket, Gem, Trophy, ShieldCheck, Layers];
 const iconOf = (id: string) => ICONS[id] ?? OTHER_ICONS[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % OTHER_ICONS.length];
 
-const FEATURES: { key: keyof Switches; limit?: keyof Limits; label: string; note: string; icon: LucideIcon; /** Goes on and off with the row above it. */ follows?: true }[] = [
+const FEATURES: { key: keyof Switches; limit?: keyof Limits; label: string; note: string; icon: LucideIcon; /** Goes on and off with the row above it. */ follows?: true; /** A whole page: when a plan lacks it, show a preview or hide it. */ page?: true }[] = [
   { key: "chat", limit: "chatPerDay", label: "AI advisor", note: "Questions a day", icon: Bot },
   { key: "chat", limit: "chatHistoryLimit", label: "Saved chats", note: "Chats kept", icon: History, follows: true },
   { key: "saves", limit: "saveLimit", label: "Saved scholarships", note: "In the shortlist", icon: Bookmark },
@@ -35,11 +36,32 @@ const FEATURES: { key: keyof Switches; limit?: keyof Limits; label: string; note
   { key: "aiImages", label: "AI images", note: "Make pictures with AI", icon: ImageIcon },
   { key: "resumeChat", label: "Chat about a CV", note: "Attach a file to a question", icon: FileText },
   { key: "ownApiChat", label: "Own AI key", note: "They pay OpenRouter themselves", icon: KeyRound },
+  { key: "counsellors", label: "Counsellors", note: "Find, message and book", icon: MessagesSquare, page: true },
+  { key: "admissionHelp", label: "Admission help", note: "A counsellor follows the application", icon: Plane, page: true },
+  { key: "practice", label: "Essay and interview practice", note: "Story builder and timed questions", icon: PenLine, page: true },
+  { key: "shortlist", label: "University shortlist", note: "Chances at 1,080 universities", icon: Landmark, page: true },
+  { key: "quill", label: "Quill writing helper", note: "Drafts letters for a tracked application", icon: HeartHandshake },
+  { key: "writer", label: "Writing studio", note: "Essays and a LaTeX resume, saved to Drive", icon: FilePen },
+  { key: "adFree", label: "No ads", note: "Browse without adverts", icon: Megaphone },
 ];
+
+/** Features with a place on the site to show as a preview or to hide. AI articles and images are writer tools, and No ads has nothing to show. */
+const WITH_MODE = new Set<string>(["chat", "saves", "applications", "professors", "resumeChat", "ownApiChat", "counsellors", "admissionHelp", "practice", "shortlist", "quill", "writer"]);
 
 export function PlanFeatures() {
   const qc = useQueryClient();
-  const list = useQuery({ queryKey: ["admin-plans"], queryFn: () => api<PlanRow[]>("/admin/plans") });
+  const list = useQuery({ queryKey: ["admin-plans"], queryFn: () => api<PlanRow[]>("/admin/plans"), staleTime: 5 * 60 * 1000 });
+  const modes = useQuery({ queryKey: ["admin-plan-modes"], queryFn: () => api<Record<string, Mode>>("/admin/plans/modes"), staleTime: 5 * 60 * 1000 });
+  const setMode = async (key: string, mode: Mode) => {
+    qc.setQueryData(["admin-plan-modes"], { ...modes.data, [key]: mode });
+    try {
+      await api("/admin/plans/modes", { method: "PATCH", body: JSON.stringify({ [key]: mode }) });
+      toast.success(mode === "hide" ? "Hidden for plans without it" : "Shown as a preview for plans without it");
+    } catch {
+      void modes.refetch();
+      toast.error("Not saved. Try again.");
+    }
+  };
   const [draft, setDraft] = useState<Record<string, PlanRow>>({});
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<{ plan: Details; isNew: boolean } | null>(null);
@@ -78,28 +100,29 @@ export function PlanFeatures() {
         <Button variant="outline" onClick={() => setEditing({ isNew: true, plan: { id: "", name: "", tagline: "", usd: 29, etb: 3500, polarProductId: "", popular: false } })}><Plus className="size-4" /> New plan</Button>
       </div>
 
-      <div className="dash-panel overflow-x-auto rounded-2xl border border-border bg-card">
+      <div className="dash-surface dash-rise overflow-x-auto">
         <table className="w-full border-collapse text-left" style={{ minWidth: `${15 + rows.length * 13}rem` }}>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 w-60 bg-card p-6 align-bottom text-sm font-medium text-muted-foreground max-sm:w-40 max-sm:p-4">What people get</th>
+              <th scope="col" className="sticky left-0 z-10 w-60 bg-card p-6 align-bottom max-sm:w-40 max-sm:p-4"><span className="block font-serif text-xl font-medium tracking-[-0.01em] text-foreground">What people get</span><span className="mt-1 block text-[13px] font-normal text-muted-foreground">Switch a feature on, then set its limit.</span></th>
               {rows.map((row) => {
                 const Icon = iconOf(row.id);
                 const top = row.id === popular;
                 return (
-                  <th key={row.id} scope="col" className={cn("border-l border-border p-5 align-top font-normal", top && "bg-[#1949c8] text-white")}>
+                  <th key={row.id} scope="col" className={cn("relative border-l border-border p-5 align-top font-normal", top && "overflow-hidden bg-[linear-gradient(160deg,hsl(var(--primary)),hsl(var(--primary-hover)))] text-primary-foreground")}>
+                    {top && <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-primary-foreground/15 blur-2xl" />}
                     <div className="flex items-center justify-between gap-2">
-                      <span aria-hidden className={cn("grid size-9 place-items-center rounded-xl", top ? "bg-white text-[#1949c8]" : "bg-primary-soft text-primary")}><Icon className="size-5" /></span>
-                      <span className="flex">
+                      <span aria-hidden className={cn("relative grid size-10 place-items-center rounded-xl shadow-sm", top ? "bg-primary-foreground text-primary" : "border border-primary-border bg-primary-soft text-primary")}><Icon className="size-5" /></span>
+                      <span className="relative flex">
                         <IconButton label={`Edit ${nameOf(row)}`} light={top} onClick={() => setEditing({ plan: row, isNew: false })}><Pencil className="size-4" /></IconButton>
                         {!DEFAULTS.some((d) => d.id === row.id) ? <IconButton label={`Delete ${nameOf(row)}`} light={top} onClick={() => setAsking({ plan: row, what: "delete" })}><Trash2 className="size-4" /></IconButton> : row.id !== "free" && <IconButton label={`Reset ${nameOf(row)} to its first price`} light={top} onClick={() => setAsking({ plan: row, what: "reset" })}><RotateCcw className="size-4" /></IconButton>}
                       </span>
                     </div>
-                    <p className="mt-4 flex items-center gap-2 text-base font-semibold">{nameOf(row)}{draft[row.id] && <span className="size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</p>
-                    <p className="mt-1 text-2xl font-semibold tracking-[-0.03em] tabular-nums">${row.usd ?? 0}<span className={cn("text-sm font-normal tracking-normal", top ? "text-white/90" : "text-muted-foreground")}> a month</span></p>
-                    <p className={cn("mt-1 text-[13px] tabular-nums", top ? "text-white/90" : "text-muted-foreground")}>{row.id === "free" ? "Free for everyone" : `${(row.etb ?? 0).toLocaleString("en-US")} ETB with Chapa`}</p>
-                    <p className={cn("mt-3 min-h-10 text-[13px] leading-snug", top ? "text-white" : "")}>{row.tagline || DEFAULTS.find((d) => d.id === row.id)?.tagline}</p>
-                    {top ? <p className="mt-3 inline-block rounded-md bg-white px-2 py-1 text-[13px] font-semibold text-[#1949c8]">Most popular</p> : row.id !== "free" && !row.polarProductId && <p className="mt-3 text-[13px] font-medium text-amber">No Polar ID, so cards cannot pay</p>}
+                    <p className="relative mt-4 flex items-center gap-2 text-[15px] font-semibold">{nameOf(row)}{draft[row.id] && <span className="size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</p>
+                    <p className="relative mt-1 font-serif text-[2rem] font-medium leading-none tracking-[-0.02em] tabular-nums">${row.usd ?? 0}<span className={cn("font-sans text-sm font-normal tracking-normal", top ? "text-primary-foreground/85" : "text-muted-foreground")}> a month</span></p>
+                    <p className={cn("relative mt-2 text-[13px] tabular-nums", top ? "text-primary-foreground/90" : "text-muted-foreground")}>{row.id === "free" ? "Free for everyone" : `${(row.etb ?? 0).toLocaleString("en-US")} ETB with Chapa`}</p>
+                    <p className={cn("relative mt-3 min-h-10 text-[13px] leading-snug", top ? "text-primary-foreground" : "")}>{row.tagline || DEFAULTS.find((d) => d.id === row.id)?.tagline}</p>
+                    {top ? <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-foreground px-2.5 py-1 text-[12px] font-semibold text-primary shadow-sm"><span className="size-1.5 rounded-full bg-primary" /> Most popular</p> : row.id !== "free" && !row.polarProductId && <p className="mt-3 text-[13px] font-medium text-amber">No Polar ID, so cards cannot pay</p>}
                   </th>
                 );
               })}
@@ -107,24 +130,41 @@ export function PlanFeatures() {
           </thead>
           <tbody>
             {FEATURES.map((f) => (
-              <tr key={f.label} className="group border-t border-border">
-                <th scope="row" className="sticky left-0 z-10 bg-card px-6 py-4 font-normal group-hover:bg-canvas max-sm:px-4">
+              <tr key={f.label} className="group border-t border-border transition-colors">
+                <th scope="row" className="sticky left-0 z-10 bg-card px-6 py-4 font-normal transition-colors group-hover:bg-primary-soft/40 max-sm:px-4">
                   <span className="flex items-center gap-3.5">
-                    <f.icon aria-hidden className="size-5 shrink-0 text-primary max-sm:hidden" />
-                    <span><span className="block text-sm font-semibold">{f.label}</span><span className="block text-[13px] text-muted-foreground">{f.note}</span></span>
+                    <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl border border-border bg-primary-soft/60 text-primary max-sm:hidden"><f.icon className="size-[18px]" /></span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">{f.label}</span>
+                      <span className="block text-[13px] text-muted-foreground">{f.note}</span>
+                      {WITH_MODE.has(f.key) && !f.follows && (
+                        (() => {
+                          const shown = (modes.data?.[f.key] ?? "preview") === "preview";
+                          const Icon = shown ? Eye : EyeOff;
+                          return (
+                            <span className="mt-2 flex items-center gap-2 text-[11px]" title={shown ? "Plans without it see the page with an upgrade card" : "Plans without it do not see it at all"}>
+                              <button type="button" role="switch" aria-checked={shown} aria-label={`Show ${f.label} as a preview to plans without it`} onClick={() => void setMode(f.key, shown ? "hide" : "preview")} className={cn("relative h-4 w-7 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", shown ? "bg-primary" : "bg-input")}>
+                                <span className={cn("absolute left-0.5 top-0.5 size-3 rounded-full bg-primary-foreground shadow transition-transform", shown && "translate-x-3")} />
+                              </button>
+                              <span className={cn("flex items-center gap-1 font-medium", shown ? "text-primary" : "text-muted-foreground")}><Icon className="size-3" /> {shown ? "Preview" : "Hidden"}</span>
+                            </span>
+                          );
+                        })()
+                      )}
+                    </span>
                   </span>
                 </th>
                 {rows.map((row) => {
                   const on = Boolean(row[f.key]);
                   const amount = f.limit ? Number(row[f.limit]) : 0;
                   return (
-                    <td key={row.id} className={cn("border-l border-border px-5 py-4 align-middle group-hover:bg-canvas", row.id === popular && "bg-primary-soft/60")}>
+                    <td key={row.id} className={cn("border-l border-border px-5 py-4 align-middle transition-colors group-hover:bg-primary-soft/40", row.id === popular && "bg-primary-soft/50")}>
                       <div className="flex min-h-10 items-center gap-3">
                         {!f.follows && <Switch on={on} label={`${f.label} on ${nameOf(row)}`} onChange={(next) => patch(row, { [f.key]: next })} />}
-                        {!on ? <span className="text-sm text-muted-foreground">Off</span> : f.limit && (
-                          <span className="flex h-10 items-center overflow-hidden rounded-lg border border-input bg-card focus-within:border-primary">
-                            {amount >= NO_LIMIT ? <span className="px-3 text-sm font-semibold">No limit</span> : <input type="number" min={0} aria-label={`${f.label} on ${nameOf(row)}, ${f.note.toLowerCase()}`} value={amount} onChange={(e) => patch(row, { [f.limit!]: Math.max(0, Number(e.target.value)) })} className="h-full w-16 bg-transparent px-2.5 text-center text-sm font-semibold tabular-nums outline-none" />}
-                            <button type="button" aria-pressed={amount >= NO_LIMIT} aria-label={`No limit for ${f.label} on ${nameOf(row)}`} title={amount >= NO_LIMIT ? "Set a limit" : "No limit"} onClick={() => patch(row, { [f.limit!]: amount >= NO_LIMIT ? 100 : NO_LIMIT })} className={cn("grid h-full w-10 cursor-pointer place-items-center border-l border-input text-lg leading-none", amount >= NO_LIMIT ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>∞</button>
+                        {!on ? <span className="rounded-full bg-muted px-2.5 py-1 text-[12px] font-medium text-muted-foreground">Off</span> : f.limit && (
+                          <span className="flex h-10 items-center overflow-hidden rounded-full border border-input bg-card shadow-sm transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
+                            {amount >= NO_LIMIT ? <span className="pl-4 pr-3 text-sm font-semibold text-primary">No limit</span> : <input type="number" min={0} aria-label={`${f.label} on ${nameOf(row)}, ${f.note.toLowerCase()}`} value={amount} onChange={(e) => patch(row, { [f.limit!]: Math.max(0, Number(e.target.value)) })} className="h-full w-16 bg-transparent pl-3.5 pr-1 text-center text-sm font-semibold tabular-nums outline-none" />}
+                            <button type="button" aria-pressed={amount >= NO_LIMIT} aria-label={`No limit for ${f.label} on ${nameOf(row)}`} title={amount >= NO_LIMIT ? "Set a limit" : "No limit"} onClick={() => patch(row, { [f.limit!]: amount >= NO_LIMIT ? 100 : NO_LIMIT })} className={cn("grid h-full w-11 cursor-pointer place-items-center border-l border-input text-lg leading-none transition-colors", amount >= NO_LIMIT ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-primary-soft hover:text-primary")}>∞</button>
                           </span>
                         )}
                       </div>

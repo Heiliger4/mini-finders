@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { asMessage, chatError, MessageField } from "@/components/chat/MessageField";
 import { cn } from "@/lib/cn";
 import { showPlanLimit } from "@/components/billing/PlanLimitDialog";
+import { useHelp } from "@/components/plans/PaidHelp";
 
 const AssistantMessageContent = dynamic(
   () => import("./AssistantMessageContent").then((mod) => mod.AssistantMessageContent),
@@ -91,7 +92,9 @@ export function FloatingChatWidget() {
   const { me } = useAuth();
   const pathname = usePathname();
   // Nothing to ask on the sign-in page, and the dashboard has the advisor in its own menu.
-  const hidden = pathname.startsWith("/auth") || pathname.startsWith("/dashboard");
+  // Also gone for a signed-in plan without the advisor, when the admin set it to hide.
+  const advisor = useHelp("chat");
+  const hidden = pathname.startsWith("/auth") || pathname.startsWith("/dashboard") || (advisor.signedIn && advisor.hidden);
   // The label shows at the top of a page, then folds to an icon so it does not cover content.
   const [atTop, setAtTop] = useState(true);
   useEffect(() => {

@@ -86,7 +86,7 @@ export function AdForm({ start, step: first = 0, isNew, countAt, onClose, onSave
           {STEPS.map((s, n) => (
             <li key={s.title} className="max-lg:flex-1">
               <button type="button" aria-current={step === n ? "step" : undefined} onClick={() => go(n)} className={cn("flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left", step === n ? "bg-primary text-primary-foreground" : "hover:bg-muted")}>
-                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold", step === n ? "bg-white text-[#1949c8]" : done[n] && n <= reached ? "bg-primary-soft text-primary" : "border border-input text-muted-foreground")}>{done[n] && n <= reached && step !== n ? <Check aria-label="Done" className="size-4" /> : n + 1}</span>
+                <span className={cn("grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-semibold", step === n ? "bg-primary-foreground text-primary" : done[n] && n <= reached ? "bg-primary-soft text-primary" : "border border-input text-muted-foreground")}>{done[n] && n <= reached && step !== n ? <Check aria-label="Done" className="size-4" /> : n + 1}</span>
                 <span><span className="block whitespace-nowrap text-sm font-semibold max-sm:hidden">{s.title}</span><span className={cn("block text-[13px] max-lg:hidden", step === n ? "text-primary-foreground/90" : "text-muted-foreground")}>{s.note}</span></span>
               </button>
             </li>

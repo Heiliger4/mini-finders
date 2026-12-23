@@ -152,6 +152,7 @@ export class MeController {
       }),
       plan: isAdmin(req.roles) ? null : entitlements.plan,
       features: entitlements,
+      featureModes: await this.features.modes(),
       subscription: isAdmin(req.roles) ? null : subscription,
     };
   }

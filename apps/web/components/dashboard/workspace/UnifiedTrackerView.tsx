@@ -16,6 +16,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { cn } from "@/lib/cn";
+import { PaidNote, useHelp } from "@/components/plans/PaidHelp";
 import { BOARD_CARDS_CLASS, BOARD_COLUMN_CLASS, BOARD_ROW_CLASS } from "@/components/dashboard/board-layout";
 
 export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab?: string }) {
@@ -23,6 +24,9 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
   const isAdmin = me?.roles?.includes("admin");
 
   const [activeTab, setActiveTab] = useState<string>(initialTab);
+  // Each tracker the plan lacks shows a card to upgrade, or is left out when the admin set it to hide.
+  const apps = useHelp("applications");
+  const profs = useHelp("professors");
   const [definitions, setDefinitions] = useState<any[]>([]);
   const [sections, setSections] = useState<any[]>([]);
   const [userEntries, setUserEntries] = useState<any[]>([]);
@@ -35,6 +39,13 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  // A hidden tracker opens the next one there is.
+  useEffect(() => {
+    const other = definitions.find((d) => d.slug !== "applications" && d.slug !== "professors")?.slug;
+    const next = activeTab === "applications" && apps.hidden ? (profs.hidden ? other : "professors") : activeTab === "professors" && profs.hidden ? (apps.hidden ? other : "applications") : undefined;
+    if (next) setActiveTab(next);
+  }, [activeTab, apps.hidden, profs.hidden, definitions]);
 
   useEffect(() => {
     loadDefinitions();
@@ -141,13 +152,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
   const known = (slug: string, fallback: string) => definitions.find((d) => d.slug === slug)?.title || fallback;
   const nav = (
     <>
-      <SideChoice on={activeTab === "applications"} icon={Briefcase} label={known("applications", "Applications")} onClick={() => setActiveTab("applications")} />
-      <SideChoice on={activeTab === "professors"} icon={GraduationCap} label={known("professors", "Professors")} onClick={() => setActiveTab("professors")} />
+      {!apps.hidden && <SideChoice on={activeTab === "applications"} icon={Briefcase} label={known("applications", "Applications")} onClick={() => setActiveTab("applications")} />}
+      {!profs.hidden && <SideChoice on={activeTab === "professors"} icon={GraduationCap} label={known("professors", "Professors")} onClick={() => setActiveTab("professors")} />}
       {definitions.filter((d) => d.slug !== "applications" && d.slug !== "professors").map((d) => <SideChoice key={d.slug} on={activeTab === d.slug} icon={Layers} label={d.title} onClick={() => setActiveTab(d.slug)} />)}
     </>
   );
-  if (activeTab === "applications") return <ApplicationsSection nav={nav} />;
-  if (activeTab === "professors") return <ProfessorsSection nav={nav} />;
+  const lockedTracker = (name: string) => <WithSide label="Trackers" side={nav}><PaidNote name={name} /></WithSide>;
+  if (activeTab === "applications") return apps.ready && !apps.allowed ? lockedTracker("The application tracker") : <ApplicationsSection nav={nav} />;
+  if (activeTab === "professors") return profs.ready && !profs.allowed ? lockedTracker("The professor tracker") : <ProfessorsSection nav={nav} />;
 
   return (
     <div>

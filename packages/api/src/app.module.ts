@@ -18,6 +18,7 @@ import { GroupsModule } from "./groups/groups.module";
 import { TrainingModule } from "./training/training.module";
 import { AdmissionsModule } from "./admissions/admissions.module";
 import { QuillModule } from "./quill/quill.module";
+import { WritingModule } from "./writing/writing.module";
 import { ReviewsModule } from "./reviews/reviews.module";
 import { CounsellorsModule } from "./counsellors/counsellors.module";
 import { FaqsModule } from "./faqs/faqs.module";
@@ -133,6 +134,7 @@ class RootController {
     CounsellorsModule,
     ReviewsModule,
     QuillModule,
+    WritingModule,
     AssessmentModule,
     GroupsModule,
     TrainingModule,

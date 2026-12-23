@@ -8,6 +8,8 @@ import {
   Award, BookOpen, CalendarDays, HeartHandshake, Landmark, MessageCircle,
   Briefcase,
   Feather,
+  FilePen,
+  ListChecks,
   ChevronDown,
   Compass,
   CreditCard,
@@ -37,6 +39,7 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { NavLinks, QUICK_SEARCHES } from "@/components/layout/NavLinks";
 import { UserButton } from "@/components/layout/UserButton";
 import { cn } from "@/lib/cn";
+import { useHelp, useHiddenPaths } from "@/components/plans/PaidHelp";
 import { canViewTab } from "@/lib/permissions";
 
 const LINKS = [
@@ -97,6 +100,7 @@ const DASH_ICONS: Record<string, React.ComponentType<{ className?: string }>> = 
 };
 
 function NavbarInner() {
+  const hiddenPaths = useHiddenPaths();
   const path = usePathname();
   const searchParams = useSearchParams();
   const { me } = useAuth();
@@ -137,7 +141,9 @@ function NavbarInner() {
 
   const admin = me?.isAdmin;
   const staff = me?.isManager;
-  const feats = me?.features;
+  const chatHidden = useHelp("chat").hidden;
+  const savesHidden = useHelp("saves").hidden;
+  const writerHidden = useHelp("writer").hidden;
 
   const dashboardGroups = [
     {
@@ -145,7 +151,7 @@ function NavbarInner() {
       label: "Workspace",
       items: [
         { id: "overview", label: "Dashboard", icon: DASH_ICONS.overview },
-        ...(feats?.chat !== false ? [{ id: "ai", label: "AI advisor", icon: Sparkles }] : []),
+        ...(!chatHidden ? [{ id: "ai", label: "AI advisor", icon: Sparkles }] : []),
       ],
     },
     {
@@ -153,7 +159,8 @@ function NavbarInner() {
       label: "Work",
       items: [
         { id: "tracker", label: "Tracker", icon: Briefcase },
-        ...(feats?.saves !== false ? [{ id: "saved", label: "Saved scholarships", icon: DASH_ICONS.saved }] : []),
+        ...(!savesHidden ? [{ id: "saved", label: "Saved scholarships", icon: DASH_ICONS.saved }] : []),
+        ...(!writerHidden ? [{ id: "writing", label: "Writing studio", icon: FilePen }] : []),
         { id: "messages", label: "Messages", icon: MessageCircle },
         { id: "sessions", label: "Sessions", icon: CalendarDays },
       ],
@@ -199,6 +206,7 @@ function NavbarInner() {
             items: [
               { id: "scholarships", label: "Scrape studio", icon: DASH_ICONS.scholarships },
               { id: "knowledge", label: "Quill knowledge", icon: Feather },
+              { id: "writing-questions", label: "Writing questions", icon: ListChecks },
               { id: "system-settings", label: "System settings", icon: DASH_ICONS["system-settings"] },
             ],
           },
@@ -355,7 +363,7 @@ function NavbarInner() {
                   Site
                 </p>
                 <nav className="flex flex-col gap-1">
-                  {LINKS.map((l) => {
+                  {LINKS.filter((l) => !hiddenPaths.has(l.href)).map((l) => {
                     const active = isActive(path, l.href);
                     return (
                       <Link
@@ -376,7 +384,7 @@ function NavbarInner() {
             </div>
           ) : (
             <nav aria-label="Main" className="flex flex-col gap-1">
-              {LINKS.map((l) => {
+              {LINKS.filter((l) => !hiddenPaths.has(l.href)).map((l) => {
                 const active = isActive(path, l.href);
                 return (
                   <Link

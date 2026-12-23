@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { emailLayout } from "../mail/layout";
 
 // Newsletter emails: the HTML template, unsubscribe links and sending through Resend's
 // batch API (up to 100 emails per call).
@@ -172,36 +173,18 @@ export type NewsletterContent = { subject: string; body: string; imageUrl?: stri
 export function renderNewsletter(content: NewsletterContent, email: string) {
   const site = appUrl();
   const image = content.imageUrl
-    ? `<tr><td style="padding:0;"><img src="${escapeHtml(content.imageUrl)}" alt="" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;"></td></tr>`
+    ? `<img src="${escapeHtml(content.imageUrl)}" alt="" width="528" style="display:block;width:100%;max-width:528px;height:auto;border:0;border-radius:16px;margin:0 0 22px;">`
     : "";
   const unsubscribe = unsubscribeUrl(email);
-  const html = `<!DOCTYPE html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHtml(content.subject)}</title></head>
-<body style="margin:0;padding:0;background:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f1f5f9;padding:32px 12px;">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background:#ffffff;border-radius:20px;overflow:hidden;border:1px solid #e2e8f0;">
-        <tr><td style="padding:24px 32px;border-bottom:1px solid #e2e8f0;">
-          <a href="${site}" style="text-decoration:none;color:#0f172a;font-size:20px;font-weight:800;">
-            <img src="${site}/logo-192.png" alt="" width="32" height="32" style="vertical-align:middle;border-radius:8px;margin-right:8px;">Finders
-          </a>
-        </td></tr>
-        ${image}
-        <tr><td style="padding:32px;">
-          <h1 style="margin:0 0 20px;font-size:24px;line-height:1.3;color:#0f172a;">${escapeHtml(content.subject)}</h1>
-          ${isHtml(content.body) ? editorHtmlToEmail(content.body) : bodyToHtml(content.body)}
-          <a href="${site}/find" style="display:inline-block;margin-top:8px;background:#2563eb;color:#ffffff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:12px;">Browse scholarships</a>
-        </td></tr>
-        <tr><td style="padding:20px 32px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.6;color:#64748b;">
-          You are getting this because you subscribed to scholarship alerts on <a href="${site}" style="color:#64748b;">Finders</a>.
-          <a href="${unsubscribe}" style="color:#64748b;text-decoration:underline;">Unsubscribe</a>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body>
-</html>`;
+  const html = emailLayout({
+    title: content.subject,
+    preheader: "New scholarships and deadlines from Finders.",
+    eyebrow: "This week on Finders",
+    heading: content.subject,
+    body: `${image}${isHtml(content.body) ? editorHtmlToEmail(content.body) : bodyToHtml(content.body)}`,
+    button: { label: "Browse scholarships", url: `${site}/find` },
+    footer: `You get this because you subscribed to scholarship alerts on Finders. <a href="${escapeHtml(unsubscribe)}" style="color:#6b7a93;text-decoration:underline;">Unsubscribe</a>`,
+  });
   const plain = isHtml(content.body) ? htmlToText(content.body) : content.body.trim();
   const text = `${content.subject}\n\n${plain}\n\nBrowse scholarships: ${site}/find\n\nUnsubscribe: ${unsubscribe}`;
   return { html, text, unsubscribe };

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UnlessHidden } from "@/components/plans/PaidHelp";
 import { YOUTUBE } from "@/lib/youtube";
 import { BrandMark, Wordmark } from "@/components/brand/Wordmark";
 
@@ -76,7 +77,8 @@ export function Footer() {
                 <h2 className="text-sm font-semibold">{col.title}</h2>
                 <ul className="mt-4 space-y-3">
                   {col.links.map((l) => (
-                    <li key={l.href}>
+                    <UnlessHidden key={l.href} href={l.href}>
+                    <li>
                       <Link
                         href={l.href}
                         className="text-sm text-band-muted underline-offset-4 transition-colors hover:text-band-foreground hover:underline"
@@ -84,6 +86,7 @@ export function Footer() {
                         {l.label}
                       </Link>
                     </li>
+                    </UnlessHidden>
                   ))}
                 </ul>
               </div>

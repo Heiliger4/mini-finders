@@ -12,6 +12,7 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { PaidNote, useHelp } from "@/components/plans/PaidHelp";
 
 export type Doc = { id: string; name: string; content: string; createdAt: string };
 type Settings = { rules: string[]; documents: Doc[]; hasOpenRouterKey: boolean; openRouterModel: string | null };
@@ -21,6 +22,7 @@ const KEY = ["user-ai-settings"];
 export function AiSettings() {
   const qc = useQueryClient();
   const query = useQuery({ queryKey: KEY, queryFn: () => api<Settings>("/user/ai-settings") });
+  const ownKey = useHelp("ownApiChat");
   if (query.isError) return <p className="py-10 text-sm">We couldn&apos;t load your AI settings. <button type="button" onClick={() => void query.refetch()} className="cursor-pointer font-semibold text-primary underline">Try again</button></p>;
   if (!query.data) return <TableSkeleton rows={6} />;
 
@@ -43,7 +45,7 @@ export function AiSettings() {
         <RulesCard {...props} />
         <DocumentsCard {...props} />
       </div>
-      <KeyCard {...props} />
+      {ownKey.allowed ? <KeyCard {...props} /> : !ownKey.hidden && <PaidNote name="Your own AI key" note="With your own OpenRouter key, chats have no daily limit." />}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, m as motion } from "framer-motion";
 import { ArrowRight, Landmark, Milestone, Award, BookOpen, CalendarClock, ChevronDown, Globe2, GraduationCap, HeartHandshake, Microscope, PenLine, Plane, Star, UsersRound, type LucideIcon } from "lucide-react";
 import { FUNDS } from "@finders/shared";
+import { useHiddenPaths } from "@/components/plans/PaidHelp";
 import { CountryFlag } from "@/components/scholarship/CountryFlag";
 import { DeadlineBadge } from "@/components/scholarship/DeadlineBadge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -77,6 +78,7 @@ const ITEMS: { id: string; label: string; href: string; match: string[]; menu?: 
  * page. Menus open on hover, or from their arrow by keyboard or tap.
  */
 export function NavLinks({ path, className }: { path: string; className?: string }) {
+  const hidden = useHiddenPaths();
   const [hovered, setHovered] = useState<string | null>(null);
   const [menu, setMenu] = useState<MenuId | null>(null);
   const root = useRef<HTMLElement>(null);
@@ -123,7 +125,7 @@ export function NavLinks({ path, className }: { path: string; className?: string
       onMouseLeave={closeSoon}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setMenu(null)}
     >
-      {ITEMS.map((item) => {
+      {ITEMS.filter((item) => !hidden.has(item.href)).map((item) => {
         const active = activeId === item.id;
         const open = Boolean(item.menu) && menu === item.menu;
         return (
@@ -233,6 +235,7 @@ function FundsPanel({ onPick }: { onPick: () => void }) {
 }
 
 function GuidancePanel({ onPick }: { onPick: () => void }) {
+  const hidden = useHiddenPaths();
   return (
     <div className="grid w-[640px] grid-cols-2 divide-x divide-border">
       {GUIDANCE_MENU.map((column, i) => (
@@ -240,7 +243,7 @@ function GuidancePanel({ onPick }: { onPick: () => void }) {
           <Link href={column.href} onClick={onPick} className="group flex items-center gap-1.5 px-2.5 pb-2 pt-1 text-[15px] font-semibold text-primary underline-offset-4 hover:underline">
             {column.title} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          {column.entries.map((entry) => (
+          {column.entries.filter((entry) => !hidden.has(entry.href)).map((entry) => (
             <EntryLink key={entry.label} entry={entry} onPick={onPick} />
           ))}
         </div>

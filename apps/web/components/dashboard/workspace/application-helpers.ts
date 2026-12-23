@@ -12,8 +12,8 @@ export const STATUS_CONFIG: Record<
   },
   preparing: {
     label: "Preparing",
-    headerColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400",
-    badgeColor: "bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-500/20 dark:text-blue-300 dark:border-blue-500/30",
+    headerColor: "bg-muted text-foreground",
+    badgeColor: "bg-muted text-foreground border-border",
     border: "border-blue-300 dark:border-blue-500/30",
   },
   applied: {

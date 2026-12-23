@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OverviewActions } from "@/components/dashboard/workspace/StudentOverview";
 import { useRouter } from "next/navigation";
 import { useSearchParams } from "@/lib/navigation";
 import { useAuth } from "@/components/providers/auth-provider";
@@ -12,6 +13,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { ParticleLoader } from "@/components/ui/particle-loader";
 import { toast } from "sonner";
 import { canViewTab } from "@/lib/permissions";
+import { useHelp } from "@/components/plans/PaidHelp";
 
 // Each tab is its own bundle, fetched the first time it is opened, so the
 // dashboard does not download every section (and the admin tools) up front.
@@ -23,6 +25,8 @@ const MyReviewsSection = dynamic(() => import("@/components/dashboard/workspace/
 const SessionsSection = dynamic(() => import("@/components/dashboard/workspace/SessionsSection").then((mod) => mod.SessionsSection), { ssr: false, loading: SectionLoading });
 const CounsellorSection = dynamic(() => import("@/components/dashboard/workspace/CounsellorSection").then((mod) => mod.CounsellorSection), { ssr: false, loading: SectionLoading });
 const CommunitySection = dynamic(() => import("@/components/dashboard/workspace/CommunitySection").then((mod) => mod.CommunitySection), { ssr: false, loading: SectionLoading });
+const WritingStudio = dynamic(() => import("@/components/writing/WritingStudio").then((mod) => mod.WritingStudio), { ssr: false, loading: SectionLoading });
+const WritingQuestions = dynamic(() => import("@/components/dashboard/admin/WritingQuestions").then((mod) => mod.WritingQuestions), { ssr: false, loading: SectionLoading });
 const KnowledgeSection = dynamic(() => import("@/components/dashboard/admin/KnowledgeSection").then((mod) => mod.KnowledgeSection), { ssr: false, loading: SectionLoading });
 const ReviewsAdmin = dynamic(() => import("@/components/dashboard/admin/ReviewsAdmin").then((mod) => mod.ReviewsAdmin), { ssr: false, loading: SectionLoading });
 const OnboardingSection = dynamic(() => import("@/components/dashboard/admin/OnboardingSection").then((mod) => mod.OnboardingSection), { ssr: false, loading: SectionLoading });
@@ -47,6 +51,8 @@ const ALL_TABS: DashTab[] = [
   "applications",
   "professors",
   "saved",
+  "writing",
+  "writing-questions",
   "billing",
   "manager",
   "messages",
@@ -70,7 +76,7 @@ const ALL_TABS: DashTab[] = [
 ];
 
 const TITLES: Record<string, { title: string; subtitle: string }> = {
-  overview: { title: "Welcome back", subtitle: "What is due next, and where each application stands." },
+  overview: { title: "Overview", subtitle: "What is due next, and where each application stands." },
   ai: { title: "AI advisor", subtitle: "Ask about scholarships, share your résumé for tailored answers, and return to earlier chats." },
   "ai-settings": { title: "AI settings", subtitle: "How the AI advisor answers you, and what it knows about you. Only you can see this." },
   profile: { title: "Profile", subtitle: "Your details, used to match scholarships to you." },
@@ -83,6 +89,8 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   sessions: { title: "Sessions", subtitle: "Upcoming, and the past 30 days." },
   counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
   community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
+  writing: { title: "Writing studio", subtitle: "Essays and a LaTeX resume for one scholarship, written from your own answers." },
+  "writing-questions": { title: "Writing questions", subtitle: "What the writing studio asks for each fully funded fund before it writes." },
   knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
   "my-reviews": { title: "Your reviews", subtitle: "Tell other students what helped you." },
   admission: { title: "Admission help", subtitle: "University applications you follow together with a counsellor." },
@@ -142,6 +150,10 @@ export default function DashboardPage() {
   const router = useRouter();
   const sp = useSearchParams();
   const [tab, setTab] = useState<DashTab>("overview");
+  // A feature the plan lacks stays in the menu as a preview, unless the admin set it to hide.
+  const chatHidden = useHelp("chat").hidden;
+  const savesHidden = useHelp("saves").hidden;
+  const writerHidden = useHelp("writer").hidden;
 
   const { data: trackerDefsData } = useQuery({
     queryKey: ["tracker-definitions"],
@@ -208,7 +220,7 @@ export default function DashboardPage() {
       label: "Workspace",
       items: [
         { id: "overview" as const, label: "Overview" },
-        ...(feats.chat !== false ? [{ id: "ai" as const, label: "AI advisor" }] : []),
+        ...(!chatHidden ? [{ id: "ai" as const, label: "AI advisor" }] : []),
       ],
     },
     {
@@ -216,7 +228,8 @@ export default function DashboardPage() {
       label: "Work",
       items: [
         { id: "tracker" as const, label: "Tracker", count: trackerCount.data?.length },
-        ...(feats.saves !== false ? [{ id: "saved" as const, label: "Saved scholarships", count: savedCount.data?.length }] : []),
+        ...(!savesHidden ? [{ id: "saved" as const, label: "Saved scholarships", count: savedCount.data?.length }] : []),
+        ...(!writerHidden ? [{ id: "writing" as const, label: "Writing studio" }] : []),
         { id: "messages" as const, label: "Messages", count: unread.data?.count },
         { id: "sessions" as const, label: "Sessions" },
         { id: "admission" as const, label: "Admission help" },
@@ -227,7 +240,7 @@ export default function DashboardPage() {
       label: "Account",
       items: [
         { id: "profile" as const, label: "Profile" },
-        ...(feats.chat !== false ? [{ id: "ai-settings" as const, label: "AI settings" }] : []),
+        ...(!chatHidden ? [{ id: "ai-settings" as const, label: "AI settings" }] : []),
         { id: "my-reviews" as const, label: "Your reviews" },
         { id: "counsellor" as const, label: "Counsellor profile" },
         // Only for people who have a plan to manage. Others meet plans when they reach a limit.
@@ -265,6 +278,7 @@ export default function DashboardPage() {
             items: [
               { id: "scholarships" as const, label: "Scrape studio" },
               { id: "knowledge" as const, label: "Quill knowledge" },
+              { id: "writing-questions" as const, label: "Writing questions" },
               { id: "system-settings" as const, label: "System settings" },
             ],
           },
@@ -307,6 +321,7 @@ export default function DashboardPage() {
       groups={groups}
       title={title}
       subtitle={meta.subtitle}
+      actions={tab === "overview" && !admin && !staff ? <OverviewActions /> : undefined}
     >
       {tab === "overview" && (canViewTab(me, "overview") ? <OverviewSection /> : <AccessDenied />)}
       {tab === "ai" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSection />)}
@@ -326,6 +341,8 @@ export default function DashboardPage() {
       {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
       {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}
       {tab === "knowledge" && (canViewTab(me, "knowledge") ? <KnowledgeSection /> : <AccessDenied />)}
+      {tab === "writing" && (canViewTab(me, "writing") ? <WritingStudio /> : <AccessDenied />)}
+      {tab === "writing-questions" && (canViewTab(me, "writing-questions") ? <WritingQuestions /> : <AccessDenied />)}
       {tab === "reviews" && (canViewTab(me, "reviews") ? <ReviewsAdmin /> : <AccessDenied />)}
       {tab === "onboarding" && (canViewTab(me, "onboarding") ? <OnboardingSection /> : <AccessDenied />)}
       {tab === "manager" && (canViewTab(me, "manager") ? <ManagerSection /> : <AccessDenied />)}

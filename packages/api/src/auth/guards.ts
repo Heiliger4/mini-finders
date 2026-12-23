@@ -11,6 +11,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingHttpHeaders } from "node:http";
 import { isManager } from "../common/roles";
 import { BEFORE_PASSWORD, IS_PUBLIC, OPTIONAL_AUTH, ROLES_KEY } from "../common/tokens";
+import { TtlCache } from "../common/ttl-cache";
 import { auth } from "./auth";
 import { readSessionToken, SessionSecurityService } from "./session-security.service";
 
@@ -29,6 +30,10 @@ function headersWithoutSessionCache(nodeHeaders: IncomingHttpHeaders) {
   headers.set("cookie", cleaned);
   return headers;
 }
+
+
+/** An account's status, roles and teams, for 20 seconds. A role change applies within that time. */
+const ACCOUNT = new TtlCache<{ status: string; mustChangePassword: boolean; roles: { role: string }[]; memberships: { community_id: string; role: string }[] } | null>(20_000);
 
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -50,22 +55,19 @@ export class SessionGuard implements CanActivate {
     ]);
 
     const presentedToken = readSessionToken(req.headers?.cookie);
-    if (presentedToken && (await this.sessions.isBlacklisted(presentedToken))) {
+    // The revoked-token check and the session lookup do not depend on each other: ask both at once.
+    const [blacklisted, found] = await Promise.all([
+      presentedToken ? this.sessions.isBlacklisted(presentedToken) : Promise.resolve(false),
+      auth.api.getSession({ headers: headersWithoutSessionCache(req.headers), query: { disableCookieCache: true } }).catch(() => null),
+    ]);
+    if (blacklisted) {
       this.sessions.clearSessionCookie(ctx.switchToHttp().getResponse());
       if (!isPublic && !optional) throw new UnauthorizedException("Session has been revoked.");
       req.roles = [];
       return true;
     }
 
-    let session = null;
-    try {
-      session = await auth.api.getSession({
-        headers: headersWithoutSessionCache(req.headers),
-        query: { disableCookieCache: true },
-      });
-    } catch {
-      session = null;
-    }
+    let session: Awaited<ReturnType<typeof auth.api.getSession>> | { user: { id: string; email: string; name: string; image: string | null; status: string }; session: unknown } | null = found;
 
     if (!session && presentedToken) {
       const row = await this.sessions.findSessionForToken(presentedToken);
@@ -83,10 +85,14 @@ export class SessionGuard implements CanActivate {
     if (session) {
       const userId = session.user.id;
       // Status and roles in one round trip instead of two.
-      const dbUser = await this.prisma.user.findUnique({
-        where: { id: userId },
-        select: { status: true, mustChangePassword: true, roles: { select: { role: true } }, memberships: { where: { community: { active: true } }, orderBy: { created_at: "asc" }, select: { community_id: true, role: true } } },
-      });
+      // Kept for a few seconds per session: a page asks for several things at once, and each
+      // request would otherwise look up the same roles again.
+      const dbUser = await ACCOUNT.get(`${userId}:${presentedToken ?? ""}`, () =>
+        this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { status: true, mustChangePassword: true, roles: { select: { role: true } }, memberships: { where: { community: { active: true } }, orderBy: { created_at: "asc" }, select: { community_id: true, role: true } } },
+        }),
+      );
       if (!dbUser) {
         req.roles = [];
         if (!isPublic && !optional) throw new UnauthorizedException("Invalid session.");

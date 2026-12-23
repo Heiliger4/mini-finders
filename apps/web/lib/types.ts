@@ -190,8 +190,13 @@ export type Me = {
     admissionHelp?: boolean;
     practice?: boolean;
     shortlist?: boolean;
+    quill?: boolean;
+    writer?: boolean;
+    adFree?: boolean;
     plan?: string;
   };
+  /** What a paid page does for a plan without it: a preview with an upgrade, or nothing. */
+  featureModes?: Partial<Record<string, "preview" | "hide">>;
   subscription: {
     id: string;
     plan: string;

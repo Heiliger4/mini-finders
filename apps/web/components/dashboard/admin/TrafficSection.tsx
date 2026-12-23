@@ -10,6 +10,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { cleanTitle } from "@/lib/scholarship";
 import { Band, Panel, SIDE, SideChoice } from "@/components/dashboard/kit";
+import { SegmentBar } from "@/components/dashboard/viz";
 import { Skeleton } from "@/components/ui/skeleton";
 import { stepsOf } from "@/lib/tracker-steps";
 import type { Profile, Scholarship } from "@/lib/types";
@@ -153,7 +154,7 @@ export function TrafficSection() {
   const label = RANGES.find((r) => r.id === range)!.label;
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <aside className={SIDE} aria-label="Time">
         <p className="px-2.5 pb-1.5 pt-1 text-sm font-semibold max-lg:hidden">Time</p>
         {RANGES.map((r) => <SideChoice key={r.id} on={range === r.id} onClick={() => setRange(r.id)} label={`Last ${r.label}`} />)}
@@ -332,14 +333,15 @@ function Ranked({
   const shown = (inOrder ? all : all.filter((r) => r.value > 0).sort((a, b) => b.value - a.value)).slice(0, limit);
   const max = Math.max(...shown.map((r) => r.value), 1);
   return (
-    <ul className="space-y-3.5">
-      {shown.map((r) => (
-        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`}>
-          <div className="flex items-baseline justify-between gap-4 text-sm">
-            {link ? <Link href={r.name || fallback} className="truncate underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : <span className="truncate">{r.name || fallback}</span>}
-            <span className="shrink-0 tabular-nums"><span className="font-semibold">{nf(r.value)}</span>{share && <span className="ml-2 inline-block w-10 text-right text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}</span>
-          </div>
-          <div aria-hidden className="mt-1.5 h-2.5 rounded-r bg-muted"><div className="h-full rounded-r bg-[var(--chart-1)] transition-[width] duration-700" style={{ width: `${Math.max(0.5, (r.value / max) * 100)}%` }} /></div>
+    <ul className="space-y-1.5">
+      {shown.map((r, i) => (
+        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="dash-rise flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-[13px] transition-colors hover:bg-muted/40" style={{ animationDelay: `${i * 40}ms` }}>
+          <span className="w-[38%] min-w-0 shrink-0 truncate font-medium">
+            {link ? <Link href={r.name || fallback} className="underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : r.name || fallback}
+          </span>
+          <SegmentBar share={r.value / max} />
+          <span className="w-12 shrink-0 text-right font-semibold tabular-nums">{nf(r.value)}</span>
+          {share && <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}
         </li>
       ))}
     </ul>
