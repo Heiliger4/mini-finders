@@ -82,6 +82,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
   // Create Entry Modal State
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [newEntryTitle, setNewEntryTitle] = useState("");
+  const [newEntryStage, setNewEntryStage] = useState("");
   const [creatingEntry, setCreatingEntry] = useState(false);
 
   async function handleCreateEntrySubmit(e: React.FormEvent) {
@@ -92,7 +93,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
     try {
       const res = await api<any>(`/trackers/user/${activeTab}`, {
         method: "POST",
-        body: JSON.stringify({ title: newEntryTitle.trim() }),
+        body: JSON.stringify({ title: newEntryTitle.trim(), ...(newEntryStage && { stage_id: newEntryStage }) }),
       });
       toast.success(`Created "${newEntryTitle}" card!`);
       setNewEntryTitle("");
@@ -124,6 +125,32 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
     }
   }
 
+  // Cards ticked in List view, to move to a step together.
+  // The ticks belong to one tracker, so opening another starts with none.
+  const [ticks, setTicks] = useState<{ tab: string; ids: string[] }>({ tab: "", ids: [] });
+  const picked = ticks.tab === activeTab ? ticks.ids : [];
+  const setPicked = (next: string[] | ((now: string[]) => string[])) =>
+    setTicks((t) => {
+      const now = t.tab === activeTab ? t.ids : [];
+      return { tab: activeTab, ids: typeof next === "function" ? next(now) : next };
+    });
+  const [moving, setMoving] = useState(false);
+
+  async function moveTo(stageId: string) {
+    if (!picked.length || !stageId) return;
+    setMoving(true);
+    try {
+      const res = await api<{ moved: number }>(`/trackers/user/${activeTab}/move`, { method: "POST", body: JSON.stringify({ ids: picked, stage_id: stageId }) });
+      toast.success(`Moved ${res.moved} ${res.moved === 1 ? "card" : "cards"} to ${pipelineStages.find((x) => x.id === stageId)?.name}.`);
+      setPicked([]);
+      await loadUserEntries(activeTab);
+    } catch {
+      toast.error("Could not move the cards.");
+    } finally {
+      setMoving(false);
+    }
+  }
+
   // View state for custom trackers
   const [viewMode, setViewMode] = useState<"board" | "list">("board");
   const [activeStageFilter, setActiveStageFilter] = useState<string>("all");
@@ -148,6 +175,8 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           { id: "in_progress", name: "In Progress" },
           { id: "completed", name: "Completed" },
         ];
+  // A card whose step this tracker does not have sits on the first step, as the server files it.
+  const stageOf = (e: { stage_id?: string | null }): string => (pipelineStages.find((st) => st.id === e.stage_id) ?? pipelineStages[0]).id;
 
   const known = (slug: string, fallback: string) => definitions.find((d) => d.slug === slug)?.title || fallback;
   const nav = (
@@ -169,7 +198,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             <>
               {nav}
               <SideLabel>Step</SideLabel>
-              {[{ id: "all", name: "All steps" }, ...pipelineStages].map((st) => <SideChoice key={st.id} on={activeStageFilter === st.id} label={st.name} count={userEntries.filter((e) => st.id === "all" || (e.stage_id || pipelineStages[0].id) === st.id).length} onClick={() => setActiveStageFilter(st.id)} />)}
+              {[{ id: "all", name: "All steps" }, ...pipelineStages].map((st) => <SideChoice key={st.id} on={activeStageFilter === st.id} label={st.name} count={userEntries.filter((e) => st.id === "all" || stageOf(e) === st.id).length} onClick={() => setActiveStageFilter(st.id)} />)}
+              {viewMode === "list" && picked.length > 0 && (
+                <>
+                  <SideLabel>Move {picked.length} selected</SideLabel>
+                  {pipelineStages.map((st) => <SideChoice key={st.id} on={false} label={`To ${st.name}`} onClick={() => !moving && void moveTo(st.id)} />)}
+                  <SideChoice on={false} label="Clear selection" onClick={() => setPicked([])} />
+                </>
+              )}
             </>
           }
         >
@@ -181,7 +217,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             </div>
             <div className="flex gap-2.5">
               <Two value={viewMode} onChange={setViewMode} options={[["board", "Board"], ["list", "List"]]} />
-              <Button type="button" onClick={() => setCreateModalOpen(true)}><Plus className="size-4" /> Add</Button>
+              <Button type="button" onClick={() => { setNewEntryStage(activeStageFilter !== "all" ? activeStageFilter : ""); setCreateModalOpen(true); }}><Plus className="size-4" /> Add</Button>
             </div>
           </div>
 
@@ -192,7 +228,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             /* Board / Kanban View */
             <div className={BOARD_ROW_CLASS}>
               {pipelineStages.map((stage) => {
-                const stageEntries = userEntries.filter((e) => (e.stage_id || pipelineStages[0].id) === stage.id);
+                const stageEntries = userEntries.filter((e) => stageOf(e) === stage.id);
                 if (activeStageFilter !== "all" && activeStageFilter !== stage.id) return null;
 
                 return (
@@ -271,7 +307,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                             {/* Stage Selector Dropdown */}
                             <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border/40 pt-2" onClick={(e) => e.stopPropagation()}>
                               <CustomSelect
-                                value={entry.stage_id || pipelineStages[0].id}
+                                value={stageOf(entry)}
                                 onChange={(val) => {
                                   handleSaveEntryUpdate(entry.id, { stage_id: val });
                                 }}
@@ -292,7 +328,7 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
             /* List View */
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {userEntries
-                .filter((e) => activeStageFilter === "all" || (e.stage_id || pipelineStages[0].id) === activeStageFilter)
+                .filter((e) => activeStageFilter === "all" || stageOf(e) === activeStageFilter)
                 .map((entry) => (
                   <div
                     key={entry.id}
@@ -300,13 +336,23 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                     className="group cursor-pointer rounded-2xl border border-border bg-card p-5 transition hover:border-primary/50 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
+                      <div className="flex items-start gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Select ${entry.title}`}
+                        checked={picked.includes(entry.id)}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={(e) => setPicked((now) => (e.target.checked ? [...now, entry.id] : now.filter((x) => x !== entry.id)))}
+                        className="mt-1 size-4 shrink-0 cursor-pointer rounded accent-primary"
+                      />
+                      <div className="min-w-0">
                         <h3 className="text-base font-semibold text-foreground group-hover:text-primary transition">
                           {entry.title}
                         </h3>
                         <span className="inline-block mt-1 rounded-full bg-primary-soft text-primary px-2.5 py-0.5 text-xs font-semibold">
-                          {pipelineStages.find((st) => st.id === (entry.stage_id || pipelineStages[0].id))?.name || "To Do"}
+                          {pipelineStages.find((st) => st.id === stageOf(entry))?.name}
                         </span>
+                      </div>
                       </div>
                       <div className="flex items-center gap-1 shrink-0">
                         <button
@@ -387,6 +433,14 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
                 className="mt-1 text-[13px] rounded-xl"
               />
             </div>
+            <div>
+              <label className="text-[13px] font-semibold text-foreground">Step</label>
+              <SelectField
+                value={newEntryStage || (activeStageFilter !== "all" ? activeStageFilter : pipelineStages[0].id)}
+                onChange={setNewEntryStage}
+                options={pipelineStages.map((st) => ({ value: st.id, label: st.name }))}
+              />
+            </div>
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/60">
               <Button type="button" variant="outline" size="sm" onClick={() => setCreateModalOpen(false)} className="rounded-xl">
                 Cancel
@@ -405,6 +459,8 @@ export function UnifiedTrackerView({ initialTab = "applications" }: { initialTab
           entry={selectedEntry}
           definition={currentDefinition}
           sections={currentSections}
+          steps={pipelineStages}
+          stage={stageOf(selectedEntry)}
           onClose={() => setSelectedEntry(null)}
           onUpdate={handleSaveEntryUpdate}
         />
@@ -523,12 +579,16 @@ function EntryDetailModal({
   entry,
   definition,
   sections,
+  steps,
+  stage,
   onClose,
   onUpdate,
 }: {
   entry: any;
   definition: any;
   sections: any[];
+  steps: Array<{ id: string; name: string }>;
+  stage: string;
   onClose: () => void;
   onUpdate: (id: string, updatedFields: any) => Promise<void>;
 }) {
@@ -559,6 +619,11 @@ function EntryDetailModal({
             </div>
           </div>
         </DialogHeader>
+
+        <div className="max-w-xs space-y-1.5">
+          <label className="text-[13px] font-semibold text-foreground">Step</label>
+          <SelectField value={stage} onChange={(to) => void onUpdate(entry.id, { stage_id: to })} options={steps.map((st) => ({ value: st.id, label: st.name }))} />
+        </div>
 
         {/* Dynamic Fields rendered side-by-side as horizontally scrollable tab columns */}
         {/* Dynamic Fields rendered using sub-section tab pills */}

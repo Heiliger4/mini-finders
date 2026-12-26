@@ -1,0 +1,39 @@
+import { stepFromText } from "./trackers.service";
+
+const steps = (...names: string[]) => names.map((name) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "_"), name }));
+const events = steps("Interested", "Preparing", "Submitted", "Accepted", "Closed");
+const jobs = steps("Pending", "Applied", "Interview", "Offer", "Rejected", "Closed");
+const investors = steps("To do", "In progress", "Done");
+const name = (list: typeof events, text: string) => stepFromText(list, text)?.name;
+
+describe("stepFromText", () => {
+  it("reads event statuses", () => {
+    expect(name(events, "Interested")).toBe("Interested");
+    expect(name(events, "preparing")).toBe("Preparing");
+    expect(name(events, "Registered")).toBe("Submitted");
+    expect(name(events, "Skipped")).toBe("Closed");
+    expect(name(events, "BLOCKED / Do Not Apply")).toBe("Closed");
+    expect(name(events, "draft ready, not sent")).toBe("Preparing");
+    expect(name(events, "")).toBeUndefined();
+  });
+
+  it("reads job statuses", () => {
+    expect(name(jobs, "Submitted")).toBe("Applied");
+    expect(name(jobs, "application received")).toBe("Applied");
+    expect(name(jobs, "Applied - Needs Interview")).toBe("Interview");
+    expect(name(jobs, "Rejected")).toBe("Rejected");
+    expect(name(jobs, "Expired")).toBe("Closed");
+    expect(name(jobs, "Blocked")).toBe("Pending");
+    expect(name(jobs, "Queued")).toBe("Pending");
+    expect(name(jobs, "Applying")).toBe("Pending");
+    expect(name(jobs, "To Do")).toBe("Pending");
+    expect(name(jobs, "something else")).toBeUndefined();
+  });
+
+  it("reads investor statuses", () => {
+    expect(name(investors, "contacted")).toBe("In progress");
+    expect(name(investors, "In progress")).toBe("In progress");
+    expect(name(investors, "done")).toBe("Done");
+    expect(name(investors, "todo")).toBe("To do");
+  });
+});
