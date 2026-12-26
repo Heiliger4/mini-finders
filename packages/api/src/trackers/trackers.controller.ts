@@ -78,6 +78,17 @@ export class TrackersController {
     return this.trackersService.createUserEntry(slug, userId, body);
   }
 
+  @Post("admin/definitions/:slug/repair-steps")
+  @Roles("admin")
+  async repairSteps(@Param("slug") slug: string) {
+    return this.trackersService.repairSteps(slug);
+  }
+
+  @Post("user/:slug/move")
+  async moveUserEntries(@Param("slug") slug: string, @Req() req: any, @Body() body: any) {
+    return this.trackersService.moveUserEntries(slug, req.authUser?.id, body?.ids, body?.stage_id);
+  }
+
   @Patch("user/entry/:id")
   async updateUserEntry(@Param("id") id: string, @Req() req: any, @Body() body: any) {
     const userId = req.authUser?.id;

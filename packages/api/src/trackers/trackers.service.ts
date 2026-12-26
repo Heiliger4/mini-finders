@@ -18,6 +18,46 @@ export function readSteps(raw: unknown): Step[] {
   return once;
 }
 
+
+/**
+ * Words people write in a card's Status, and the steps they mean, most telling first.
+ * A rule is used only when the tracker has one of its steps, so "Blocked" is Pending
+ * where there is a Pending step and Closed where there is not.
+ */
+const STATUS_WORDS: Array<[RegExp, string[]]> = [
+  [/interview|video/, ["interview"]],
+  [/reject|declin|unsuccessful/, ["rejected", "closed"]],
+  [/closed|expired|skipped|deadline passed|withdrawn|cancel/, ["closed", "rejected", "done"]],
+  [/offer/, ["offer", "accepted", "done"]],
+  [/accepted|admitted|\bwon\b|selected/, ["accepted", "offer", "done"]],
+  [/not (yet )?(sent|submitted|applied|registered)/, ["preparing", "pending", "to do", "interested"]],
+  [/submitted|applied|application received|registered|\bsent\b/, ["submitted", "applied", "in progress"]],
+  [/contacted|in progress|in-progress|ongoing|talking|follow/, ["in progress", "contacted", "preparing"]],
+  [/preparing|drafting|draft|working on/, ["preparing", "in progress"]],
+  [/blocked|do not apply/, ["pending", "closed"]],
+  [/pending|queued|running|applying|to ?do|not started|waiting/, ["pending", "to do", "waiting", "interested"]],
+  [/interested|watch|maybe|lead/, ["interested", "to do", "pending"]],
+  [/done|complete|finished/, ["done", "completed", "closed"]],
+];
+
+const plain = (x: unknown) => String(x ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+
+/** The step a piece of status text names, or undefined when it names none. */
+export function stepFromText(steps: Step[], text: unknown): Step | undefined {
+  const t = plain(text);
+  if (!t) return undefined;
+  const exact = steps.find((x) => plain(x.name) === t || plain(x.id) === t || plain(x.id.replace(/_/g, " ")) === t);
+  if (exact) return exact;
+  for (const [words, names] of STATUS_WORDS) {
+    if (!words.test(t)) continue;
+    for (const name of names) {
+      const hit = steps.find((x) => plain(x.name) === name);
+      if (hit) return hit;
+    }
+  }
+  return [...steps].sort((a, b) => b.name.length - a.name.length).find((x) => t.includes(plain(x.name)));
+}
+
 @Injectable()
 export class TrackersService {
   async getDefinitions() {
@@ -273,7 +313,62 @@ export class TrackersService {
     return prisma.customTrackerDefinition.delete({ where: { slug } });
   }
 
+  /**
+   * The steps a tracker's board shows, and the field that holds a card's status as text.
+   * The board takes its columns from a group-by field's options when there is one, so this does too.
+   */
+  private async board(slug: string) {
+    const def = await this.definition(slug);
+    const sections = await prisma.customTrackerSection.findMany({ where: { tracker_slug: slug }, orderBy: { order: "asc" } });
+    const group = sections.find((x) => x.is_group_by && Array.isArray(x.options) && x.options.length);
+    // A tracker with no steps shows these three on its board.
+    const shown = [{ id: "todo", name: "To Do" }, { id: "in_progress", name: "In Progress" }, { id: "completed", name: "Completed" }];
+    let steps: Step[] = shown;
+    try {
+      steps = readSteps(group ? group.options : def.pipeline_stages);
+    } catch {}
+    const status = group ?? sections.find((x) => /^status$/i.test(x.name.trim())) ?? sections.find((x) => /status|stage/i.test(x.name) && !/essay/i.test(x.name));
+    return { steps, status: status?.id };
+  }
+
+  /** The step a card belongs on: its own when the tracker has it, else what its Status says, else the first step. */
+  private placeOf(steps: Step[], statusId: string | undefined, card: { stage_id?: string | null; title?: string; custom_fields_data?: unknown }) {
+    if (card.stage_id && steps.some((x) => x.id === card.stage_id)) return card.stage_id;
+    const fields = (card.custom_fields_data ?? {}) as Record<string, unknown>;
+    const said = statusId ? fields[statusId] : undefined;
+    const fromStatus = typeof said === "string" ? stepFromText(steps, said) : undefined;
+    if (fromStatus) return fromStatus.id;
+    // A title that says the thing is over, such as "(Closed 2026)" or "BLOCKED / Do Not Apply".
+    const title = plain(card.title);
+    if (/\bclosed\b|blocked|do not apply/.test(title)) {
+      const over = steps.find((x) => ["closed", "rejected"].includes(plain(x.name)));
+      if (over) return over.id;
+    }
+    return steps[0].id;
+  }
+
+  /** Puts every card of a tracker that stands on no step of it onto one, in place. Returns the counts before and after. */
+  async repairSteps(slug: string, userId?: string) {
+    const { steps, status } = await this.board(slug);
+    const cards = await prisma.customTrackerData.findMany({ where: { tracker_slug: slug, ...(userId && { user_id: userId }) } });
+    const count = (list: Array<{ stage_id: string | null }>) =>
+      Object.fromEntries([...steps.map((x) => [x.name, list.filter((c) => c.stage_id === x.id).length] as const), ["(no step)", list.filter((c) => !steps.some((x) => x.id === c.stage_id)).length] as const]);
+    const before = count(cards);
+    const moves = cards.flatMap((c) => {
+      const to = this.placeOf(steps, status, c);
+      return to === c.stage_id ? [] : [{ id: c.id, to }];
+    });
+    for (let n = 0; n < moves.length; n += 100) {
+      await prisma.$transaction(moves.slice(n, n + 100).map((m) => prisma.customTrackerData.update({ where: { id: m.id }, data: { stage_id: m.to } })));
+    }
+    const moved = new Map(moves.map((m) => [m.id, m.to]));
+    const after = count(cards.map((c) => ({ stage_id: moved.get(c.id) ?? c.stage_id })));
+    return { tracker: slug, total: cards.length, moved: moves.length, before, after };
+  }
+
   async getUserEntries(trackerSlug: string, userId: string) {
+    // Cards made before every card got a step are put on one the first time they are read.
+    await this.repairSteps(trackerSlug, userId).catch(() => undefined);
     return prisma.customTrackerData.findMany({
       where: {
         user_id: userId,
@@ -281,6 +376,13 @@ export class TrackersService {
       },
       orderBy: { created_at: "desc" },
     });
+  }
+
+  /** Writes a step's name into the card's Status field, so the two never disagree. */
+  private withStatus(fields: unknown, statusId: string | undefined, step: Step | undefined) {
+    const data = { ...((fields ?? {}) as Record<string, unknown>) };
+    if (statusId && step) data[statusId] = step.name;
+    return data;
   }
 
   async createUserEntry(
@@ -295,18 +397,37 @@ export class TrackersService {
       essay_side_rules?: string;
     },
   ) {
+    const title = String(data.title ?? "").trim();
+    if (!title) throw new BadRequestException("Give the card a title.");
+    const { steps, status } = await this.board(trackerSlug);
+    // Every card starts on a step of its tracker: the one asked for, the one its Status names, or the first.
+    const stage_id = this.placeOf(steps, status, { stage_id: data.stage_id, title, custom_fields_data: data.custom_fields_data });
+    const step = steps.find((x) => x.id === stage_id);
     return prisma.customTrackerData.create({
       data: {
         user_id: userId,
         tracker_slug: trackerSlug,
-        stage_id: data.stage_id || "lead",
-        title: data.title,
-        custom_fields_data: data.custom_fields_data || {},
+        stage_id,
+        title,
+        custom_fields_data: this.withStatus(data.custom_fields_data, status, step) as any,
         links_json: data.links_json || [],
         files_json: data.files_json || [],
         essay_side_rules: data.essay_side_rules || "",
       },
     });
+  }
+
+  /** Moves several cards of one person to a step at once. */
+  async moveUserEntries(trackerSlug: string, userId: string, ids: unknown, stageId: unknown) {
+    const { steps, status } = await this.board(trackerSlug);
+    const step = steps.find((x) => x.id === stageId);
+    if (!step) throw new BadRequestException("Choose a step of this tracker.");
+    const list = (Array.isArray(ids) ? ids : []).map(String).slice(0, 1000);
+    const cards = await prisma.customTrackerData.findMany({ where: { id: { in: list }, user_id: userId, tracker_slug: trackerSlug } });
+    await prisma.$transaction(
+      cards.map((c) => prisma.customTrackerData.update({ where: { id: c.id }, data: { stage_id: step.id, custom_fields_data: this.withStatus(c.custom_fields_data, status, step) as any } })),
+    );
+    return { moved: cards.length, stage_id: step.id };
   }
 
   async updateUserEntry(
@@ -326,13 +447,30 @@ export class TrackersService {
     if (!existing) throw new NotFoundException("Entry not found");
     if (existing.user_id !== userId) throw new ForbiddenException();
 
+    // The step and the Status field say the same thing: a change to one is written to the other.
+    const { steps, status } = await this.board(existing.tracker_slug);
+    let stage_id = existing.stage_id;
+    let fields = data.custom_fields_data !== undefined ? data.custom_fields_data : existing.custom_fields_data;
+    if (data.stage_id !== undefined) {
+      const step = steps.find((x) => x.id === data.stage_id);
+      if (!step) throw new BadRequestException("Choose a step of this tracker.");
+      stage_id = step.id;
+      fields = this.withStatus(fields, status, step);
+    } else if (status && data.custom_fields_data !== undefined) {
+      const was = ((existing.custom_fields_data ?? {}) as Record<string, unknown>)[status];
+      const now = ((fields ?? {}) as Record<string, unknown>)[status];
+      const step = now !== was && typeof now === "string" ? stepFromText(steps, now) : undefined;
+      if (step) stage_id = step.id;
+    }
+    if (!stage_id || !steps.some((x) => x.id === stage_id)) stage_id = this.placeOf(steps, status, { ...existing, custom_fields_data: fields });
+
     return prisma.customTrackerData.update({
       where: { id },
       data: {
         title: data.title !== undefined ? data.title : existing.title,
-        stage_id: data.stage_id !== undefined ? data.stage_id : existing.stage_id,
+        stage_id,
         status: data.status !== undefined ? data.status : existing.status,
-        custom_fields_data: data.custom_fields_data !== undefined ? data.custom_fields_data : existing.custom_fields_data,
+        custom_fields_data: fields ?? undefined,
         links_json: data.links_json !== undefined ? data.links_json : existing.links_json,
         files_json: data.files_json !== undefined ? data.files_json : existing.files_json,
         essay_side_rules: data.essay_side_rules !== undefined ? data.essay_side_rules : existing.essay_side_rules,
