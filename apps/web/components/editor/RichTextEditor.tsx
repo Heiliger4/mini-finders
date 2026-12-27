@@ -222,7 +222,7 @@ export function RichTextEditor({
             void handleImageUpload(file);
           }
         }}
-        className="prose dark:prose-invert max-w-none [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
+        className="prose dark:prose-invert max-w-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
       />
 
       {/* FOOTER STATS BAR */}

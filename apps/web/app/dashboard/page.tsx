@@ -25,6 +25,7 @@ const MyReviewsSection = dynamic(() => import("@/components/dashboard/workspace/
 const SessionsSection = dynamic(() => import("@/components/dashboard/workspace/SessionsSection").then((mod) => mod.SessionsSection), { ssr: false, loading: SectionLoading });
 const CounsellorSection = dynamic(() => import("@/components/dashboard/workspace/CounsellorSection").then((mod) => mod.CounsellorSection), { ssr: false, loading: SectionLoading });
 const CommunitySection = dynamic(() => import("@/components/dashboard/workspace/CommunitySection").then((mod) => mod.CommunitySection), { ssr: false, loading: SectionLoading });
+const NotesSection = dynamic(() => import("@/components/dashboard/workspace/NotesSection").then((mod) => mod.NotesSection), { ssr: false, loading: SectionLoading });
 const WritingStudio = dynamic(() => import("@/components/writing/WritingStudio").then((mod) => mod.WritingStudio), { ssr: false, loading: SectionLoading });
 const WritingQuestions = dynamic(() => import("@/components/dashboard/admin/WritingQuestions").then((mod) => mod.WritingQuestions), { ssr: false, loading: SectionLoading });
 const KnowledgeSection = dynamic(() => import("@/components/dashboard/admin/KnowledgeSection").then((mod) => mod.KnowledgeSection), { ssr: false, loading: SectionLoading });
@@ -53,6 +54,7 @@ const ALL_TABS: DashTab[] = [
   "saved",
   "writing",
   "writing-questions",
+  "notes",
   "billing",
   "manager",
   "messages",
@@ -89,6 +91,7 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   sessions: { title: "Sessions", subtitle: "Upcoming, and the past 30 days." },
   counsellor: { title: "Counsellor profile", subtitle: "What students see when they choose a counsellor." },
   community: { title: "Community", subtitle: "Your team, the public page, and who changed what." },
+  notes: { title: "Notes", subtitle: "Private notes with a title and a formatted description. Only you can see them." },
   writing: { title: "Writing studio", subtitle: "Essays and a LaTeX resume for one scholarship, written from your own answers." },
   "writing-questions": { title: "Writing questions", subtitle: "What the writing studio asks for each fully funded fund before it writes." },
   knowledge: { title: "Quill knowledge", subtitle: "Rules, links and guides for each fund. Quill reads them when it helps a student apply." },
@@ -230,6 +233,7 @@ export default function DashboardPage() {
         { id: "tracker" as const, label: "Tracker", count: trackerCount.data?.length },
         ...(!savesHidden ? [{ id: "saved" as const, label: "Saved scholarships", count: savedCount.data?.length }] : []),
         ...(!writerHidden ? [{ id: "writing" as const, label: "Writing studio" }] : []),
+        { id: "notes" as const, label: "Notes" },
         { id: "messages" as const, label: "Messages", count: unread.data?.count },
         { id: "sessions" as const, label: "Sessions" },
         { id: "admission" as const, label: "Admission help" },
@@ -341,6 +345,7 @@ export default function DashboardPage() {
       {tab === "counsellor" && (canViewTab(me, "counsellor") ? <CounsellorSection /> : <AccessDenied />)}
       {tab === "community" && (canViewTab(me, "community") ? <CommunitySection /> : <AccessDenied />)}
       {tab === "knowledge" && (canViewTab(me, "knowledge") ? <KnowledgeSection /> : <AccessDenied />)}
+      {tab === "notes" && <NotesSection />}
       {tab === "writing" && (canViewTab(me, "writing") ? <WritingStudio /> : <AccessDenied />)}
       {tab === "writing-questions" && (canViewTab(me, "writing-questions") ? <WritingQuestions /> : <AccessDenied />)}
       {tab === "reviews" && (canViewTab(me, "reviews") ? <ReviewsAdmin /> : <AccessDenied />)}

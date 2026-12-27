@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bot, FilePen, ListChecks, Feather, Plane, BarChart3, BookOpen, CalendarDays, HeartHandshake,
-  Star, MessageCircle, Bookmark, Briefcase, CreditCard, GraduationCap, KeyRound, LayoutDashboard, Layers, Megaphone, PanelLeftClose, PanelLeftOpen, PenLine, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, Users, Mail } from "lucide-react";
+  Star, MessageCircle, Bookmark, Briefcase, CreditCard, GraduationCap, KeyRound, LayoutDashboard, Layers, Megaphone, PanelLeftClose, PanelLeftOpen, PenLine, ShieldCheck, SlidersHorizontal, Sparkles, UserRound, Users, Mail, NotebookPen } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -46,7 +46,8 @@ export type DashTab =
   | "system-settings"
   | "subscribers"
   | "writing"
-  | "writing-questions";
+  | "writing-questions"
+  | "notes";
 
 type Item = { id: DashTab; label: string; count?: number };
 type Group = { id: string; label: string; items: Item[] };
@@ -82,6 +83,7 @@ const ICONS = {
   subscribers: Mail,
   writing: FilePen,
   "writing-questions": ListChecks,
+  notes: NotebookPen,
 };
 
 export function DashboardShell({

@@ -70,6 +70,7 @@ model User {
   admissionCases        AdmissionCase[]        @relation("CaseStudent")
   admissionHelps        AdmissionCase[]        @relation("CaseHelper")
   writingProjects       WritingProject[]
+  privateNotes          PrivateNote[]
   driveConnection       DriveConnection?
   reviewsWritten        Review[]               @relation("ReviewAuthor")
   reviewsReceived       Review[]               @relation("ReviewCounsellor")
@@ -1176,4 +1177,18 @@ model DriveConnection {
   user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@map("drive_connections")
+}
+
+/// A note only its writer can see: a title and a description written in the rich editor (HTML).
+model PrivateNote {
+  id         String   @id @default(uuid())
+  user_id    String
+  title      String   @db.VarChar(200)
+  body       String   @default("") @db.Text
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, updated_at])
+  @@map("private_notes")
 }
