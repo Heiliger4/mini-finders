@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { compileLatex, pdfToBase64, warmLatex } from "@/lib/latex";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/custom-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Two } from "@/components/dashboard/kit";
 import { downloadWord } from "@/components/quill/download";
@@ -307,9 +308,9 @@ function ResumeForm({ data, onSave }: { data: ResumeData; onSave: (next: ResumeD
           <fieldset key={i} className="flex flex-col gap-2 border-t border-border pt-3">
             <div className="flex flex-wrap items-center gap-2">
               <Input className={cn(FIELD, "min-w-40 flex-1 font-semibold")} value={s.title} onChange={(e) => setSection(i, (x) => ({ ...x, title: e.target.value }))} aria-label="Section title" />
-              <select className="h-9 rounded-lg border border-input bg-card px-2 text-[13px]" value={kind} aria-label="Layout" onChange={(e) => setSection(i, (x) => ({ ...x, kind: e.target.value as SectionKind }))}>
-                {SECTION_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-              </select>
+              <div className="w-40" aria-label="Layout">
+                <SelectField className="h-9 text-[13px]" value={kind} onChange={(v) => setSection(i, (x) => ({ ...x, kind: v as SectionKind }))} options={SECTION_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
+              </div>
               <Button type="button" variant="ghost" size="sm" disabled={i === 0} aria-label="Move up" onClick={() => move(i, -1)}>↑</Button>
               <Button type="button" variant="ghost" size="sm" disabled={i === r.sections.length - 1} aria-label="Move down" onClick={() => move(i, 1)}>↓</Button>
               <Button type="button" variant="ghost" size="sm" aria-label={`Remove ${s.title}`} onClick={() => setR({ ...r, sections: r.sections.filter((_, k) => k !== i) })}><Trash2 className="size-4" /></Button>

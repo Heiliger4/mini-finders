@@ -9,13 +9,13 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/custom-select";
 import { Nothing, Panel, SideChoice, SideLabel, WithSide } from "@/components/dashboard/kit";
 
 type Row = { id: string; fund: string; use: QuestionUse; question: string; hint: string; position: number };
 type Data = { funds: Array<{ slug: string; name: string; fullName: string }>; builtin: Array<Omit<Row, "id" | "fund" | "position">>; questions: Row[] };
 const KEY = ["admin-writing-questions"];
 const USE_LABEL: Record<QuestionUse, string> = { both: "Essay and resume", essay: "Essay", resume: "Resume" };
-const SELECT = "h-9 rounded-lg border border-input bg-card px-2.5 text-[13px] outline-none focus:border-primary";
 
 // What the writing studio asks a student before it writes, for each fully funded fund. A fund
 // without questions of its own uses the default list.
@@ -95,9 +95,9 @@ function QuestionRow({ row, first, last, onMove, onChanged }: { row: Row; first:
         <Input value={hint} onChange={(e) => setHint(e.target.value)} aria-label="Hint" placeholder="A hint under the question (optional)" className="h-9 text-[13px]" />
       </div>
       <div className="flex flex-wrap items-start gap-1.5 sm:flex-col sm:items-end">
-        <select className={SELECT} value={use} onChange={(e) => setUse(e.target.value as QuestionUse)} aria-label="Used for">
-          {(Object.keys(USE_LABEL) as QuestionUse[]).map((u) => <option key={u} value={u}>{USE_LABEL[u]}</option>)}
-        </select>
+        <div className="w-44" aria-label="Used for">
+          <SelectField className="h-9 text-[13px]" value={use} onChange={(v) => setUse(v as QuestionUse)} options={(Object.keys(USE_LABEL) as QuestionUse[]).map((u) => ({ value: u, label: USE_LABEL[u] }))} />
+        </div>
         <div className="flex gap-1">
           {dirty && <Button size="sm" disabled={saving || !q.trim()} onClick={async () => { setSaving(true); try { await api(`/admin/writing-questions/${row.id}`, { method: "PUT", body: JSON.stringify({ question: q, hint, use }) }); toast.success("Saved"); onChanged(); } catch (err) { toast.error(err instanceof Error ? err.message : "Not saved"); } finally { setSaving(false); } }}>{saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}</Button>}
           <Button variant="ghost" size="sm" disabled={first} aria-label="Move up" onClick={() => onMove(-1)}><ArrowUp className="size-4" /></Button>

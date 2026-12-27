@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { DocumentsCard, RulesCard, type Doc } from "@/components/dashboard/ai/AiSettings";
 import { SIDE, SideChoice, SideLabel } from "@/components/dashboard/kit";
 import { useAuth } from "@/components/providers/auth-provider";
+import { SelectField } from "@/components/ui/custom-select";
 import { TableSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -46,12 +47,10 @@ export function SystemSettingsAdmin() {
   const list = LISTS.find((x) => x.id === part);
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <label className="lg:hidden">
+      <div className="lg:hidden">
         <span className="mb-1.5 block text-sm font-semibold">Setting</span>
-        <select value={part} onChange={(e) => open(e.target.value)} className="h-11 w-full rounded-lg border border-input bg-card px-3 text-sm font-medium outline-none focus:border-primary">
-          {groups.map((g) => <optgroup key={g.label} label={g.label}>{g.parts.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}</optgroup>)}
-        </select>
-      </label>
+        <SelectField className="h-11 font-medium" value={part} onChange={open} options={groups.flatMap((g) => g.parts.map((x) => ({ value: x.id, label: `${g.label} · ${x.label}` })))} />
+      </div>
       <nav className={cn(SIDE, "max-lg:hidden lg:max-h-[calc(100dvh-var(--nav-h)-2.5rem)] lg:overflow-y-auto")} aria-label="Settings">
         {groups.map((g, n) => (
           <div key={g.label} className={n ? "" : "[&>p]:mt-0! [&>p]:border-0! [&>p]:pt-1.5!"}>

@@ -11,6 +11,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
+import { SelectField } from "@/components/ui/custom-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -27,7 +28,6 @@ const ROLES: { id: Role; label: string; note: string }[] = [
 ];
 const PLANS: { id: Plan; label: string }[] = [{ id: "free", label: "Free" }, { id: "basic", label: "Basic" }, { id: "pro", label: "Pro" }, { id: "premium", label: "Premium" }];
 const PAGE = 15;
-const SELECT = "h-8 cursor-pointer rounded-lg border border-input bg-card px-2.5 pr-7 text-[13px] font-medium outline-none transition-colors hover:border-primary/50 focus:border-primary disabled:cursor-not-allowed disabled:opacity-60";
 const roleOf = (p: Person): Role => (["super_admin", "admin", "manager"] as const).find((r) => p.roles.includes(r)) ?? "user";
 const isStaff = (p: Person) => ["admin", "super_admin"].includes(roleOf(p));
 const pays = (p: Person) => Boolean(p.plan && p.plan !== "free");
@@ -135,34 +135,35 @@ export function UsersSection() {
                           </span>
                         </td>
                         <td className="px-3 py-3">
-                          <select
-                            aria-label={`Role of ${nameOf(p)}`}
-                            value={role}
-                            disabled={locked}
-                            title={locked ? why : undefined}
-                            onChange={(e) => {
-                              const r = ROLES.find((x) => x.id === e.target.value)!;
-                              setChange({ person: p, title: `Make ${nameOf(p)} ${r.id === "user" ? "a member" : r.id === "admin" ? "an admin" : r.id === "manager" ? "a manager" : "a super admin"}?`, body: `${r.id === "admin" || r.id === "super_admin" ? `They can change the whole site.${pays(p) ? " Their plan is removed." : ""}` : "They lose what the old role let them do."} They are signed out and sign in again.`, label: "Change role", danger: false, done: `${nameOf(p)} is now ${r.label.toLowerCase()}`, run: patch(p, "role", { role: r.id }) });
-                            }}
-                            className={SELECT}
-                          >
-                            {ROLES.filter((r) => r.id !== "manager" || role === "manager").map((r) => <option key={r.id} value={r.id} disabled={r.id === "super_admin" && !boss}>{r.label}</option>)}
-                          </select>
+                          <div className="w-36" aria-label={`Role of ${nameOf(p)}`} title={locked ? why : undefined}>
+                            <SelectField
+                              value={role}
+                              disabled={locked}
+                              className="h-8 text-[13px] font-medium"
+                              options={ROLES.filter((r) => (r.id !== "manager" || role === "manager") && (r.id !== "super_admin" || boss || role === "super_admin")).map((r) => ({ value: r.id, label: r.label }))}
+                              onChange={(v) => {
+                                if (v === role) return;
+                                const r = ROLES.find((x) => x.id === v)!;
+                                setChange({ person: p, title: `Make ${nameOf(p)} ${r.id === "user" ? "a member" : r.id === "admin" ? "an admin" : r.id === "manager" ? "a manager" : "a super admin"}?`, body: `${r.id === "admin" || r.id === "super_admin" ? `They can change the whole site.${pays(p) ? " Their plan is removed." : ""}` : "They lose what the old role let them do."} They are signed out and sign in again.`, label: "Change role", danger: false, done: `${nameOf(p)} is now ${r.label.toLowerCase()}`, run: patch(p, "role", { role: r.id }) });
+                              }}
+                            />
+                          </div>
                         </td>
                         <td className="px-3 py-3">
                           {isStaff(p) ? <span className="text-muted-foreground">No plan</span> : (
                             <span className="flex items-center gap-2">
-                              <select
-                                aria-label={`Plan of ${nameOf(p)}`}
-                                value={p.plan ?? "free"}
-                                onChange={(e) => {
-                                  const x = PLANS.find((y) => y.id === e.target.value)!;
-                                  setChange({ person: p, title: `Move ${nameOf(p)} to ${x.label}?`, body: `It starts now, without a payment.${pays(p) && p.planProvider !== "admin" ? " They paid for the plan they have. This ends it here, but does not stop or refund their payment." : ""}`, label: "Change plan", danger: false, done: `${nameOf(p)} is on ${x.label}`, run: patch(p, "plan", { plan: x.id }) });
-                                }}
-                                className={cn(SELECT, pays(p) && "border-emerald/40 text-emerald")}
-                              >
-                                {PLANS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-                              </select>
+                              <div className="w-32" aria-label={`Plan of ${nameOf(p)}`}>
+                                <SelectField
+                                  value={p.plan ?? "free"}
+                                  className={cn("h-8 text-[13px] font-medium", pays(p) && "border-emerald/40 text-emerald")}
+                                  options={PLANS.map((x) => ({ value: x.id, label: x.label }))}
+                                  onChange={(v) => {
+                                    if (v === (p.plan ?? "free")) return;
+                                    const x = PLANS.find((y) => y.id === v)!;
+                                    setChange({ person: p, title: `Move ${nameOf(p)} to ${x.label}?`, body: `It starts now, without a payment.${pays(p) && p.planProvider !== "admin" ? " They paid for the plan they have. This ends it here, but does not stop or refund their payment." : ""}`, label: "Change plan", danger: false, done: `${nameOf(p)} is on ${x.label}`, run: patch(p, "plan", { plan: x.id }) });
+                                  }}
+                                />
+                              </div>
                               {pays(p) && <span className="text-[11px] text-muted-foreground">{p.planProvider === "admin" ? "Given" : p.planProvider === "chapa" ? "Chapa" : p.planProvider === "polar" ? "Polar" : "Paid"}</span>}
                             </span>
                           )}
