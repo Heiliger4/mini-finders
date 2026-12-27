@@ -155,7 +155,7 @@ export function NotesSection() {
             aria-label="Note title"
             className="w-full rounded-xl border border-input bg-card px-4 py-3 text-lg font-semibold text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-primary focus:ring-3 focus:ring-primary/15"
           />
-          <RichTextEditor key={draft.id} value={draft.body} onChange={(body) => change({ ...draft, body })} placeholder="Write the description…" />
+          <RichTextEditor key={draft.id} linkify value={draft.body} onChange={(body) => change({ ...draft, body })} placeholder="Write the description…" />
         </div>
       )}
 

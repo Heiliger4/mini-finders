@@ -14,13 +14,18 @@ export function RichTextEditor({
   onChange,
   className,
   placeholder = "Write guide content, insert tables, images, and formatting...",
+  linkify = false,
 }: {
   value: string;
   onChange: (v: string) => void;
   className?: string;
   placeholder?: string;
+  /** Web addresses typed or pasted become links, and a click on a link opens it in a new tab. */
+  linkify?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Where the cursor was when a link, image or table box opened: the box takes the focus away.
+  const saved = useRef<Range | null>(null);
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
@@ -38,8 +43,34 @@ export function RichTextEditor({
     if (ref.current && ref.current.innerHTML !== value) {
       ref.current.innerHTML = value || "";
       updateStats();
+      if (linkify && linkAddresses(ref.current)) handleInput();
     }
   }, [value]);
+
+  function remember() {
+    const sel = window.getSelection();
+    saved.current = sel && sel.rangeCount && ref.current?.contains(sel.getRangeAt(0).commonAncestorContainer) ? sel.getRangeAt(0).cloneRange() : null;
+  }
+
+  /** Puts the cursor back where it was before a box opened, or at the end. Returns the text that was selected. */
+  function restore() {
+    const el = ref.current;
+    if (!el) return "";
+    el.focus();
+    const sel = window.getSelection();
+    if (!sel) return "";
+    sel.removeAllRanges();
+    const range = saved.current && el.contains(saved.current.commonAncestorContainer) ? saved.current : null;
+    if (range) sel.addRange(range);
+    else {
+      const end = document.createRange();
+      end.selectNodeContents(el);
+      end.collapse(false);
+      sel.addRange(end);
+    }
+    saved.current = null;
+    return range?.toString() ?? "";
+  }
 
   function updateStats() {
     if (!ref.current) return;
@@ -97,12 +128,30 @@ export function RichTextEditor({
   }
 
   function insertLinkSubmit() {
-    if (!linkUrl.trim()) return;
-    const url = /^https?:\/\//i.test(linkUrl) ? linkUrl : `https://${linkUrl}`;
-    if (linkText.trim()) {
-      exec("insertHTML", `<a href="${url}" target="_blank" rel="noreferrer" class="text-primary underline font-bold">${linkText}</a>`);
-    } else {
-      exec("createLink", url);
+    const typed = linkUrl.trim();
+    if (!typed) return;
+    const url = /^(https?:\/\/|mailto:)/i.test(typed) ? typed : `https://${typed}`;
+    const selected = restore();
+    const label = linkText.trim() || selected.trim() || url;
+    // Put in by hand: the browser's own insert would wrap the following text in a fixed colour.
+    const sel = window.getSelection();
+    if (sel?.rangeCount) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "text-primary underline";
+      a.textContent = label;
+      const gap = document.createTextNode("\u00a0");
+      range.insertNode(gap);
+      range.insertNode(a);
+      range.setStartAfter(gap);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+      handleInput();
     }
     setLinkModalOpen(false);
     setLinkUrl("");
@@ -112,6 +161,7 @@ export function RichTextEditor({
   function insertImageSubmit() {
     if (!imageUrl.trim()) return;
     const url = /^https?:\/\//i.test(imageUrl) ? imageUrl : `https://${imageUrl}`;
+    restore();
     exec("insertImage", url);
     setImageModalOpen(false);
     setImageUrl("");
@@ -135,6 +185,7 @@ export function RichTextEditor({
     }
     html += `</tbody></table></div><p><br></p>`;
 
+    restore();
     exec("insertHTML", html);
     setTableModalOpen(false);
   }
@@ -176,7 +227,7 @@ export function RichTextEditor({
 
         {/* Inserts: Table, Image, Link */}
         <div className="flex items-center gap-0.5 border-r border-border/60 pr-1.5 mr-1">
-          <ToolBtn title="Insert Table" onClick={() => setTableModalOpen(true)} icon={<TableIcon className="size-3.5 text-primary" />} label="Table" />
+          <ToolBtn title="Insert Table" onClick={() => { remember(); setTableModalOpen(true); }} icon={<TableIcon className="size-3.5 text-primary" />} label="Table" />
           <label className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-foreground hover:bg-primary-soft hover:text-primary transition cursor-pointer" title="Upload Image">
             <ImageIcon className="size-3.5 text-primary" />
             <span>Image</span>
@@ -189,8 +240,8 @@ export function RichTextEditor({
               }}
             />
           </label>
-          <ToolBtn title="Insert Image via URL" onClick={() => setImageModalOpen(true)} icon={<ImageIcon className="size-3.5" />} />
-          <ToolBtn title="Insert Link" onClick={() => setLinkModalOpen(true)} icon={<LinkIcon className="size-3.5" />} />
+          <ToolBtn title="Insert Image via URL" onClick={() => { remember(); setImageModalOpen(true); }} icon={<ImageIcon className="size-3.5" />} />
+          <ToolBtn title="Insert Link" onClick={() => { remember(); setLinkModalOpen(true); }} icon={<LinkIcon className="size-3.5" />} />
           <ToolBtn title="Horizontal Divider" onClick={() => exec("insertHorizontalRule")} icon={<Minus className="size-3.5" />} />
         </div>
 
@@ -212,6 +263,25 @@ export function RichTextEditor({
           if (file) {
             e.preventDefault();
             void handleImageUpload(file);
+            return;
+          }
+          // Pasted addresses become links once the paste has landed.
+          if (linkify) setTimeout(() => ref.current && linkAddresses(ref.current) && handleInput(), 0);
+        }}
+        onBlur={() => linkify && ref.current && linkAddresses(ref.current) && handleInput()}
+        onKeyUp={(e) => {
+          // A typed address becomes a link when the word ends, and the cursor stays after it.
+          if (!linkify || (e.key !== " " && e.key !== "Enter") || !ref.current) return;
+          if (linkAddresses(ref.current, true)) handleInput();
+        }}
+        onClick={(e) => {
+          if (!linkify) return;
+          const a = (e.target as HTMLElement).closest("a");
+          const sel = window.getSelection();
+          // A click opens the link; dragging over it to select its text does not.
+          if (a?.href && (!sel || sel.isCollapsed)) {
+            e.preventDefault();
+            window.open(a.href, "_blank", "noopener,noreferrer");
           }
         }}
         onDrop={(e) => {
@@ -222,7 +292,7 @@ export function RichTextEditor({
             void handleImageUpload(file);
           }
         }}
-        className="prose dark:prose-invert max-w-none [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
+        className="prose dark:prose-invert max-w-none [&_a]:text-primary [&_a]:underline [&_a]:cursor-pointer [&_a]:break-all [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_li]:my-1 [&_blockquote]:border-l-4 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:italic [&_img]:my-3 [&_img]:max-w-full [&_img]:rounded-xl min-h-[220px] p-4 text-sm text-foreground outline-none leading-relaxed focus:ring-0"
       />
 
       {/* FOOTER STATS BAR */}
@@ -348,4 +418,61 @@ function ToolBtn({
       {label && <span>{label}</span>}
     </button>
   );
+}
+
+// A web address in plain text, without the full stop or bracket that may close the sentence.
+const ADDRESS = /\b(?:https?:\/\/|www\.)[^\s<>"']+[^\s<>"'.,;:!?)\]}]/gi;
+const HAS_ADDRESS = new RegExp(ADDRESS.source, "i");
+
+/**
+ * Turns web addresses in the editor's text into links, leaving text already in a link alone.
+ * With keepCursor, only the text the cursor is in is changed, and the cursor ends up after the
+ * new link. Returns whether anything changed.
+ */
+function linkAddresses(root: HTMLElement, keepCursor = false): boolean {
+  const sel = window.getSelection();
+  const caret = keepCursor && sel?.rangeCount ? sel.getRangeAt(0) : null;
+  if (keepCursor && !caret) return false;
+  const nodes: Text[] = [];
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => ((n.parentElement?.closest("a, code, pre") ?? null) || !HAS_ADDRESS.test(n.nodeValue ?? "") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) nodes.push(n as Text);
+  let changed = false;
+  let after: { node: Text; offset: number } | null = null;
+  for (const node of nodes) {
+    if (caret && node !== caret.startContainer) continue;
+    const text = node.nodeValue ?? "";
+    // While typing, the address must be finished: followed by the space or line just typed.
+    const upTo = caret ? caret.startOffset : text.length;
+    const bit = document.createDocumentFragment();
+    let last = 0;
+    ADDRESS.lastIndex = 0;
+    for (let m = ADDRESS.exec(text); m; m = ADDRESS.exec(text)) {
+      if (m.index + m[0].length > upTo) break;
+      bit.append(text.slice(last, m.index));
+      const a = document.createElement("a");
+      a.href = m[0].startsWith("www.") ? `https://${m[0]}` : m[0];
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "text-primary underline";
+      a.textContent = m[0];
+      bit.append(a);
+      last = m.index + m[0].length;
+    }
+    if (!last) continue;
+    const rest = document.createTextNode(text.slice(last));
+    bit.append(rest);
+    node.replaceWith(bit);
+    changed = true;
+    if (caret) after = { node: rest, offset: upTo - last };
+  }
+  if (after && sel) {
+    const r = document.createRange();
+    r.setStart(after.node, Math.max(0, Math.min(after.offset, after.node.length)));
+    r.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(r);
+  }
+  return changed;
 }
