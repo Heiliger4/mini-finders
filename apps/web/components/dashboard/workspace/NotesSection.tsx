@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { NotebookPen, Plus, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, NotebookPen, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { sanitizeContentHtml } from "@/lib/sanitize";
@@ -15,7 +15,23 @@ type Note = { id: string; title: string; body: string; created_at: string; updat
 type Draft = { id: string; title: string; body: string };
 
 const when = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const plainText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const plainText = (html: string) => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+/** The web addresses a note links to, once each. */
+const linksOf = (html: string) => {
+  const seen = new Map<string, string>();
+  for (const m of html.matchAll(/<a\b[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
+    const url = m[1].replace(/&amp;/g, "&");
+    if (!seen.has(url)) seen.set(url, plainText(m[2]));
+  }
+  return [...seen].map(([url, text]) => ({ url, text }));
+};
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
 
 /** Notes only their writer sees: a title, and a description written in the rich editor. Saved as you type. */
 export function NotesSection() {
@@ -31,7 +47,6 @@ export function NotesSection() {
     api<Note[]>("/notes")
       .then((list) => {
         setNotes(list);
-        if (list[0]) setDraft(open(list[0]));
       })
       .catch(() => {
         setNotes([]);
@@ -77,6 +92,13 @@ export function NotesSection() {
     setDraft(open(note));
   }
 
+  /** Saves what is being typed and goes back to the cards. */
+  async function close() {
+    await flush();
+    setDraft(null);
+    setSaving("idle");
+  }
+
   async function create() {
     await flush();
     try {
@@ -99,7 +121,7 @@ export function NotesSection() {
       await api(`/notes/${id}`, { method: "DELETE" });
       const left = (notes ?? []).filter((n) => n.id !== id);
       setNotes(left);
-      if (draft?.id === id) setDraft(left[0] ? open(left[0]) : null);
+      if (draft?.id === id) setDraft(null);
       setSaving("idle");
       toast.success("Note deleted.");
     } catch {
@@ -133,19 +155,33 @@ export function NotesSection() {
 
   return (
     <WithSide label="Notes" side={side}>
-      {!draft ? (
+      {!draft && notes.length === 0 ? (
         <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3">
           <Nothing icon={NotebookPen} title="No notes yet" action={<Button type="button" onClick={() => void create()}><Plus className="size-4" /> Write your first note</Button>}>
             Only you can see your notes. Keep ideas, contacts, essay plans or anything else here.
           </Nothing>
         </div>
+      ) : !draft ? (
+        shown.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-card px-5 py-10 text-center text-sm text-muted-foreground">No note matches “{query.trim()}”.</p>
+        ) : (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+            {shown.map((n) => <NoteCard key={n.id} note={n} onOpen={() => void choose(n)} onDelete={() => setDeleting(n.id)} />)}
+          </ul>
+        )
       ) : (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[13px] text-muted-foreground" aria-live="polite">
-              {saving === "saving" ? "Saving…" : saving === "saved" ? "Saved" : saving === "failed" ? "Not saved" : `Only you can see this note`}
-            </p>
-            <Button type="button" variant="outline" size="sm" onClick={() => setDeleting(draft.id)}><Trash2 className="size-3.5" /> Delete</Button>
+            <div className="flex items-center gap-3">
+              <Button type="button" variant="ghost" size="sm" onClick={() => void close()}><ArrowLeft className="size-4" /> All notes</Button>
+              <p className="text-[13px] text-muted-foreground" aria-live="polite">
+                {saving === "saving" ? "Saving…" : saving === "saved" ? "Saved" : saving === "failed" ? "Not saved" : `Only you can see this note`}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button type="button" variant="outline" size="sm" onClick={() => setDeleting(draft.id)}><Trash2 className="size-3.5" /> Delete</Button>
+              <Button type="button" size="sm" onClick={() => void close()}><Check className="size-4" /> Done</Button>
+            </div>
           </div>
           <input
             value={draft.title}
@@ -172,5 +208,35 @@ export function NotesSection() {
         }}
       />
     </WithSide>
+  );
+}
+
+/** A saved note: its title, the start of its text, the sites it links to and when it was last changed. */
+function NoteCard({ note, onOpen, onDelete }: { note: Note; onOpen: () => void; onDelete: () => void }) {
+  const text = plainText(note.body);
+  const links = linksOf(note.body);
+  return (
+    <li className="dash-rise group relative flex min-h-44 flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-primary-border hover:shadow-md">
+      <div className="flex items-start gap-3">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl border border-primary-border bg-primary-soft text-primary"><NotebookPen className="size-4" /></span>
+        <h3 className="min-w-0 flex-1 pt-1.5 text-[15px] font-semibold leading-snug">
+          {/* The whole card opens the note. */}
+          <button type="button" onClick={onOpen} className="line-clamp-2 cursor-pointer text-left after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:outline-none group-has-[:focus-visible]:text-primary">{note.title || "Untitled note"}</button>
+        </h3>
+        <button type="button" onClick={onDelete} aria-label={`Delete ${note.title || "this note"}`} title="Delete" className="relative z-10 -mr-1.5 -mt-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"><Trash2 className="size-4" /></button>
+      </div>
+      <p className={text ? "mt-3 line-clamp-3 text-[13px] leading-relaxed text-muted-foreground" : "mt-3 text-[13px] italic text-muted-foreground"}>{text || "No description yet."}</p>
+      {links.length > 0 && (
+        <div className="relative z-10 mt-3 flex flex-wrap gap-1.5">
+          {links.slice(0, 3).map(({ url, text }) => (
+            <a key={url} href={url} target="_blank" rel="noopener noreferrer" title={url} className="inline-flex max-w-full items-center gap-1 rounded-md border border-primary-border bg-primary-soft/60 px-2 py-0.5 text-[12px] font-medium text-primary transition-colors hover:bg-primary-soft">
+              <ExternalLink className="size-3 shrink-0" /><span className="max-w-56 truncate">{text && text !== url ? text : hostOf(url)}</span>
+            </a>
+          ))}
+          {links.length > 3 && <span className="px-1 py-0.5 text-[12px] text-muted-foreground">+{links.length - 3} more</span>}
+        </div>
+      )}
+      <p className="mt-auto pt-4 text-[12px] text-muted-foreground">Edited {when(note.updated_at)}</p>
+    </li>
   );
 }
