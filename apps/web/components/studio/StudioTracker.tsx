@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Columns3, Plus, Search, Table2, X, type LucideIcon } from "lucide-react";
 import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { isDue, isEnded, searchText, stepName, type Entry, type Tracker, type Ve
 import { useActions, useBooks, useTrackers } from "@/lib/studio/use-studio";
 import { BoardView } from "./BoardView";
 import { DatesView } from "./DatesView";
-import { EntryDrawer } from "./EntryDrawer";
+import { EntryPage } from "./EntryPage";
 import { countSteps, StepTrack } from "./StepTrack";
 import { TableView } from "./TableView";
 
@@ -58,7 +58,13 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
   // The open entry and the chosen step are in the address, so the back button closes them and a link can point at them.
   const step = tracker.steps.some((s) => s.id === sp.get("step")) ? sp.get("step") : null;
   const openId = sp.get("entry");
-  const openEntry = (id: string) => address({ entry: id }, !openId);
+  // The list stays as it was behind an open entry, and comes back at the same height.
+  const height = useRef(0);
+  const openEntry = (id: string) => {
+    if (!openId) height.current = window.scrollY;
+    address({ entry: id }, !openId);
+  };
+  useLayoutEffect(() => { window.scrollTo(0, openId ? 0 : height.current); }, [openId]);
   const close = useCallback(() => address({ entry: null }), []);
 
   const entries = useMemo(() => book?.entries ?? [], [book]);
@@ -88,14 +94,17 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
   const verdicts = (["Pursue", "Watch", "Parked", "Dropped"] as Verdict[]).map((v) => ({ v, n: entries.filter((e) => e.verdict === v).length })).filter((x) => x.n);
   const current = entries.find((e) => e.id === openId);
   const at = shown.findIndex((e) => e.id === openId);
-  const beside = (by: number) => (at >= 0 && shown[at + by] ? () => openEntry(shown[at + by].id) : undefined);
+  const beside = (by: number) => (at >= 0 && shown[at + by] ? () => address({ entry: shown[at + by].id }) : undefined);
   const narrowed = Boolean(query.trim() || only || step);
   const clear = () => { setQuery(""); setOnly(null); address({ step: null }); };
   const firstOpen = tracker.steps.find((s) => !isEnded(s.name))?.id ?? tracker.steps[0]?.id ?? "";
 
-  const views = { entries: shown, tracker, onOpen: openEntry, openId, actions };
+  const views = { entries: shown, tracker, onOpen: openEntry, actions };
+  if (openId && (!book || book.loading)) return <AppLoadingState title={`Opening your ${tracker.one}`} description="One moment." />;
   return (
-    <div className={cn("mx-auto max-w-[120rem]", current && "2xl:pr-[29rem]")}>
+    <>
+    {current && <EntryPage key={current.id} entry={current} tracker={tracker} professors={professors} actions={actions} place={at >= 0 ? `${at + 1} of ${shown.length}` : undefined} onClose={close} onStep={{ prev: beside(-1), next: beside(1) }} />}
+    <div hidden={Boolean(current)} className="mx-auto max-w-[120rem]">
       <header className="flex items-end justify-between gap-x-4">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
           <h1 className="text-[1.4rem] sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.022em]">{tracker.title}</h1>
@@ -130,7 +139,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
           )}
           <div role="group" aria-label="View" className="ml-auto flex h-10 rounded-lg border border-border bg-card p-1">
             {VIEWS.filter(([id]) => dated || id !== "dates").map(([id, label, Icon]) => (
-              <button key={id} type="button" aria-pressed={view === id} onClick={() => { setView(id); localStorage.setItem(VIEW_KEY, id); }} className={cn("flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium", view === id ? "bg-[var(--rail)] text-white dark:bg-[var(--rail-on)]" : "text-muted-foreground hover:text-foreground")}><Icon aria-hidden className="size-4 max-sm:hidden" /> {label}</button>
+              <button key={id} type="button" aria-pressed={view === id} onClick={() => { setView(id); localStorage.setItem(VIEW_KEY, id); }} className={cn("flex cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium", view === id ? "bg-primary-soft text-primary" : "text-muted-foreground hover:text-foreground")}><Icon aria-hidden className="size-4 max-sm:hidden" /> {label}</button>
             ))}
           </div>
         </div>
@@ -147,9 +156,8 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
           : view === "dates" ? <DatesView {...views} />
           : <BoardView {...views} step={step} onAdd={setAdding} />}
       </div>
-
-      {current && <EntryDrawer key={current.id} entry={current} tracker={tracker} professors={professors} actions={actions} onClose={close} onStep={{ prev: beside(-1), next: beside(1) }} />}
     </div>
+    </>
   );
 }
 

@@ -9,7 +9,7 @@ import { DueMark, LinkMarks, VerdictMark, type ViewProps } from "./parts";
 const PAGE = 60;
 
 /** One row for each entry, like the sheets: an ink header, a coloured edge for the step, and the step changed in place. */
-export function TableView({ entries, tracker, onOpen, openId, actions }: ViewProps) {
+export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
   const [limit, setLimit] = useState(PAGE);
   const [ticked, setTicked] = useState<string[]>([]);
   // Only columns somebody has filled in. Short values stay on one line, long ones get room for two.
@@ -29,7 +29,7 @@ export function TableView({ entries, tracker, onOpen, openId, actions }: ViewPro
     <>
       <div className="st-card st-scroll max-h-[calc(100dvh-9rem)] overflow-auto">
         <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-[var(--rail)] text-white">
+          <thead className="st-head sticky top-0 z-10">
             <tr>
               <th className="w-10 py-2.5 pl-4"><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && rows.every((e) => ticked.includes(e.id))} onChange={(ev) => setTicked(ev.target.checked ? rows.map((e) => e.id) : [])} className="size-4 cursor-pointer align-middle accent-primary" /></th>
               <th className={th}>Name</th>
@@ -46,7 +46,7 @@ export function TableView({ entries, tracker, onOpen, openId, actions }: ViewPro
               const on = ticked.includes(e.id);
               const cell = "border-t border-border px-3 py-2 align-top";
               return (
-                <tr key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} cursor-pointer`, on || openId === e.id ? "bg-primary-soft" : "odd:bg-card even:bg-muted/45 hover:bg-primary-soft/60")}>
+                <tr key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} cursor-pointer`, on ? "bg-primary-soft" : "odd:bg-card even:bg-muted/45 hover:bg-primary-soft/60")}>
                   <td className="border-l-3 border-t border-l-[var(--tone)] border-t-border py-2 pl-3 align-top"><input type="checkbox" aria-label={`Select ${e.title}`} checked={on} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => setTicked((t) => (ev.target.checked ? [...t, e.id] : t.filter((x) => x !== e.id)))} className="mt-1.5 size-4 cursor-pointer accent-primary" /></td>
                   <td className={cn(cell, "min-w-56 max-w-80")}><button type="button" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} className="cursor-pointer py-1 text-left font-semibold leading-snug">{e.title}</button>{e.verdict && <span className="ml-2"><VerdictMark verdict={e.verdict} /></span>}</td>
                   <td className={cell}>
@@ -71,13 +71,13 @@ export function TableView({ entries, tracker, onOpen, openId, actions }: ViewPro
       </div>
 
       {picked.length > 0 && (
-        <div role="region" aria-label="Selected entries" className="st-pop fixed inset-x-3 bottom-20 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-3 rounded-xl bg-[var(--rail)] py-2 pl-4 pr-2 text-sm text-white shadow-xl lg:bottom-6">
+        <div role="region" aria-label="Selected entries" className="st-pop fixed inset-x-3 bottom-20 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-3 rounded-xl border border-primary-border bg-card py-2 pl-4 pr-2 text-sm shadow-xl lg:bottom-6">
           <span className="font-semibold tabular-nums">{picked.length} selected</span>
-          <select aria-label="Move the selected entries" value="" onChange={(ev) => { void actions.move(tracker, picked, ev.target.value); setTicked([]); }} className="h-9 cursor-pointer rounded-lg bg-white px-2.5 font-medium text-[#0d1730]">
+          <select aria-label="Move the selected entries" value="" onChange={(ev) => { void actions.move(tracker, picked, ev.target.value); setTicked([]); }} className="h-9 cursor-pointer rounded-lg border border-border bg-card px-2.5 font-medium">
             <option value="" disabled>Move to</option>
             {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
-          <button type="button" aria-label="Clear the selection" onClick={() => setTicked([])} className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-[var(--rail-on)]"><X className="size-4" /></button>
+          <button type="button" aria-label="Clear the selection" onClick={() => setTicked([])} className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-muted"><X className="size-4" /></button>
         </div>
       )}
     </>

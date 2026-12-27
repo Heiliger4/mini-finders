@@ -164,8 +164,8 @@ export function TrafficSection() {
       <div className={cn("grid min-w-0 grid-cols-1 gap-4 transition-opacity", traffic.isFetching && !traffic.isLoading && "opacity-90")}>
         {traffic.isError && <p role="alert" className="rounded-xl border border-border bg-card px-5 py-4 text-sm">The numbers could not be loaded. Press Refresh to try again.</p>}
         <Band
-          title={<><span className="block text-sm font-medium tracking-normal text-white/90">Page views, last {label}</span><span className="mt-1 block text-4xl tabular-nums tracking-[-0.04em] sm:text-5xl">{data ? nf(totalViews) : "\u2026"}</span></>}
-          action={best.views > 0 && days > 1 && <p className="text-right text-sm text-white/90">Best day<span className="block text-lg font-semibold text-white">{best.label}, {nf(best.views)}</span></p>}
+          title={<><span className="block text-sm font-medium tracking-normal text-muted-foreground">Page views, last {label}</span><span className="mt-1 block text-4xl tabular-nums tracking-[-0.04em] sm:text-5xl">{data ? nf(totalViews) : "\u2026"}</span></>}
+          action={best.views > 0 && days > 1 && <p className="text-right text-sm text-muted-foreground">Best day<span className="block text-lg font-semibold text-foreground">{best.label}, {nf(best.views)}</span></p>}
           facts={[
             { icon: Eye, label: "Views today", value: stats.data && nf(stats.data.todayViews), note: stats.data && trend ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined },
             { icon: UserRound, label: "Visitors, all time", value: stats.data && nf(stats.data.uniqueVisitors) },
@@ -174,15 +174,15 @@ export function TrafficSection() {
           ]}
         >
           <div className="h-60 px-2 pb-3 sm:h-72 sm:px-5">
-            {traffic.isLoading ? <Skeleton className="h-full w-full bg-white/15" /> : (
+            {traffic.isLoading ? <Skeleton className="h-full w-full bg-muted" /> : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={daily} margin={{ top: 12, right: 12, left: -8, bottom: 0 }}>
-                  <defs><linearGradient id="views" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={0.45} /><stop offset="1" stopColor="#fff" stopOpacity={0.02} /></linearGradient></defs>
-                  <CartesianGrid stroke="#fff" strokeOpacity={0.16} vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} minTickGap={36} />
-                  <YAxis tick={{ fontSize: 13, fill: "#fff" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip content={<Tip />} cursor={{ stroke: "#fff", strokeOpacity: 0.5 }} />
-                  <Area type="monotone" dataKey="views" stroke="#fff" strokeWidth={3} fill="url(#views)" activeDot={{ r: 6, fill: "#ffb802", stroke: "#fff", strokeWidth: 2 }} animationDuration={700} />
+                  <defs><linearGradient id="views" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="hsl(var(--primary))" stopOpacity={0.28} /><stop offset="1" stopColor="hsl(var(--primary))" stopOpacity={0.02} /></linearGradient></defs>
+                  <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} minTickGap={36} />
+                  <YAxis tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip content={<Tip />} cursor={{ stroke: "hsl(var(--primary))", strokeOpacity: 0.4 }} />
+                  <Area type="monotone" dataKey="views" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="url(#views)" activeDot={{ r: 6, fill: "hsl(var(--primary))", stroke: "hsl(var(--card))", strokeWidth: 2 }} animationDuration={700} />
                 </AreaChart>
               </ResponsiveContainer>
             )}

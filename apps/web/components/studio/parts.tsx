@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { daysLeft, isSettled, leftText, stepName, toneOf, type Entry, type Tracker } from "@/lib/studio/entries";
 import type { Actions } from "@/lib/studio/use-studio";
 
-export type ViewProps = { entries: Entry[]; tracker: Tracker; onOpen: (id: string) => void; openId: string | null; actions: Actions };
+export type ViewProps = { entries: Entry[]; tracker: Tracker; onOpen: (id: string) => void; actions: Actions };
 
 export const shortDay = (day: string) => new Date(`${day}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(day.slice(0, 4) !== String(new Date().getFullYear()) && { year: "numeric" }) });
 

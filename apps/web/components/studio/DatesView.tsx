@@ -8,7 +8,7 @@ import { LinkMarks, StepPill, VerdictMark, type ViewProps } from "./parts";
 const monthName = (key: string) => new Date(`${key}-01T00:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
 
 /** What comes when: the months from here on, each with its dates in order. */
-export function DatesView({ entries, tracker, onOpen, openId }: ViewProps) {
+export function DatesView({ entries, tracker, onOpen }: ViewProps) {
   const [past, setPast] = useState(false);
   const { months, gone, without } = useMemo(() => {
     const dated = entries.filter((e) => e.due).sort((a, b) => a.due!.date.localeCompare(b.due!.date));
@@ -23,7 +23,7 @@ export function DatesView({ entries, tracker, onOpen, openId }: ViewProps) {
     const left = daysLeft(e.due!.date);
     const over = left < 0 || isSettled(e, tracker);
     return (
-      <li key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} flex cursor-pointer items-center gap-4 border-l-3 border-l-[var(--tone)] px-4 py-2.5 not-first:border-t not-first:border-t-border hover:bg-muted/60`, openId === e.id && "bg-primary-soft", over && "text-muted-foreground")}>
+      <li key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} flex cursor-pointer items-center gap-4 border-l-3 border-l-[var(--tone)] px-4 py-2.5 not-first:border-t not-first:border-t-border hover:bg-muted/60`, over && "text-muted-foreground")}>
         <time dateTime={e.due!.date} className="w-10 shrink-0 text-center"><span className="block text-lg font-semibold leading-tight tabular-nums">{day.getDate()}</span><span className="block text-xs text-muted-foreground">{day.toLocaleDateString("en-GB", { weekday: "short" })}</span></time>
         <div className="min-w-0 flex-1">
           <button type="button" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} className="cursor-pointer text-left text-sm font-semibold leading-snug">{e.title}</button>

@@ -9,7 +9,7 @@ import { DueMark, LinkMarks, VerdictMark, type ViewProps } from "./parts";
 const PAGE = 30;
 
 /** Columns by step. Drag a card to move it, or use its arrow. Steps with nothing on them fold away. */
-export function BoardView({ entries, tracker, onOpen, openId, actions, step, onAdd }: ViewProps & { step: string | null; onAdd: (step: string) => void }) {
+export function BoardView({ entries, tracker, onOpen, actions, step, onAdd }: ViewProps & { step: string | null; onAdd: (step: string) => void }) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [more, setMore] = useState<Record<string, number>>({});
@@ -50,7 +50,7 @@ export function BoardView({ entries, tracker, onOpen, openId, actions, step, onA
               <button type="button" onClick={() => onAdd(s.id)} aria-label={`Add to ${s.name}`} title={`Add to ${s.name}`} className="ml-auto grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground"><Plus className="size-4" /></button>
             </header>
             <ul className={cn("st-scroll min-h-16 flex-1 overflow-y-auto px-2.5 pb-2.5", step ? "grid content-start gap-2.5 sm:grid-cols-2 xl:grid-cols-3" : "space-y-2")}>
-              {cards.slice(0, limit).map((e) => <Card key={e.id} entry={e} tracker={tracker} next={tracker.steps[i + 1]} open={openId === e.id} held={dragging === e.id} onOpen={onOpen} onMove={move} onDrag={setDragging} />)}
+              {cards.slice(0, limit).map((e) => <Card key={e.id} entry={e} tracker={tracker} next={tracker.steps[i + 1]} held={dragging === e.id} onOpen={onOpen} onMove={move} onDrag={setDragging} />)}
               {cards.length > limit && <li className="col-span-full"><button type="button" onClick={() => setMore((m) => ({ ...m, [s.id]: limit + PAGE * 2 }))} className="min-h-10 w-full cursor-pointer rounded-lg text-sm font-medium text-primary hover:bg-card">Show more, {cards.length - limit} left</button></li>}
             </ul>
           </section>
@@ -60,14 +60,14 @@ export function BoardView({ entries, tracker, onOpen, openId, actions, step, onA
   );
 }
 
-const Card = memo(function Card({ entry: e, tracker, next, open, held, onOpen, onMove, onDrag }: { entry: Entry; tracker: Tracker; next?: { id: string; name: string }; open: boolean; held: boolean; onOpen: (id: string) => void; onMove: (e: Entry, to: string) => void; onDrag: (id: string | null) => void }) {
+const Card = memo(function Card({ entry: e, tracker, next, held, onOpen, onMove, onDrag }: { entry: Entry; tracker: Tracker; next?: { id: string; name: string }; held: boolean; onOpen: (id: string) => void; onMove: (e: Entry, to: string) => void; onDrag: (id: string | null) => void }) {
   return (
     <li
       draggable
       onDragStart={(ev) => { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", e.title); onDrag(e.id); }}
       onDragEnd={() => onDrag(null)}
       onClick={() => onOpen(e.id)}
-      className={cn("cursor-pointer rounded-lg border bg-card p-3 transition-[border-color,box-shadow] hover:border-[var(--tone)] hover:shadow-sm", open ? "border-[var(--tone)] shadow-sm" : "border-border", held && "opacity-40", (e.verdict === "Parked" || e.verdict === "Dropped") && "bg-card/60")}
+      className={cn("cursor-pointer rounded-lg border border-border bg-card p-3 transition-[border-color,box-shadow] hover:border-[var(--tone)] hover:shadow-sm", held && "opacity-40", (e.verdict === "Parked" || e.verdict === "Dropped") && "bg-card/60")}
     >
       <div className="flex items-start gap-1">
         <button type="button" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} className="min-w-0 flex-1 cursor-pointer text-left text-sm font-semibold leading-snug [overflow-wrap:anywhere]">{e.title}</button>

@@ -1,25 +1,28 @@
 "use client";
 
-import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, Check, ExternalLink, Maximize2, Plus, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { EssayWritingBoard } from "@/components/dashboard/workspace/EssayWritingBoard";
 import { LinkPreviewCard } from "@/components/dashboard/workspace/LinkPreviewCard";
+import { SectionLoading } from "@/components/dashboard/shell/SectionLoading";
+import { useHelp } from "@/components/plans/PaidHelp";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/cn";
-import { fieldsOf, titleKey, toneOf, type Entry, type Field, type Raw, type Tracker } from "@/lib/studio/entries";
+import { fieldsOf, titleKey, toneOf, type Entry, type Field, type FieldGroup, type Raw, type Tracker } from "@/lib/studio/entries";
 import type { Actions } from "@/lib/studio/use-studio";
 import { DueMark, VerdictMark } from "./parts";
+
+const Quill = dynamic(() => import("@/components/quill/Quill").then((m) => m.Quill), { ssr: false, loading: SectionLoading });
 
 type Save = (change: (raw: Raw) => Raw) => Promise<boolean>;
 type Item = { id: string; label: string; done: boolean };
 const INPUT = "w-full rounded-lg border border-border bg-card px-3 text-sm placeholder:text-muted-foreground";
 
-/** One entry beside its tracker. Everything can be changed here, and each change is saved by itself. */
-export function EntryDrawer({ entry, tracker, professors, actions, onClose, onStep }: { entry: Entry; tracker: Tracker; professors: Raw[]; actions: Actions; onClose: () => void; onStep: { prev?: () => void; next?: () => void } }) {
+/** One entry on a page of its own. Everything can be changed here, and each change is saved by itself. */
+export function EntryPage({ entry, tracker, professors, actions, place, onClose, onStep }: { entry: Entry; tracker: Tracker; professors: Raw[]; actions: Actions; /** "3 of 102" */ place?: string; onClose: () => void; onStep: { prev?: () => void; next?: () => void } }) {
   const [asking, setAsking] = useState(false);
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
-  const top = useRef<HTMLElement>(null);
   const save: Save = async (change) => {
     setState("saving");
     const ok = await actions.save(entry.slug, entry.id, change);
@@ -27,80 +30,90 @@ export function EntryDrawer({ entry, tracker, professors, actions, onClose, onSt
     return ok;
   };
 
+  // Escape goes back to the tracker, unless somebody is typing.
   useEffect(() => {
-    const back = document.activeElement as HTMLElement | null;
-    top.current?.focus({ preventScroll: true });
-    return () => { if (back?.isConnected) back.focus({ preventScroll: true }); };
-  }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && !asking) onClose(); };
+    const onKey = (e: KeyboardEvent) => {
+      const typing = e.target instanceof HTMLElement && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+      if (e.key === "Escape" && !e.defaultPrevented && !asking && !typing) onClose();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [asking, onClose]);
 
-  const icon = "grid size-10 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-35";
   const name: Field = { id: titleKey(tracker.kind), label: "Name", type: "text", value: entry.title, check: (v) => (v.trim() ? undefined : "A name is needed."), patch: (v) => ({ [titleKey(tracker.kind)]: String(v).trim() }) };
+  // Long writing gets the wide column, short facts the narrow one.
+  const groups = fieldsOf(entry.raw, tracker, professors);
+  const wide = (g: FieldGroup) => g.name === "Ready to send" || g.fields.some((f) => ["long", "essay", "list"].includes(f.type));
+  const nav = "inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium hover:border-primary/50 hover:text-primary disabled:pointer-events-none disabled:opacity-40";
+  const section = (g: FieldGroup) => (
+    <section key={g.name} aria-label={g.name} className="st-card p-4 sm:p-6">
+      <h2 className="text-base font-semibold">{g.name}</h2>
+      <div className="mt-3.5 grid grid-cols-2 gap-x-3 gap-y-4">
+        {g.fields.map((f) => (
+          <div key={f.id} className={cn((["long", "essay", "checks", "list", "url"].includes(f.type) || g.fields.length === 1) && "col-span-2")}>
+            {f.type === "essay" ? <Essay field={f} raw={entry.raw} save={save} /> : <FieldInput field={f} save={save} hideLabel={f.label === g.name} />}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
   return (
-    <>
-      <aside ref={top} tabIndex={-1} role="dialog" aria-label={entry.title} className="st-drawer fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l border-border bg-card shadow-2xl outline-none! sm:top-[var(--nav-h)] sm:z-30 sm:w-[29rem]">
-        <header className="flex h-13 shrink-0 items-center gap-0.5 border-b border-border px-2">
-          <button type="button" className={icon} disabled={!onStep.prev} onClick={onStep.prev} aria-label="Previous entry" title="Previous"><ArrowUp className="size-4" /></button>
-          <button type="button" className={icon} disabled={!onStep.next} onClick={onStep.next} aria-label="Next entry" title="Next"><ArrowDown className="size-4" /></button>
-          <p role="status" className="ml-2 flex items-center gap-1.5 text-[13px] text-muted-foreground">{state === "saving" ? "Saving" : state === "saved" ? <><Check aria-hidden className="size-3.5" /> Saved</> : "Changes save by themselves"}</p>
-          <div className="ml-auto flex">
-            {tracker.kind === "application" && <Link href={`/dashboard/applications/${entry.id}`} className={icon} aria-label="Open the full page" title="Open the full page"><Maximize2 className="size-4" /></Link>}
-            <button type="button" className={icon} onClick={() => setAsking(true)} aria-label={`Delete this ${tracker.one}`} title="Delete"><Trash2 className="size-4" /></button>
-            <button type="button" className={icon} onClick={onClose} aria-label="Close" title="Close"><X className="size-5" /></button>
+    <article aria-label={entry.title} className="mx-auto max-w-[76rem]">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={onClose} className={nav}><ArrowLeft aria-hidden className="size-4" /> {tracker.short}</button>
+        <button type="button" className={nav} disabled={!onStep.prev} onClick={onStep.prev} aria-label="Previous entry" title="Previous"><ChevronLeft aria-hidden className="size-4" /></button>
+        <button type="button" className={nav} disabled={!onStep.next} onClick={onStep.next} aria-label="Next entry" title="Next"><ChevronRight aria-hidden className="size-4" /></button>
+        {place && <p className="px-1 text-sm tabular-nums text-muted-foreground">{place}</p>}
+        <p role="status" className="ml-auto flex items-center gap-1.5 text-sm text-muted-foreground max-sm:w-full">{state === "saving" ? "Saving" : state === "saved" ? <><Check aria-hidden className="size-4" /> Saved</> : "Changes save by themselves"}</p>
+      </div>
+
+      <header className="st-card mt-4 p-4 sm:p-6">
+        <FieldInput field={name} save={save} title />
+        {(entry.due || entry.verdict || entry.links.length > 0) && (
+          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <DueMark entry={entry} tracker={tracker} className="text-sm" />
+            <VerdictMark verdict={entry.verdict} />
+            {entry.links.map((l) => <a key={l.label + l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">{l.label} <ExternalLink aria-hidden className="size-3.5" /></a>)}
           </div>
-        </header>
+        )}
+        <div role="group" aria-label="Step" className="mt-5 flex flex-wrap gap-2">
+          {tracker.steps.map((s) => {
+            const on = s.id === entry.step;
+            return <button key={s.id} type="button" aria-pressed={on} onClick={() => void actions.move(tracker, [entry], s.id)} className={cn(`tone-${toneOf(s.name)} flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm`, on ? "st-wash border-[var(--tone)] font-semibold" : "border-border text-muted-foreground hover:text-foreground")}><span aria-hidden className="st-dot" />{s.name}{on && <Check aria-hidden className="size-4" />}</button>;
+          })}
+        </div>
+      </header>
 
-        <div className="st-scroll flex-1 overflow-y-auto px-5 pb-10 pt-4">
-          <FieldInput field={name} save={save} title />
-          {(entry.due || entry.verdict || entry.links.length > 0) && (
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <DueMark entry={entry} tracker={tracker} />
-              <VerdictMark verdict={entry.verdict} />
-              {entry.links.map((l) => <a key={l.label + l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-8 items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline">{l.label} <ExternalLink aria-hidden className="size-3.5" /></a>)}
-            </div>
-          )}
-
-          <div role="group" aria-label="Step" className="mt-4 flex flex-wrap gap-1.5">
-            {tracker.steps.map((s) => {
-              const on = s.id === entry.step;
-              return <button key={s.id} type="button" aria-pressed={on} onClick={() => void actions.move(tracker, [entry], s.id)} className={cn(`tone-${toneOf(s.name)} flex min-h-9 cursor-pointer items-center gap-2 rounded-lg border px-2.5 text-[13px]`, on ? "st-wash border-[var(--tone)] font-semibold" : "border-border text-muted-foreground hover:text-foreground")}><span aria-hidden className="st-dot" />{s.name}{on && <Check aria-hidden className="size-3.5" />}</button>;
-            })}
-          </div>
-
-          {fieldsOf(entry.raw, tracker, professors).map((g) => (
-            <section key={g.name} className="mt-6 border-t border-border pt-4">
-              <h3 className="text-sm font-semibold">{g.name}</h3>
-              <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3.5">
-                {g.fields.map((f) => (
-                  <div key={f.id} className={cn((["long", "essay", "checks", "list", "url"].includes(f.type) || g.fields.length === 1) && "col-span-2")}>
-                    {f.type === "essay"
-                      ? <Essay field={f} raw={entry.raw} save={save} />
-                      : <FieldInput field={f} save={save} hideLabel={f.label === g.name} />}
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-
+      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_23rem]">
+        <div className="grid grid-cols-1 gap-4">
+          {groups.filter(wide).map(section)}
           {tracker.kind === "custom" && (
-            <section className="mt-6 border-t border-border pt-4">
-              <h3 className="mb-3 text-sm font-semibold">Links</h3>
+            <section aria-label="Links" className="st-card p-4 sm:p-6 max-sm:[&_input]:flex-none">
+              <h2 className="mb-3.5 text-base font-semibold">Links</h2>
               <LinkPreviewCard links={entry.raw.links_json ?? []} onChange={(links) => void save(() => ({ links_json: links }))} />
             </section>
           )}
         </div>
-      </aside>
+        <div className="grid grid-cols-1 gap-4">{groups.filter((g) => !wide(g)).map(section)}</div>
+      </div>
+
+      {tracker.kind === "application" && <Writing id={entry.id} title={entry.title} />}
+
+      <button type="button" onClick={() => setAsking(true)} className="mt-6 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/10"><Trash2 aria-hidden className="size-4" /> Delete this {tracker.one}</button>
       <ConfirmDialog open={asking} danger title={`Delete this ${tracker.one}?`} body={`${entry.title} and everything written about it will be gone. This cannot be undone.`} confirmLabel="Delete" onCancel={() => setAsking(false)} onConfirm={async () => { if (await actions.remove(tracker, entry)) onClose(); else setAsking(false); }} />
-    </>
+    </article>
   );
 }
 
+/** Quill, the helper that drafts letters and essays for one application. */
+function Writing({ id, title }: { id: string; title: string }) {
+  const quill = useHelp("quill");
+  if (!quill.allowed) return null;
+  return <div className="mt-4"><Quill application={id} title={title} /></div>;
+}
+
 /**
- * What is typed, until it is saved: when the box is left, after a pause in longer texts, and when the panel closes.
+ * What is typed, until it is saved: when the box is left, after a pause in longer texts, and when the page is left.
  * When a save fails the text stays in the box.
  */
 function useDraft(field: Field, save: Save, pause: boolean) {
@@ -162,7 +175,7 @@ function FieldInput({ field: f, save, title, hideLabel }: { field: Field; save: 
           {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
       ) : f.type === "long" || title ? (
-        <textarea {...shared} rows={title ? 1 : 4} onKeyDown={title ? (e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } } : undefined} className={title ? "-mx-2 block w-[calc(100%+1rem)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-xl font-semibold leading-snug tracking-[-0.015em] [field-sizing:content] hover:border-border focus:border-border" : cn(INPUT, "block max-h-96 min-h-24 resize-y py-2.5 leading-relaxed [field-sizing:content]")} />
+        <textarea {...shared} rows={title ? 1 : 4} onKeyDown={title ? (e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } } : undefined} className={title ? "-mx-2 block w-[calc(100%+1rem)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold leading-snug tracking-[-0.02em] [field-sizing:content] hover:border-border focus:border-border" : cn(INPUT, "block max-h-[36rem] min-h-28 resize-y py-2.5 leading-relaxed [field-sizing:content]")} />
       ) : (
         <input {...shared} type={f.type === "date" ? "date" : "text"} inputMode={f.type === "url" ? "url" : undefined} value={f.type === "date" ? text.slice(0, 10) : text} className={cn(INPUT, "h-10")} />
       )}

@@ -4,9 +4,6 @@
   --border: 220 22% 87%;
   --muted: 220 26% 94.5%;
   --nav-h: 3.5rem;
-  --rail: #0d1730;
-  --rail-on: #22325c;
-  --rail-text: #b4c0dc;
   --tone: #2f62d9;
   background: hsl(var(--canvas));
 }
@@ -15,8 +12,6 @@
   --card: 223 25% 9%;
   --border: 221 20% 18%;
   --muted: 221 22% 13.5%;
-  --rail: #0a0f1e;
-  --rail-on: #1c2947;
 }
 
 /* The colour of a step. Checked for colour blindness in this order on both backgrounds, and always beside its name. */
@@ -40,26 +35,26 @@
 .dark .st-wash { background: color-mix(in srgb, var(--tone) 20%, hsl(var(--card))); }
 .st-card { border: 1px solid hsl(var(--border)); border-radius: 0.875rem; background: hsl(var(--card)); }
 .st-focus:focus-visible, .studio :is(button, a, input, select, textarea):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
-.st-rail :is(button, a):focus-visible { outline-color: #fff; }
 .st-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--input)) transparent; }
 
-@keyframes st-in { from { opacity: 0; transform: translateX(24px); } }
 @keyframes st-up { from { opacity: 0; transform: translateY(16px); } }
 @keyframes st-grow { from { transform: scaleX(0); } }
-.st-drawer { animation: st-in 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
 .st-pop { animation: st-up 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
 .st-track { transform-origin: left; animation: st-grow 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
-@media (prefers-reduced-motion: reduce) { .st-drawer, .st-pop, .st-track { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .st-pop, .st-track { animation: none; } }
 
-/* The older admin pages, drawn in the same hand: flat cards on the page, one ink header for tables and openings. */
+/* The top row of a table: a pale blue, never a dark bar. */
+.st-head, .studio .st-page table:not([style]) thead tr { background: hsl(var(--primary-soft)); color: hsl(var(--foreground)); }
+
+/* The older admin pages, drawn in the same hand: flat light cards, and pale openings with ink on them. */
 .studio .dash-panel, .studio .dash-surface { border-radius: 0.875rem; box-shadow: none; }
-.studio .dash-band { --primary: 222 78% 44%; --primary-foreground: 0 0% 100%; background: var(--rail); border-radius: 0.875rem; box-shadow: none; color: #fff; }
-.studio .dash-band dl { background: rgb(255 255 255 / 0.14); }
-.studio .dash-band dl > div { background: var(--rail); }
-.studio .st-page table:not([style]) thead tr { background: var(--rail); }
-.studio .st-page table:not([style]) thead th { color: #fff; font-weight: 600; }
+.studio .dash-band { --primary-foreground: var(--foreground); background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 0.875rem; box-shadow: none; }
+.studio .dash-band dl { background: hsl(var(--border)); border-top: 1px solid hsl(var(--border)); }
+.studio .dash-band dl > div { background: hsl(var(--card)); }
+.studio .dash-band .bg-primary-foreground { background: hsl(var(--primary-soft)); }
+.studio .st-page table:not([style]) thead th { color: inherit; font-weight: 600; }
 .studio .st-page table:not([style]) thead :is(button, svg) { color: inherit; }
 .studio .st-page section:has(table:not([style])) { overflow: clip; }
 
-/* Short messages step aside for the open panel, so they do not cover its buttons. */
-@media (min-width: 640px) { body:has(.st-drawer) [data-sonner-toaster] { right: 30rem !important; } }
+/* The button inside a short message, such as Undo. */
+body:has(.studio) [data-sonner-toast] [data-button] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }

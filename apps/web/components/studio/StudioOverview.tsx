@@ -121,10 +121,10 @@ function Runway({ due, loading, go }: { due: Due[]; loading: boolean; go: Go }) 
   const list = all || day !== null ? picked : picked.slice(0, SHOWN);
   return (
     <section aria-labelledby="st-runway" className="st-card mt-6 overflow-hidden">
-      <div className="bg-[var(--rail)] px-4 pb-4 pt-4 text-white sm:px-6 sm:pt-5 st-rail">
+      <div className="border-b border-border px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="st-runway" className="text-base font-semibold">Next 30 days</h2>
-          {day !== null ? <button type="button" onClick={() => setDay(null)} className="cursor-pointer text-sm font-medium underline underline-offset-4">Show every day</button> : <p className="text-sm text-[var(--rail-text)]">{loading ? "" : plural(due.length, "date")}</p>}
+          {day !== null ? <button type="button" onClick={() => setDay(null)} className="cursor-pointer text-sm font-medium text-primary underline-offset-4 hover:underline">Show every day</button> : <p className="text-sm text-muted-foreground">{loading ? "" : plural(due.length, "date")}</p>}
         </div>
         <div className="mt-4 flex gap-0.5 overflow-x-auto no-scrollbar sm:gap-1">
           {days.map((d) => {
@@ -132,12 +132,12 @@ function Runway({ due, loading, go }: { due: Due[]; loading: boolean; go: Go }) 
             const weekend = d.date.getDay() % 6 === 0;
             const label = `${d.date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}: ${n ? d.items.map((i) => i.entry.title).join(", ") : "nothing"}`;
             return (
-              <button key={d.left} type="button" disabled={!n} aria-pressed={day === d.left} aria-label={label} title={n ? label : undefined} onClick={() => setDay(day === d.left ? null : d.left)} className={cn("flex min-w-7 flex-1 flex-col items-center gap-1.5 rounded-lg pb-1.5 pt-2", n ? "cursor-pointer hover:bg-[var(--rail-on)]" : "", day === d.left && "bg-[var(--rail-on)]")}>
+              <button key={d.left} type="button" disabled={!n} aria-pressed={day === d.left} aria-label={label} title={n ? label : undefined} onClick={() => setDay(day === d.left ? null : d.left)} className={cn("flex min-w-7 flex-1 flex-col items-center gap-1.5 rounded-lg pb-1.5 pt-2", n ? "cursor-pointer hover:bg-muted" : "", day === d.left && "bg-primary-soft")}>
                 <span className="flex h-16 w-full items-end justify-center">
-                  <span className={cn("w-2.5 rounded-t-[4px]", n ? (d.left <= 7 ? "bg-[#f0a53a]" : "bg-[#7fa6ff]") : "bg-white/20")} style={{ height: n ? `${Math.max(16, (n / most) * 100)}%` : 2 }} />
+                  <span className={cn("w-2.5 rounded-t-[4px]", n ? (d.left <= 7 ? "bg-urgent" : "bg-primary") : "bg-input")} style={{ height: n ? `${Math.max(16, (n / most) * 100)}%` : 2 }} />
                 </span>
-                <span className={cn("text-[13px] leading-none tabular-nums", n ? "font-semibold text-white" : "text-[var(--rail-text)]", weekend && !n && "opacity-60")}>{d.date.getDate()}</span>
-                <span className="h-3 text-[11px] leading-none text-[var(--rail-text)]">{d.left === 0 ? "Today" : d.date.getDate() === 1 ? d.date.toLocaleDateString("en-GB", { month: "short" }) : ""}</span>
+                <span className={cn("text-[13px] leading-none tabular-nums", n ? "font-semibold" : "text-muted-foreground", weekend && !n && "opacity-60")}>{d.date.getDate()}</span>
+                <span className="h-3 text-[11px] leading-none text-muted-foreground">{d.left === 0 ? "Today" : d.date.getDate() === 1 ? d.date.toLocaleDateString("en-GB", { month: "short" }) : ""}</span>
               </button>
             );
           })}

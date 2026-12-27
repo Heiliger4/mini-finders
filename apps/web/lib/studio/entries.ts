@@ -257,9 +257,9 @@ export function fieldsOf(raw: Raw, t: Tracker, professors: Raw[]): FieldGroup[] 
   for (const s of t.sections) {
     if (s.field_type === "Link") continue;
     const choices = (Array.isArray(s.options) ? s.options : []).flatMap((o) => (typeof o === "string" ? [o] : typeof o?.name === "string" ? [o.name as string] : []));
-    const type: Field["type"] = s.field_type === "Select / Dropdown" ? "select" : s.field_type === "Checkbox" ? "bool" : s.field_type === "Date & Time" ? "date" : s.field_type === "Checklist" ? "list" : s.field_type === "Essay with AI Assistant" ? "essay" : s.field_type === "Text with Counter" ? "long" : "text";
+    const type: Field["type"] = s.field_type === "Select / Dropdown" ? "select" : s.field_type === "Checkbox" ? "bool" : s.field_type === "Date & Time" ? "date" : s.field_type === "Checklist" ? "list" : s.field_type === "Essay with AI Assistant" ? "essay" : s.field_type === "Text with Counter" || (s.field_type === "Text" && /note/i.test(s.name)) ? "long" : "text";
     const value = raw.custom_fields_data?.[s.id];
-    const name = s.sub_section && s.sub_section !== "General" ? s.sub_section : "Details";
+    const name = s.sub_section && s.sub_section !== "General" ? s.sub_section : type === "long" || type === "essay" || type === "list" ? s.name : "Details";
     groups.set(name, [...(groups.get(name) ?? []), {
       id: s.id, label: s.name, type, value, placeholder: s.placeholder ?? undefined,
       ...(type === "select" && { options: withCurrent([{ value: "", label: "Not set" }, ...choices.map((c) => ({ value: c, label: c }))], value) }),

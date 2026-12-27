@@ -18,7 +18,7 @@ import { CommandMenu } from "./CommandMenu";
 /** Go to a page of the workspace. `more` opens it at one entry or one step. */
 export type Go = (tab: DashTab, more?: Record<string, string>) => void;
 
-/** The frame admins work in: areas on an ink rail, the pages of the open area beside it, and one search for everything. */
+/** The frame admins work in: areas on a narrow rail, the pages of the open area beside it, and one search for everything. */
 export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }: { me: Me; tab: DashTab; unread?: number; title: string; subtitle?: string; onGo: Go; children: ReactNode }) {
   const { trackers } = useTrackers();
   const [searching, setSearching] = useState(false);
@@ -49,7 +49,7 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
   const pages = area && area.pages.length > 1 ? area.pages : [];
   return (
     <div className="studio dash-mono dash-shell flex min-h-dvh text-foreground">
-      <nav aria-label="Areas" className="st-rail sticky top-0 z-40 hidden h-dvh w-[5.25rem] shrink-0 flex-col items-center gap-1 overflow-y-auto bg-[var(--rail)] px-2 py-3 no-scrollbar lg:flex">
+      <nav aria-label="Areas" className="sticky top-0 z-40 hidden h-dvh w-[5.25rem] shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-card px-2 py-3 no-scrollbar lg:flex">
         <Link href="/" aria-label="Finders home" title="Finders home" className="mb-4 mt-1 shrink-0"><BrandMark className="size-10" /></Link>
         {areas.map((a) => <RailItem key={a.id} area={a} on={a.id === area?.id} badge={a.id === "work" ? unread : undefined} onClick={() => go(a.pages[0].id)} className={a.id === "you" ? "mt-auto" : undefined} />)}
       </nav>
@@ -105,9 +105,9 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
       </div>
 
       {/* Phones and tablets: the areas used most under the thumb, everything else in the menu. */}
-      <nav aria-label="Areas" className="st-rail fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 bg-[var(--rail)] px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Areas" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {areas.slice(0, 4).map((a) => <RailItem key={a.id} area={a} on={a.id === area?.id} badge={a.id === "work" ? unread : undefined} onClick={() => go(a.pages[0].id)} />)}
-        <button type="button" aria-expanded={menu} onClick={() => setMenu(true)} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-[11px] font-medium text-[var(--rail-text)]"><Menu aria-hidden className="size-5" />Menu</button>
+        <button type="button" aria-expanded={menu} onClick={() => setMenu(true)} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground"><Menu aria-hidden className="size-5" />Menu</button>
       </nav>
       {menu && (
         <div className="fixed inset-0 z-50 flex items-end bg-[hsl(var(--scrim)/0.45)] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMenu(false)}>
@@ -131,10 +131,10 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
 
 function RailItem({ area, on, badge, onClick, className }: { area: Area; on: boolean; badge?: number; onClick: () => void; className?: string }) {
   return (
-    <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("relative flex min-h-14 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors", on ? "bg-[var(--rail-on)] text-white" : "text-[var(--rail-text)] hover:text-white", className)}>
+    <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("relative flex min-h-14 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors", on ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground", className)}>
       <area.icon aria-hidden className="size-5" strokeWidth={on ? 2.2 : 1.8} />
       {area.label}
-      {badge ? <span className="absolute right-3 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-white px-1 text-[11px] font-semibold text-[#0d1730]"><span className="sr-only">Unread messages: </span>{badge > 99 ? "99+" : badge}</span> : null}
+      {badge ? <span className="absolute right-3 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground"><span className="sr-only">Unread messages: </span>{badge > 99 ? "99+" : badge}</span> : null}
     </button>
   );
 }
