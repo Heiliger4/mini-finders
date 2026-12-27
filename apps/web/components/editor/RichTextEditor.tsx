@@ -4,7 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
-import { Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Image as ImageIcon, Table as TableIcon, Minus, RotateCcw, RotateCw, RemoveFormatting } from "lucide-react";
+import { Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Image as ImageIcon, Table as TableIcon, Minus, RotateCcw, RotateCw, RemoveFormatting, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -26,6 +26,25 @@ export function RichTextEditor({
   const ref = useRef<HTMLDivElement>(null);
   // Where the cursor was when a link, image or table box opened: the box takes the focus away.
   const saved = useRef<Range | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // The link under the pointer or the cursor, with an Open button under it (linkify only).
+  const [shownLink, setShownLink] = useState<{ href: string; top: number; left: number } | null>(null);
+
+  function showLink(a: HTMLAnchorElement | null | undefined) {
+    if (!linkify) return;
+    const wrap = box.current?.getBoundingClientRect();
+    if (!a?.href || !wrap) return setShownLink(null);
+    const r = a.getBoundingClientRect();
+    setShownLink({ href: a.href, top: r.bottom - wrap.top + 4, left: Math.max(8, Math.min(r.left - wrap.left, wrap.width - 260)) });
+  }
+
+  /** The link the cursor is in, if any. */
+  function linkAtCursor() {
+    const node = window.getSelection()?.anchorNode;
+    const el = node && (node.nodeType === 1 ? (node as HTMLElement) : node.parentElement);
+    const a = el?.closest("a");
+    return a && ref.current?.contains(a) ? a : null;
+  }
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
@@ -191,7 +210,7 @@ export function RichTextEditor({
   }
 
   return (
-    <div className={cn("rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm flex flex-col", className)}>
+    <div ref={box} className={cn("relative rounded-2xl border border-border/80 bg-card overflow-hidden shadow-sm flex flex-col", className)}>
       {/* RICH TOOLBAR HEADER */}
       <div className="flex flex-wrap items-center gap-1 border-b border-border/60 bg-muted/40 p-2">
         {/* Formatting group */}
@@ -268,8 +287,17 @@ export function RichTextEditor({
           // Pasted addresses become links once the paste has landed.
           if (linkify) setTimeout(() => ref.current && linkAddresses(ref.current) && handleInput(), 0);
         }}
-        onBlur={() => linkify && ref.current && linkAddresses(ref.current) && handleInput()}
+        onBlur={() => {
+          if (!linkify) return;
+          if (ref.current && linkAddresses(ref.current)) handleInput();
+          setTimeout(() => !linkAtCursor() && setShownLink(null), 150);
+        }}
+        onMouseOver={(e) => {
+          const a = (e.target as HTMLElement).closest("a");
+          if (a) showLink(a);
+        }}
         onKeyUp={(e) => {
+          if (linkify) showLink(linkAtCursor());
           // A typed address becomes a link when the word ends, and the cursor stays after it.
           if (!linkify || (e.key !== " " && e.key !== "Enter") || !ref.current) return;
           if (linkAddresses(ref.current, true)) handleInput();
@@ -277,11 +305,17 @@ export function RichTextEditor({
         onClick={(e) => {
           if (!linkify) return;
           const a = (e.target as HTMLElement).closest("a");
+          showLink(a ?? linkAtCursor());
           const sel = window.getSelection();
-          // A click opens the link; dragging over it to select its text does not.
+          // A click opens the link (dragging over it to select its text does not). Some browsers stop
+          // a page opening tabs itself, so the Open button under the link always works too.
           if (a?.href && (!sel || sel.isCollapsed)) {
             e.preventDefault();
-            window.open(a.href, "_blank", "noopener,noreferrer");
+            const go = document.createElement("a");
+            go.href = a.href;
+            go.target = "_blank";
+            go.rel = "noopener noreferrer";
+            go.click();
           }
         }}
         onDrop={(e) => {
@@ -303,6 +337,22 @@ export function RichTextEditor({
         </div>
         <span className="text-[11px] text-primary/80 font-bold">Rich Text & Table Editor Ready</span>
       </div>
+
+      {linkify && shownLink && (
+        <a
+          href={shownLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          contentEditable={false}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setShownLink(null)}
+          style={{ top: shownLink.top, left: shownLink.left }}
+          className="absolute z-20 inline-flex max-w-[250px] items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-primary shadow-md hover:bg-primary-soft"
+        >
+          <ExternalLink className="size-3.5 shrink-0" />
+          <span className="truncate">Open {hostOf(shownLink.href)}</span>
+        </a>
+      )}
 
       {/* LINK MODAL */}
       <Dialog open={linkModalOpen} onOpenChange={setLinkModalOpen}>
@@ -475,4 +525,12 @@ function linkAddresses(root: HTMLElement, keepCursor = false): boolean {
     sel.addRange(r);
   }
   return changed;
+}
+
+function hostOf(href: string) {
+  try {
+    return new URL(href).hostname.replace(/^www\./, "");
+  } catch {
+    return "link";
+  }
 }
