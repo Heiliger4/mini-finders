@@ -105,7 +105,15 @@ export function PlanFeatures() {
         <table className="w-full border-collapse text-left" style={{ minWidth: `${15 + rows.length * 13}rem` }}>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 w-60 bg-card p-6 align-bottom max-sm:w-40 max-sm:p-4"><span className="block text-base font-semibold text-foreground">What people get</span><span className="mt-1 block text-[13px] font-normal text-muted-foreground">Switch a feature on, then set its limit.</span></th>
+              <th scope="col" className="sticky left-0 z-10 w-72 bg-card p-6 align-top font-normal max-sm:w-44 max-sm:p-4">
+                <span className="block text-base font-semibold text-foreground">What people get</span>
+                <span className="mt-1 block text-[13px] text-muted-foreground">Each row is a feature, each column a plan.</span>
+                <ul className="mt-5 space-y-2.5 text-[13px] text-muted-foreground max-sm:hidden">
+                  <li className="flex items-center gap-2.5"><span aria-hidden className="relative h-4 w-7 shrink-0 rounded-full bg-primary"><span className="absolute left-3.5 top-0.5 size-3 rounded-full bg-primary-foreground" /></span>The plan has it</li>
+                  <li className="flex items-center gap-2.5"><span aria-hidden className="grid h-5 w-7 shrink-0 place-items-center rounded-md border border-input text-[10px] font-semibold text-foreground">20</span>How many it allows</li>
+                  <li className="flex items-center gap-2.5"><Eye aria-hidden className="size-4 shrink-0 text-primary" />What plans without it see</li>
+                </ul>
+              </th>
               {rows.map((row) => {
                 const Icon = iconOf(row.id);
                 const top = row.id === popular;
@@ -137,20 +145,21 @@ export function PlanFeatures() {
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold">{f.label}</span>
                       <span className="block text-[13px] text-muted-foreground">{f.note}</span>
-                      {WITH_MODE.has(f.key) && !f.follows && (
-                        (() => {
-                          const shown = (modes.data?.[f.key] ?? "preview") === "preview";
-                          const Icon = shown ? Eye : EyeOff;
-                          return (
-                            <span className="mt-2 flex items-center gap-2 text-[11px]" title={shown ? "Plans without it see the page with an upgrade card" : "Plans without it do not see it at all"}>
-                              <button type="button" role="switch" aria-checked={shown} aria-label={`Show ${f.label} as a preview to plans without it`} onClick={() => void setMode(f.key, shown ? "hide" : "preview")} className={cn("relative h-4 w-7 shrink-0 cursor-pointer rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring", shown ? "bg-primary" : "bg-input")}>
-                                <span className={cn("absolute left-0.5 top-0.5 size-3 rounded-full bg-primary-foreground shadow transition-transform", shown && "translate-x-3")} />
-                              </button>
-                              <span className={cn("flex items-center gap-1 font-medium", shown ? "text-primary" : "text-muted-foreground")}><Icon className="size-3" /> {shown ? "Preview" : "Hidden"}</span>
+                      {WITH_MODE.has(f.key) && !f.follows && (() => {
+                        const mode = modes.data?.[f.key] ?? "preview";
+                        return (
+                          <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                            <span className="whitespace-nowrap text-muted-foreground">Without it:</span>
+                            <span role="radiogroup" aria-label={`What plans without ${f.label} see`} className="inline-flex rounded-md border border-border bg-canvas p-0.5">
+                              {(["preview", "hide"] as const).map((m) => (
+                                <button key={m} type="button" role="radio" aria-checked={mode === m} title={m === "preview" ? "They see the page with an upgrade card" : "They do not see it at all"} onClick={() => mode !== m && void setMode(f.key, m)} className={cn("flex cursor-pointer items-center gap-1 rounded px-2 py-0.5 font-medium transition-colors", mode === m ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground")}>
+                                  {m === "preview" ? <Eye className="size-3" /> : <EyeOff className="size-3" />}{m === "preview" ? "Preview" : "Hidden"}
+                                </button>
+                              ))}
                             </span>
-                          );
-                        })()
-                      )}
+                          </span>
+                        );
+                      })()}
                     </span>
                   </span>
                 </th>
@@ -160,11 +169,15 @@ export function PlanFeatures() {
                   return (
                     <td key={row.id} className={cn("border-l border-border px-5 py-4 align-middle transition-colors group-hover:bg-primary-soft/40", row.id === popular && "bg-primary-soft/50")}>
                       <div className="flex min-h-10 items-center gap-3">
-                        {!f.follows && <Switch on={on} label={`${f.label} on ${nameOf(row)}`} onChange={(next) => patch(row, { [f.key]: next })} />}
-                        {!on ? <span className="rounded-full bg-muted px-2.5 py-1 text-[12px] font-medium text-muted-foreground">Off</span> : f.limit && (
-                          <span className="flex h-10 items-center overflow-hidden rounded-full border border-input bg-card shadow-sm transition-[border-color,box-shadow] focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
-                            {amount >= NO_LIMIT ? <span className="pl-4 pr-3 text-sm font-semibold text-primary">No limit</span> : <input type="number" min={0} aria-label={`${f.label} on ${nameOf(row)}, ${f.note.toLowerCase()}`} value={amount} onChange={(e) => patch(row, { [f.limit!]: Math.max(0, Number(e.target.value)) })} className="h-full w-16 bg-transparent pl-3.5 pr-1 text-center text-sm font-semibold tabular-nums outline-none" />}
-                            <button type="button" aria-pressed={amount >= NO_LIMIT} aria-label={`No limit for ${f.label} on ${nameOf(row)}`} title={amount >= NO_LIMIT ? "Set a limit" : "No limit"} onClick={() => patch(row, { [f.limit!]: amount >= NO_LIMIT ? 100 : NO_LIMIT })} className={cn("grid h-full w-11 cursor-pointer place-items-center border-l border-input text-lg leading-none transition-colors", amount >= NO_LIMIT ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-primary-soft hover:text-primary")}>∞</button>
+                        {f.follows ? <span className="w-10 shrink-0 text-center text-[11px] leading-tight text-muted-foreground" title="Goes on and off with the AI advisor"></span> : <Switch on={on} label={`${f.label} on ${nameOf(row)}`} onChange={(next) => patch(row, { [f.key]: next })} />}
+                        {!on ? <span className="text-[13px] text-muted-foreground">Not included</span> : !f.limit ? <span className="flex items-center gap-1.5 text-[13px] font-medium text-foreground"><Check className="size-3.5 text-primary" /> Included</span> : (
+                          <span className="flex items-center gap-2">
+                            {amount >= NO_LIMIT
+                              ? <span className="grid h-9 w-20 place-items-center rounded-lg bg-primary-soft text-[13px] font-semibold text-primary">No limit</span>
+                              : <input type="number" min={0} aria-label={`${f.label} on ${nameOf(row)}, ${f.note.toLowerCase()}`} value={amount} onChange={(e) => patch(row, { [f.limit!]: Math.max(0, Number(e.target.value)) })} className="h-9 w-20 rounded-lg border border-input bg-card px-2 text-center text-sm font-semibold tabular-nums outline-none transition-[border-color,box-shadow] hover:border-primary/50 focus:border-primary focus:ring-4 focus:ring-primary/15" />}
+                            <button type="button" aria-pressed={amount >= NO_LIMIT} onClick={() => patch(row, { [f.limit!]: amount >= NO_LIMIT ? 100 : NO_LIMIT })} className="cursor-pointer whitespace-nowrap rounded-md px-1.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                              {amount >= NO_LIMIT ? "Set a limit" : "No limit"}
+                            </button>
                           </span>
                         )}
                       </div>
