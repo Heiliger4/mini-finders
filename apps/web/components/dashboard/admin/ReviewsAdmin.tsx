@@ -6,6 +6,7 @@ import { Clock, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Row as Field } from "@/components/counsellors/CounsellorFields";
 import { Stars } from "@/components/reviews/ReviewWall";
+import { PageActions } from "@/components/studio/page";
 import { Nothing, NothingPage, SideChoice, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -49,7 +50,8 @@ export function ReviewsAdmin() {
   const view = picked ?? (rows.some((r) => r.status === "pending") ? "pending" : "approved");
   const shown = rows.filter((r) => r.status === view);
   return (
-    <WithSide label="Status" side={<>{VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={rows.filter((r) => r.status === v.id).length} onClick={() => setPicked(v.id)} />)}<div className="lg:mt-1 lg:border-t lg:border-border lg:pt-2.5">{add}</div></>}>
+    <WithSide top label="Status" side={VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={rows.filter((r) => r.status === v.id).length} onClick={() => setPicked(v.id)} />)}>
+      <PageActions>{add}</PageActions>
       {!shown.length ? <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3"><Nothing icon={Star} title={view === "pending" ? "You have read them all" : "None here"} /></div> : (
         <ul className="grid gap-4 2xl:grid-cols-2">
           {shown.map((r) => (

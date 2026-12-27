@@ -36,7 +36,7 @@ type Conflict = {
   fields: Array<{ field: string; value: unknown; sources: ConflictSource[] }>;
 };
 
-type Queue = { listings: HeldListing[]; conflicts: Conflict[] };
+export type Queue = { listings: HeldListing[]; conflicts: Conflict[] };
 
 function show(value: unknown) {
   if (value == null || value === "") return "Not set";
@@ -87,7 +87,7 @@ export function ReviewQueue() {
     <section className="space-y-4 dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div>
         <h3 className="text-base font-semibold">
-          Review queue {total > 0 && <span className="ml-1 rounded-full bg-amber/10 px-2 py-0.5 text-sm text-amber-700 dark:text-amber-300">{total}</span>}
+          Waiting for your decision
         </h3>
         <p className="text-sm text-muted-foreground">Possible duplicates the matcher was not sure about, and scholarships whose sources disagree.</p>
       </div>
@@ -160,7 +160,7 @@ export function ReviewQueue() {
                   </li>
                 ))}
               </ul>
-              <p className="text-[13px] text-muted-foreground">If the saved value is wrong, fix it with the edit button in the catalogue below.</p>
+              <p className="text-[13px] text-muted-foreground">If the saved value is wrong, fix it with the edit button in the Catalogue tab.</p>
               <Button
                 size="sm"
                 variant="outline"

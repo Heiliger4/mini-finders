@@ -119,7 +119,7 @@ export function ProfileSection() {
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <section className="flex flex-wrap items-center gap-x-6 gap-y-5 rounded-2xl bg-primary p-5 text-primary-foreground sm:p-6">
+      <section className="dash-hero flex flex-wrap items-center gap-x-6 gap-y-5 rounded-2xl bg-primary p-5 text-primary-foreground sm:p-6">
         <label className="group relative shrink-0 cursor-pointer rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-white">
           <CreatorAvatar name={displayName} src={photo} className="size-24 border-4 border-primary-foreground text-2xl" />
           <span className="absolute -bottom-0.5 -right-0.5 grid size-9 place-items-center rounded-full bg-primary-foreground text-primary shadow-md transition-transform group-hover:scale-110"><Camera className="size-4.5" /><span className="sr-only">Change your photo</span></span>

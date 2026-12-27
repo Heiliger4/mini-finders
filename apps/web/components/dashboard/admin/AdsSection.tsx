@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AD_PLACEMENTS } from "@finders/shared";
 import { BookOpen, CircleAlert, CircleDot, CirclePause, Copy, Eye, GraduationCap, Home, LayoutDashboard, Megaphone, MousePointerClick, Pencil, Percent, Plus, Search, Trash2, Users, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Band, Chip, Nothing, NothingPage, ON_BLUE, SideChoice, SideLabel, Switch, WithSide } from "@/components/dashboard/kit";
+import { PageActions, Stats } from "@/components/studio/page";
+import { Chip, Nothing, NothingPage, SideChoice, SideLabel, Switch, WithSide } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TableSkeleton } from "@/components/ui/skeleton";
@@ -84,20 +85,20 @@ export function AdsSection() {
     );
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Band
-        title={!ads.data ? "Your ads" : running.length ? `${nf(running.length)} ${running.length === 1 ? "ad is" : "ads are"} running` : "No ad is running"}
-        note="Write it, choose where it shows, and switch it on."
-        action={<Button className={ON_BLUE} onClick={start}><Plus className="size-4" /> New ad</Button>}
+      <PageActions><Button onClick={start}><Plus className="size-4" /> New ad</Button></PageActions>
+      <Stats
         facts={[
+          { icon: CircleDot, label: "Running now", value: ads.data && nf(running.length), on: running.length > 0 },
           { icon: Eye, label: "Times seen", value: ads.data && nf(views), on: views > 0 },
           { icon: MousePointerClick, label: "Clicks", value: ads.data && nf(clicks), on: clicks > 0 },
           { icon: Percent, label: "Clicks for 100 views", value: ads.data && (views ? ((clicks / views) * 100).toFixed(1) : "0"), on: clicks > 0 },
         ]}
       />
       {ads.isError ? <p className="text-sm">The ads could not be loaded. Refresh the page to try again.</p> : !ads.data ? <TableSkeleton rows={5} /> : !all.length ? (
-        <NothingPage icon={Megaphone} title="Make your first ad" action={<Button onClick={start}><Plus className="size-4" /> New ad</Button>}>A title and a link are enough. You see how it looks before anyone else does.</NothingPage>
+        <NothingPage icon={Megaphone} title="Make your first ad">A title and a link are enough. You see how it looks before anyone else does.</NothingPage>
       ) : (
         <WithSide
+          top
           label="Which ads"
           side={
             <>

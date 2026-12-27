@@ -107,7 +107,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
     <div hidden={Boolean(current)} className="mx-auto max-w-[120rem]">
       <header className="flex items-end justify-between gap-x-4">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-          <h1 className="text-[1.4rem] sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.022em]">{tracker.title}</h1>
+          <h1 className="st-title">{tracker.title}</h1>
           {!book?.loading && <p className="text-sm text-muted-foreground">{entries.length.toLocaleString("en-US")} in total</p>}
         </div>
         <Button type="button" onClick={() => setAdding(step ?? firstOpen)} aria-label={`Add ${tracker.one}`}><Plus className="size-4" /> Add<span className="-ml-1 max-sm:hidden">{tracker.one}</span></Button>

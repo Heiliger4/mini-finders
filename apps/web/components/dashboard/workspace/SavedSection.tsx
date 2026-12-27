@@ -53,7 +53,7 @@ export function SavedSection() {
     setBusy("");
   }
   return (
-    <WithSide label="Show" side={VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={list.data.filter(v.fits).length} onClick={() => setView(v.id)} />)}>
+    <WithSide top label="Show" side={VIEWS.map((v) => <SideChoice key={v.id} on={view === v.id} icon={v.icon} label={v.label} count={list.data.filter(v.fits).length} onClick={() => setView(v.id)} />)}>
       {!shown.length ? <div className="dash-panel flex min-h-72 rounded-2xl border border-border bg-card p-3"><Nothing icon={Bookmark} title="Nothing here">None of your saved scholarships fit this.</Nothing></div> : (
         <ul className="grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
           {shown.map((r) => (

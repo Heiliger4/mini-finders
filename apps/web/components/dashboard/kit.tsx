@@ -71,8 +71,8 @@ const TONES = { good: "bg-emerald/12 text-emerald", wait: "bg-amber/12 text-ambe
 export const Chip = ({ tone = "plain", className, children }: { tone?: keyof typeof TONES; className?: string; children: ReactNode }) => <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-[13px] font-medium", TONES[tone], className)}>{children}</span>;
 
 /** A page with its choices in the left column. */
-export const WithSide = ({ side, label, children }: { side: ReactNode; label: string; children: ReactNode }) => (
-  <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
+export const WithSide = ({ side, label, top, children }: { side: ReactNode; label: string; /** Few choices: the admin workspace draws them as tabs above the page. */ top?: boolean; children: ReactNode }) => (
+  <div className={cn("grid grid-cols-1 gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)]", top && "side-top")}>
     <aside className={SIDE} aria-label={label}>{side}</aside>
     <div className="min-w-0">{children}</div>
   </div>

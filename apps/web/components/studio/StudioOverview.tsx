@@ -54,7 +54,7 @@ export function StudioOverview({ me, go }: { me: Me; go: Go }) {
 
   return (
     <div className="mx-auto max-w-[96rem]">
-      <h1 className="text-[1.9rem] font-semibold leading-tight tracking-[-0.025em]">{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, {first}</h1>
+      <h1 className="st-title">{hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, {first}</h1>
       <p className="mt-1 text-[15px] text-muted-foreground">{line}</p>
 
       <Runway due={due} loading={loading} go={go} />

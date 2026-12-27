@@ -129,7 +129,7 @@ export function RoleManagementAdmin() {
   const role = ROLES.find((r) => r.id === selectedRole)!;
   const RIGHTS = [["canView", "See"], ["canCreate", "Add"], ["canUpdate", "Change"], ["canDelete", "Delete"]] as const;
   return (
-    <WithSide label="Roles" side={ROLES.map((r) => <SideChoice key={r.id} on={r.id === selectedRole} icon={r.icon} label={r.label} note={r.description} onClick={() => setSelectedRole(r.id)} />)}>
+    <WithSide top label="Roles" side={ROLES.map((r) => <SideChoice key={r.id} on={r.id === selectedRole} icon={r.icon} label={r.label} note={r.description} onClick={() => setSelectedRole(r.id)} />)}>
       <Panel
         icon={role.icon}
         title={`What ${/^[aeiou]/i.test(role.label) ? "an" : "a"} ${role.label.toLowerCase()} can do`}

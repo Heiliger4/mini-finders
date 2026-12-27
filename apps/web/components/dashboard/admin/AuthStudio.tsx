@@ -22,7 +22,8 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { Band, Panel, SideChoice, SideLabel, WithSide } from "@/components/dashboard/kit";
+import { PageActions, Stats, Tabs } from "@/components/studio/page";
+import { Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -199,21 +200,20 @@ export function AuthStudio() {
   }
 
   return (
-    <WithSide
-      label="Sign-in tools"
-      side={
-        <>
-          {TABS.map((t) => <SideChoice key={t.id} on={tab === t.id} icon={t.icon} label={t.label} onClick={() => setTab(t.id)} />)}
-          {tab === "people" && <><SideLabel>Show</SideLabel>{([["all", "Everyone"], ["verified", "Email confirmed"], ["unverified", "Not confirmed"], ["staff", "Admins and managers"]] as const).map(([id, label]) => <SideChoice key={id} on={peopleFilter === id} label={label} onClick={() => setPeopleFilter(id)} />)}</>}
-          <button type="button" disabled={overview.isFetching} onClick={() => void refresh()} className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:mt-1 lg:border-t lg:border-border"><RotateCw className={cn("size-4", overview.isFetching && "animate-spin")} /> Refresh</button>
-        </>
-      }
-    >
     <div className="space-y-4">
+      <PageActions><Button variant="outline" disabled={overview.isFetching} onClick={() => void refresh()}><RotateCw className={cn("size-4", overview.isFetching && "animate-spin")} /> Refresh</Button></PageActions>
+      <Tabs label="Sign-in tools" value={tab} options={TABS.map((t) => ({ id: t.id, label: t.label }))} onChange={setTab} />
       {tab !== "overview" && (
-        <div className="relative w-full max-w-md">
-          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input type="search" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email or address" className="h-10 bg-card pl-10" />
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="relative w-full max-w-sm">
+            <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email or address" className="h-10 bg-card pl-9" />
+          </div>
+          {tab === "people" && (
+            <select aria-label="Which people" value={peopleFilter} onChange={(e) => setPeopleFilter(e.target.value as PeopleFilter)} className="h-10 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm">
+              {([["all", "Everyone"], ["verified", "Email confirmed"], ["unverified", "Not confirmed"], ["staff", "Admins and managers"]] as const).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          )}
         </div>
       )}
 
@@ -224,9 +224,7 @@ export function AuthStudio() {
         </>
       ) : tab === "overview" ? (
         <div className="grid grid-cols-1 gap-4">
-          <Band
-            title="Who can sign in"
-            note="Accounts, the devices they use, and the codes we sent."
+          <Stats
             facts={[
               { icon: Users, label: "Accounts", value: data && String(data.users), note: data ? `${data.unverified} not confirmed` : undefined },
               { icon: Laptop, label: "Signed in now", value: data && String(data.activeSessions), note: data ? `of the last ${data.totalSessions}` : undefined },
@@ -563,7 +561,6 @@ export function AuthStudio() {
         }}
       />
     </div>
-    </WithSide>
   );
 }
 

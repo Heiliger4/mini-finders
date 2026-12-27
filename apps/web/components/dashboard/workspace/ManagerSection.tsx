@@ -93,6 +93,7 @@ function Tabs() {
 
   return (
     <WithSide
+      top
       label="What to post"
       side={
         <>

@@ -1,5 +1,6 @@
 "use client";
 
+import "@fontsource-variable/google-sans-flex";
 import "./studio.css";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -95,9 +96,12 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
 
         <main key={here} className={cn("min-w-0 flex-1 px-3 pb-28 pt-5 sm:px-5 lg:px-7 lg:pb-12 lg:pt-6", !tracking && tab !== "overview" && "st-page")}>
           {!tracking && tab !== "overview" && (
-            <div className="mb-5">
-              <h1 className="text-[1.6rem] font-semibold leading-tight tracking-[-0.022em]">{title}</h1>
-              {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>}
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <div className="min-w-0">
+                <h1 className="st-title">{title}</h1>
+                {subtitle && <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">{subtitle}</p>}
+              </div>
+              <div id="st-actions" className="flex flex-wrap items-center gap-2" />
             </div>
           )}
           {children}
@@ -107,7 +111,7 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
       {/* Phones and tablets: the areas used most under the thumb, everything else in the menu. */}
       <nav aria-label="Areas" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-card px-1 pb-[env(safe-area-inset-bottom)] lg:hidden">
         {areas.slice(0, 4).map((a) => <RailItem key={a.id} area={a} on={a.id === area?.id} badge={a.id === "work" ? unread : undefined} onClick={() => go(a.pages[0].id)} />)}
-        <button type="button" aria-expanded={menu} onClick={() => setMenu(true)} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground"><Menu aria-hidden className="size-5" />Menu</button>
+        <button type="button" aria-expanded={menu} onClick={() => setMenu(true)} className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground"><Menu aria-hidden className="size-5" />Menu</button>
       </nav>
       {menu && (
         <div className="fixed inset-0 z-50 flex items-end bg-[hsl(var(--scrim)/0.45)] lg:hidden" onMouseDown={(e) => e.target === e.currentTarget && setMenu(false)}>
@@ -131,10 +135,10 @@ export function StudioShell({ me, tab, unread, title, subtitle, onGo, children }
 
 function RailItem({ area, on, badge, onClick, className }: { area: Area; on: boolean; badge?: number; onClick: () => void; className?: string }) {
   return (
-    <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("relative flex min-h-14 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors", on ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground", className)}>
-      <area.icon aria-hidden className="size-5" strokeWidth={on ? 2.2 : 1.8} />
+    <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("relative flex min-h-14 w-full shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors", on ? "bg-primary-soft font-semibold text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground", className)}>
+      <area.icon aria-hidden className="size-5" strokeWidth={1.75} />
       {area.label}
-      {badge ? <span className="absolute right-3 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-primary-foreground"><span className="sr-only">Unread messages: </span>{badge > 99 ? "99+" : badge}</span> : null}
+      {badge ? <span className="absolute right-3 top-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground"><span className="sr-only">Unread messages: </span>{badge > 99 ? "99+" : badge}</span> : null}
     </button>
   );
 }

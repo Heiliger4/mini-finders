@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Copy, Download, Eye, Inbox, Mail, PenLine, Search, Send, SendHorizontal, Trash2, UserPlus, Users, X } from "lucide-react";
 import { toast } from "sonner";
-import { Band, Nothing, ON_BLUE, Panel } from "@/components/dashboard/kit";
+import { Stats, Tabs } from "@/components/studio/page";
+import { Nothing, Panel } from "@/components/dashboard/kit";
 import { RichTextEditor } from "@/components/editor/RichTextEditor";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
@@ -34,13 +35,10 @@ export function SubscribersSection() {
   const list = useQuery({ queryKey: ["newsletter-subscribers", ""], queryFn: () => api<SubscriberList>("/newsletter/subscribers?limit=1000") });
   const campaigns = useQuery({ queryKey: ["newsletter-campaigns"], queryFn: () => api<Campaign[]>("/newsletter/campaigns?limit=200") });
   const real = campaigns.data?.filter((c) => !c.is_test && c.sent > 0);
-  const toEditor = () => document.getElementById("newsletter-compose")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const [part, setPart] = useState<"write" | "sent" | "people">("write");
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Band
-        title="Your newsletter"
-        note="Scholarship alerts, sent to everyone who signed up on the site."
-        action={<Button className={ON_BLUE} onClick={toEditor}><PenLine className="size-4" /> Write an email</Button>}
+      <Stats
         facts={[
           { icon: Users, label: "Subscribers", value: list.data && list.data.total.toLocaleString("en-US"), on: Boolean(list.data?.total) },
           { icon: UserPlus, label: "New in 7 days", value: list.data && list.data.lastWeek.toLocaleString("en-US"), on: Boolean(list.data?.lastWeek) },
@@ -48,11 +46,11 @@ export function SubscribersSection() {
           { icon: Mail, label: "Last email", value: real && (real[0] ? day(real[0].created_at) : "None yet"), on: Boolean(real?.length) },
         ]}
       />
-      <Compose key={draft.n} draft={draft.value} count={list.data?.total ?? 0} campaigns={campaigns.data} />
-      <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-        <SentEmails rows={campaigns.data} failed={campaigns.isError} onReuse={(value) => { setDraft((d) => ({ value, n: d.n + 1 })); toEditor(); }} />
-        <People all={list.data?.items} />
-      </div>
+      <Tabs label="Newsletter" value={part} onChange={setPart} options={[{ id: "write", label: "Write" }, { id: "sent", label: "Sent emails", count: campaigns.data && real?.length }, { id: "people", label: "Subscribers", count: list.data?.total }]} />
+      {/* The email being written stays as it is while the other tabs are open. */}
+      <div hidden={part !== "write"}><Compose key={draft.n} draft={draft.value} count={list.data?.total ?? 0} campaigns={campaigns.data} /></div>
+      {part === "sent" && <SentEmails rows={campaigns.data} failed={campaigns.isError} onReuse={(value) => { setDraft((d) => ({ value, n: d.n + 1 })); setPart("write"); }} />}
+      {part === "people" && <People all={list.data?.items} />}
     </div>
   );
 }
@@ -88,7 +86,7 @@ function Compose({ count, draft, campaigns }: { count: number; draft?: Draft; ca
     void qc.invalidateQueries({ queryKey: ["newsletter-campaigns"] });
   }
   return (
-    <div id="newsletter-compose" className="grid scroll-mt-24 grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_23rem]">
       <Panel icon={PenLine} title="Write an email" note="Each person gets their own copy, with a link to unsubscribe.">
         <Label htmlFor="nl-subject">Title</Label>
         <Input id="nl-subject" value={subject} maxLength={200} onChange={(e) => setSubject(e.target.value)} placeholder="5 fully funded scholarships closing this month" className="mt-1.5 h-10 text-sm" />

@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileUp, Globe, Library, Loader2, Pencil, Plus, Radar, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
-import { SideChoice, WithSide } from "@/components/dashboard/kit";
+import { PageActions, Tabs } from "@/components/studio/page";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ScrapeButton } from "./ScrapeButton";
-import { ReviewQueue } from "./ReviewQueue";
+import { ReviewQueue, type Queue } from "./ReviewQueue";
 import { ImportDialog } from "./ImportDialog";
 
 type Site = {
@@ -134,6 +134,8 @@ export function ScrapeDashboard() {
   const [name, setName] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [siteId, setSiteId] = useState<string>("all");
+  const [part, setPart] = useState<"review" | "catalogue" | "sites">("review");
+  const waiting = useQuery({ queryKey: ["scrape-review"], queryFn: () => api<Queue>("/admin/scrape/review") });
   const [pending, setPending] = useState<string | null>(null);
   const [editing, setEditing] = useState<Row | null>(null);
   const [runs, setRuns] = useState<Record<string, SiteRun>>({});
@@ -157,11 +159,8 @@ export function ScrapeDashboard() {
 
   const siteList = realSites(sites.data);
   const selected = siteList.find((site) => site.id === siteId) ?? null;
-  const siteRows = useMemo(() => {
-    const items = rows.data ?? [];
-    if (!selected) return items;
-    return items.filter((row) => row.source_site === selected.source || row.source_site === selected.name);
-  }, [rows.data, selected]);
+  const all = rows.data ?? [];
+  const siteRows = selected ? all.filter((row) => row.source_site === selected.source || row.source_site === selected.name) : all;
 
   async function addSite() {
     try {
@@ -278,20 +277,28 @@ export function ScrapeDashboard() {
 
   return (
     <div className="space-y-4">
-      <section className="space-y-4 dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h3 className="text-base font-semibold">Sites to scrape</h3>
-            <p className="text-sm text-muted-foreground">A run goes through these one by one.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" onClick={() => setImporting(true)}>
-              <FileUp className="size-4" /> Import
-            </Button>
-            <ScrapeButton busy={Boolean(activeId)} disabled={siteList.length === 0} onClick={() => void scrapeAll()} />
-          </div>
+      <PageActions>
+        <Button variant="outline" onClick={() => setImporting(true)}>
+          <FileUp className="size-4" /> Import
+        </Button>
+        <ScrapeButton busy={Boolean(activeId)} disabled={siteList.length === 0} onClick={() => { setPart("sites"); void scrapeAll(); }} />
+      </PageActions>
+      <ImportDialog open={importing} onOpenChange={setImporting} />
+      <Tabs
+        label="Scrape studio"
+        value={part}
+        onChange={setPart}
+        options={[
+          { id: "review", label: "To review", count: waiting.data && (waiting.data.listings?.length ?? 0) + (waiting.data.conflicts?.length ?? 0) },
+          { id: "catalogue", label: "Catalogue", count: rows.data?.length },
+          { id: "sites", label: "Sites", count: sites.data ? siteList.length : undefined },
+        ]}
+      />
+      {part === "sites" && <section className="space-y-4 dash-panel rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div>
+          <h3 className="text-base font-semibold">Sites to scrape</h3>
+          <p className="text-sm text-muted-foreground">A run goes through these one by one.</p>
         </div>
-        <ImportDialog open={importing} onOpenChange={setImporting} />
         <div className="flex flex-col gap-3 md:flex-row">
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Site name" className="h-10 rounded-xl md:max-w-xs" />
           <Input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://example.com/scholarships/" className="h-10 shrink-0 rounded-xl md:shrink md:flex-1" />
@@ -321,7 +328,7 @@ export function ScrapeDashboard() {
               return (
                 <li key={site.id} className={running ? "bg-primary-soft px-4 py-3" : "px-4 py-3"}>
                   <div className="flex items-center gap-3">
-                    <button type="button" className="min-w-0 flex-1 text-left text-foreground" onClick={() => setSiteId(site.id)}>
+                    <button type="button" className="min-w-0 flex-1 text-left text-foreground" onClick={() => { setSiteId(site.id); setPart("catalogue"); }}>
                       <span className="flex items-center gap-2 font-semibold">
                         {running && <Loader2 className="size-3.5 animate-spin text-primary" />}
                         {site.name}
@@ -357,13 +364,18 @@ export function ScrapeDashboard() {
             })}
           </ul>
         )}
-      </section>
+      </section>}
 
-      <ReviewQueue />
+      {part === "review" && <ReviewQueue />}
 
-      <section>
-        <h3 className="mb-3 text-base font-semibold">{selected ? `Found on ${selected.name}` : "Everything in the catalogue"}</h3>
-        <WithSide label="Sites" side={<><SideChoice on={siteId === "all"} icon={Library} label="All sites" count={rows.data?.length} onClick={() => setSiteId("all")} />{siteList.map((site) => <SideChoice key={site.id} on={siteId === site.id} icon={Globe} label={site.name} onClick={() => setSiteId(site.id)} />)}</>}>
+      {part === "catalogue" && <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold">{selected ? `Found on ${selected.name}` : "Everything in the catalogue"}</h3>
+          <select aria-label="From which site" value={siteId} onChange={(e) => setSiteId(e.target.value)} className="h-10 max-w-full cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm">
+            <option value="all">All sites</option>
+            {siteList.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
+          </select>
+        </div>
         <GroupedCatalogue
           rows={siteId === "all" ? rows.data ?? [] : siteRows}
           categories={categories}
@@ -372,8 +384,7 @@ export function ScrapeDashboard() {
           onDelete={setPending}
           onDeleteGroup={(ids) => setPending(ids.join(","))}
         />
-        </WithSide>
-      </section>
+      </section>}
 
       {editing && (
         <EditDialog

@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Ban, ChevronLeft, ChevronRight, CreditCard, Crown, Search, ShieldCheck, Trash2, UserPlus, UserRound, Users, UserX, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { CreatorAvatar } from "@/components/creators/CreatorAvatar";
-import { Band, Nothing, SIDE, SideChoice, Switch } from "@/components/dashboard/kit";
+import { Stats, Tabs } from "@/components/studio/page";
+import { Nothing, Switch } from "@/components/dashboard/kit";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -74,9 +75,7 @@ export function UsersSection() {
   }
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Band
-        title="Your people"
-        note="Change a role or plan from the list. Switch an account off to keep someone out without deleting anything."
+      <Stats
         facts={[
           { icon: Users, label: "Accounts", value: n(() => true), on: all.length > 0 },
           { icon: UserPlus, label: "New this week", value: n(isNew), on: all.some(isNew) },
@@ -84,16 +83,19 @@ export function UsersSection() {
           { icon: UserX, label: "Switched off", value: n((p) => p.status === "disabled"), on: all.some((p) => p.status === "disabled") },
         ]}
       />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-[calc(var(--nav-h)+1.25rem)] lg:self-start">
-          <div className="relative mb-3">
-            <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="search" aria-label="Search people" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Name or email" className="h-10 rounded-xl bg-card pl-10" />
-          </div>
-          <div className={cn(SIDE, "lg:static")}>
-            {GROUPS.map((g) => <SideChoice key={g.id} on={group === g.id} icon={g.icon} label={g.label} count={all.filter(g.fits).length} onClick={() => { setGroup(g.id); setPage(0); }} />)}
-          </div>
-        </aside>
+      <div className="grid grid-cols-1 gap-4">
+        <Tabs
+          label="Which accounts"
+          value={group}
+          options={GROUPS.map((g) => ({ id: g.id, label: g.label, count: all.filter(g.fits).length }))}
+          onChange={(id) => { setGroup(id); setPage(0); }}
+          end={
+            <div className="relative sm:w-64">
+              <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input type="search" aria-label="Search people" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Name or email" className="h-10 bg-card pl-9" />
+            </div>
+          }
+        />
 
         <section className="dash-panel min-w-0 self-start overflow-hidden rounded-2xl border border-border bg-card" aria-label="People">
           {list.isError ? <p className="p-7 text-sm">The accounts could not be loaded. <button type="button" onClick={() => void list.refetch()} className="cursor-pointer font-semibold text-primary underline">Try again</button></p> : !list.data ? (

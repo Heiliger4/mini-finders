@@ -13,7 +13,8 @@ import { BLANK_COUNSELLOR, CounsellorFieldset, Row } from "@/components/counsell
 import { CounsellorApplications } from "@/components/dashboard/admin/CounsellorApplications";
 import { LoginDetails, type Login } from "@/components/dashboard/admin/LoginDetails";
 import { CommunityPanel } from "@/components/dashboard/workspace/CommunitySection";
-import { Band, ON_BLUE, Panel } from "@/components/dashboard/kit";
+import { PageActions, Stats } from "@/components/studio/page";
+import { Panel } from "@/components/dashboard/kit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -78,10 +79,8 @@ export function OnboardingSection() {
 
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Band
-        title="Counsellors and communities"
-        note="The people who help students, and the teams who post."
-        action={<Button className={ON_BLUE} onClick={() => setAdding(true)}><Plus className="size-4" /> Add someone</Button>}
+      <PageActions><Button onClick={() => setAdding(true)}><Plus className="size-4" /> Add someone</Button></PageActions>
+      <Stats
         facts={[
           { icon: UserRound, label: "Counsellors", value: String(counsellors.length), on: counsellors.length > 0 },
           { icon: UsersRound, label: "Communities", value: String(communities.length), on: communities.length > 0 },

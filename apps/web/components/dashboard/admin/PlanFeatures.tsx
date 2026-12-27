@@ -6,6 +6,7 @@ import { Bookmark, Bot, FilePen, Briefcase, Check, Crown, Eye, EyeOff, FileText,
 import { FREE_PLAN, PLANS } from "@finders/shared";
 import { toast } from "sonner";
 import { Switch } from "@/components/dashboard/kit";
+import { PageActions } from "@/components/studio/page";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -95,34 +96,33 @@ export function PlanFeatures() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">Each column is one plan. Changes reach the pricing page and everyone on that plan when you save.</p>
-        <Button variant="outline" onClick={() => setEditing({ isNew: true, plan: { id: "", name: "", tagline: "", usd: 29, etb: 3500, polarProductId: "", popular: false } })}><Plus className="size-4" /> New plan</Button>
-      </div>
+      <PageActions>
+        <Button onClick={() => setEditing({ isNew: true, plan: { id: "", name: "", tagline: "", usd: 29, etb: 3500, polarProductId: "", popular: false } })}><Plus className="size-4" /> New plan</Button>
+      </PageActions>
+      <p className="mb-4 text-[13px] text-muted-foreground">Each column is one plan. Changes reach the pricing page and everyone on that plan when you save.</p>
 
       <div className="dash-surface dash-rise overflow-x-auto">
         <table className="w-full border-collapse text-left" style={{ minWidth: `${15 + rows.length * 13}rem` }}>
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 w-60 bg-card p-6 align-bottom max-sm:w-40 max-sm:p-4"><span className="block font-serif text-xl font-medium tracking-[-0.01em] text-foreground">What people get</span><span className="mt-1 block text-[13px] font-normal text-muted-foreground">Switch a feature on, then set its limit.</span></th>
+              <th scope="col" className="sticky left-0 z-10 w-60 bg-card p-6 align-bottom max-sm:w-40 max-sm:p-4"><span className="block text-base font-semibold text-foreground">What people get</span><span className="mt-1 block text-[13px] font-normal text-muted-foreground">Switch a feature on, then set its limit.</span></th>
               {rows.map((row) => {
                 const Icon = iconOf(row.id);
                 const top = row.id === popular;
                 return (
-                  <th key={row.id} scope="col" className={cn("relative border-l border-border p-5 align-top font-normal", top && "overflow-hidden bg-[linear-gradient(160deg,hsl(var(--primary)),hsl(var(--primary-hover)))] text-primary-foreground")}>
-                    {top && <span aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-48 rounded-full bg-primary-foreground/15 blur-2xl" />}
+                  <th key={row.id} scope="col" className={cn("relative border-l border-border p-5 align-top font-normal", top && "bg-primary-soft")}>
                     <div className="flex items-center justify-between gap-2">
-                      <span aria-hidden className={cn("relative grid size-10 place-items-center rounded-xl shadow-sm", top ? "bg-primary-foreground text-primary" : "border border-primary-border bg-primary-soft text-primary")}><Icon className="size-5" /></span>
+                      <span aria-hidden className={cn("relative grid size-10 place-items-center rounded-xl shadow-sm", top ? "bg-primary text-primary-foreground" : "border border-primary-border bg-primary-soft text-primary")}><Icon className="size-5" /></span>
                       <span className="relative flex">
-                        <IconButton label={`Edit ${nameOf(row)}`} light={top} onClick={() => setEditing({ plan: row, isNew: false })}><Pencil className="size-4" /></IconButton>
-                        {!DEFAULTS.some((d) => d.id === row.id) ? <IconButton label={`Delete ${nameOf(row)}`} light={top} onClick={() => setAsking({ plan: row, what: "delete" })}><Trash2 className="size-4" /></IconButton> : row.id !== "free" && <IconButton label={`Reset ${nameOf(row)} to its first price`} light={top} onClick={() => setAsking({ plan: row, what: "reset" })}><RotateCcw className="size-4" /></IconButton>}
+                        <IconButton label={`Edit ${nameOf(row)}`} onClick={() => setEditing({ plan: row, isNew: false })}><Pencil className="size-4" /></IconButton>
+                        {!DEFAULTS.some((d) => d.id === row.id) ? <IconButton label={`Delete ${nameOf(row)}`} onClick={() => setAsking({ plan: row, what: "delete" })}><Trash2 className="size-4" /></IconButton> : row.id !== "free" && <IconButton label={`Reset ${nameOf(row)} to its first price`} onClick={() => setAsking({ plan: row, what: "reset" })}><RotateCcw className="size-4" /></IconButton>}
                       </span>
                     </div>
                     <p className="relative mt-4 flex items-center gap-2 text-[15px] font-semibold">{nameOf(row)}{draft[row.id] && <span className="size-2 rounded-full bg-[#ffb802]" title="Not saved yet" />}</p>
-                    <p className="relative mt-1 font-serif text-[2rem] font-medium leading-none tracking-[-0.02em] tabular-nums">${row.usd ?? 0}<span className={cn("font-sans text-sm font-normal tracking-normal", top ? "text-primary-foreground/85" : "text-muted-foreground")}> a month</span></p>
-                    <p className={cn("relative mt-2 text-[13px] tabular-nums", top ? "text-primary-foreground/90" : "text-muted-foreground")}>{row.id === "free" ? "Free for everyone" : `${(row.etb ?? 0).toLocaleString("en-US")} ETB with Chapa`}</p>
-                    <p className={cn("relative mt-3 min-h-10 text-[13px] leading-snug", top ? "text-primary-foreground" : "")}>{row.tagline || DEFAULTS.find((d) => d.id === row.id)?.tagline}</p>
-                    {top ? <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-foreground px-2.5 py-1 text-[12px] font-semibold text-primary shadow-sm"><span className="size-1.5 rounded-full bg-primary" /> Most popular</p> : row.id !== "free" && !row.polarProductId && <p className="mt-3 text-[13px] font-medium text-amber">No Polar ID, so cards cannot pay</p>}
+                    <p className="relative mt-1 st-figure">${row.usd ?? 0}<span className={"text-sm font-normal tracking-normal text-muted-foreground"}> a month</span></p>
+                    <p className={"relative mt-2 text-[13px] tabular-nums text-muted-foreground"}>{row.id === "free" ? "Free for everyone" : `${(row.etb ?? 0).toLocaleString("en-US")} ETB with Chapa`}</p>
+                    <p className={"relative mt-3 min-h-10 text-[13px] leading-snug"}>{row.tagline || DEFAULTS.find((d) => d.id === row.id)?.tagline}</p>
+                    {top ? <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[12px] font-semibold text-primary"><span className="size-1.5 rounded-full bg-primary" /> Most popular</p> : row.id !== "free" && !row.polarProductId && <p className="mt-3 text-[13px] font-medium text-amber">No Polar ID, so cards cannot pay</p>}
                   </th>
                 );
               })}
@@ -178,9 +178,9 @@ export function PlanFeatures() {
       </div>
 
       {changed.length > 0 && (
-        <div role="status" className="sticky bottom-5 z-20 mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center gap-3 rounded-2xl bg-foreground py-3 pl-5 pr-3 text-background shadow-2xl">
+        <div role="status" className="sticky bottom-5 z-20 mx-auto mt-6 flex w-fit max-w-full flex-wrap items-center gap-3 rounded-2xl border border-primary-border bg-card py-3 pl-5 pr-3 shadow-xl">
           <p className="mr-3 text-sm font-medium">{changed.length === 1 ? `${nameOf(draft[changed[0]])} has changes` : `${changed.length} plans have changes`}</p>
-          <button type="button" disabled={busy} onClick={() => setDraft({})} className="h-10 cursor-pointer rounded-lg px-4 text-[13px] font-semibold hover:bg-background/15">Undo</button>
+          <button type="button" disabled={busy} onClick={() => setDraft({})} className="h-10 cursor-pointer rounded-lg px-4 text-[13px] font-semibold hover:bg-muted">Undo</button>
           <Button disabled={busy} onClick={() => void saveAll()}><Check className="size-4" /> {busy ? "Saving\u2026" : "Save"}</Button>
         </div>
       )}
@@ -220,7 +220,7 @@ export function PlanFeatures() {
   );
 }
 
-const IconButton = ({ label, light, onClick, children }: { label: string; light: boolean; onClick: () => void; children: ReactNode }) => <button type="button" aria-label={label} title={label} onClick={onClick} className={cn("grid size-10 cursor-pointer place-items-center rounded-lg", light ? "text-white hover:bg-white/20" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>{children}</button>;
+const IconButton = ({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) => <button type="button" aria-label={label} title={label} onClick={onClick} className="grid size-10 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground">{children}</button>;
 
 function PlanForm({ plan, isNew, taken, isPopular, busy, onClose, onSave }: { plan: Details; isNew: boolean; taken: string[]; isPopular: boolean; busy: boolean; onClose: () => void; onSave: (plan: Details) => void }) {
   const first = DEFAULTS.find((d) => d.id === plan.id);

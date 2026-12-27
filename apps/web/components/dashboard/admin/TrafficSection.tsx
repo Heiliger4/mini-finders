@@ -9,8 +9,9 @@ import { PLANS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { cleanTitle } from "@/lib/scholarship";
-import { Band, Panel, SIDE, SideChoice } from "@/components/dashboard/kit";
-import { SegmentBar } from "@/components/dashboard/viz";
+import { Panel } from "@/components/dashboard/kit";
+import { PageActions, Segmented, Stats, Tabs } from "@/components/studio/page";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { stepsOf } from "@/lib/tracker-steps";
 import type { Profile, Scholarship } from "@/lib/types";
@@ -39,12 +40,19 @@ const RANGES = [
 type Range = (typeof RANGES)[number]["id"];
 
 const nf = (n: number) => n.toLocaleString("en-US");
+type Part = "views" | "people" | "content" | "money";
+const PARTS: { id: Part; label: string }[] = [{ id: "views", label: "Overview" }, { id: "people", label: "Visitors" }, { id: "content", label: "What they open" }, { id: "money", label: "Plans and money" }];
+
+/* One hand for every chart: thin lines, quiet guides, small labels. */
+const LINE = { type: "monotone" as const, stroke: "var(--chart-1)", strokeWidth: 1.75, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "var(--chart-1)", fillOpacity: 0.08, activeDot: { r: 4, fill: "var(--chart-1)", stroke: "hsl(var(--card))", strokeWidth: 2 }, animationDuration: 600 };
+const CURSOR = { stroke: "hsl(var(--input))", strokeWidth: 1 };
 const AXIS = { fontSize: 12, fill: "hsl(var(--muted-foreground))" };
 
 // Every number on this page comes from the API. Where nothing has been recorded the
 // panel says so; it never fills in an example.
 export function TrafficSection() {
   const [range, setRange] = useState<Range>("30d");
+  const [part, setPart] = useState<Part>("views");
 
   const traffic = useQuery({
     queryKey: ["admin-traffic", range],
@@ -154,81 +162,99 @@ export function TrafficSection() {
   const label = RANGES.find((r) => r.id === range)!.label;
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[15.5rem_minmax(0,1fr)]">
-      <aside className={SIDE} aria-label="Time">
-        <p className="px-2.5 pb-1.5 pt-1 text-sm font-semibold max-lg:hidden">Time</p>
-        {RANGES.map((r) => <SideChoice key={r.id} on={range === r.id} onClick={() => setRange(r.id)} label={`Last ${r.label}`} />)}
-        <button type="button" onClick={refresh} className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground lg:mt-1 lg:border-t lg:border-border"><RefreshCw className={cn("size-4", traffic.isFetching && "animate-spin")} /> Refresh</button>
-      </aside>
+    <div className={cn("grid min-w-0 grid-cols-1 gap-4 transition-opacity", traffic.isFetching && !traffic.isLoading && "opacity-90")}>
+      <PageActions>
+        <Segmented label="Time" value={range} onChange={setRange} options={RANGES.map((r) => [r.id, r.label] as const)} />
+        <Button variant="outline" size="icon" aria-label="Refresh" title="Refresh" onClick={refresh}><RefreshCw className={cn("size-4", traffic.isFetching && "animate-spin")} /></Button>
+      </PageActions>
+      {traffic.isError && <p role="alert" className="rounded-xl border border-border bg-card px-5 py-4 text-sm">The numbers could not be loaded. Press Refresh to try again.</p>}
+      <Stats
+        facts={[
+          { icon: Eye, label: "Views today", value: stats.data && nf(stats.data.todayViews), note: stats.data && trend ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined },
+          { icon: UserRound, label: "Visitors, all time", value: stats.data && nf(stats.data.uniqueVisitors) },
+          { icon: Users, label: "Accounts", value: stats.data && nf(stats.data.users) },
+          { icon: BadgeDollarSign, label: "Paying accounts", value: users.data && nf(plans.paying), on: plans.paying > 0 },
+        ]}
+      />
+      <Tabs label="Parts of traffic" value={part} options={PARTS} onChange={setPart} />
 
-      <div className={cn("grid min-w-0 grid-cols-1 gap-4 transition-opacity", traffic.isFetching && !traffic.isLoading && "opacity-90")}>
-        {traffic.isError && <p role="alert" className="rounded-xl border border-border bg-card px-5 py-4 text-sm">The numbers could not be loaded. Press Refresh to try again.</p>}
-        <Band
-          title={<><span className="block text-sm font-medium tracking-normal text-muted-foreground">Page views, last {label}</span><span className="mt-1 block text-4xl tabular-nums tracking-[-0.04em] sm:text-5xl">{data ? nf(totalViews) : "\u2026"}</span></>}
-          action={best.views > 0 && days > 1 && <p className="text-right text-sm text-muted-foreground">Best day<span className="block text-lg font-semibold text-foreground">{best.label}, {nf(best.views)}</span></p>}
-          facts={[
-            { icon: Eye, label: "Views today", value: stats.data && nf(stats.data.todayViews), note: stats.data && trend ? `${trend > 0 ? "+" : ""}${trend}% on yesterday` : undefined },
-            { icon: UserRound, label: "Visitors, all time", value: stats.data && nf(stats.data.uniqueVisitors) },
-            { icon: Users, label: "Accounts", value: stats.data && nf(stats.data.users) },
-            { icon: BadgeDollarSign, label: "Paying accounts", value: users.data && nf(plans.paying), on: plans.paying > 0 },
-          ]}
-        >
-          <div className="h-60 px-2 pb-3 sm:h-72 sm:px-5">
-            {traffic.isLoading ? <Skeleton className="h-full w-full bg-muted" /> : (
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={daily} margin={{ top: 12, right: 12, left: -8, bottom: 0 }}>
-                  <defs><linearGradient id="views" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="hsl(var(--primary))" stopOpacity={0.28} /><stop offset="1" stopColor="hsl(var(--primary))" stopOpacity={0.02} /></linearGradient></defs>
-                  <CartesianGrid stroke="hsl(var(--border))" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} minTickGap={36} />
-                  <YAxis tick={{ fontSize: 13, fill: "hsl(var(--muted-foreground))" }} axisLine={false} tickLine={false} allowDecimals={false} />
-                  <Tooltip content={<Tip />} cursor={{ stroke: "hsl(var(--primary))", strokeOpacity: 0.4 }} />
-                  <Area type="monotone" dataKey="views" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="url(#views)" activeDot={{ r: 6, fill: "hsl(var(--primary))", stroke: "hsl(var(--card))", strokeWidth: 2 }} animationDuration={700} />
-                </AreaChart>
-              </ResponsiveContainer>
-            )}
-          </div>
-        </Band>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {part === "views" && (
+        <>
+          <section aria-label="Page views" className="dash-surface p-4 sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+              <div>
+                <h2 className="text-base font-semibold">Page views</h2>
+                <p className="st-number mt-1">{data ? nf(totalViews) : "\u2026"}</p>
+                <p className="text-[13px] text-muted-foreground">In the last {label}</p>
+              </div>
+              {best.views > 0 && days > 1 && <p className="text-right text-[13px] text-muted-foreground">Best day<span className="block text-sm font-semibold text-foreground">{best.label}, {nf(best.views)}</span></p>}
+            </div>
+            <div className="mt-4 h-64 sm:h-72">
+              {traffic.isLoading ? <Skeleton className="h-full w-full" /> : (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
+                    {GRID}
+                    <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} tickMargin={8} minTickGap={36} />
+                    {COUNTS}
+                    <Tooltip content={<Tip />} cursor={CURSOR} />
+                    <Area {...LINE} dataKey="views" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              )}
+            </div>
+          </section>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel icon={UserRound} title="Visitors each day" note="Different people, counted once a day.">
             <Graph loading={traffic.isLoading} empty={!daily.some((d) => d.visitors)}>
               <AreaChart data={daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                 {GRID}
                 <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} minTickGap={32} />
                 {COUNTS}
-                <Tooltip content={<Tip unit="visitors" />} cursor={{ stroke: "hsl(var(--input))" }} />
-                <Area type="monotone" dataKey="visitors" stroke="var(--chart-1)" strokeWidth={2} fill="var(--chart-1)" fillOpacity={0.12} activeDot={{ r: 5, stroke: "hsl(var(--card))", strokeWidth: 2 }} animationDuration={700} />
+                <Tooltip content={<Tip unit="visitors" />} cursor={CURSOR} />
+                <Area {...LINE} dataKey="visitors" />
               </AreaChart>
             </Graph>
           </Panel>
           <Panel icon={UserPlus} title="New accounts" note={users.data ? `${nf(newAccounts)} in the last ${label}.` : undefined}>
             <Graph loading={users.isLoading} empty={!newAccounts}><Columns data={daily} value="accounts" unit="new accounts" gap={24} /></Graph>
           </Panel>
-        </div>
+          </div>
+        </>
+      )}
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          <Panel icon={MonitorSmartphone} title="Devices"><Ring rows={data?.devices} colors={{ Desktop: 1, Mobile: 2, Tablet: 3 }} loading={traffic.isLoading} unit="views" /></Panel>
-          <Panel icon={AppWindow} title="Browsers"><Ring rows={data?.browsers} colors={{ Chrome: 1, Safari: 2, Firefox: 3, Edge: 4 }} loading={traffic.isLoading} unit="views" /></Panel>
-          <Panel icon={Users} title="Accounts by plan" className="md:max-2xl:col-span-2"><Ring rows={plans.rows} ramp loading={users.isLoading} unit="accounts" /></Panel>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel icon={Clock} title="Busiest hours" note="All days added up. Post just before the tallest bars."><Graph loading={traffic.isLoading} empty={!hourly.some((h) => h.views)}><Columns data={hourly} value="views" unit="views" gap={18} /></Graph></Panel>
-          <Panel icon={CalendarDays} title="Busiest days of the week" note="The average for each day."><Graph loading={traffic.isLoading} empty={!weekdays.some((d) => d.views)}><Columns data={weekdays} value="views" unit="views a day" /></Graph></Panel>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {part === "people" && (
+        <>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel icon={Compass} title="Where people come from"><Ranked rows={sources} loading={traffic.isLoading} limit={8} /></Panel>
           <Panel icon={Globe} title="Countries"><Ranked rows={data?.countries} loading={traffic.isLoading} limit={8} share /></Panel>
+          </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={MonitorSmartphone} title="Devices"><Ring rows={data?.devices} colors={{ Desktop: 1, Mobile: 2, Tablet: 3 }} loading={traffic.isLoading} unit="views" /></Panel>
+          <Panel icon={AppWindow} title="Browsers"><Ring rows={data?.browsers} colors={{ Chrome: 1, Safari: 2, Firefox: 3, Edge: 4 }} loading={traffic.isLoading} unit="views" /></Panel>
+          </div>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={Clock} title="Busiest hours" note="All days added up. Post just before the tallest bars."><Graph loading={traffic.isLoading} empty={!hourly.some((h) => h.views)}><Columns data={hourly} value="views" unit="views" gap={18} /></Graph></Panel>
+          <Panel icon={CalendarDays} title="Busiest days of the week" note="The average for each day."><Graph loading={traffic.isLoading} empty={!weekdays.some((d) => d.views)}><Columns data={weekdays} value="views" unit="views a day" /></Graph></Panel>
+          </div>
+        </>
+      )}
+
+      {part === "content" && (
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel icon={FileText} title="Most visited pages"><Ranked rows={data?.paths} loading={traffic.isLoading} limit={8} fallback="/" link /></Panel>
           <Panel icon={GraduationCap} title="Most viewed scholarships" note="Since the beginning."><Ranked rows={scholarships.data?.items.map((s) => ({ name: cleanTitle(s.title), value: s.view_count ?? 0 }))} loading={scholarships.isLoading} limit={8} /></Panel>
-        </div>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           <Panel icon={ListChecks} title="Where applications stand" note="Everything students keep in the application tracker."><Ranked rows={steps} loading={onSteps.isLoading || trackers.isLoading} limit={12} unit="applications" share inOrder /></Panel>
-          <Panel icon={BadgeDollarSign} title="Worth of the plans" note={users.data ? `$${nf(plans.monthly)} a month at the listed prices. This is not money received.` : undefined}><Graph loading={users.isLoading} empty={!plans.monthly}><Columns data={plans.worth} value="usd" unit="a month" money="USD" /></Graph></Panel>
+          <Panel icon={HeartHandshake} title="Most followed"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.followerCount }))} loading={creators.isLoading} limit={8} unit="followers" /></Panel>
+          <Panel icon={FileText} title="Most guides written"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.postCount }))} loading={creators.isLoading} limit={8} unit="guides" /></Panel>
         </div>
+      )}
 
+      {part === "money" && (
+        <>
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <Panel icon={Users} title="Accounts by plan"><Ring rows={plans.rows} ramp loading={users.isLoading} unit="accounts" /></Panel>
+          <Panel icon={BadgeDollarSign} title="Worth of the plans" note={users.data ? `$${nf(plans.monthly)} a month at the listed prices. This is not money received.` : undefined}><Graph loading={users.isLoading} empty={!plans.monthly}><Columns data={plans.worth} value="usd" unit="a month" money="USD" /></Graph></Panel>
+          </div>
         <Panel icon={Banknote} title="Money received" note="Payments that went through, by month.">
           {payments.isLoading ? <Skeleton className="h-60 w-full" /> : payments.isError ? <p className="text-sm">This could not be loaded. Press Refresh.</p> : !money.length ? <Empty>No payment has come in during the last 12 months.</Empty> : (
             <div className={cn("grid grid-cols-1 gap-8", money.length > 1 && "xl:grid-cols-2")}>
@@ -236,18 +262,14 @@ export function TrafficSection() {
             </div>
           )}
         </Panel>
-
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          <Panel icon={HeartHandshake} title="Most followed"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.followerCount }))} loading={creators.isLoading} limit={8} unit="followers" /></Panel>
-          <Panel icon={FileText} title="Most guides written"><Ranked rows={creators.data?.map((c) => ({ name: c.profile?.full_name ?? "Unnamed", value: c.postCount }))} loading={creators.isLoading} limit={8} unit="guides" /></Panel>
-        </div>
-      </div>
+        </>
+      )}
     </div>
   );
 }
 
 const Empty = ({ children = "Nothing recorded yet." }: { children?: ReactNode }) => <p className="flex min-h-40 flex-1 items-center justify-center rounded-xl bg-canvas px-5 text-center text-sm text-muted-foreground">{children}</p>;
-const GRID = <CartesianGrid stroke="hsl(var(--border))" vertical={false} />;
+const GRID = <CartesianGrid stroke="hsl(var(--border))" strokeOpacity={0.7} vertical={false} />;
 const COUNTS = <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} />;
 const sum = (n: number, currency?: string) => (currency ? n.toLocaleString("en-US", { style: "currency", currency, maximumFractionDigits: n % 1 ? 2 : 0 }) : nf(n));
 
@@ -260,12 +282,12 @@ function Graph({ loading, empty, children }: { loading: boolean; empty: boolean;
 /** Upright bars. ResponsiveContainer hands over the size, which goes on to the chart. */
 function Columns({ data, value, unit, money, gap, ...size }: { data: { label: string }[]; value: string; unit: string; money?: string; gap?: number; width?: number; height?: number }) {
   return (
-    <BarChart {...size} data={data} margin={{ top: 8, right: 8, left: money ? 0 : -12, bottom: 0 }} barCategoryGap={data.length > 12 ? 2 : "24%"}>
+    <BarChart {...size} data={data} margin={{ top: 8, right: 8, left: money ? 0 : -12, bottom: 0 }} barCategoryGap={data.length > 12 ? "20%" : "30%"}>
       {GRID}
-      <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={gap ? "preserveStartEnd" : 0} minTickGap={gap} />
+      <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} tickMargin={8} interval={gap ? "preserveStartEnd" : 0} minTickGap={gap} />
       <YAxis tick={AXIS} axisLine={false} tickLine={false} allowDecimals={false} tickFormatter={(n: number) => sum(n, money)} width={money ? 72 : 60} />
       <Tooltip content={<Tip unit={unit} money={money} />} cursor={{ fill: "hsl(var(--muted))" }} />
-      <Bar dataKey={value} fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={48} animationDuration={700} />
+      <Bar dataKey={value} fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={28} animationDuration={600} />
     </BarChart>
   );
 }
@@ -282,13 +304,13 @@ function Ring({ rows, colors, ramp, loading, unit }: { rows?: Count[]; colors?: 
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <div className="relative mx-auto size-44 shrink-0">
         <PieChart width={176} height={176}>
-          <Pie data={parts} dataKey="value" nameKey="name" innerRadius={58} outerRadius={84} stroke="hsl(var(--card))" strokeWidth={2} startAngle={90} endAngle={-270} animationDuration={700}>{parts.map((p) => <Cell key={p.name} fill={p.fill} />)}</Pie>
+          <Pie data={parts} dataKey="value" nameKey="name" innerRadius={70} outerRadius={84} stroke="hsl(var(--card))" strokeWidth={2} startAngle={90} endAngle={-270} animationDuration={600}>{parts.map((p) => <Cell key={p.name} fill={p.fill} />)}</Pie>
           <Tooltip content={<Tip unit={unit} />} wrapperStyle={{ zIndex: 10 }} />
         </PieChart>
-        <p className="pointer-events-none absolute inset-0 grid place-content-center text-center"><span className="text-2xl font-semibold tabular-nums tracking-tight">{nf(total)}</span><span className="text-[13px] text-muted-foreground">{unit}</span></p>
+        <p className="pointer-events-none absolute inset-0 grid place-content-center text-center"><span className="st-figure">{nf(total)}</span><span className="text-[13px] text-muted-foreground">{unit}</span></p>
       </div>
       <ul className="min-w-40 flex-1 space-y-2.5">
-        {parts.map((p) => <li key={p.name} className="flex items-center gap-2.5 text-sm"><span aria-hidden className="size-3 shrink-0 rounded-sm" style={{ background: p.fill }} /><span className="flex-1">{p.name}</span><span className="tabular-nums text-muted-foreground">{nf(p.value)}</span><span className="w-10 text-right font-semibold tabular-nums">{Math.round((p.value / total) * 100)}%</span></li>)}
+        {parts.map((p) => <li key={p.name} className="flex items-center gap-2.5 text-sm"><span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ background: p.fill }} /><span className="flex-1">{p.name}</span><span className="tabular-nums text-muted-foreground">{nf(p.value)}</span><span className="w-12 text-right font-semibold tabular-nums">{Math.round((p.value / total) * 100)}%</span></li>)}
       </ul>
     </div>
   );
@@ -333,15 +355,17 @@ function Ranked({
   const shown = (inOrder ? all : all.filter((r) => r.value > 0).sort((a, b) => b.value - a.value)).slice(0, limit);
   const max = Math.max(...shown.map((r) => r.value), 1);
   return (
-    <ul className="space-y-1.5">
-      {shown.map((r, i) => (
-        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="dash-rise flex items-center gap-3 rounded-xl border border-border px-3 py-2.5 text-[13px] transition-colors hover:bg-muted/40" style={{ animationDelay: `${i * 40}ms` }}>
-          <span className="w-[38%] min-w-0 shrink-0 truncate font-medium">
-            {link ? <Link href={r.name || fallback} className="underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : r.name || fallback}
-          </span>
-          <SegmentBar share={r.value / max} />
-          <span className="w-12 shrink-0 text-right font-semibold tabular-nums">{nf(r.value)}</span>
-          {share && <span className="w-10 shrink-0 text-right tabular-nums text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}
+    <ul className="space-y-3.5">
+      {shown.map((r) => (
+        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="text-sm">
+          <div className="flex items-baseline gap-3">
+            <span className="min-w-0 flex-1 truncate">
+              {link ? <Link href={r.name || fallback} className="underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : r.name || fallback}
+            </span>
+            <span className="shrink-0 font-semibold tabular-nums">{nf(r.value)}</span>
+            {share && <span className="w-10 shrink-0 text-right text-[13px] tabular-nums text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}
+          </div>
+          <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted"><div className="st-track h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${(r.value / max) * 100}%` }} /></div>
         </li>
       ))}
     </ul>
