@@ -9,7 +9,7 @@ export type Fact = { icon: LucideIcon; label: string; value?: string | null; not
 /** The coloured opening of a dashboard page: what it is about, one action, and its numbers. */
 export function Band({ title, note, action, facts, children }: { title: ReactNode; note?: ReactNode; action?: ReactNode; facts: Fact[]; children?: ReactNode }) {
   return (
-    <section className="dash-rise overflow-hidden rounded-[1.25rem] bg-primary text-primary-foreground shadow-[0_12px_32px_-18px_hsl(var(--primary)/0.6)]">
+    <section className="dash-band dash-rise overflow-hidden rounded-[1.25rem] bg-primary text-primary-foreground shadow-[0_12px_32px_-18px_hsl(var(--primary)/0.6)]">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 px-5 py-4">
         <div>
           <h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>

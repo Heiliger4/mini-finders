@@ -20,7 +20,7 @@ import { PRIORITY_TONE, STATUS_CONFIG, isValidUrl, normalizeUrl, parseNotes } fr
 
 const BACK = "/dashboard?tab=applications";
 
-const date = (value?: string | null) => (value ? new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—");
+const date = (value: string | null | undefined, empty: string) => (value ? new Date(value).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : empty);
 const words = (value?: string | null) => (value ? value.replaceAll("_", " ") : "Not started");
 
 function Section({ icon: Icon, title, children, className }: { icon: React.ElementType; title: string; children: React.ReactNode; className?: string }) {
@@ -96,6 +96,8 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
   }, [me, loading, router]);
 
   const signedIn = Boolean(me?.user);
+  // Admins read words where others see a dash.
+  const empty = me?.isAdmin ? "Not set" : "\u2014";
   const list = useQuery({ queryKey: ["tracker"], queryFn: () => api<TrackerRow[]>("/tracker"), enabled: signedIn });
   const professors = useQuery({ queryKey: ["professors"], queryFn: () => api<ProfessorContact[]>("/professors"), enabled: signedIn });
   const defs = useQuery({
@@ -189,19 +191,19 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <Section icon={Calendar} title="Timeline and key dates">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-5">
-            <Fact label="Deadline">{date(row.deadline)}</Fact>
-            <Fact label="Applied">{date(row.applied_date)}</Fact>
-            <Fact label="Interview">{date(row.interview_date)}</Fact>
-            <Fact label="Decision">{date(row.result_date)}</Fact>
+            <Fact label="Deadline">{date(row.deadline, empty)}</Fact>
+            <Fact label="Applied">{date(row.applied_date, empty)}</Fact>
+            <Fact label="Interview">{date(row.interview_date, empty)}</Fact>
+            <Fact label="Decision">{date(row.result_date, empty)}</Fact>
           </dl>
         </Section>
 
         <Section icon={DollarSign} title="Funding and fees">
           <dl className="grid grid-cols-3 gap-x-4 gap-y-5">
             <Fact label="Award">
-              <span className="text-primary">{row.amount || "—"}</span>
+              <span className="text-primary">{row.amount || empty}</span>
             </Fact>
-            <Fact label="Application fee">{ext.application_fee ? `$${ext.application_fee}` : "—"}</Fact>
+            <Fact label="Application fee">{ext.application_fee ? `$${ext.application_fee}` : empty}</Fact>
             <Fact label="Fee waived">{ext.fee_waived ? "Yes" : "No"}</Fact>
           </dl>
         </Section>

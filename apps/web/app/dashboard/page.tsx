@@ -39,6 +39,10 @@ const AdminWorkspace = dynamic(() => import("@/components/dashboard/admin/AdminS
 const RoleManagementAdmin = dynamic(() => import("@/components/dashboard/admin/RoleManagementAdmin").then((mod) => mod.RoleManagementAdmin), { ssr: false, loading: SectionLoading });
 const AiSettings = dynamic(() => import("@/components/dashboard/ai/AiSettings").then((mod) => mod.AiSettings), { ssr: false, loading: SectionLoading });
 const UnifiedTrackerView = dynamic(() => import("@/components/dashboard/workspace/UnifiedTrackerView").then((mod) => mod.UnifiedTrackerView), { ssr: false, loading: SectionLoading });
+// Admins work in their own frame, with their own first page and trackers. Everyone else keeps the ones above.
+const StudioShell = dynamic(() => import("@/components/studio/StudioShell").then((mod) => mod.StudioShell), { ssr: false, loading: () => <ParticleLoader label="Opening your workspace" /> });
+const StudioOverview = dynamic(() => import("@/components/studio/StudioOverview").then((mod) => mod.StudioOverview), { ssr: false, loading: SectionLoading });
+const StudioTracker = dynamic(() => import("@/components/studio/StudioTracker").then((mod) => mod.StudioTracker), { ssr: false, loading: SectionLoading });
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
@@ -152,7 +156,9 @@ export default function DashboardPage() {
   const { me, loading } = useAuth();
   const router = useRouter();
   const sp = useSearchParams();
-  const [tab, setTab] = useState<DashTab>("overview");
+  const [chosen, setTab] = useState<DashTab>("overview");
+  // In the admin frame the address alone says which page is open, so the back button works.
+  const tab = me?.isAdmin ? ((sp.get("tab") ?? "overview") as DashTab) : chosen;
   // A feature the plan lacks stays in the menu as a preview, unless the admin set it to hide.
   const chatHidden = useHelp("chat").hidden;
   const savesHidden = useHelp("saves").hidden;
@@ -313,20 +319,8 @@ export default function DashboardPage() {
     tab === "professors" ||
     (trackerDefsData?.definitions || []).some((def) => def.slug === tab);
 
-  return (
-    <DashboardShell
-      tab={tab}
-      onTab={(id) => {
-        setTab(id);
-        const params = new URLSearchParams(sp.toString());
-        params.set("tab", id);
-        router.replace(`/dashboard?${params.toString()}`, { scroll: false });
-      }}
-      groups={groups}
-      title={title}
-      subtitle={meta.subtitle}
-      actions={tab === "overview" && !admin && !staff ? <OverviewActions /> : undefined}
-    >
+  const sections = (
+    <>
       {tab === "overview" && (canViewTab(me, "overview") ? <OverviewSection /> : <AccessDenied />)}
       {tab === "ai" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSection />)}
       {tab === "ai-settings" && (feats.chat === false ? <Locked name="AI advisor" /> : <AiSettings />)}
@@ -353,6 +347,36 @@ export default function DashboardPage() {
       {tab === "manager" && (canViewTab(me, "manager") ? <ManagerSection /> : <AccessDenied />)}
       {tab === "roles" && (canViewTab(me, "roles") ? <RoleManagementAdmin /> : <AccessDenied />)}
       {ADMIN_TABS.includes(tab) && tab !== "roles" && (canViewTab(me, tab) ? <AdminWorkspace view={tab as AdminView} /> : <AccessDenied />)}
+    </>
+  );
+
+  if (admin) {
+    const go = (id: DashTab, more?: Record<string, string>) => {
+      window.history.pushState(null, "", `/dashboard?${new URLSearchParams({ tab: id, ...more })}`);
+      window.scrollTo(0, 0);
+    };
+    return (
+      <StudioShell me={me} tab={tab} unread={unread.data?.count} title={meta.title} subtitle={meta.subtitle} onGo={go}>
+        {tab === "overview" ? <StudioOverview me={me} go={go} /> : isTrackerTab && canViewTab(me, tab) ? <StudioTracker slug={tab === "tracker" ? "applications" : tab} /> : sections}
+      </StudioShell>
+    );
+  }
+
+  return (
+    <DashboardShell
+      tab={tab}
+      onTab={(id) => {
+        setTab(id);
+        const params = new URLSearchParams(sp.toString());
+        params.set("tab", id);
+        router.replace(`/dashboard?${params.toString()}`, { scroll: false });
+      }}
+      groups={groups}
+      title={title}
+      subtitle={meta.subtitle}
+      actions={tab === "overview" && !admin && !staff ? <OverviewActions /> : undefined}
+    >
+      {sections}
     </DashboardShell>
   );
 }

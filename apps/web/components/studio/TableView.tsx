@@ -1,0 +1,85 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { X } from "lucide-react";
+import { cn } from "@/lib/cn";
+import { factOrder, stepName, toneOf, type Entry } from "@/lib/studio/entries";
+import { DueMark, LinkMarks, VerdictMark, type ViewProps } from "./parts";
+
+const PAGE = 60;
+
+/** One row for each entry, like the sheets: an ink header, a coloured edge for the step, and the step changed in place. */
+export function TableView({ entries, tracker, onOpen, openId, actions }: ViewProps) {
+  const [limit, setLimit] = useState(PAGE);
+  const [ticked, setTicked] = useState<string[]>([]);
+  // Only columns somebody has filled in. Short values stay on one line, long ones get room for two.
+  const columns = useMemo(() => {
+    const fact = (label: string) => (e: Entry) => e.facts.find((f) => f.label === label)?.value ?? "";
+    const wide = (get: (e: Entry) => string) => (entries.every((e) => get(e).length <= 26) ? "whitespace-nowrap" : "min-w-52 max-w-72");
+    const list = factOrder(tracker).filter((label) => entries.some(fact(label))).slice(0, 5).map((label) => ({ label, get: fact(label), size: wide(fact(label)) }));
+    return { list, sub: wide((e) => e.sub) };
+  }, [entries, tracker]);
+  const has = { sub: entries.some((e) => e.sub), due: entries.some((e) => e.due), note: entries.some((e) => e.note), links: entries.some((e) => e.links.length) };
+  const picked = entries.filter((e) => ticked.includes(e.id));
+  const rows = entries.slice(0, limit);
+  const th = "whitespace-nowrap px-3 py-2.5 text-[13px] font-semibold";
+  const first = { application: "Intake", professor: "University", custom: tracker.sections.find((s) => s.field_type !== "Link" && !/status|note/i.test(s.name))?.name ?? "Detail" }[tracker.kind];
+
+  return (
+    <>
+      <div className="st-card st-scroll max-h-[calc(100dvh-9rem)] overflow-auto">
+        <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-left text-sm">
+          <thead className="sticky top-0 z-10 bg-[var(--rail)] text-white">
+            <tr>
+              <th className="w-10 py-2.5 pl-4"><input type="checkbox" aria-label="Select all shown" checked={rows.length > 0 && rows.every((e) => ticked.includes(e.id))} onChange={(ev) => setTicked(ev.target.checked ? rows.map((e) => e.id) : [])} className="size-4 cursor-pointer align-middle accent-primary" /></th>
+              <th className={th}>Name</th>
+              <th className={th}>Step</th>
+              {has.due && <th className={th}>Date</th>}
+              {has.sub && <th className={th}>{first}</th>}
+              {columns.list.map((c) => <th key={c.label} className={th}>{c.label}</th>)}
+              {has.note && <th className={th}>Notes</th>}
+              {has.links && <th className={th}>Links</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((e) => {
+              const on = ticked.includes(e.id);
+              const cell = "border-t border-border px-3 py-2 align-top";
+              return (
+                <tr key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} cursor-pointer`, on || openId === e.id ? "bg-primary-soft" : "odd:bg-card even:bg-muted/45 hover:bg-primary-soft/60")}>
+                  <td className="border-l-3 border-t border-l-[var(--tone)] border-t-border py-2 pl-3 align-top"><input type="checkbox" aria-label={`Select ${e.title}`} checked={on} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => setTicked((t) => (ev.target.checked ? [...t, e.id] : t.filter((x) => x !== e.id)))} className="mt-1.5 size-4 cursor-pointer accent-primary" /></td>
+                  <td className={cn(cell, "min-w-56 max-w-80")}><button type="button" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} className="cursor-pointer py-1 text-left font-semibold leading-snug">{e.title}</button>{e.verdict && <span className="ml-2"><VerdictMark verdict={e.verdict} /></span>}</td>
+                  <td className={cell}>
+                    <span className="st-wash inline-flex items-center gap-1.5 rounded-md pl-2">
+                      <span aria-hidden className="st-dot" />
+                      <select aria-label={`Step of ${e.title}`} value={e.step} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => void actions.move(tracker, [e], ev.target.value)} className="h-8 cursor-pointer rounded-md bg-transparent pr-1 text-[13px] font-medium [&>option]:bg-card">
+                        {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                      </select>
+                    </span>
+                  </td>
+                  {has.due && <td className={cell}><DueMark entry={e} tracker={tracker} className="py-1" /></td>}
+                  {has.sub && <td className={cn(cell, columns.sub)}><span className="line-clamp-2 py-1" title={e.sub}>{e.sub}</span></td>}
+                  {columns.list.map((c) => <td key={c.label} className={cn(cell, c.size)}><span className="line-clamp-2 py-1 [overflow-wrap:break-word]" title={c.get(e)}>{c.get(e)}</span></td>)}
+                  {has.note && <td className={cn(cell, "min-w-64 max-w-96 text-muted-foreground")}><span className="line-clamp-2 py-1" title={e.note}>{e.note}</span></td>}
+                  {has.links && <td className={cell}><span className="flex gap-3 py-1"><LinkMarks entry={e} /></span></td>}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {entries.length > limit && <button type="button" onClick={() => setLimit((n) => n + PAGE * 2)} className="sticky left-0 min-h-12 w-full cursor-pointer border-t border-border text-sm font-medium text-primary hover:bg-muted">Show more, {entries.length - limit} left</button>}
+      </div>
+
+      {picked.length > 0 && (
+        <div role="region" aria-label="Selected entries" className="st-pop fixed inset-x-3 bottom-20 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-3 rounded-xl bg-[var(--rail)] py-2 pl-4 pr-2 text-sm text-white shadow-xl lg:bottom-6">
+          <span className="font-semibold tabular-nums">{picked.length} selected</span>
+          <select aria-label="Move the selected entries" value="" onChange={(ev) => { void actions.move(tracker, picked, ev.target.value); setTicked([]); }} className="h-9 cursor-pointer rounded-lg bg-white px-2.5 font-medium text-[#0d1730]">
+            <option value="" disabled>Move to</option>
+            {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <button type="button" aria-label="Clear the selection" onClick={() => setTicked([])} className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-[var(--rail-on)]"><X className="size-4" /></button>
+        </div>
+      )}
+    </>
+  );
+}
