@@ -2,9 +2,8 @@
 
 import { useMemo, useState, type ReactElement, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { AppWindow, BadgeDollarSign, Banknote, CalendarDays, Clock, Compass, Eye, FileText, Globe, GraduationCap, HeartHandshake, ListChecks, MonitorSmartphone, RefreshCw, UserPlus, UserRound, Users } from "lucide-react";
-import Link from "next/link";
 import { PLANS } from "@finders/shared";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -353,21 +352,44 @@ function Ranked({
   const total = all.reduce((n, r) => n + r.value, 0);
   if (!total) return <Empty />;
   const shown = (inOrder ? all : all.filter((r) => r.value > 0).sort((a, b) => b.value - a.value)).slice(0, limit);
-  const max = Math.max(...shown.map((r) => r.value), 1);
+  const data = shown.map((r) => ({ name: r.name || fallback, value: r.value, pct: Math.round((r.value / total) * 100) }));
+  const longest = Math.max(...data.map((d) => d.name.length));
+  const nameWidth = Math.min(Math.max(longest * 7 + 26, 80), 250);
   return (
-    <ul className="space-y-3.5">
-      {shown.map((r) => (
-        <li key={r.name} title={`${r.name || fallback}: ${nf(r.value)} ${unit}`} className="text-sm">
-          <div className="flex items-baseline gap-3">
-            <span className="min-w-0 flex-1 truncate">
-              {link ? <Link href={r.name || fallback} className="underline-offset-4 hover:text-primary hover:underline">{r.name || fallback}</Link> : r.name || fallback}
-            </span>
-            <span className="shrink-0 font-semibold tabular-nums">{nf(r.value)}</span>
-            {share && <span className="w-10 shrink-0 text-right text-[13px] tabular-nums text-muted-foreground">{Math.round((r.value / total) * 100)}%</span>}
-          </div>
-          <div aria-hidden className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted"><div className="st-track h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${(r.value / max) * 100}%` }} /></div>
-        </li>
-      ))}
-    </ul>
+    <div style={{ height: data.length * 36 + 4 }} className="w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart layout="vertical" data={data} margin={{ top: 0, right: share ? 84 : 52, left: 0, bottom: 0 }} barCategoryGap={10}>
+          <XAxis type="number" hide domain={[0, "dataMax"]} />
+          <YAxis type="category" dataKey="name" width={nameWidth} axisLine={false} tickLine={false} interval={0} tick={<NameTick link={link} width={nameWidth} />} />
+          <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "hsl(var(--muted))", opacity: 0.6 }} />
+          <Bar dataKey="value" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={16} minPointSize={2} animationDuration={600}>
+            <LabelList dataKey="value" content={<ValueLabel share={share} rows={data} />} />
+          </Bar>
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+/** A name to the left of its bar. Pages of this site link to the page. */
+function NameTick({ x = 0, y = 0, payload, link, width }: { x?: number; y?: number; payload?: { value: string }; link: boolean; width: number }) {
+  const name = payload?.value ?? "";
+  const room = Math.floor((width - 12) / 7.2);
+  const text = name.length > room ? `${name.slice(0, room - 1)}…` : name;
+  const label = <text x={x - width + 14} y={y} dy={4} textAnchor="start" fontSize={13} fill="hsl(var(--foreground))">{text}<title>{name}</title></text>;
+  return link ? <a href={name} className="[&:hover_text]:fill-[hsl(var(--primary))] [&:hover_text]:underline">{label}</a> : label;
+}
+
+/** The number at the end of a bar, and its share when asked for. */
+function ValueLabel({ x = 0, y = 0, width = 0, height = 0, index = 0, share, rows }: { x?: number | string; y?: number | string; width?: number | string; height?: number | string; index?: number; share: boolean; rows: { value: number; pct: number }[] }) {
+  const r = rows[index];
+  if (!r) return null;
+  const cx = Number(x) + Number(width) + 8;
+  const cy = Number(y) + Number(height) / 2;
+  return (
+    <text x={cx} y={cy} dy={4} fontSize={13} fill="hsl(var(--foreground))" className="tabular-nums">
+      <tspan fontWeight={600}>{nf(r.value)}</tspan>
+      {share && <tspan dx={8} fill="hsl(var(--muted-foreground))">{r.pct}%</tspan>}
+    </text>
   );
 }
