@@ -414,7 +414,7 @@ function Fact({ label, value }: { label: string; value?: string | null }) {
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background px-2 py-0.5 text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <span className="font-medium text-foreground">{value || "—"}</span>
+      <span className="font-medium text-foreground">{value || "Not set"}</span>
     </span>
   );
 }

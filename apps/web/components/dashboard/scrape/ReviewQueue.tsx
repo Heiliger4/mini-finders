@@ -39,7 +39,7 @@ type Conflict = {
 type Queue = { listings: HeldListing[]; conflicts: Conflict[] };
 
 function show(value: unknown) {
-  if (value == null || value === "") return "—";
+  if (value == null || value === "") return "Not set";
   if (Array.isArray(value)) return value.join(", ");
   const text = String(value);
   return /^\d{4}-\d{2}-\d{2}T/.test(text) ? text.slice(0, 10) : text;
@@ -117,7 +117,7 @@ export function ReviewQueue() {
                   Existing scholarship · {item.match_reason ?? "similar"}
                   {item.match_score != null && ` · score ${item.match_score.toFixed(2)}`}
                 </p>
-                <p className="font-semibold">{item.candidate?.title ?? "—"}</p>
+                <p className="font-semibold">{item.candidate?.title ?? "Not set"}</p>
                 <p className="mt-1 text-[13px] text-muted-foreground">
                   {show(item.candidate?.provider)} · {show(item.candidate?.country)} · {show(item.candidate?.study_level)} · deadline {show(item.candidate?.deadline)}
                 </p>

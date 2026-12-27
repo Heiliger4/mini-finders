@@ -101,7 +101,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
           <h1 className="text-[1.4rem] sm:text-[1.6rem] font-semibold leading-tight tracking-[-0.022em]">{tracker.title}</h1>
           {!book?.loading && <p className="text-sm text-muted-foreground">{entries.length.toLocaleString("en-US")} in total</p>}
         </div>
-        <Button type="button" onClick={() => setAdding(step ?? firstOpen)} aria-label={`Add ${tracker.one}`}><Plus className="size-4" /> Add <span className="max-sm:hidden">{tracker.one}</span></Button>
+        <Button type="button" onClick={() => setAdding(step ?? firstOpen)} aria-label={`Add ${tracker.one}`}><Plus className="size-4" /> Add<span className="-ml-1 max-sm:hidden">{tracker.one}</span></Button>
       </header>
 
       <section aria-label="Steps" className="st-card mt-4 p-3 sm:p-4">
