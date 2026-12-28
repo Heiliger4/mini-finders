@@ -4,7 +4,7 @@ import { useRef, useState, useEffect } from "react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { cn } from "@/lib/cn";
-import { Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Image as ImageIcon, Table as TableIcon, Minus, RotateCcw, RotateCw, RemoveFormatting, ExternalLink } from "lucide-react";
+import { Bold, Italic, Underline, Strikethrough, Code, Heading1, Heading2, Heading3, List, ListOrdered, Quote, AlignLeft, AlignCenter, AlignRight, Link as LinkIcon, Image as ImageIcon, Table as TableIcon, Minus, RotateCcw, RotateCw, RemoveFormatting, ExternalLink, Pencil, Unlink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -29,11 +29,16 @@ export function RichTextEditor({
   const box = useRef<HTMLDivElement>(null);
   // The link under the pointer or the cursor, with an Open button under it (linkify only).
   const [shownLink, setShownLink] = useState<{ href: string; top: number; left: number } | null>(null);
+  // The link the buttons under it act on, and the one the link box is changing (none when adding).
+  const linkEl = useRef<HTMLAnchorElement | null>(null);
+  const editing = useRef<HTMLAnchorElement | null>(null);
+  const [editingLink, setEditingLink] = useState(false);
 
   function showLink(a: HTMLAnchorElement | null | undefined) {
     if (!linkify) return;
     const wrap = box.current?.getBoundingClientRect();
     if (!a?.href || !wrap) return setShownLink(null);
+    linkEl.current = a;
     const r = a.getBoundingClientRect();
     setShownLink({ href: a.href, top: r.bottom - wrap.top + 4, left: Math.max(8, Math.min(r.left - wrap.left, wrap.width - 260)) });
   }
@@ -146,10 +151,48 @@ export function RichTextEditor({
     }
   }
 
+  /** Opens the link box filled in with the link under the buttons, to change its address or text. */
+  function editLink() {
+    const a = linkEl.current;
+    if (!a || !ref.current?.contains(a)) return;
+    editing.current = a;
+    setEditingLink(true);
+    setLinkUrl(a.getAttribute("href") ?? "");
+    setLinkText(a.textContent ?? "");
+    setShownLink(null);
+    setLinkModalOpen(true);
+  }
+
+  /** Keeps the words and takes the link off them. */
+  function removeLink() {
+    const a = linkEl.current;
+    if (!a || !ref.current?.contains(a)) return;
+    a.replaceWith(document.createTextNode(a.textContent ?? ""));
+    linkEl.current = null;
+    setShownLink(null);
+    handleInput();
+  }
+
+  function closeLinkBox() {
+    setLinkModalOpen(false);
+    setLinkUrl("");
+    setLinkText("");
+    editing.current = null;
+    setEditingLink(false);
+  }
+
   function insertLinkSubmit() {
     const typed = linkUrl.trim();
     if (!typed) return;
     const url = /^(https?:\/\/|mailto:)/i.test(typed) ? typed : `https://${typed}`;
+    const old = editing.current;
+    if (old && ref.current?.contains(old)) {
+      old.href = url;
+      old.textContent = linkText.trim() || old.textContent || url;
+      handleInput();
+      closeLinkBox();
+      return;
+    }
     const selected = restore();
     const label = linkText.trim() || selected.trim() || url;
     // Put in by hand: the browser's own insert would wrap the following text in a fixed colour.
@@ -172,9 +215,7 @@ export function RichTextEditor({
       sel.addRange(range);
       handleInput();
     }
-    setLinkModalOpen(false);
-    setLinkUrl("");
-    setLinkText("");
+    closeLinkBox();
   }
 
   function insertImageSubmit() {
@@ -260,7 +301,7 @@ export function RichTextEditor({
             />
           </label>
           <ToolBtn title="Insert Image via URL" onClick={() => { remember(); setImageModalOpen(true); }} icon={<ImageIcon className="size-3.5" />} />
-          <ToolBtn title="Insert Link" onClick={() => { remember(); setLinkModalOpen(true); }} icon={<LinkIcon className="size-3.5" />} />
+          <ToolBtn title="Insert Link" onClick={() => { remember(); editing.current = null; setEditingLink(false); setLinkModalOpen(true); }} icon={<LinkIcon className="size-3.5" />} />
           <ToolBtn title="Horizontal Divider" onClick={() => exec("insertHorizontalRule")} icon={<Minus className="size-3.5" />} />
         </div>
 
@@ -339,26 +380,27 @@ export function RichTextEditor({
       </div>
 
       {linkify && shownLink && (
-        <a
-          href={shownLink.href}
-          target="_blank"
-          rel="noopener noreferrer"
+        <div
           contentEditable={false}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => setShownLink(null)}
           style={{ top: shownLink.top, left: shownLink.left }}
-          className="absolute z-20 inline-flex max-w-[250px] items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-primary shadow-md hover:bg-primary-soft"
+          className="absolute z-20 flex max-w-[340px] items-center rounded-lg border border-border bg-card p-1 text-xs font-semibold shadow-md"
         >
-          <ExternalLink className="size-3.5 shrink-0" />
-          <span className="truncate">Open {hostOf(shownLink.href)}</span>
-        </a>
+          <a href={shownLink.href} target="_blank" rel="noopener noreferrer" onClick={() => setShownLink(null)} className="inline-flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-primary hover:bg-primary-soft">
+            <ExternalLink className="size-3.5 shrink-0" />
+            <span className="truncate">Open {hostOf(shownLink.href)}</span>
+          </a>
+          <span aria-hidden className="mx-0.5 h-4 w-px bg-border" />
+          <button type="button" onClick={editLink} className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-foreground hover:bg-muted"><Pencil className="size-3.5" /> Edit</button>
+          <button type="button" onClick={removeLink} title="Keep the words, remove the link" className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-muted-foreground hover:bg-muted hover:text-destructive"><Unlink className="size-3.5" /> Remove</button>
+        </div>
       )}
 
       {/* LINK MODAL */}
-      <Dialog open={linkModalOpen} onOpenChange={setLinkModalOpen}>
+      <Dialog open={linkModalOpen} onOpenChange={(o) => (o ? setLinkModalOpen(true) : closeLinkBox())}>
         <DialogContent className="max-w-md rounded-2xl border-border bg-card p-5">
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-foreground">Insert Link</DialogTitle>
+            <DialogTitle className="text-base font-bold text-foreground">{editingLink ? "Edit link" : "Insert Link"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-3 py-2">
             <div>
@@ -379,8 +421,8 @@ export function RichTextEditor({
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/40">
-            <Button variant="muted" size="sm" onClick={() => setLinkModalOpen(false)}>Cancel</Button>
-            <Button size="sm" onClick={insertLinkSubmit}>Insert Link</Button>
+            <Button variant="muted" size="sm" onClick={closeLinkBox}>Cancel</Button>
+            <Button size="sm" onClick={insertLinkSubmit}>{editingLink ? "Save link" : "Insert Link"}</Button>
           </div>
         </DialogContent>
       </Dialog>
