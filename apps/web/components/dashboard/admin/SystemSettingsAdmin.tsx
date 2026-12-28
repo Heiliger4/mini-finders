@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { BrainCircuit, Plus, Server, Video, type LucideIcon } from "lucide-react";
+import { BookOpenCheck, BrainCircuit, Plus, Server, Video, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 import { DocumentsCard, RulesCard, type Doc } from "@/components/dashboard/ai/AiSettings";
 import { SIDE, SideChoice, SideLabel } from "@/components/dashboard/kit";
@@ -12,6 +12,7 @@ import { TableSkeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { HomeVideosEditor } from "./HomeVideosEditor";
+import { HubGuidesImport } from "./HubGuidesImport";
 import { ScraperConnectionEditor } from "./ScraperConnectionEditor";
 import { LISTS, SettingList, useLists } from "./SettingLists";
 import { NewTracker, TrackerSettings, trackerIcon, useTrackers } from "./TrackerSettings";
@@ -38,6 +39,7 @@ export function SystemSettingsAdmin() {
       parts: [
         { id: "ai", label: "AI advisor", icon: BrainCircuit },
         { id: "videos", label: "Home page videos", icon: Video },
+        { id: "hub-guides", label: "Community guides", icon: BookOpenCheck },
         // The scraper connection is the super admin's alone (its API refuses everyone else).
         ...(me?.isSuperAdmin || me?.roles?.includes("super_admin") ? [{ id: "scraper", label: "Scraper", icon: Server }] : []),
       ],
@@ -70,6 +72,7 @@ export function SystemSettingsAdmin() {
         {list && <SettingList key={list.id} list={list} />}
         {part === "ai" && <AiKnowledge />}
         {part === "videos" && <HomeVideosEditor />}
+        {part === "hub-guides" && <HubGuidesImport />}
         {part === "scraper" && <ScraperConnectionEditor />}
       </div>
     </div>
