@@ -1185,6 +1185,7 @@ model PrivateNote {
   user_id    String
   title      String   @db.VarChar(200)
   body       String   @default("") @db.Text
+  color      String   @default("blue") @db.VarChar(20)
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
   user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
