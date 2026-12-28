@@ -28,7 +28,7 @@ export function TableView({ entries, tracker, onOpen, actions, grouped }: ViewPr
 
   return (
     <>
-      <div className="st-card st-scroll max-h-[calc(100dvh-9rem)] overflow-auto">
+      <div className="st-card st-scroll @container max-h-[calc(100dvh-9rem)] overflow-auto">
         <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-left text-sm">
           <thead className="st-head sticky top-0 z-10">
             <tr>
@@ -50,8 +50,9 @@ export function TableView({ entries, tracker, onOpen, actions, grouped }: ViewPr
                 <Fragment key={e.id}>
                 {grouped && rows[n - 1]?.step !== e.step && (
                   <tr className={`tone-${toneOf(stepName(tracker, e.step))}`}>
-                    <th scope="rowgroup" colSpan={3 + [has.due, has.sub, has.note, has.links].filter(Boolean).length + columns.list.length} className="st-wash border-t border-border px-3 py-2.5 text-center text-[15px] font-bold">
-                      {stepName(tracker, e.step)} <span className="font-medium tabular-nums text-muted-foreground">{entries.filter((x) => x.step === e.step).length}</span>
+                    <th scope="rowgroup" colSpan={3 + [has.due, has.sub, has.note, has.links].filter(Boolean).length + columns.list.length} className="st-wash border-t border-border py-2.5 text-[15px] font-bold">
+                      {/* As wide as what is in view, so the name stays in the middle however far the table is scrolled. */}
+                      <div className="sticky left-0 w-[100cqw] text-center">{stepName(tracker, e.step)} <span className="font-medium tabular-nums text-muted-foreground">{entries.filter((x) => x.step === e.step).length}</span></div>
                     </th>
                   </tr>
                 )}
