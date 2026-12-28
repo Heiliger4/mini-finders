@@ -6,7 +6,7 @@ import { AppLoadingState } from "@/components/ui/app-loading-state";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { useSearchParams } from "@/lib/navigation";
-import { isDue, isEnded, searchText, stepName, type Entry, type Tracker, type Verdict } from "@/lib/studio/entries";
+import { byStep, isDue, isEnded, movesToTop, searchText, stepName, type Entry, type Tracker, type Verdict } from "@/lib/studio/entries";
 import { useActions, useBooks, useTrackers } from "@/lib/studio/use-studio";
 import { BoardView } from "./BoardView";
 import { DatesView } from "./DatesView";
@@ -16,9 +16,9 @@ import { TableView } from "./TableView";
 import { SelectField } from "@/components/ui/custom-select";
 
 type View = "board" | "table" | "dates";
-type Sort = "new" | "due" | "name";
+type Sort = "step" | "new" | "due" | "name";
 const VIEWS: [View, string, LucideIcon][] = [["board", "Board", Columns3], ["table", "Table", Table2], ["dates", "Dates", CalendarDays]];
-const SORTS: [Sort, string][] = [["due", "Closing first"], ["new", "Newest first"], ["name", "Name, A to Z"]];
+const SORTS: [Sort, string][] = [["step", "By step"], ["due", "Closing first"], ["new", "Newest first"], ["name", "Name, A to Z"]];
 const VIEW_KEY = "studio-view";
 
 function savedView(): View {
@@ -52,7 +52,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
 
   const [chosenView, setView] = useState<View>(savedView);
   const [query, setQuery] = useState("");
-  const [chosenSort, setSort] = useState<Sort>("due");
+  const [chosenSort, setSort] = useState<Sort>(movesToTop(tracker) ? "step" : "due");
   const [only, setOnly] = useState<"soon" | Verdict | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
 
@@ -84,7 +84,8 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
     const today = new Date().toISOString().slice(0, 10);
     // Coming dates first, soonest on top; then no date; then the ones that have passed.
     const rank = (e: Entry) => (!e.due ? "8" : e.due.date < today ? `9${e.due.date}` : `0${e.due.date}`);
-    if (sort === "due") rows.sort((a, b) => rank(a).localeCompare(rank(b)));
+    if (sort === "step") rows.sort(byStep(tracker));
+    else if (sort === "due") rows.sort((a, b) => rank(a).localeCompare(rank(b)));
     else if (sort === "name") rows.sort((a, b) => a.title.localeCompare(b.title));
     else rows.sort((a, b) => b.created.localeCompare(a.created));
     return rows;
@@ -135,7 +136,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
         <div className="ml-auto flex items-center gap-2 max-sm:w-full">
           {view !== "dates" && (
             <div className="w-44 max-sm:min-w-0 max-sm:flex-1" aria-label="Order">
-              <SelectField value={sort} onChange={(v) => setSort(v as Sort)} options={SORTS.filter(([id]) => dated || id !== "due").map(([value, label]) => ({ value, label }))} />
+              <SelectField value={sort} onChange={(v) => setSort(v as Sort)} options={SORTS.filter(([id]) => (id === "step" ? movesToTop(tracker) : dated || id !== "due")).map(([value, label]) => ({ value, label }))} />
             </div>
           )}
           <div role="group" aria-label="View" className="ml-auto flex h-10 rounded-lg border border-border bg-card p-1">
@@ -153,7 +154,7 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
           : book.failed ? <Empty title="These could not be loaded" body="Check your connection, then reload the page." />
           : !entries.length ? <Empty title={`No ${tracker.short.toLowerCase()} yet`} body="Add the first one. Only a name is needed to start." action={<Button type="button" onClick={() => setAdding(firstOpen)}><Plus className="size-4" /> Add {tracker.one}</Button>} />
           : !shown.length ? <Empty title="Nothing matches" body={step && found.length ? `Nothing here is on ${stepName(tracker, step)}.` : "Try fewer words, or clear the filters."} action={<Button type="button" variant="outline" onClick={clear}>Clear filters</Button>} />
-          : view === "table" ? <TableView {...views} />
+          : view === "table" ? <TableView {...views} grouped={sort === "step"} />
           : view === "dates" ? <DatesView {...views} />
           : <BoardView {...views} step={step} onAdd={setAdding} />}
       </div>

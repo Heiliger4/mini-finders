@@ -66,6 +66,15 @@ export function stepFromText(steps: Step[], text: unknown): Step | undefined {
   return [...steps].sort((a, b) => b.name.length - a.name.length).find((x) => t.includes(plain(x.name)));
 }
 
+/** Where a card keeps the time it last changed step. It sits beside the fields, whose keys are section ids. */
+export const MOVED_AT = "_moved_at";
+
+/** The fields to save, with the time of the last move: a new one when the card moves, else the one it had. */
+export function withMoveTime(before: unknown, fields: unknown, moved: boolean, now = new Date()): unknown {
+  const at = moved ? now.toISOString() : ((before ?? {}) as Record<string, unknown>)[MOVED_AT];
+  return at ? { ...((fields ?? {}) as Record<string, unknown>), [MOVED_AT]: at } : fields;
+}
+
 @Injectable()
 export class TrackersService {
   async getDefinitions() {
@@ -433,7 +442,7 @@ export class TrackersService {
     const list = (Array.isArray(ids) ? ids : []).map(String).slice(0, 1000);
     const cards = await prisma.customTrackerData.findMany({ where: { id: { in: list }, user_id: userId, tracker_slug: trackerSlug } });
     await prisma.$transaction(
-      cards.map((c) => prisma.customTrackerData.update({ where: { id: c.id }, data: { stage_id: step.id, custom_fields_data: this.withStatus(c.custom_fields_data, status, step) as any } })),
+      cards.map((c) => prisma.customTrackerData.update({ where: { id: c.id }, data: { stage_id: step.id, custom_fields_data: withMoveTime(c.custom_fields_data, this.withStatus(c.custom_fields_data, status, step), c.stage_id !== step.id) as any } })),
     );
     return { moved: cards.length, stage_id: step.id };
   }
@@ -478,7 +487,7 @@ export class TrackersService {
         title: data.title !== undefined ? data.title : existing.title,
         stage_id,
         status: data.status !== undefined ? data.status : existing.status,
-        custom_fields_data: fields ?? undefined,
+        custom_fields_data: (withMoveTime(existing.custom_fields_data, fields, stage_id !== existing.stage_id) as any) ?? undefined,
         links_json: data.links_json !== undefined ? data.links_json : existing.links_json,
         files_json: data.files_json !== undefined ? data.files_json : existing.files_json,
         essay_side_rules: data.essay_side_rules !== undefined ? data.essay_side_rules : existing.essay_side_rules,

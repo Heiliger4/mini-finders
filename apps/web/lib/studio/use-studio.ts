@@ -33,6 +33,9 @@ export function useBooks(trackers: Tracker[], enabled = true): Book[] {
 
 export type Change = (raw: Raw) => Raw;
 
+/** Shown until the saved row comes back with the time the server wrote. */
+const movedNow = () => ({ moved_at: new Date().toISOString() });
+
 // Changes to one row are sent one after another, so a slow early one cannot undo a later one.
 const lines = new Map<string, Promise<unknown>>();
 const open = new Map<string, number>();
@@ -46,15 +49,15 @@ function actions(qc: QueryClient) {
     if (slug === "applications") void qc.invalidateQueries({ queryKey: ["notifications"] });
   };
 
-  /** Shows the change at once and sends it. Says so, and puts the saved row back, when it could not be saved. */
-  async function save(slug: string, id: string, change: Change): Promise<boolean> {
+  /** Shows the change at once and sends it; `shown` is only shown. Says so, and puts the saved row back, when it could not be saved. */
+  async function save(slug: string, id: string, change: Change, shown: Raw = {}): Promise<boolean> {
     const key = keyOf(slug);
     const row = qc.getQueryData<Raw[]>(key)?.find((r) => r.id === id);
     if (!row) return false;
     open.set(slug, (open.get(slug) ?? 0) + 1);
     void qc.cancelQueries({ queryKey: key });
     const patch = change(row);
-    qc.setQueryData<Raw[]>(key, (rows) => rows?.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+    qc.setQueryData<Raw[]>(key, (rows) => rows?.map((r) => (r.id === id ? { ...r, ...patch, ...shown } : r)));
     const send = (lines.get(id) ?? Promise.resolve()).then(() => api(rowPath(slug, id), { method: "PATCH", body: JSON.stringify(patch) }));
     lines.set(id, send.catch(() => undefined));
     try {
@@ -68,7 +71,7 @@ function actions(qc: QueryClient) {
     }
   }
 
-  const put = (tracker: Tracker, id: string, step: string) => save(tracker.slug, id, () => (tracker.kind === "custom" ? { stage_id: step } : { status: step }));
+  const put = (tracker: Tracker, id: string, step: string) => save(tracker.slug, id, () => (tracker.kind === "custom" ? { stage_id: step } : { status: step }), movedNow());
 
   /** Puts several entries on one step and answers with the ones that were saved. The custom trackers take them all in one request. */
   async function putAll(tracker: Tracker, ids: string[], step: string): Promise<string[]> {
@@ -79,7 +82,7 @@ function actions(qc: QueryClient) {
     const key = keyOf(tracker.slug);
     open.set(tracker.slug, (open.get(tracker.slug) ?? 0) + 1);
     void qc.cancelQueries({ queryKey: key });
-    qc.setQueryData<Raw[]>(key, (rows) => rows?.map((r) => (ids.includes(r.id) ? { ...r, stage_id: step } : r)));
+    qc.setQueryData<Raw[]>(key, (rows) => rows?.map((r) => (ids.includes(r.id) ? { ...r, stage_id: step, ...movedNow() } : r)));
     try {
       await api(`/trackers/user/${tracker.slug}/move`, { method: "POST", body: JSON.stringify({ ids, stage_id: step }) });
       return ids;

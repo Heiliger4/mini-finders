@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { factOrder, stepName, toneOf, type Entry } from "@/lib/studio/entries";
@@ -9,8 +9,8 @@ import { SelectField } from "@/components/ui/custom-select";
 
 const PAGE = 60;
 
-/** One row for each entry, like the sheets: an ink header, a coloured edge for the step, and the step changed in place. */
-export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
+/** One row for each entry, like the sheets: an ink header, a coloured edge for the step, and the step changed in place. Grouped, each step starts with its name. */
+export function TableView({ entries, tracker, onOpen, actions, grouped }: ViewProps & { grouped?: boolean }) {
   const [limit, setLimit] = useState(PAGE);
   const [ticked, setTicked] = useState<string[]>([]);
   // Only columns somebody has filled in. Short values stay on one line, long ones get room for two.
@@ -43,11 +43,19 @@ export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((e) => {
+            {rows.map((e, n) => {
               const on = ticked.includes(e.id);
               const cell = "border-t border-border px-3 py-2 align-top";
               return (
-                <tr key={e.id} onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} cursor-pointer`, on ? "bg-primary-soft" : "odd:bg-card even:bg-muted/45 hover:bg-primary-soft/60")}>
+                <Fragment key={e.id}>
+                {grouped && rows[n - 1]?.step !== e.step && (
+                  <tr className={`tone-${toneOf(stepName(tracker, e.step))}`}>
+                    <th scope="rowgroup" colSpan={3 + [has.due, has.sub, has.note, has.links].filter(Boolean).length + columns.list.length} className="st-wash border-t border-border px-3 py-2.5 text-center text-[15px] font-bold">
+                      {stepName(tracker, e.step)} <span className="font-medium tabular-nums text-muted-foreground">{entries.filter((x) => x.step === e.step).length}</span>
+                    </th>
+                  </tr>
+                )}
+                <tr onClick={() => onOpen(e.id)} className={cn(`tone-${toneOf(stepName(tracker, e.step))} cursor-pointer`, on ? "bg-primary-soft" : "odd:bg-card even:bg-muted/45 hover:bg-primary-soft/60")}>
                   <td className="border-l-3 border-t border-l-[var(--tone)] border-t-border py-2 pl-3 align-top"><input type="checkbox" aria-label={`Select ${e.title}`} checked={on} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => setTicked((t) => (ev.target.checked ? [...t, e.id] : t.filter((x) => x !== e.id)))} className="mt-1.5 size-4 cursor-pointer accent-primary" /></td>
                   <td className={cn(cell, "min-w-56 max-w-80")}><button type="button" onClick={(ev) => { ev.stopPropagation(); onOpen(e.id); }} className="cursor-pointer py-1 text-left font-semibold leading-snug">{e.title}</button>{e.verdict && <span className="ml-2"><VerdictMark verdict={e.verdict} /></span>}</td>
                   <td className={cell}>
@@ -65,6 +73,7 @@ export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
                   {has.note && <td className={cn(cell, "min-w-64 max-w-96 text-muted-foreground")}><span className="line-clamp-2 py-1" title={e.note}>{e.note}</span></td>}
                   {has.links && <td className={cell}><span className="flex gap-3 py-1"><LinkMarks entry={e} /></span></td>}
                 </tr>
+                </Fragment>
               );
             })}
           </tbody>

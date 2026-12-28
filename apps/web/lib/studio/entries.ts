@@ -26,6 +26,8 @@ export type Entry = {
   note: string;
   links: { label: string; url: string }[];
   created: string;
+  /** When it last changed step, or when it was added. */
+  moved: string;
   raw: Raw;
 };
 export type Tone = "blue" | "amber" | "teal" | "violet" | "green" | "red" | "slate";
@@ -110,6 +112,13 @@ export function isDue(entry: Entry, tracker: Tracker, within = 30): boolean {
   const left = daysLeft(entry.due.date);
   return left >= 0 && left <= within;
 }
+/** In the order of the steps, and on each step the one that moved last on top. */
+export function byStep(tracker: Tracker): (a: Entry, b: Entry) => number {
+  const at = new Map(tracker.steps.map((s, i) => [s.id, i]));
+  return (a, b) => (at.get(a.step) ?? 0) - (at.get(b.step) ?? 0) || b.moved.localeCompare(a.moved);
+}
+/** The trackers whose entries go to the top of a step when they are moved to it. */
+export const movesToTop = (tracker: Tracker) => tracker.slug === "project-tracker";
 export const stepName = (tracker: Tracker, id: string) => tracker.steps.find((s) => s.id === id)?.name ?? words(id);
 
 const link = (label: string, url: unknown) => (text(url) && isValidUrl(text(url)) ? [{ label, url: normalizeUrl(text(url)) }] : []);
@@ -117,7 +126,7 @@ const facts = (pairs: [string, unknown][]) => pairs.map(([label, value]) => ({ l
 
 export function entryFrom(raw: Raw, t: Tracker): Entry {
   const stored = t.kind === "custom" ? raw.stage_id : raw.status;
-  const base = { id: raw.id, slug: t.slug, raw, created: text(raw.created_at), step: t.steps.some((s) => s.id === stored) ? stored : (t.steps[0]?.id ?? "") };
+  const base = { id: raw.id, slug: t.slug, raw, created: text(raw.created_at), moved: text(raw.moved_at) || text(raw.custom_fields_data?._moved_at) || text(raw.created_at), step: t.steps.some((s) => s.id === stored) ? stored : (t.steps[0]?.id ?? "") };
   if (t.kind === "application") {
     const more = parseNotes(raw.notes);
     const note = text(more.user_notes);

@@ -1,5 +1,5 @@
 import { TrackersController } from "./trackers.controller";
-import { stepFromText, visibleTrackers, type TrackersService } from "./trackers.service";
+import { MOVED_AT, stepFromText, visibleTrackers, withMoveTime, type TrackersService } from "./trackers.service";
 
 const steps = (...names: string[]) => names.map((name) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "_"), name }));
 const events = steps("Interested", "Preparing", "Submitted", "Accepted", "Closed");
@@ -36,6 +36,23 @@ describe("stepFromText", () => {
     expect(name(investors, "In progress")).toBe("In progress");
     expect(name(investors, "done")).toBe("Done");
     expect(name(investors, "todo")).toBe("To do");
+  });
+});
+
+describe("withMoveTime", () => {
+  const now = new Date("2026-12-28T10:00:00Z");
+
+  it("notes the time when a card changes step", () => {
+    expect(withMoveTime({ a: "1", [MOVED_AT]: "old" }, { a: "2" }, true, now)).toEqual({ a: "2", [MOVED_AT]: now.toISOString() });
+    expect(withMoveTime(null, null, true, now)).toEqual({ [MOVED_AT]: now.toISOString() });
+  });
+
+  it("keeps the last time when only a field changes, even if the page did not send it", () => {
+    expect(withMoveTime({ a: "1", [MOVED_AT]: "old" }, { a: "2" }, false, now)).toEqual({ a: "2", [MOVED_AT]: "old" });
+  });
+
+  it("leaves a card that never moved as it is", () => {
+    expect(withMoveTime({ a: "1" }, { a: "2" }, false, now)).toEqual({ a: "2" });
   });
 });
 
