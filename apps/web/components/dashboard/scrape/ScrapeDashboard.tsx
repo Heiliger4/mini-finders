@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { ScrapeButton } from "./ScrapeButton";
 import { ReviewQueue, type Queue } from "./ReviewQueue";
 import { ImportDialog } from "./ImportDialog";
+import { SelectField } from "@/components/ui/custom-select";
 
 type Site = {
   id: string;
@@ -371,10 +372,9 @@ export function ScrapeDashboard() {
       {part === "catalogue" && <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">{selected ? `Found on ${selected.name}` : "Everything in the catalogue"}</h3>
-          <select aria-label="From which site" value={siteId} onChange={(e) => setSiteId(e.target.value)} className="h-10 max-w-full cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm">
-            <option value="all">All sites</option>
-            {siteList.map((site) => <option key={site.id} value={site.id}>{site.name}</option>)}
-          </select>
+          <div className="w-60 max-w-full" aria-label="From which site">
+            <SelectField value={siteId} onChange={setSiteId} options={[{ value: "all", label: "All sites" }, ...siteList.map((site) => ({ value: site.id, label: site.name }))]} />
+          </div>
         </div>
         <GroupedCatalogue
           rows={siteId === "all" ? rows.data ?? [] : siteRows}

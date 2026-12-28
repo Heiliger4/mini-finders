@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { factOrder, stepName, toneOf, type Entry } from "@/lib/studio/entries";
 import { DueMark, LinkMarks, VerdictMark, type ViewProps } from "./parts";
+import { SelectField } from "@/components/ui/custom-select";
 
 const PAGE = 60;
 
@@ -52,9 +53,10 @@ export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
                   <td className={cell}>
                     <span className="st-wash inline-flex items-center gap-1.5 rounded-md pl-2">
                       <span aria-hidden className="st-dot" />
-                      <select aria-label={`Step of ${e.title}`} value={e.step} onClick={(ev) => ev.stopPropagation()} onChange={(ev) => void actions.move(tracker, [e], ev.target.value)} className="h-8 cursor-pointer rounded-md bg-transparent pr-1 text-[13px] font-medium [&>option]:bg-card">
-                        {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                      </select>
+                      {/* The list opens in a portal, whose clicks still reach the row: keep them here. */}
+                      <span className="w-40" aria-label={`Step of ${e.title}`} onClick={(ev) => ev.stopPropagation()}>
+                        <SelectField value={e.step} onChange={(v) => v !== e.step && void actions.move(tracker, [e], v)} options={tracker.steps.map((s) => ({ value: s.id, label: s.name }))} className="h-8 border-transparent bg-transparent pl-0.5 pr-1.5 text-[13px] font-medium hover:border-border" />
+                      </span>
                     </span>
                   </td>
                   {has.due && <td className={cell}><DueMark entry={e} tracker={tracker} className="py-1" /></td>}
@@ -73,10 +75,9 @@ export function TableView({ entries, tracker, onOpen, actions }: ViewProps) {
       {picked.length > 0 && (
         <div role="region" aria-label="Selected entries" className="st-pop fixed inset-x-3 bottom-20 z-40 mx-auto flex w-fit max-w-full flex-wrap items-center gap-3 rounded-xl border border-primary-border bg-card py-2 pl-4 pr-2 text-sm shadow-xl lg:bottom-6">
           <span className="font-semibold tabular-nums">{picked.length} selected</span>
-          <select aria-label="Move the selected entries" value="" onChange={(ev) => { void actions.move(tracker, picked, ev.target.value); setTicked([]); }} className="h-9 cursor-pointer rounded-lg border border-border bg-card px-2.5 font-medium">
-            <option value="" disabled>Move to</option>
-            {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          <div className="w-44" aria-label="Move the selected entries">
+            <SelectField value="" placeholder="Move to" onChange={(v) => { void actions.move(tracker, picked, v); setTicked([]); }} options={tracker.steps.map((s) => ({ value: s.id, label: s.name }))} className="h-9 font-medium" />
+          </div>
           <button type="button" aria-label="Clear the selection" onClick={() => setTicked([])} className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-muted"><X className="size-4" /></button>
         </div>
       )}

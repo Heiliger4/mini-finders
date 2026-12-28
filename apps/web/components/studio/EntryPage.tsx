@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { fieldsOf, titleKey, toneOf, type Entry, type Field, type FieldGroup, type Raw, type Tracker } from "@/lib/studio/entries";
 import type { Actions } from "@/lib/studio/use-studio";
 import { DueMark, VerdictMark } from "./parts";
+import { SelectField } from "@/components/ui/custom-select";
 
 const Quill = dynamic(() => import("@/components/quill/Quill").then((m) => m.Quill), { ssr: false, loading: SectionLoading });
 
@@ -170,10 +171,9 @@ function FieldInput({ field: f, save, title, hideLabel }: { field: Field; save: 
     <div>
       <label htmlFor={id} className={cn("mb-1 block text-[13px] text-muted-foreground", (title || hideLabel) && "sr-only")}>{f.label}</label>
       {f.type === "select" ? (
-        <select id={id} value={String(f.value ?? "")} onChange={(e) => put(e.target.value)} className={cn(INPUT, "h-10 cursor-pointer px-2.5")}>
-          {!f.options?.some((o) => o.value === String(f.value ?? "")) && <option value="">Not set</option>}
-          {f.options?.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+        <div id={id} role="group" aria-label={f.label}>
+          <SelectField value={String(f.value ?? "")} onChange={put} placeholder="Not set" options={f.options ?? []} />
+        </div>
       ) : f.type === "long" || title ? (
         <textarea {...shared} rows={title ? 1 : 4} onKeyDown={title ? (e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.blur(); } } : undefined} className={title ? "-mx-2 block w-[calc(100%+1rem)] resize-none rounded-lg border border-transparent bg-transparent px-2 py-1 text-2xl font-semibold leading-snug tracking-[-0.02em] [field-sizing:content] hover:border-border focus:border-border" : cn(INPUT, "block max-h-[36rem] min-h-28 resize-y py-2.5 leading-relaxed [field-sizing:content]")} />
       ) : (

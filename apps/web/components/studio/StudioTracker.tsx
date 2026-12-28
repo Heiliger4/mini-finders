@@ -13,6 +13,7 @@ import { DatesView } from "./DatesView";
 import { EntryPage } from "./EntryPage";
 import { countSteps, StepTrack } from "./StepTrack";
 import { TableView } from "./TableView";
+import { SelectField } from "@/components/ui/custom-select";
 
 type View = "board" | "table" | "dates";
 type Sort = "new" | "due" | "name";
@@ -133,9 +134,9 @@ function Workspace({ tracker, all }: { tracker: Tracker; all: Tracker[] }) {
         </div>
         <div className="ml-auto flex items-center gap-2 max-sm:w-full">
           {view !== "dates" && (
-            <select aria-label="Order" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="h-10 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm max-sm:min-w-0 max-sm:flex-1">
-              {SORTS.filter(([id]) => dated || id !== "due").map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            <div className="w-44 max-sm:min-w-0 max-sm:flex-1" aria-label="Order">
+              <SelectField value={sort} onChange={(v) => setSort(v as Sort)} options={SORTS.filter(([id]) => dated || id !== "due").map(([value, label]) => ({ value, label }))} />
+            </div>
           )}
           <div role="group" aria-label="View" className="ml-auto flex h-10 rounded-lg border border-border bg-card p-1">
             {VIEWS.filter(([id]) => dated || id !== "dates").map(([id, label, Icon]) => (
@@ -195,9 +196,9 @@ function QuickAdd({ tracker, step, onStep, onClose, onAdd }: { tracker: Tracker;
       className="st-card st-pop mt-3 flex flex-wrap items-center gap-2 border-primary! p-3"
     >
       <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} aria-label={`Name of the ${tracker.one}`} placeholder={`Name of the ${tracker.one}`} className="h-10 min-w-52 flex-1 rounded-lg border border-border bg-card px-3 text-sm placeholder:text-muted-foreground" />
-      <select aria-label="Step" value={step} onChange={(e) => onStep(e.target.value)} className="h-10 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm">
-        {tracker.steps.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-      </select>
+      <div className="w-44" aria-label="Step">
+        <SelectField value={step} onChange={onStep} options={tracker.steps.map((s) => ({ value: s.id, label: s.name }))} />
+      </div>
       <Button type="submit" disabled={busy || !title.trim()}>{busy ? "Adding" : "Add"}</Button>
       <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
     </form>

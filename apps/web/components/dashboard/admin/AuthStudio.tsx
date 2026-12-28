@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/cn";
 import { StatRowSkeleton, TableSkeleton } from "@/components/ui/skeleton";
+import { SelectField } from "@/components/ui/custom-select";
 
 type AuthOverview = {
   users: number;
@@ -210,9 +211,9 @@ export function AuthStudio() {
             <Input type="search" aria-label="Search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email or address" className="h-10 bg-card pl-9" />
           </div>
           {tab === "people" && (
-            <select aria-label="Which people" value={peopleFilter} onChange={(e) => setPeopleFilter(e.target.value as PeopleFilter)} className="h-10 cursor-pointer rounded-lg border border-border bg-card px-2.5 text-sm">
-              {([["all", "Everyone"], ["verified", "Email confirmed"], ["unverified", "Not confirmed"], ["staff", "Admins and managers"]] as const).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            <div className="w-52" aria-label="Which people">
+              <SelectField value={peopleFilter} onChange={(v) => setPeopleFilter(v as PeopleFilter)} options={([["all", "Everyone"], ["verified", "Email confirmed"], ["unverified", "Not confirmed"], ["staff", "Admins and managers"]] as const).map(([value, label]) => ({ value, label }))} />
+            </div>
           )}
         </div>
       )}
