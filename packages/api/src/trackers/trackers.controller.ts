@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Req } from "@nestjs/common";
-import { TrackersService } from "./trackers.service";
+import { TrackersService, visibleTrackers } from "./trackers.service";
 import { Roles } from "../common/decorators";
+import { isAdmin } from "../common/roles";
 import { Request } from "express";
 
 @Controller("trackers")
@@ -8,8 +9,8 @@ export class TrackersController {
   constructor(private readonly trackersService: TrackersService) {}
 
   @Get("definitions")
-  async getDefinitions() {
-    return this.trackersService.getDefinitions();
+  async getDefinitions(@Req() req: { roles?: string[] }) {
+    return visibleTrackers(await this.trackersService.getDefinitions(), isAdmin(req.roles));
   }
 
   @Post("admin/definitions")

@@ -1,4 +1,5 @@
-import { stepFromText } from "./trackers.service";
+import { TrackersController } from "./trackers.controller";
+import { stepFromText, visibleTrackers, type TrackersService } from "./trackers.service";
 
 const steps = (...names: string[]) => names.map((name) => ({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "_"), name }));
 const events = steps("Interested", "Preparing", "Submitted", "Accepted", "Closed");
@@ -35,5 +36,26 @@ describe("stepFromText", () => {
     expect(name(investors, "In progress")).toBe("In progress");
     expect(name(investors, "done")).toBe("Done");
     expect(name(investors, "todo")).toBe("To do");
+  });
+});
+
+describe("visibleTrackers", () => {
+  const slugs = ["applications", "professors", "job-tracker", "events-tracker", "investor-tracker", "project-tracker", "visa-tracker"];
+  const all = { definitions: slugs.map((slug) => ({ slug })), sections: slugs.map((tracker_slug) => ({ tracker_slug })) };
+
+  it("gives an admin every tracker", () => {
+    expect(visibleTrackers(all, true)).toEqual(all);
+  });
+
+  it("keeps the admin's own trackers from everyone else", () => {
+    const seen = visibleTrackers(all, false);
+    expect(seen.definitions.map((d) => d.slug)).toEqual(["applications", "professors", "visa-tracker"]);
+    expect(seen.sections.map((s) => s.tracker_slug)).toEqual(["applications", "professors", "visa-tracker"]);
+  });
+
+  it("goes by the roles of the person asking", async () => {
+    const controller = new TrackersController({ getDefinitions: async () => all } as unknown as TrackersService);
+    for (const role of ["admin", "super_admin"]) expect(await controller.getDefinitions({ roles: [role] })).toEqual(all);
+    for (const roles of [["student"], ["manager"], [], undefined]) expect((await controller.getDefinitions({ roles })).definitions).toHaveLength(3);
   });
 });

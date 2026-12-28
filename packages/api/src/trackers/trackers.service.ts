@@ -5,6 +5,14 @@ import { prisma } from "../prisma/prisma";
 type Step = { id: string; name: string };
 /** Steps the site itself relies on: where new entries start, and what counts as a success. */
 const FIXED: Record<string, string[]> = { applications: ["interested", "accepted"], professors: ["to_contact"] };
+/** The admin's own trackers. Nobody else is told they exist. */
+const ADMIN_ONLY = ["job-tracker", "events-tracker", "investor-tracker", "project-tracker"];
+
+/** What one person may see: an admin gets every tracker, anyone else all but the admin's own. */
+export function visibleTrackers<D extends { slug: string }, S extends { tracker_slug: string }>(all: { definitions: D[]; sections: S[] }, admin: boolean) {
+  if (admin) return all;
+  return { definitions: all.definitions.filter((d) => !ADMIN_ONLY.includes(d.slug)), sections: all.sections.filter((s) => !ADMIN_ONLY.includes(s.tracker_slug)) };
+}
 
 /** Older trackers kept plain names. Everything leaves here as an id and a name, and each id once. */
 export function readSteps(raw: unknown): Step[] {
