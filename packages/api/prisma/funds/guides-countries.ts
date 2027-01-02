@@ -559,4 +559,20 @@ ${ul(["Permanent civil servants or public employees, including staff of public s
 <p>For 2026-2027 the Diplomatic School call ran from 21 May to 3 June 2026 and África-Med from 2 to 15 July 2026. Get your master's admission before the call opens: África-Med asks for it when you apply.</p>`,
     sources: [["Scholarships for citizens of Latin America, Africa and Asia, AECID", "https://www.aecid.es/becas-para-ciudadanos-de-paises-de-america-latina-africa-y-asia"], ["África-Med Máster 2026/2027 call, AECID", "https://www.aecid.es/w/la-aecid-abre-la-convocatoria-de-becas-maec-aecid-2026/2027-del-programa-%C3%A1frica-med-m%C3%A1ster"]],
   },
+  {
+    slug: "new-zealand-university-scholarships-guide",
+    fund: "new-zealand",
+    title: "University Scholarships in New Zealand: What Otago and Massey Offer in 2027",
+    excerpt: "New Zealand universities take NZ$10,000 to NZ$15,000 off tuition for international students, often without a separate form, and Otago pays PhD students NZ$34,128 a year.",
+    cover: photo("1469521669194-babb45599def"),
+    body: `
+<p>Besides the government's Manaaki scholarships, New Zealand universities give international students their own awards. Many are automatic: you are considered when you apply for admission.</p>
+<h2>What they pay</h2>
+${table([["Otago Global Scholarship", "NZ$15,000 for a bachelor's, for passports of 13 Asian countries and territories such as India, China, Bangladesh, Indonesia and Vietnam"], ["Otago Vice-Chancellor's", "NZ$10,000 off tuition for any new international bachelor's student"], ["Otago Academic Excellence", "About NZ$35,000 over three years, by invitation"], ["Otago Global Master's", "NZ$15,000 off a taught master's, same 13 passports"], ["Otago research master's and PhD", "NZ$18,204 a year for a research master's, NZ$34,128 a year and fees for a PhD"], ["Massey study grants", "NZ$15,000 for a bachelor's and NZ$10,000 for a postgraduate degree, any country"]])}
+<h2>How to get them</h2>
+${ol(["Apply for admission: most of these are assessed at the same time, with no extra form.", "Accept the scholarship offer by the date in its letter, as well as your offer of place.", "For Otago's Academic Excellence Scholarship, wait for the invitation after your first scholarship offer."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Combining with Manaaki. Massey's grants are not for holders of fully funded government scholarships.", "Forgetting to accept the scholarship itself. An unaccepted offer lapses.", "Choosing a programme that is not on the list. Massey and Otago name the eligible degrees."])}`,
+    sources: [["International scholarships, University of Otago", "https://www.otago.ac.nz/international/future-students/fees-scholarships/international-scholarships"], ["Undergraduate international study grants, Massey University", "https://www.massey.ac.nz/study/scholarships-and-awards/undergraduate-international-study-grants/"], ["Postgraduate international study grants, Massey University", "https://www.massey.ac.nz/study/scholarships-and-awards/postgraduate-international-study-grants/"]],
+  },
 ];
