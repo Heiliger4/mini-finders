@@ -200,4 +200,52 @@ ${ul(["Applying to POSCO without an admission from a partner graduate school fir
       ["2027 AMA+ Scholarship, Korea National University of Arts", "https://www.karts.ac.kr/en/news/notice_view.do?BB_SEQ=1600&RNUM=2"],
     ],
   },
+  {
+    slug: "finland-university-tuition-scholarships-guide",
+    fund: "finland",
+    title: "Scholarships in Finland: What the Universities Really Offer",
+    excerpt: "There are no Finnish government scholarships. The universities cut or waive tuition instead, and the rules differ a lot. How to get the most off your fee.",
+    cover: photo("1508189860359-777d945909ef"),
+    body: `
+<p>Study in Finland, the official site, is blunt: there are no government scholarship programmes, and posts about 'fully funded Finnish government scholarships' are misleading. What exists are the universities' own reductions on tuition, which students from outside the EU, the EEA and Switzerland pay.</p>
+<h2>Three kinds of help</h2>
+${table([["Full or half waivers at admission", "Aalto: 100% for the two years of a master's. Helsinki: 50% or 100%, mostly 50%. Tampere: 50% for the whole programme. Hanken: two full GBSN Honor Scholarships."], ["Early bird discounts", "Pay the first year quickly after admission: €5,000 off at LUT, €4,000 at Åbo Akademi, €3,000 at KAMK, €2,000 at Tampere and Oamk, €1,500 at Jyväskylä, 25% at Hanken, 30% at UEF."], ["Rewards for progress or Finnish", "Pass 60 credits a year: 25% off at TAMK, up to 15% at Laurea, €3,000 at LAB, 30% at Oulu, €5,000 at LUT. Learn Finnish: €3,000 per YKI level at Metropolia and Oamk, €4,000 at VAMK."]])}
+<h2>None of them pays rent</h2>
+<p>Even a 100% waiver covers tuition only. Aalto says you need at least €800 a month to live, and your residence permit asks for proof of money of your own.</p>
+<h2>Step by step</h2>
+${ol(["Shortlist programmes and note each university's fee and scholarship rules.", "Apply at Studyinfo.fi or through the university, and ask for the scholarship when you apply where there is one.", "When the offer comes, read the payment window: often 7, 14 or 21 days for the early bird price.", "Pass 60 credits each year, and consider learning Finnish: several universities pay you for it."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Believing an ad for a fully funded Finnish scholarship. The official site warns against them.", "Missing the early bird window. It cannot be used later.", "Falling below 60 credits. Most second-year waivers depend on them."])}`,
+    sources: [
+      ["Bachelor's and master's scholarships, Study in Finland", "https://www.studyinfinland.fi/funding-your-studies/bachelors-and-masters-scholarships"],
+      ["Scholarships and tuition fees, Aalto University", "https://www.aalto.fi/en/admission-services/scholarships-and-tuition-fees"],
+      ["Tuition fees and scholarship programme, University of Helsinki", "https://www.helsinki.fi/en/admissions-and-education/apply-bachelors-and-masters-programmes/tuition-fees-and-scholarship-programme"],
+      ["Tuition fees and scholarships, Tampere University", "https://www.tuni.fi/en/tau/financial-matters/tuition-fees-and-scholarships"],
+    ],
+  },
+  {
+    slug: "czech-government-scholarships-guide",
+    fund: "czechia",
+    title: "Czech Government Scholarships: A Master's or PhD for 13 Developing Countries",
+    excerpt: "Czechia pays students from Ethiopia, Zambia, Bangladesh, Ukraine and nine other countries to study a whole degree. How the one application a year works.",
+    cover: photo("1541432901042-2d8bd64b4a9b"),
+    body: `
+<p>Since the late 1950s the Czech Republic has given scholarships to students from developing countries as part of its development cooperation. Today they cover a whole follow-up master's or a doctorate at a public university.</p>
+<h2>Who can apply for 2027/2028</h2>
+<p>Citizens of Bosnia and Herzegovina, Georgia, Ukraine, Belarus (democratic forces), Ethiopia, Gabon, Mauritania, Zambia, Bangladesh, Cambodia, Palestine, Guatemala and Honduras.</p>
+<h2>What it pays</h2>
+${table([["Master's", "CZK 16,000 a month, for 2 to 3 years, in Czech or English"], ["PhD", "CZK 24,960 a month, for 3 to 4 years, in English"], ["Language year", "For study in Czech: a year at Charles University's Institute for Language and Preparatory Studies, unless you already have B2"]])}
+<p>The money pays your room, food and transport. Keep about CZK 5,000 to 8,000 of your own for administrative fees.</p>
+<h2>One application, once a year</h2>
+${ol(["<strong>From late August:</strong> read the Guidelines and pick your path. For English, choose a specific programme: you cannot change it later.", "<strong>By 30 September:</strong> fill in the online form, take the General Study Prerequisites Test, and the English test if you study in English. Add a one-page motivation letter on how you will use what you learn.", "<strong>Autumn:</strong> the Czech embassy in your country evaluates the applications.", "<strong>January:</strong> proposals go to Prague.", "<strong>By the end of June:</strong> the embassy tells you the decision."])}
+<h2>Also: bilateral stays</h2>
+<p>About 25 countries, from Egypt, India and Mexico to Japan and Vietnam, have exchange agreements with Czechia: study or research stays of 2 to 10 months, with CZK 12,000 to 13,000 a month. You apply through your own country's authority, usually by February.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Sending two applications. You may register only once.", "Skipping the motivation letter or the tests. The application is not complete without them.", "Applying to the ministry directly for a bilateral stay. It goes through your own country."])}`,
+    sources: [
+      ["Government Scholarships for developing countries, MEYS", "https://msmt.gov.cz/en/scholarships/government-scholarships-developing-countries"],
+      ["Guidelines for granting scholarships of the Government of the Czech Republic, MEYS", "https://msmt.gov.cz/media/wp-content/uploads/2026/08/Guidelines_2026-1.pdf"],
+      ["Scholarships for the academic year 2027/28, MEYS", "https://msmt.gov.cz/en/scholarships/scholarships-for-the-academic-year-2027-28"],
+    ],
+  },
 ];
