@@ -622,4 +622,22 @@ ${table([["Doctoral Fellowship in India for ASEAN", "About 1,000 PhD places at t
 <p>ICCR's scholarships, for every level except medicine, on their own fund page. ITEC is for short professional training, not degrees.</p>`,
     sources: [["Scholarships and fellowships, Study in India", "https://studyinindia.gov.in/scholarships&fellowships"], ["Doctoral Fellowship in India for ASEAN", "https://asean.iit.in"], ["SPDC, Ministry of External Affairs", "https://www.mea.gov.in/spdc"]],
   },
+  {
+    slug: "saudi-government-scholarships-guide",
+    fund: "saudi-arabia",
+    title: "Saudi Government Scholarships: Free Study at a Saudi Public University",
+    excerpt: "Saudi Arabia offers international students free study at its public universities, with health care and yearly flights. The age limits and the steps to apply.",
+    cover: photo("1541432901042-2d8bd64b4a9b"),
+    body: `
+<p>Saudi Arabia gives scholarships to international students at its public universities, free of tuition. The scholarship is also what gets you a study visa.</p>
+<h2>What you get</h2>
+${ul(["Free tuition, and a free residence permit for your studies.", "Health care, and for your family if the rules let them join you.", "A payment on arrival and yearly travel tickets.", "Some scholarships are partial: a seat only, or a seat and housing."])}
+<h2>Who can apply</h2>
+${ul(["Ages 17 to 25 for a bachelor's or an Arabic language institute, up to 30 for a master's, up to 35 for a PhD.", "All subjects except health and medical ones.", "Your government's approval, where it requires one, a police clearance and a medical examination."])}
+<h2>How to apply</h2>
+${ol(["Create a profile on Study in Saudi Arabia, the official portal, or use the university's own site.", "Apply for admission. The university reviews it, then completes the admission with the ministry.", "If there is a Saudi cultural attaché in your country, it can help; otherwise the embassy."])}
+<h2>KFUPM</h2>
+<p>King Fahd University of Petroleum and Minerals charges non-Saudi undergraduates SR 20,000 a year, and its own scholarship covers 10% to 100% of it for students with financial need and good grades. Deadline: 30 June 2027.</p>`,
+    sources: [["Scholarships in public universities, Ministry of Education", "https://www.moe.gov.sa/en/education/admission-and-registration/publicuniversitiesscholarships"], ["Study in Saudi Arabia", "https://studyinsaudi.sa/en"], ["Scholarships, KFUPM", "https://ses.kfupm.edu.sa/scholarships"]],
+  },
 ];
