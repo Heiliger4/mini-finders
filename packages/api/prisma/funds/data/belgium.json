@@ -1,0 +1,94 @@
+{
+ "fund": "belgium",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.studyinbelgium.be/en/scholarships",
+  "https://www.studyinbelgium.be/en/master-wbi-grants"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "master-in",
+   "title": "MASTER.IN Grants of Wallonia-Brussels International (WBI)",
+   "provider": "Wallonia-Brussels International (WBI)",
+   "country": "Belgium",
+   "fully_funded": false,
+   "amount": "Monthly grant, and the EU tuition rate",
+   "duration": "One or two years",
+   "short_summary": "Monthly support and the low EU tuition fee of €1,194 for international students doing a master's in French-speaking Belgium. The 2027-2028 call is open until 31 March 2027.",
+   "description": "Wallonia-Brussels International gives partial financial support to international students for a 60- or 120-credit master's or advanced master's at a higher education institution recognised and funded by the Wallonia-Brussels Federation.\n\nFor 2027-2028, joint degrees of two or three institutions within the Federation are also funded.",
+   "benefits": "Monthly payments for up to one year (60-credit master's) or two years (120 credits). The second year depends on passing enough credits.\nYou pay the same tuition as Belgian and EU students: €1,194.\nThe payments continue for up to three months during an internship or mobility abroad that is part of your programme, but not in your own country.",
+   "eligibility": "You hold a bachelor's or master's from a recognised institution in your country, obtained no more than 5 years before the master's starts.\nYou meet the master's entry requirements. The faculty must approve your programme, with at most 15 extra credits.\nYou cannot apply if you already receive an ARES development grant, or applied within another ongoing programme.\nNot for 180-credit master's, or joint degrees with institutions outside the Federation.",
+   "nationality_restrictions": "International students",
+   "application_procedure": "1. Apply for admission to the master's, and get your admission file number from the institution.\n2. Fill in the MASTER.IN form with that number and submit it with the documents to the institution.",
+   "important_dates": "Submit by 31 March 2027, midnight Brussels time, for 2027-2028.",
+   "deadline": "2027-03-31",
+   "fields_of_study": "All subjects, unless the institution limits them",
+   "application_link": "https://www.studyinbelgium.be/en/master-wbi-grants",
+   "source_url": "https://www.studyinbelgium.be/en/master-wbi-grants",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.studyinbelgium.be/en/master-wbi-grants"
+  },
+  {
+   "region": "Europe",
+   "study_level": "PhD",
+   "category": "PhD",
+   "key": "doctin",
+   "title": "DOCTIN Grants for Foreign Doctoral Students (WBI)",
+   "provider": "Wallonia-Brussels International (WBI)",
+   "country": "Belgium",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€20,979.63",
+   "duration": "Depends on the year of the thesis",
+   "short_summary": "A partial mobility grant of €20,979.63 for foreign doctoral students admitted to a university of the Wallonia-Brussels Federation.",
+   "description": "The DOCTIN programme supports the admission of foreign doctoral students to universities in the Wallonia-Brussels Federation, for doctoral projects carried out in the Federation.",
+   "benefits": "A partial mobility grant of €20,979.63, which varies with the year of the thesis. It covers part of the cost of your stay. Any other funding must be declared.",
+   "eligibility": "You are already admitted to a doctoral programme at a university organised or funded by the Wallonia-Brussels Federation.\nYour most recent master's (120 credits) was awarded no more than five years before the doctorate starts.",
+   "nationality_restrictions": "Foreign doctoral students",
+   "application_procedure": "Apply in the DOCTIN call published on Study in Belgium, with your doctoral admission.",
+   "important_dates": "Check the current call on Study in Belgium.",
+   "fields_of_study": "All fields",
+   "application_link": "https://www.studyinbelgium.be/en/scholarships/call-application-doctin-program",
+   "source_url": "https://www.studyinbelgium.be/en/scholarships/call-application-doctin-program",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t02 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.studyinbelgium.be/en/scholarships/call-application-doctin-program"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Masters, PhD",
+   "category": "General",
+   "key": "quebec",
+   "title": "Wallonia-Brussels Federation and Québec Bilateral Grants",
+   "provider": "Government of the French Community of Belgium",
+   "country": "Belgium",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€789.71 or €963.29 a month",
+   "duration": "1 to 12 months",
+   "short_summary": "Monthly grants for students from Québec who do postgraduate study or a PhD in French-speaking Belgium.",
+   "description": "The government of the French Community of Belgium offers the government of Québec 60 monthly scholarships per academic year, split into short (1 to 3 months), medium (3 to 6) or long (7 to 12) stays. Life sciences, environmental sciences and new social issues come first, but other fields are possible.",
+   "benefits": "€789.71 a month for master's-level study and €963.29 for a PhD, indexed each September\n€24.79 a month for study materials or travel\n€185.92 for printing a master's dissertation, or €619.73 for a PhD thesis",
+   "eligibility": "You are a student from Québec doing a postgraduate programme or a PhD in the Wallonia-Brussels Federation.",
+   "nationality_restrictions": "Québec, Canada",
+   "application_procedure": "Apply through the Québec government's programme, as the external site explains.",
+   "important_dates": "Set by the Québec side each year.",
+   "fields_of_study": "Life sciences, environment, social issues, and others",
+   "application_link": "https://www.studyinbelgium.be/en/scholarships/bilateral-programme-grants-wallonia-brussels-federationquebec",
+   "source_url": "https://www.studyinbelgium.be/en/scholarships/bilateral-programme-grants-wallonia-brussels-federationquebec",
+   "country_eligibility": [
+    "Canada"
+   ],
+   "tags": "t01 t02 t06 s04 s08 s14 s17 s18 f12",
+   "official_website": "https://www.studyinbelgium.be/en/scholarships/bilateral-programme-grants-wallonia-brussels-federationquebec"
+  }
+ ]
+}

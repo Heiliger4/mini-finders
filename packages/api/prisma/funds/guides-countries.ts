@@ -314,4 +314,73 @@ ${ul(["Forgetting the scholarship box or form. At Vilnius University and VILNIUS
       ["Tuition and fees, LCC International University", "https://lcc.lt/tuition-and-fees"],
     ],
   },
+  {
+    slug: "hong-kong-government-scholarships-guide",
+    fund: "hong-kong",
+    title: "Scholarships in Hong Kong: The PhD Fellowship and the Belt and Road Scholarships",
+    excerpt: "Hong Kong pays PhD students HK$344,400 a year and covers tuition for students from Belt and Road countries. Which scheme fits you, and when to apply.",
+    cover: photo("1523240795612-9a054b0db644"),
+    body: `
+<p>The Hong Kong government funds several scholarships for non-local students, on top of what each university gives.</p>
+<h2>The schemes</h2>
+${table([["Hong Kong PhD Fellowship", "HK$344,400 (about US$44,150) a year and HK$14,400 for travel, for up to three years. Any nationality. 400 a year, rising to 550."], ["Belt and Road Scholarship", "Tuition for a bachelor's, for students from Indonesia, Malaysia, Thailand, Myanmar, Mongolia, Kazakhstan and other Belt and Road countries, and for research postgraduates."], ["Scholarship for Outstanding Performance", "HK$80,000 (about US$10,300) a year for top non-local students in publicly-funded or self-financing degrees."]])}
+<h2>The PhD Fellowship, step by step</h2>
+${ol(["<strong>From 1 September:</strong> make an Initial Application in the HKPFS system to get a reference number.", "<strong>By 1 December:</strong> finish it. For 2027/28 the deadline was 1 December 2026, 12:00 noon Hong Kong time.", "Apply to up to two PhD programmes, at one or two of the eight universities, quoting the number. Some university deadlines fall right after, so do not wait.", "Shortlisted candidates are reviewed by expert panels."])}
+<h2>The Belt and Road Scholarship</h2>
+<p>There is no separate form. Get admitted to a publicly-funded programme, then ask the university about the scholarship. The Belt and Road Portal lists the eligible countries.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Applying to the university before getting the HKPFS reference number.", "Leaving the Initial Application to the last day. University deadlines can come immediately after.", "Forgetting the universities' own schemes. Each one lists its scholarships for non-local students."])}`,
+    sources: [
+      ["Scholarships, Study in Hong Kong", "https://www.studyinhongkong.edu.hk/en/hong-kong-education/scholarships.php"],
+      ["Hong Kong PhD Fellowship Scheme, Research Grants Council", "https://cerg1.ugc.edu.hk/hkpfs/index.html"],
+      ["How to apply, Hong Kong PhD Fellowship Scheme", "https://cerg1.ugc.edu.hk/hkpfs/apply.html"],
+    ],
+  },
+  {
+    slug: "switzerland-master-scholarships-guide",
+    fund: "switzerland",
+    title: "Master's Scholarships in Switzerland: ETH, EPFL, Lausanne and More",
+    excerpt: "Swiss tuition is low, but living is expensive. The scholarships that pay for it, and the deadlines that fall in November and December.",
+    cover: photo("1530122037265-a5f1f91d3b99"),
+    body: `
+<p>Study in Switzerland+ is honest about it: few bachelor's and master's students in Switzerland hold a scholarship, and most work part-time. Tuition is only CHF 500 to 2,000 a semester, so the scholarships that exist are mostly about living costs.</p>
+<h2>The main ones</h2>
+${table([["ETH Zurich ESOP", "CHF 12,000 a semester (CHF 13,500 from autumn 2027) and free tuition, for the top 10% of bachelor's graduates"], ["EPFL Excellence Fellowships", "CHF 10,000 a semester and guaranteed housing"], ["University of Lausanne", "CHF 1,600 a month, for graduates of foreign universities"], ["Hirschmann grant", "Usually CHF 5,000 once, for a master's at a university of applied sciences"], ["SEMP", "CHF 380 to 440 a month for exchange students"]])}
+<h2>Deadlines come early</h2>
+${ul(["<strong>1 November:</strong> Lausanne.", "<strong>1 to 30 November:</strong> ETH, in the first master's application window.", "<strong>15 December:</strong> EPFL, with the application paid and validated.", "<strong>15 April and 15 October:</strong> Hirschmann."])}
+<p>Miss them and you can still be admitted, but not for the scholarship.</p>
+<h2>What they ask for</h2>
+${ul(["ETH: a thesis pre-proposal you write yourself, and two professors as references.", "EPFL: tick the fellowship box, then references within a week of the deadline.", "Lausanne: documents by post, certified, with a covering letter."])}
+<p>For a PhD or research stay, look at the Swiss Government Excellence Scholarships on their own page.</p>`,
+    sources: [
+      ["Scholarships, Study in Switzerland+", "https://www.studyinswitzerland.plus/scholarships/"],
+      ["Excellence Scholarship & Opportunity Programme, ETH Zurich", "https://ethz.ch/students/en/studies/financial/scholarships/excellencescholarship.html"],
+      ["Master Excellence Fellowships, EPFL", "https://www.epfl.ch/education/master/master-excellence-fellowships/"],
+      ["Master's Scholarship, University of Lausanne", "https://www.unil.ch/unil/en/home/menuinst/etudier/mobilite-et-echange/etudiantes-et-etudiants-internationaux/etudiantes-internationaux-reguliers/bourse-de-master.html"],
+    ],
+  },
+  {
+    slug: "belgium-wbi-grants-guide",
+    fund: "belgium",
+    title: "WBI Grants: A Master's or PhD in French-Speaking Belgium",
+    excerpt: "MASTER.IN cuts tuition to €1,194 and pays a monthly grant. The 2027-2028 call closes on 31 March 2027. Here is how it works.",
+    cover: photo("1559113202-c916b8e44373"),
+    body: `
+<p>Wallonia-Brussels International (WBI) is the international agency of French-speaking Belgium. Its grants help international students at the universities and colleges of the Wallonia-Brussels Federation.</p>
+<h2>MASTER.IN</h2>
+${ul(["Monthly support for a 60-credit master's (one year) or a 120-credit master's (two years).", "You pay the same tuition as Belgian and EU students: €1,194.", "Your bachelor's or master's must be no more than five years old when the programme starts.", "Not for 180-credit master's or joint degrees with universities outside the Federation."])}
+<h3>Step by step</h3>
+${ol(["Apply for admission to the master's and get your admission file number.", "Fill in the MASTER.IN form with that number.", "<strong>By 31 March 2027, midnight Brussels time:</strong> submit it with the documents to the institution."])}
+<h2>DOCTIN for PhD students</h2>
+<p>A partial grant of €20,979.63 for foreign doctoral students already admitted to a university of the Federation, with a master's no more than five years old.</p>
+<h2>Also look at</h2>
+<p>ARES scholarships, for professionals from 32 countries, and VLIR-UOS for programmes in Flanders. Both have their own pages.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Applying for MASTER.IN while holding an ARES grant. You cannot combine them.", "Applying without the admission file number.", "Planning an internship in your own country. The monthly payments stop."])}`,
+    sources: [
+      ["MASTER.IN WBI grants, Study in Belgium", "https://www.studyinbelgium.be/en/master-wbi-grants"],
+      ["DOCTIN programme, Study in Belgium", "https://www.studyinbelgium.be/en/scholarships/call-application-doctin-program"],
+      ["Grants and loans, Study in Belgium", "https://www.studyinbelgium.be/en/scholarships"],
+    ],
+  },
 ];
