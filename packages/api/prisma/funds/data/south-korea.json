@@ -1,0 +1,93 @@
+{
+ "fund": "south-korea",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+  "https://www.studyinkorea.go.kr/ko/plan/scholarship.do"
+ ],
+ "rows": [
+  {
+   "region": "Asia",
+   "study_level": "Masters, PhD",
+   "category": "Masters",
+   "key": "posco",
+   "title": "POSCO Korea Study Scholarship (POSCO TJ Park Foundation)",
+   "provider": "POSCO TJ Park Foundation",
+   "country": "South Korea",
+   "fully_funded": true,
+   "amount": "Full tuition and KRW 1,000,000 a month",
+   "duration": "22 months for a master's, 36 for a PhD",
+   "short_summary": "Full tuition and KRW 1,000,000 a month for a master's or PhD at a partner graduate school in Korea, for about 20 foreign students a year whom their school recommends.",
+   "description": "The POSCO TJ Park Foundation's programme to grow future global leaders. You are first admitted to a master's or PhD at one of the foundation's partner graduate schools in Korea. The school then recommends you, and the foundation interviews you.",
+   "benefits": "Master's: tuition for all four semesters and KRW 1,000,000 a month for 22 months\nPhD or integrated master's and PhD: tuition for six semesters and KRW 1,000,000 a month for 36 months\nA settling-in grant of KRW 1,000,000, once\nNational Health Insurance\nKorean language classes, a scholarship for excellent Korean, and Korean culture events",
+   "eligibility": "You are a foreign national with a bachelor's degree, or about to get one. Korean citizens, dual nationals included, cannot apply.\nYou are admitted to a master's, PhD or integrated programme at a partner graduate school, and it recommends you.\nAbout 20 are chosen each year.",
+   "nationality_restrictions": "Foreign nationals",
+   "application_procedure": "1. Get admitted to a partner graduate school, usually by November.\n2. Ask the graduate school to recommend you to the foundation, by December.\n3. Interview with the foundation in January.\n4. Results in February, and the award ceremony in March.",
+   "important_dates": "Admission by about November, the school's recommendation by December, interviews in January, results in February. Start early for the next intake.",
+   "fields_of_study": "All fields except MBA",
+   "application_link": "https://www.postf.org/asia/abroad/business",
+   "source_url": "https://www.postf.org/asia/abroad/business",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f11",
+   "official_website": "https://www.postf.org/asia/abroad/business"
+  },
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "karts-ama",
+   "title": "AMA+ Scholarship, Korea National University of Arts (K-Arts)",
+   "provider": "Korea National University of Arts",
+   "host_university": "Korea National University of Arts",
+   "country": "South Korea",
+   "fully_funded": true,
+   "amount": "Full tuition, a monthly stipend, flights and insurance",
+   "duration": "Korean training, then the whole degree",
+   "short_summary": "A full scholarship for talented young artists from developing countries to study music, dance, fine arts, film, theatre or traditional Korean arts at K-Arts, at bachelor's or master's level.",
+   "description": "K-Arts, Korea's national arts university, runs the AMA+ programme for artistic talent from the countries that receive official development aid. Selected students come to Korea first for Korean language training, then start their degree.",
+   "benefits": "Tuition\nA monthly living allowance\nKorean language training\nMedical insurance\nAirfare",
+   "eligibility": "You are a national of a country on the OECD DAC list of aid recipients, about 140 countries.\nYou have outstanding artistic talent in music, dance, fine arts, film, theatre or traditional Korean arts.\nYou apply to one major only. Applying to more than one disqualifies you.",
+   "nationality_restrictions": "Developing countries (OECD DAC list)",
+   "application_procedure": "1. Read the AMA+ guideline and forms on the K-Arts notices page.\n2. Apply online for the undergraduate or graduate programme, in one major.\n3. Pass the major screening and the later stages of selection.",
+   "important_dates": "For the 2027 intake the online application opened on 5 May 2026. Watch the K-Arts notices in early 2027 for the 2028 guideline.",
+   "fields_of_study": "Music, Dance, Fine Arts, Film, Theatre, Korean Traditional Arts",
+   "application_link": "https://www.karts.ac.kr/en/news/notice_view.do?BB_SEQ=1600&RNUM=2",
+   "source_url": "https://www.karts.ac.kr/en/news/notice_view.do?BB_SEQ=1600&RNUM=2",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s03 f07",
+   "official_website": "https://www.karts.ac.kr/en/news/notice_view.do?BB_SEQ=1600&RNUM=2"
+  },
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "daewoong-gsp",
+   "title": "Daewoong Foundation Global Scholarship Program (GSP)",
+   "provider": "Daewoong Foundation",
+   "country": "South Korea",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "KRW 500,000 a month",
+   "duration": "Set by the foundation",
+   "short_summary": "KRW 500,000 a month, an internship and job classes for international students already at a Korean university who want to work and settle in Korea.",
+   "description": "The Daewoong Foundation supports international students who plan a career in Korea. Besides the monthly scholarship, it gives work experience and training for finding a job in a Korean company.",
+   "benefits": "A monthly scholarship of KRW 500,000\nWorkplace experience (an internship)\nEmployment classes and capacity-building training\nEmployment opportunities",
+   "eligibility": "You are an international student enrolled now at a university or graduate school in Korea.\nYou can explain your career goals clearly, in Korean or English, want to work and settle in Korea after you graduate, and understand Korean culture.",
+   "nationality_restrictions": "International students in Korea",
+   "application_procedure": "Apply to the Daewoong Foundation. It answers questions through its KakaoTalk channel, 'Daewoong Scholarship'.",
+   "important_dates": "Selection is ongoing through the year.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.daewoongfoundation.or.kr/",
+   "source_url": "https://www.studyinkorea.go.kr/ko/plan/scholarship.do",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f10",
+   "official_website": "https://www.daewoongfoundation.or.kr/"
+  }
+ ]
+}

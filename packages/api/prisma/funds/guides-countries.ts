@@ -131,4 +131,73 @@ ${ul(["Applying for a bilateral scholarship through SAIA. It goes through your o
       ["National Scholarship Programme, SAIA", "https://grants.saia.sk/Pages/ProgramDetail.aspx?Program=296&Lang=en"],
     ],
   },
+  {
+    slug: "poland-nawa-scholarships-guide",
+    fund: "poland",
+    title: "Scholarships in Poland: Banach, Poland My First Choice, Kirkland and More",
+    excerpt: "Poland pays foreign students a monthly scholarship and waives tuition at public universities. Which NAWA programme fits your country, and when the calls open.",
+    cover: photo("1481627834876-b7833e8f5570"),
+    body: `
+<p>NAWA, the Polish National Agency for Academic Exchange, runs the government's scholarships for foreign students. Which one you can get depends first on your citizenship.</p>
+<h2>Find your programme</h2>
+${table([["Banach NAWA", "A master's for citizens of 36 developing countries, from Nigeria, Kenya and India to Ukraine, Brazil and Vietnam. PLN 2,500 a month, free tuition, PLN 2,500 for travel."], ["Poland My First Choice", "A master's for citizens of 37 high-income countries. PLN 2,000 a month and free tuition."], ["Gen. Anders", "A bachelor's or master's for young people of Polish origin with the Pole's Card or dual citizenship."], ["Lane Kirkland", "Two semesters and an internship for graduates with work experience from Ukraine, Belarus, Moldova, the Caucasus and Central Asia."], ["Visegrad and CEEPUS", "Study or research stays of up to two semesters in Poland and its neighbours."]])}
+<h2>Dates to plan around</h2>
+${ul(["<strong>December:</strong> the Kirkland competition opens.", "<strong>1 March:</strong> Kirkland deadline.", "<strong>April to May:</strong> Banach and Poland My First Choice. In 2026 Banach closed on 8 May and Poland My First Choice on 29 May.", "<strong>Spring to July:</strong> the Anders calls. In 2026 the master's call closed on 21 May and the bachelor's on 9 July."])}
+<h2>How NAWA applications work</h2>
+${ol(["Pick a programme at a university on NAWA's list of partner universities.", "Apply in NAWA's online system, in Polish or English, with your passport, bachelor's diploma, grade average and language certificate.", "Apply for admission at the university yourself, by its own deadlines. NAWA does not do it for you.", "For Banach, record the short video the call asks for."])}
+<h2>Rules that catch people</h2>
+${ul(["Your bachelor's must be recent: for Banach and Poland My First Choice, finished no earlier than 2024.", "You need B2 in the language of the programme. Banach also has a Polish path with a preparatory year at B1.", "You cannot already hold a master's degree, or have had a NAWA master's scholarship before."])}`,
+    sources: [
+      ["Scholarships offer, study.gov.pl", "https://study.gov.pl/scholarships"],
+      ["Banach NAWA Programme, NAWA", "https://nawa.gov.pl/en/students/foreign-students/the-banach-scholarship-programme/about-the-programme"],
+      ["Poland My First Choice, NAWA", "https://nawa.gov.pl/en/students/foreign-students/poland-my-first-choice-programme/about-the-programme"],
+      ["For candidates, Lane Kirkland Scholarship Program", "https://kirkland.edu.pl/en/for-candidates/"],
+    ],
+  },
+  {
+    slug: "romania-government-scholarships-guide",
+    fund: "romania",
+    title: "Romanian Government Scholarships: A Free Degree for Non-EU Students",
+    excerpt: "Tuition, a monthly scholarship and a dormitory place, with a Romanian language year first. Who can apply, and how to send a file that is not rejected.",
+    cover: photo("1524178232363-1fb2b075b655"),
+    body: `
+<p>Every year Romania's Ministry of Foreign Affairs gives scholarships to citizens of countries outside the EU, for a bachelor's, a master's or a PhD at a Romanian public university. The Ministry of Education chooses the university.</p>
+<h2>What it pays</h2>
+${ul(["Tuition for your degree and for the Romanian language year", "A monthly scholarship, set by the government and paid in lei", "A subsidised dormitory place, where places are free", "No fees for applying, language tests or admission exams"])}
+<p>It does not pay your flights or personal costs.</p>
+<h2>The language</h2>
+<p>Bachelor's and master's studies are only in Romanian. If you do not know Romanian, you first spend a preparatory year learning it, paid by the scholarship. A PhD can be in another language if the doctoral school offers it.</p>
+<h2>Who can apply</h2>
+${ul(["Citizens of any country outside the EU, with an average of at least 7 on the Romanian scale, or 'Good', for the last school you finished.", "Not people of Romanian origin: they have their own scholarships, from the Ministry of Education.", "Medicine, dental medicine and pharmacy are not offered."])}
+<h2>Step by step</h2>
+${ol(["<strong>February:</strong> create an account on the Study in Romania scholarship platform.", "Scan each document separately as a PDF: diplomas, transcripts, birth certificate, passport and CV, with authorised translations. Diplomas need an apostille or authentication in your country.", "For a PhD, add a research project, your publications and a supervisor's written agreement.", "<strong>By 31 March:</strong> submit. In 2026 the round ran from 16 February to 31 March.", "<strong>Around 15 July:</strong> results by email. If you are chosen, the Letter of acceptance lets you apply for a long-stay visa."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Sending the file by email or to the embassy. Only the online platform counts.", "Forgetting the apostille. Documents without it are not valid.", "Choosing medicine. It is not part of this programme."])}`,
+    sources: [
+      ["About the scholarships, Study in Romania", "https://scholarships.studyinromania.gov.ro/scholarship-about"],
+      ["Scholarships for international students, Study in Romania", "https://studyinromania.gov.ro/scholarships"],
+    ],
+  },
+  {
+    slug: "korea-scholarships-beyond-gks-guide",
+    fund: "south-korea",
+    title: "Scholarships in Korea Beyond GKS: POSCO, K-Arts AMA+ and Daewoong",
+    excerpt: "GKS is not the only way to study in Korea for free. Three other scholarships the Korean government's site points to, and how each one chooses.",
+    cover: photo("1517154421773-0529f29ea451"),
+    body: `
+<p>Most applicants only try the Global Korea Scholarship (GKS). Study in Korea, the government's own site, also lists scholarships from foundations and universities. They are smaller, and far fewer people apply.</p>
+<h2>The three</h2>
+${table([["POSCO Korea Study Scholarship", "About 20 a year. Full tuition and KRW 1,000,000 a month for a master's (22 months) or PhD (36 months) at a partner graduate school."], ["K-Arts AMA+", "A full scholarship in music, dance, fine arts, film, theatre or traditional arts, for students from developing countries, at bachelor's or master's level."], ["Daewoong Global Scholarship", "KRW 500,000 a month and an internship, for international students already at a Korean university who want to work in Korea."]])}
+<h2>How they choose</h2>
+${ul(["<strong>POSCO:</strong> you cannot apply alone. Get admitted to a partner graduate school by November, and the school recommends you in December. Interviews follow in January.", "<strong>AMA+:</strong> apply online to one major only, from May. You go through a major screening first.", "<strong>Daewoong:</strong> selection runs all year. Be ready to explain your career plans in Korea, in Korean or English."])}
+<h2>Also look at</h2>
+<p>The universities themselves. Study in Korea says most give international students 30% to 100% off tuition for good grades, and some graduate schools pay all of it for students their department recommends.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Applying to POSCO without an admission from a partner graduate school first.", "Applying to more than one major for AMA+. It disqualifies you.", "Holding Korean citizenship, even as a dual national, for POSCO."])}`,
+    sources: [
+      ["Scholarships, Study in Korea", "https://www.studyinkorea.go.kr/ko/plan/scholarship.do"],
+      ["POSCO Korea Study Scholarship, POSCO TJ Park Foundation", "https://www.postf.org/asia/abroad/business"],
+      ["2027 AMA+ Scholarship, Korea National University of Arts", "https://www.karts.ac.kr/en/news/notice_view.do?BB_SEQ=1600&RNUM=2"],
+    ],
+  },
 ];

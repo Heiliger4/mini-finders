@@ -1,0 +1,121 @@
+{
+ "fund": "romania",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://studyinromania.gov.ro/scholarships",
+  "https://scholarships.studyinromania.gov.ro/scholarship-about"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "mfa-bachelor",
+   "title": "Romanian Government Scholarship for a Bachelor's Degree",
+   "provider": "Romanian Ministry of Foreign Affairs",
+   "country": "Romania",
+   "fully_funded": true,
+   "amount": "Free tuition and a monthly scholarship",
+   "short_summary": "A whole bachelor's at a Romanian public university, taught in Romanian, for citizens of non-EU countries. Tuition, a monthly scholarship and a dormitory place, with a free language year first.",
+   "description": "Each year Romania's Ministry of Foreign Affairs gives scholarships to citizens of non-EU countries with good results, through a competition of files run with the Ministry of Education and Research.\n\nBachelor's studies are only in Romanian, to promote the language and culture. Unless you already know Romanian, you first spend a preparatory year learning it, which the scholarship pays for.",
+   "benefits": "No fees for applying, the Romanian language test, the PhD admission exam or aptitude tests\nTuition for the Romanian language preparatory year\nTuition for your studies, for no longer than one study cycle\nA monthly scholarship during the preparatory year and your studies\nA subsidised place in a student dormitory, where places are free\n\nThe government sets the monthly amount, paid in lei. It does not cover personal costs or international travel.",
+   "eligibility": "You are a citizen of a country outside the EU.\nYour average for the last school you finished is at least 7 on the Romanian scale, or 'Good'.\nYour study documents come from accredited institutions, and the file is complete and on time.\nYou cannot apply if you are of Romanian origin (other programmes exist for you), have protection in Romania, are a diplomat or family member, or already hold a Romanian state scholarship for the same cycle.\nMedicine, dental medicine and pharmacy are not offered.",
+   "nationality_restrictions": "Outside the EU",
+   "application_procedure": "1. Create an account on the Study in Romania scholarship platform. It works in English and French.\n2. Upload your diplomas and transcripts with authorised translations into English, French, Spanish or Romanian, your birth certificate, passport and CV. Study documents must carry an apostille or be authenticated in your country.\n3. Sign the data consent and submit. Applications sent by email, post or to embassies are rejected.\n4. If selected, you get a Letter of acceptance from the Ministry of Education. Use it for your long-stay visa and to enrol at the university.",
+   "important_dates": "The 2026 round ran from 16 February to 31 March 2026, with results around 15 July 2026. Expect the next round to open in February 2027.",
+   "fields_of_study": "All subjects except medicine, dental medicine and pharmacy",
+   "application_link": "https://scholarships.studyinromania.gov.ro/",
+   "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s15 s16 s17 s18 s19 s20 s21 f12",
+   "duration": "3 to 6 years, after a Romanian language year",
+   "language_requirement": "Romanian, learned in the preparatory year",
+   "official_website": "https://scholarships.studyinromania.gov.ro/"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "mfa-master",
+   "title": "Romanian Government Scholarship for a Master's Degree",
+   "provider": "Romanian Ministry of Foreign Affairs",
+   "country": "Romania",
+   "fully_funded": true,
+   "amount": "Free tuition and a monthly scholarship",
+   "short_summary": "A master's at a Romanian public university, taught in Romanian, for citizens of non-EU countries: tuition, a monthly scholarship and a dormitory place.",
+   "description": "The master's level of the Romanian government's yearly scholarship for non-EU citizens. Master's programmes last one, one and a half or two years and end with a dissertation.\n\nMaster's studies are only in Romanian. You skip the preparatory year if you studied at least three years in Romanian, pass the Romanian test, or hold a B1 certificate.",
+   "benefits": "No fees for applying, the Romanian language test, the PhD admission exam or aptitude tests\nTuition for the Romanian language preparatory year\nTuition for your studies, for no longer than one study cycle\nA monthly scholarship during the preparatory year and your studies\nA subsidised place in a student dormitory, where places are free\n\nThe government sets the monthly amount, paid in lei. It does not cover personal costs or international travel.",
+   "eligibility": "You are a citizen of a country outside the EU.\nYour average for the last school you finished is at least 7 on the Romanian scale, or 'Good'.\nYour study documents come from accredited institutions, and the file is complete and on time.\nYou cannot apply if you are of Romanian origin (other programmes exist for you), have protection in Romania, are a diplomat or family member, or already hold a Romanian state scholarship for the same cycle.\nMedicine, dental medicine and pharmacy are not offered.",
+   "nationality_restrictions": "Outside the EU",
+   "application_procedure": "1. Create an account on the Study in Romania scholarship platform. It works in English and French.\n2. Upload your diplomas and transcripts with authorised translations into English, French, Spanish or Romanian, your birth certificate, passport and CV. Study documents must carry an apostille or be authenticated in your country.\n3. Sign the data consent and submit. Applications sent by email, post or to embassies are rejected.\n4. If selected, you get a Letter of acceptance from the Ministry of Education. Use it for your long-stay visa and to enrol at the university.",
+   "important_dates": "The 2026 round ran from 16 February to 31 March 2026, with results around 15 July 2026. Expect the next round to open in February 2027.",
+   "fields_of_study": "All subjects except medicine, dental medicine and pharmacy",
+   "application_link": "https://scholarships.studyinromania.gov.ro/",
+   "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s15 s16 s17 s18 s19 s20 s21 f12",
+   "duration": "1 to 2 years, after a Romanian language year",
+   "language_requirement": "Romanian (B1, or the preparatory year)",
+   "official_website": "https://scholarships.studyinromania.gov.ro/"
+  },
+  {
+   "region": "Europe",
+   "study_level": "PhD",
+   "category": "PhD",
+   "key": "mfa-phd",
+   "title": "Romanian Government Scholarship for a PhD",
+   "provider": "Romanian Ministry of Foreign Affairs",
+   "country": "Romania",
+   "fully_funded": true,
+   "amount": "Free tuition and a monthly scholarship",
+   "short_summary": "A four-year PhD in Romania for citizens of non-EU countries, in Romanian or in another language the doctoral school allows.",
+   "description": "The doctoral level of the Romanian government's yearly scholarship for non-EU citizens. It is the only level where you can study in a language other than Romanian, if the doctoral school offers it.\n\nYou need the written agreement of a supervisor before you apply.",
+   "benefits": "No fees for applying, the Romanian language test, the PhD admission exam or aptitude tests\nTuition for the Romanian language preparatory year\nTuition for your studies, for no longer than one study cycle\nA monthly scholarship during the preparatory year and your studies\nA subsidised place in a student dormitory, where places are free\n\nThe government sets the monthly amount, paid in lei. It does not cover personal costs or international travel.",
+   "eligibility": "You are a citizen of a country outside the EU.\nYour average for the last school you finished is at least 7 on the Romanian scale, or 'Good'.\nYour study documents come from accredited institutions, and the file is complete and on time.\nYou cannot apply if you are of Romanian origin (other programmes exist for you), have protection in Romania, are a diplomat or family member, or already hold a Romanian state scholarship for the same cycle.\nMedicine, dental medicine and pharmacy are not offered.\nYou have the written agreement of a supervisor (tutor) who belongs to the doctoral school you choose.",
+   "nationality_restrictions": "Outside the EU",
+   "application_procedure": "1. Create an account on the Study in Romania scholarship platform. It works in English and French.\n2. Upload your diplomas and transcripts with authorised translations into English, French, Spanish or Romanian, your birth certificate, passport and CV.\n   Add a letter of intent with your publications and a detailed research project, and your supervisor's agreement. Study documents must carry an apostille or be authenticated in your country.\n3. Sign the data consent and submit. Applications sent by email, post or to embassies are rejected.\n4. If selected, you get a Letter of acceptance from the Ministry of Education. Use it for your long-stay visa and to enrol at the university.",
+   "important_dates": "The 2026 round ran from 16 February to 31 March 2026, with results around 15 July 2026. Expect the next round to open in February 2027.",
+   "fields_of_study": "All subjects except medicine, dental medicine and pharmacy",
+   "application_link": "https://scholarships.studyinromania.gov.ro/",
+   "source_url": "https://scholarships.studyinromania.gov.ro/scholarship-about",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s15 s16 s17 s18 s19 s20 s21 f12",
+   "duration": "4 years",
+   "language_requirement": "Romanian or the doctoral school's language",
+   "official_website": "https://scholarships.studyinromania.gov.ro/"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "romanians-abroad",
+   "title": "Romanian Ministry of Education Scholarships for Romanians Abroad",
+   "provider": "Romanian Ministry of Education and Research",
+   "country": "Romania",
+   "fully_funded": true,
+   "amount": "Free tuition and a monthly scholarship",
+   "duration": "The length of the programme",
+   "short_summary": "Tuition-free university places with a monthly scholarship, for ethnic Romanians from Moldova, Ukraine, Albania, Bulgaria, North Macedonia, Hungary and elsewhere abroad.",
+   "description": "Each year the Ministry of Education and Research funds places without tuition fees, with a monthly scholarship, for 'Romanians everywhere': the preparatory Romanian year, and full-time short-cycle, bachelor's, master's and doctoral programmes. The universities choose the students through their own competition, on merit.",
+   "benefits": "No tuition fees\nA monthly scholarship, set by the government\nA Romanian language preparatory year where you need it",
+   "eligibility": "You are an ethnic Romanian with permanent residence abroad, for example in Moldova, Albania, Bulgaria, North Macedonia, Ukraine or Hungary.",
+   "nationality_restrictions": "Ethnic Romanians living abroad",
+   "application_procedure": "Apply to the admission of the Romanian public university you choose, in its competition for 'românii de pretutindeni' (Romanians everywhere). The Ministry of Education's page links to each university's rules.",
+   "important_dates": "Each university sets its admission dates, usually in the summer. The ministry publishes the rules for each academic year on its site.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.edu.ro/romanii-de-pretutindeni",
+   "source_url": "https://studyinromania.gov.ro/scholarships",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.edu.ro/romanii-de-pretutindeni"
+  }
+ ]
+}
