@@ -1,0 +1,68 @@
+{
+ "fund": "latvia",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.studyinlatvia.lv/scholarships",
+  "https://www.studyinlatvia.lv/scholarships"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "state-ba-ma",
+   "title": "Latvian State Scholarship for Bachelor's and Master's Students",
+   "provider": "State Education Development Agency (VIAA), Latvia",
+   "country": "Latvia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€500 a month",
+   "duration": "Up to 10 months",
+   "short_summary": "€500 a month for up to 10 months of bachelor's or master's study at a Latvian university, for citizens of 39 eligible countries.",
+   "description": "The Latvian state gives these scholarships each year to international students at Latvian higher education institutions, under the Cabinet of Ministers' rules on scholarships for foreigners. An evaluation committee of VIAA decides.",
+   "benefits": "€500 a month, for up to 10 months.\nIt does not pay all your costs: part of the tuition, living costs and travel to and from Latvia are yours. You arrange your own insurance.\nYou get nothing for a month in which you spend less than 15 days in Latvia. At most two terms per study cycle.",
+   "eligibility": "You are a citizen of one of the 39 eligible countries on the Study in Latvia map. In 2026 the most winners came from Ukraine, Azerbaijan and Uzbekistan. Check the map for your country.\nBachelor's students must have completed at least one academic year at a higher education institution. Master's and PhD students can come from any previous institution.\nYou choose a programme at a Latvian institution and get its confirmation letter before you apply.",
+   "nationality_restrictions": "39 eligible countries",
+   "application_procedure": "1. Choose a study programme at a Latvian higher education institution.\n2. Ask the institution's designated contact person for the confirmation letter, on the official template.\n3. Register in VIAA's online system and fill in the form.\n4. Attach, in Latvian or English: the confirmation letter, a Europass CV, a motivation letter, your diploma and transcripts, two recommendation letters signed in the last 6 months, a study plan and a language certificate.\nEach applicant can send only one application per call.",
+   "important_dates": "The next call is open from 1 February to 1 April 2027. Decisions come by email in June. In 2026, 104 of 427 applicants from 33 countries won a scholarship.",
+   "deadline": "2027-04-01",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.studyinlatvia.lv/scholarships",
+   "source_url": "https://www.studyinlatvia.lv/scholarships",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.studyinlatvia.lv/scholarships"
+  },
+  {
+   "region": "Europe",
+   "study_level": "PhD",
+   "category": "PhD",
+   "key": "state-phd",
+   "title": "Latvian State Scholarship for PhD Students",
+   "provider": "State Education Development Agency (VIAA), Latvia",
+   "country": "Latvia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€700 a month",
+   "duration": "Up to 11 months",
+   "short_summary": "€700 a month for up to 11 months of doctoral study at a Latvian university, for citizens of 39 eligible countries.",
+   "description": "The doctoral rate of the Latvian State Scholarship for international students. An evaluation committee of VIAA decides.",
+   "benefits": "€700 a month, for up to 11 months.\nIt does not pay all your costs: part of the tuition, living costs and travel to and from Latvia are yours. You arrange your own insurance.\nYou get nothing for a month in which you spend less than 15 days in Latvia. At most two terms per study cycle.",
+   "eligibility": "You are a citizen of one of the 39 eligible countries on the Study in Latvia map. In 2026 the most winners came from Ukraine, Azerbaijan and Uzbekistan. Check the map for your country.\nBachelor's students must have completed at least one academic year at a higher education institution. Master's and PhD students can come from any previous institution.\nYou choose a programme at a Latvian institution and get its confirmation letter before you apply.",
+   "nationality_restrictions": "39 eligible countries",
+   "application_procedure": "1. Choose a study programme at a Latvian higher education institution.\n2. Ask the institution's designated contact person for the confirmation letter, on the official template.\n3. Register in VIAA's online system and fill in the form.\n4. Attach, in Latvian or English: the confirmation letter, a Europass CV, a motivation letter, your diploma and transcripts, two recommendation letters signed in the last 6 months, a study plan and a language certificate.\nEach applicant can send only one application per call.",
+   "important_dates": "The next call is open from 1 February to 1 April 2027. Decisions come by email in June. In 2026, 104 of 427 applicants from 33 countries won a scholarship.",
+   "deadline": "2027-04-01",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.studyinlatvia.lv/scholarships",
+   "source_url": "https://www.studyinlatvia.lv/scholarships",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t02 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.studyinlatvia.lv/scholarships"
+  }
+ ]
+}

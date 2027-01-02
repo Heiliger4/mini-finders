@@ -248,4 +248,70 @@ ${ul(["Sending two applications. You may register only once.", "Skipping the mot
       ["Scholarships for the academic year 2027/28, MEYS", "https://msmt.gov.cz/en/scholarships/scholarships-for-the-academic-year-2027-28"],
     ],
   },
+  {
+    slug: "estonia-national-scholarships-guide",
+    fund: "estonia",
+    title: "Scholarships in Estonia: The National Scholarship, Estophilus and More",
+    excerpt: "Estonia pays international students a monthly scholarship from the state. Which countries can apply, how much it is, and the one email that counts.",
+    cover: photo("1562774053-701939374585"),
+    body: `
+<p>Estonia's Education and Youth Board (Harno) runs the state scholarships for foreigners. They are monthly amounts for your living costs. Tuition is a separate matter with each university.</p>
+<h2>What it pays</h2>
+${table([["National Scholarship, bachelor's", "€350 a month, only in fields related to Estonian language and culture"], ["National Scholarship, master's", "€350 a month, any field"], ["National Scholarship, PhD", "€660 a month, any field"], ["Estophilus", "€660 a month and travel, for 1 to 5 months of research on Estonia"], ["Researchers and teachers", "€660 a month, or €45 a day for short stays"]])}
+<h2>Who can apply</h2>
+<p>Citizens of about 40 countries listed in the guideline, among them China, India, Indonesia, Egypt, the Philippines, Turkey, Ukraine, Brazil, Mexico and the United States. Applicants from Group A countries, such as China, Poland and Germany, get two extra points. Citizens of Russia and Belarus are not accepted for 2026/2027.</p>
+<h2>Step by step</h2>
+${ol(["Get admitted to an Estonian university first. Without the admission letter your application is not processed.", "Fill in the application form.", "Email it with the documents to rvo.dokumendid@harno.ee before the deadline. The 2026 round ran from 1 to 31 October 2026.", "A commission decides. The money is paid through your university, for 12 months a year."])}
+<h2>Also look at</h2>
+${ul(["Tallinn University: 50% to 100% tuition discounts from the second semester, and 25% to 75% for the top three students.", "The Compatriots Scholarship, if you are an expatriate Estonian who has lived abroad for five years."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Applying for a bachelor's scholarship in an unrelated field. It is only for Estonian language and culture.", "Sending an incomplete or late file. It is not assessed.", "Counting on it for tuition. It only pays a monthly amount."])}`,
+    sources: [
+      ["Scholarships, Study in Estonia", "https://studyinestonia.ee/study/scholarships"],
+      ["Scholarships for international students, Education and Youth Board", "https://www.harno.ee/en/scholarships-and-grants/scholarships-studying-and-working-estonia/scholarships-international"],
+      ["Estophilus, Study in Estonia", "https://studyinestonia.ee/study/scholarships/scholarship-estonia-specific-research-estophilus"],
+    ],
+  },
+  {
+    slug: "latvian-state-scholarships-guide",
+    fund: "latvia",
+    title: "Latvian State Scholarships: €500 to €700 a Month to Study in Latvia",
+    excerpt: "One call a year, from February to April. What the Latvian state pays, who can apply, and the confirmation letter you must get first.",
+    cover: photo("1523580494863-6f3031224c94"),
+    body: `
+<p>Each year Latvia's State Education Development Agency (VIAA) gives scholarships to international students at Latvian universities. In the 2026 round it received 427 applications from 33 countries and gave 104 scholarships.</p>
+<h2>What it pays</h2>
+${table([["Bachelor's and master's", "€500 a month, for up to 10 months"], ["PhD", "€700 a month, for up to 11 months"]])}
+<p>It does not pay travel, insurance or all your tuition. You can hold it for at most two terms in one study cycle.</p>
+<h2>Who can apply</h2>
+${ul(["Citizens of the 39 eligible countries on the Study in Latvia map. In 2026 the most winners came from Ukraine, Azerbaijan and Uzbekistan.", "Bachelor's students who have finished at least one year at university.", "Master's and PhD students from any previous university."])}
+<h2>Step by step</h2>
+${ol(["Choose a programme at a Latvian university.", "Ask its designated contact person for the confirmation letter on the official template. Only that letter counts.", "<strong>From 1 February to 1 April 2027:</strong> register in VIAA's online system and apply, with a Europass CV, motivation letter, diploma, two recent recommendation letters, study plan and language certificate.", "<strong>June:</strong> the decision comes by email."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Sending a confirmation letter that is not on the template.", "Sending more than one application. Only one per call is allowed.", "Recommendation letters older than six months."])}`,
+    sources: [
+      ["Scholarships, Study in Latvia", "https://www.studyinlatvia.lv/scholarships"],
+      ["Results of the Latvian state scholarships 2026/2027, Study in Latvia", "https://www.studyinlatvia.lv/article/news/results-of-the-latvian-state-scholarships-for-studies-20262027"],
+    ],
+  },
+  {
+    slug: "lithuania-scholarships-guide",
+    fund: "lithuania",
+    title: "Scholarships in Lithuania: State Grants and University Waivers",
+    excerpt: "Lithuania's state master's scholarship pays tuition and €592 a month, and several universities waive all or part of the fee. Who can get which.",
+    cover: photo("1541339907198-e08756dedf3f"),
+    body: `
+<p>Study in Lithuania, the official site, keeps a database of scholarships from the state and from the universities. The state ones are run by the Education Exchanges Support Foundation.</p>
+<h2>The state scholarships</h2>
+${table([["Full-time master's", "70 grants: €592 a month in 2026 and the study cost. For citizens of 17 countries, among them Ukraine (20 grants), Georgia, Indonesia, Japan, Vietnam and the United States."], ["A semester of study", "Up to 35 scholarships for one semester, for citizens of 20 countries including India, Canada and the UK."], ["Lithuanian studies", "A semester in which at least half your subjects are about Lithuania."]])}
+<h2>The universities</h2>
+${ul(["<strong>Vilnius University:</strong> five 100% tuition waivers for non-EU master's students. Apply by 1 April 2027 and tick the waiver box.", "<strong>VILNIUS TECH:</strong> tuition-free, 50% and 25% scholarships for new bachelor's and master's students. The 2026 deadline was 20 April.", "<strong>Vilnius Academy of Arts:</strong> 50% off for the five best non-EU master's applicants, and 50% for Ukrainian citizens.", "<strong>LCC International University:</strong> need-based aid of 10% to 80%, 70% first-year scholarships, and full tuition for the top student."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Forgetting the scholarship box or form. At Vilnius University and VILNIUS TECH it is part of the admission application.", "Not paying the application fee. VILNIUS TECH does not consider unpaid applications.", "Combining two big awards. The VDA scholarship cannot be added to the state master's scholarship."])}`,
+    sources: [
+      ["Scholarships, Study in Lithuania", "https://studyin.lt/scholarships/"],
+      ["Tuition fee waiver for master's studies, Vilnius University", "https://www.vu.lt/en/students/services-for-students/finance/tuition-fee-waiver-for-full-time-master-degree-studies"],
+      ["Tuition and fees, LCC International University", "https://lcc.lt/tuition-and-fees"],
+    ],
+  },
 ];
