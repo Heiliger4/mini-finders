@@ -524,4 +524,39 @@ ${ul(["€9,600 a year for living costs during a master's in Slovenia.", "For ci
 <p>€246.92 a month, with a health insurance allowance for non-EU citizens.</p>`,
     sources: [["Tuition and funding, Study in Slovenia", "https://studyinslovenia.si/study/tuition-and-funding/"], ["380th public call, SRIPS", "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis"]],
   },
+  {
+    slug: "uk-great-and-university-scholarships-guide",
+    fund: "united-kingdom",
+    title: "GREAT Scholarships and UK University Awards for 2027",
+    excerpt: "The GREAT Scholarships take £10,000 off a UK master's for students from 19 countries, one award per country at each university. How to find yours, with the 2027 deadlines.",
+    cover: photo("1513635269975-59663e0ac1ad"),
+    body: `
+<p>Most UK scholarships come from the universities themselves. The GREAT Scholarships are the best known: the British Council and the UK government's GREAT Britain Campaign run them with more than 60 universities.</p>
+<h2>How GREAT works</h2>
+${ul(["£10,000 off the tuition of a one-year taught master's.", "For passport holders and residents of Bangladesh, China, Egypt, Germany, Ghana, Greece, India, Indonesia, Italy, Kenya, Malaysia, Mexico, Nigeria, Pakistan, Spain, Thailand, Turkey, the USA and Vietnam.", "Each university picks some of these countries and gives usually one award per country. So the question is: which universities take your country?"])}
+<h2>2027 deadlines we checked</h2>
+${table([["Nottingham", "21 April: Bangladesh, Ghana, Greece, Mexico"], ["Southampton", "30 April: Nigeria"], ["Norwich University of the Arts", "2 May: China, India"], ["York", "10 May: China, Kenya, Nigeria, USA"], ["Hull", "31 May: Bangladesh, Turkey"], ["Sheffield Hallam", "31 May: Nigeria, Pakistan"], ["Westminster", "28 June: India, Vietnam"], ["Cardiff", "By invitation: Egypt, Malaysia, Pakistan, Vietnam"]])}
+<h2>Step by step</h2>
+${ol(["Apply for the course first. Almost every GREAT award needs an offer, conditional or not.", "Meet the English requirement by the scholarship deadline.", "Apply on the university's GREAT page or portal. Be ready to write about your career plans.", "Pay the tuition deposit quickly if you win: Hull asks within a week."])}
+<h2>Other awards worth knowing</h2>
+${ul(["UAL: up to 288 scholarships of £10,000 for arts master's.", "York: up to £10,000 for international master's students, considered automatically.", "Sheffield: a full scholarship with a room and £5,000 for a student from Gaza.", "Sanctuary scholarships at York and Westminster for asylum seekers in the UK: full fees and money to live on.", "For full funding by the UK government, see Chevening and the Commonwealth Scholarships on their own pages."])}`,
+    sources: [["GREAT Scholarships, University of York", "https://www.york.ac.uk/study/international/fees-funding/great-scholarships/"], ["GREAT Scholarship, University of Hull", "https://www.hull.ac.uk/study/postgraduate-taught/fees-and-funding/scholarships-and-awards/great-scholarship"], ["GREAT Scholarships, University of Nottingham", "https://www.nottingham.ac.uk/pgstudy/funding/great-scholarships"], ["Scholarships, University of Westminster", "https://www.westminster.ac.uk/study/fees-and-funding/scholarships"]],
+  },
+  {
+    slug: "spain-maec-aecid-scholarships-guide",
+    fund: "spain",
+    title: "MAEC-AECID Scholarships: A Master's in Spain for Public Servants",
+    excerpt: "Spain's foreign ministry funds master's degrees in Spain for civil servants from Africa, the Middle East, Latin America and Asia. Who qualifies, and when the calls open.",
+    cover: photo("1541339907198-e08756dedf3f"),
+    body: `
+<p>AECID, Spain's development cooperation agency, runs the MAEC-AECID scholarships. The programmes for citizens of other countries are aimed at people who already work in the public sector of partner countries.</p>
+<h2>The two programmes</h2>
+${table([["África-Med Máster", "30 scholarships for an official master's of up to 60 ECTS, for public servants from 33 countries in Africa and the Middle East, among them Ethiopia, Kenya, Nigeria, Egypt, Morocco and Senegal"], ["Diplomatic School", "11 scholarships for the Master's in Diplomacy and International Relations, for public servants from Latin America, Africa, Asia and Ukraine"]])}
+<p>Both pay a monthly allowance and health insurance in Spain.</p>
+<h2>Who qualifies</h2>
+${ul(["Permanent civil servants or public employees, including staff of public schools and universities. Temporary staff cannot apply.", "You need your superior's permission to study abroad.", "You need Spanish, except citizens of Equatorial Guinea, or the language of the master's."])}
+<h2>Dates</h2>
+<p>For 2026-2027 the Diplomatic School call ran from 21 May to 3 June 2026 and África-Med from 2 to 15 July 2026. Get your master's admission before the call opens: África-Med asks for it when you apply.</p>`,
+    sources: [["Scholarships for citizens of Latin America, Africa and Asia, AECID", "https://www.aecid.es/becas-para-ciudadanos-de-paises-de-america-latina-africa-y-asia"], ["África-Med Máster 2026/2027 call, AECID", "https://www.aecid.es/w/la-aecid-abre-la-convocatoria-de-becas-maec-aecid-2026/2027-del-programa-%C3%A1frica-med-m%C3%A1ster"]],
+  },
 ];
