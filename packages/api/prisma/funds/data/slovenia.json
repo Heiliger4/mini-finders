@@ -1,0 +1,70 @@
+{
+ "fund": "slovenia",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://studyinslovenia.si/study/tuition-and-funding/",
+  "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "western-balkans",
+   "title": "Slovenian Scholarship for Western Balkan Citizens for a Master's",
+   "provider": "Slovene Scholarship Fund (SRIPS)",
+   "country": "Slovenia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€9,600 a year",
+   "duration": "The master's",
+   "short_summary": "€9,600 a year for living costs for citizens of Bosnia and Herzegovina, Montenegro, Kosovo, North Macedonia and Serbia doing a master's in science, technology, agriculture or health in Slovenia.",
+   "description": "Slovenia's public scholarship fund gives these scholarships each year to citizens of Western Balkan countries for postgraduate master's studies in selected fields in Slovenia.",
+   "benefits": "€9,600 a year for living costs. You must progress to the next year and finish within the contract period.",
+   "eligibility": "You are a citizen of Bosnia and Herzegovina, Montenegro, Kosovo, North Macedonia and Serbia.\nYou study a master's in natural sciences, mathematics, statistics, ICT, engineering, manufacturing, construction, agriculture, forestry, fisheries, veterinary science, or health and social care.\nBy the deadline you have temporary residence in Slovenia or an authorised representative there, and you live in Slovenia during the studies.",
+   "nationality_restrictions": "Bosnia and Herzegovina, Montenegro, Kosovo, North Macedonia and Serbia",
+   "application_procedure": "Send the application form and documents to the Public Scholarship, Development, Disability and Maintenance Fund, Dunajska 20, 1000 Ljubljana, marked 'za 380. javni razpis'. You are told the result in a decision, then sign a scholarship contract.",
+   "important_dates": "The 2026 call closed on Wednesday 2 September 2026. Expect the next call in the summer of 2027.",
+   "fields_of_study": "Sciences, ICT, Engineering, Agriculture, Health",
+   "application_link": "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis",
+   "source_url": "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis",
+   "country_eligibility": [
+    "Bosnia and Herzegovina",
+    "Montenegro",
+    "Kosovo",
+    "North Macedonia",
+    "Serbia"
+   ],
+   "tags": "t01 t06 s01 s04 s05 s08 s09 s12 s13 s14 s16 f12",
+   "official_website": "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "slovenians-abroad",
+   "title": "Scholarships for Slovenians Living Abroad to Study in Slovenia",
+   "provider": "Slovene Scholarship Fund (SRIPS)",
+   "country": "Slovenia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "€246.92 a month",
+   "duration": "The academic year",
+   "short_summary": "€246.92 a month for Slovenians living abroad who come to study in Slovenia, with a health insurance allowance for non-EU citizens.",
+   "description": "Part of the Ad futura scholarships of Slovenia's public scholarship fund, which support studies of Slovenians from abroad in Slovenia.",
+   "benefits": "€246.92 a month\nScholars from outside the EU, EEA and Switzerland who take out the mandatory health insurance can also get its monthly contribution.",
+   "eligibility": "You are a Slovenian living abroad, studying in Slovenia.",
+   "nationality_restrictions": "Slovenians living abroad",
+   "application_procedure": "Apply in the fund's yearly call, as its page explains.",
+   "important_dates": "The fund publishes the call on its site.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.srips-rs.si/en/scholarships/scholarships-studies-slovenians-living-abroad-slovenia",
+   "source_url": "https://www.srips-rs.si/en/scholarships/scholarships-studies-slovenians-living-abroad-slovenia",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.srips-rs.si/en/scholarships/scholarships-studies-slovenians-living-abroad-slovenia"
+  }
+ ]
+}

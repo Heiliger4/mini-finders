@@ -1,0 +1,62 @@
+{
+ "fund": "iceland",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://study.iceland.is/study-in-iceland/scholarships",
+  "https://arnastofnun.is/en/about-scholarship"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "icelandic",
+   "title": "Icelandic Government Scholarship for Icelandic as a Second Language",
+   "provider": "Icelandic Ministry of Culture, Innovation and Higher Education",
+   "country": "Iceland",
+   "fully_funded": true,
+   "amount": "Fees and a monthly stipend for room and board",
+   "duration": "Up to three academic years",
+   "short_summary": "The Icelandic government pays the fees and a monthly stipend for students from 27 countries to study the BA in Icelandic as a Second Language at the University of Iceland in Reykjavík.",
+   "description": "Each year Iceland's ministry gives scholarships to students from foreign universities for the BA programme in Icelandic as a Second Language. The Árni Magnússon Institute for Icelandic Studies runs the programme.",
+   "benefits": "The registration fees at the University of Iceland\nA monthly stipend for one person's room and board, paid from September to April\nRooms to rent at the Gamli Garður residence\nYou must pass 30 ECTS in the autumn to keep it for the spring.",
+   "eligibility": "You are a national of Austria, Bulgaria, Canada, China, Croatia, the Czech Republic, Denmark, Estonia, the Faroe Islands, Finland, France, Germany, the Netherlands, Hungary, Italy, Japan, Latvia, Lithuania, Norway, Poland, Russia, Slovakia, Spain, Sweden, Switzerland, the United Kingdom or the United States.\nYou study modern Icelandic, have completed at least one year of university in the humanities, and know basic Icelandic.",
+   "nationality_restrictions": "27 countries",
+   "application_procedure": "1. Fill in the special application form.\n2. Post it to the Árni Magnússon Institute, Edda, Arngrímsgata 5, 107 Reykjavík. US students apply through Fulbright instead.\n3. A committee decides in January.\n4. Apply separately for admission to the University of Iceland by 1 February.",
+   "important_dates": "Postmarked by 1 December each year. Decisions in January. University of Iceland admission by 1 February. To extend, reapply before 1 December.",
+   "fields_of_study": "Icelandic language and literature",
+   "application_link": "https://arnastofnun.is/en/about-scholarship",
+   "source_url": "https://arnastofnun.is/en/about-scholarship",
+   "country_eligibility": [
+    "Austria",
+    "Bulgaria",
+    "Canada",
+    "China",
+    "Croatia",
+    "Czech Republic",
+    "Denmark",
+    "Estonia",
+    "Finland",
+    "France",
+    "Germany",
+    "Netherlands",
+    "Hungary",
+    "Italy",
+    "Japan",
+    "Latvia",
+    "Lithuania",
+    "Norway",
+    "Poland",
+    "Russia",
+    "Slovakia",
+    "Spain",
+    "Sweden",
+    "Switzerland",
+    "United Kingdom",
+    "United States"
+   ],
+   "tags": "t01 t05 t06 s10 f12",
+   "official_website": "https://arnastofnun.is/en/about-scholarship"
+  }
+ ]
+}

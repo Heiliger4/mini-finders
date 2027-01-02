@@ -440,4 +440,88 @@ ${ul(["A Kingdom of Morocco scholarship for your studies at a public institution
 ${ol(["Ask the ministry in your country that handles cooperation with Morocco, or the Moroccan embassy, about this year's AMCI places.", "Read the guides on AMCI's Morocco Alumni site.", "Plan for French if you come from a non-French-speaking country: AMCI set up its Language Centre for students like you, so they can follow their studies in Morocco."])}`,
     sources: [["Academic cooperation, AMCI", "https://www.amci.ma/cooperation-academique"]],
   },
+  {
+    slug: "taiwan-university-scholarships-guide",
+    fund: "taiwan-universities",
+    title: "University Scholarships in Taiwan: Free Tuition and a Monthly Stipend",
+    excerpt: "Most Taiwanese universities waive tuition for good international students, and many add a monthly stipend. What 13 of them offer, and the one box to tick.",
+    cover: photo("1470004914212-05527e49370b"),
+    body: `
+<p>Besides the government's Taiwan Scholarship and ICDF, almost every Taiwanese university has its own scholarships for international students. You usually ask for them in the same application as your admission.</p>
+<h2>What they pay</h2>
+${table([["PhD", "Chang Gung: NTD 30,000 a month. Taipei Tech: free tuition and NT$12,000 a month for four years. China Medical University: free tuition for four years and NT$20,000 a month in year one."], ["Master's", "Taipei Tech: free tuition and NT$6,000 a month. NTHU ISICP: tuition and NT$15,000 a month. Chang Gung: free tuition, dormitory and a NTD 6,000 assistantship."], ["Bachelor's", "Taipei Tech President Award: free tuition and up to NT$15,000 a month. Tamkang: a year of free tuition. Ming Chi: free tuition and dormitory."]])}
+<h2>How to apply</h2>
+${ol(["Choose programmes and read each university's scholarship page. The rules differ a lot.", "Tick the scholarship box, or mark the type, in the admission application. At Chang Gung, first ask a supervisor for the research assistantship.", "Keep your grades up: most scholarships are renewed each semester on your average, often 80 out of 100 or a GPA of 3.0 to 3.7.", "Learn some Mandarin. Several universities ask for TOCFL A2 to renew, or Mandarin class attendance."])}
+<h2>Also look at</h2>
+${ul(["The Taiwan-Europe Semiconductor Scholarship, for Europeans in semiconductor programmes: tuition, NT$30,000 to 40,000 a month and flights.", "The MOE Elite Scholarship for university lecturers from Southeast Asia, South Asia and Africa who start a PhD."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Counting on money at the start. Chang Gung pays twice a semester, not on arrival.", "Holding two big scholarships. Most universities exclude Taiwan Scholarship holders.", "Staying beyond the normal study period. Payments stop."])}`,
+    sources: [["Find a scholarship, Study in Taiwan", "https://www.studyintaiwan.org/how-to-apply/scholarship"], ["Scholarships, Taipei Tech", "https://oia.ntut.edu.tw/p/412-1032-13793.php?Lang=en"], ["Doctoral scholarships, Chang Gung University", "https://www.cgu.edu.tw/recruit_intl/Contents?nodeId=17604"]],
+  },
+  {
+    slug: "germany-foundation-scholarships-guide",
+    fund: "germany",
+    title: "Scholarships in Germany Beyond DAAD: Deutschlandstipendium and the Foundations",
+    excerpt: "Germany's political and church foundations fund hundreds of international students every year, and the Deutschlandstipendium is open to every nationality. How each one chooses.",
+    cover: photo("1517245386807-bb43f82c33c4"),
+    body: `
+<p>DAAD is the best-known funder, but not the only one. The federal government also funds the Deutschlandstipendium and a group of foundations that give scholarships to students, including international ones.</p>
+<h2>Who pays what</h2>
+${table([["Deutschlandstipendium", "€300 a month for at least two semesters, any nationality, through your university"], ["Heinrich Böll Foundation", "€992 a month for a master's, €1,400 and €100 mobility for a PhD. Priority for DAC countries"], ["Rosa Luxemburg Foundation", "A monthly scholarship for master's and PhD students in Germany with German at B2"], ["Friedrich Naumann Foundation", "A monthly scholarship for students and doctoral candidates with liberal values"], ["KAAD", "A scholarship for postgraduates from Africa, Asia, the Middle East, Latin America and Eastern Europe, through partner committees"]])}
+<h2>Dates for 2027</h2>
+${ul(["<strong>15 January to 1 March:</strong> Heinrich Böll Foundation portal.", "<strong>April, closing 30 April:</strong> Friedrich Naumann Foundation, and again in October.", "<strong>Your university's call:</strong> Deutschlandstipendium, often once a year."])}
+<h2>What the foundations look for</h2>
+<p>Good grades are not enough. The foundations also look for commitment: social and political engagement at Rosa Luxemburg, liberal values and an open society at Naumann, religious and social commitment at KAAD. Show it with what you have done, not only what you believe.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Ignoring the language. Rosa Luxemburg asks for German at B2, KAAD for B1.", "Applying to KAAD directly. It works through partner committees in your country.", "Forgetting DAAD. Its own scholarships are on the DAAD fund page."])}`,
+    sources: [["Deutschlandstipendium, Federal Ministry", "https://www.deutschlandstipendium.de/deutschlandstipendium/en/home/home_node.html"], ["Scholarships, Heinrich Böll Foundation", "https://www.boell.de/en/scholarships"], ["Scholarships, Friedrich Naumann Foundation", "https://www.freiheit.org/scholarships-friedrich-naumann-foundation-freedom"], ["Scholarship Programme 1, KAAD", "https://www.kaad.de/en/stipendien/stipendienprogramm-1"]],
+  },
+  {
+    slug: "croatia-bilateral-scholarships-guide",
+    fund: "croatia",
+    title: "Croatian Government Scholarships: The Bilateral Programme",
+    excerpt: "Croatia offers foreign students, teachers and researchers a semester, a degree or a research stay in any field. The call opens in March.",
+    cover: photo("1498243691581-b145c3f54a5a"),
+    body: `
+<p>Each year Croatia's Ministry of Science and Education and its Agency for Mobility and EU Programmes (AMPEU) offer bilateral scholarships to people from the countries Croatia has agreements with.</p>
+<h2>What you can do</h2>
+${ul(["A semester of bachelor's, master's or PhD study: 3 to 10 months.", "A full bachelor's, master's or PhD: 36 or 24 months.", "A research visit as a PhD student or postdoc: 1 to 10 months."])}
+<p>You get monthly financial support. The number and kind of scholarships depend on the agreement with your country.</p>
+<h2>When</h2>
+<p>The call is usually open in <strong>March and April</strong> for the next academic year, on the websites of AMPEU and the ministry.</p>
+<h2>If you have Croatian roots</h2>
+<p>The Central State Office for Croats Abroad gives 2,000 scholarships a year, 300 of them for study in Croatia. Universities also keep special enrolment quotas for members of the Croatian minority and diaspora.</p>`,
+    sources: [["Tuition fees and scholarships, Study in Croatia", "https://www.studyincroatia.hr/study-in-croatia/tuition-fees-and-scholarships/"], ["Bilateral scholarships, AMPEU", "https://www.ampeu.hr/en/programmes/bilateral-scholarships"]],
+  },
+  {
+    slug: "iceland-icelandic-studies-scholarship-guide",
+    fund: "iceland",
+    title: "Study Icelandic in Reykjavík on an Icelandic Government Scholarship",
+    excerpt: "Iceland pays fees and a monthly stipend for students from 27 countries to take the BA in Icelandic as a Second Language. Apply by 1 December.",
+    cover: photo("1469521669194-babb45599def"),
+    body: `
+<p>Each year Iceland's ministry gives scholarships to students from abroad for the BA in Icelandic as a Second Language at the University of Iceland. The Árni Magnússon Institute for Icelandic Studies runs the programme.</p>
+<h2>What it pays</h2>
+${ul(["Your registration fees at the University of Iceland.", "A monthly stipend for one person's room and board, from September to April.", "The chance to rent a room at the Gamli Garður residence."])}
+<h2>Who can apply</h2>
+<p>Nationals of 27 countries, from China, Japan and Canada to most of Europe. You need at least one year of university in the humanities and basic Icelandic.</p>
+<h2>Step by step</h2>
+${ol(["Fill in the special application form.", "<strong>By 1 December:</strong> post it to the Institute. US students apply through Fulbright.", "<strong>January:</strong> the committee decides.", "<strong>By 1 February:</strong> apply to the University of Iceland yourself.", "Arrive before late August and pass 30 ECTS in the autumn to keep the scholarship."])}`,
+    sources: [["Scholarships, Study in Iceland", "https://study.iceland.is/study-in-iceland/scholarships"], ["About the scholarship, Árni Magnússon Institute", "https://arnastofnun.is/en/about-scholarship"]],
+  },
+  {
+    slug: "slovenia-government-scholarships-guide",
+    fund: "slovenia",
+    title: "Slovenian Government Scholarships for Foreign Students",
+    excerpt: "Slovenia pays Western Balkan master's students €9,600 a year, and supports Slovenians abroad who come home to study. What to know before the call.",
+    cover: photo("1523580494863-6f3031224c94"),
+    body: `
+<p>The Slovene Scholarship Fund (SRIPS) runs Slovenia's state scholarships for foreigners.</p>
+<h2>For Western Balkan citizens</h2>
+${ul(["€9,600 a year for living costs during a master's in Slovenia.", "For citizens of Bosnia and Herzegovina, Montenegro, Kosovo, North Macedonia and Serbia.", "Only in selected fields: sciences, mathematics, ICT, engineering, construction, agriculture, forestry, veterinary science, and health and social care.", "The 2026 call closed on 2 September 2026. You need temporary residence in Slovenia, or a representative there, by the deadline."])}
+<p>Note that citizens of these five countries already study tuition-free at Slovenian public universities, like Slovenians and EU citizens.</p>
+<h2>For Slovenians abroad</h2>
+<p>€246.92 a month, with a health insurance allowance for non-EU citizens.</p>`,
+    sources: [["Tuition and funding, Study in Slovenia", "https://studyinslovenia.si/study/tuition-and-funding/"], ["380th public call, SRIPS", "https://www.srips-rs.si/vsi-razpisi/razpis/javni-razpis-za-dodelitev-stipendij-tujim-drzavljanom-za-studij-v-sloveniji-za-leto-2026-380-javni-razpis"]],
+  },
 ];

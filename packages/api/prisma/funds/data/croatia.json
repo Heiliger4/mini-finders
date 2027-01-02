@@ -1,0 +1,66 @@
+{
+ "fund": "croatia",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.studyincroatia.hr/study-in-croatia/tuition-fees-and-scholarships/",
+  "https://www.ampeu.hr/en/programmes/bilateral-scholarships"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate, Masters, PhD, Postdoc",
+   "category": "General",
+   "key": "bilateral",
+   "title": "Croatian Government Bilateral Scholarships",
+   "provider": "Croatian Ministry of Science and Education and AMPEU",
+   "country": "Croatia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "Monthly financial support",
+   "duration": "3 to 10 months, or a full degree",
+   "short_summary": "Croatian government scholarships for foreign students, teachers and researchers: a semester, a full degree or a research visit in any field, under Croatia's bilateral agreements.",
+   "description": "Each year the Ministry of Science and Education and the Agency for Mobility and EU Programmes (AMPEU) invite foreign candidates from around the world to apply for the bilateral scholarships, for study or research at accredited Croatian institutions.",
+   "benefits": "Monthly financial support, at rates for undergraduate and master's students, PhD students and postdoctoral researchers. Check the current call for the amounts in euros.",
+   "eligibility": "You are a student, teacher or researcher from a country with a bilateral agreement with Croatia. The number and kind of scholarships differ by country.\nOptions: a semester of BA, MA or PhD study (3 to 10 months), a full BA, MA or PhD (36 or 24 months), or a research visit for PhD students and postdocs (1 to 10 months).",
+   "nationality_restrictions": "Countries with a bilateral agreement",
+   "application_procedure": "Apply in the yearly call published on the websites of AMPEU and the Ministry of Science and Education.",
+   "important_dates": "The call is usually open in March and April for the next academic year.",
+   "fields_of_study": "All fields",
+   "application_link": "https://www.ampeu.hr/en/programmes/bilateral-scholarships",
+   "source_url": "https://www.ampeu.hr/en/programmes/bilateral-scholarships",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t02 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.ampeu.hr/en/programmes/bilateral-scholarships"
+  },
+  {
+   "region": "Europe",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "croats-abroad",
+   "title": "Scholarships for Croats Living Abroad",
+   "provider": "Central State Office for Croats Abroad",
+   "country": "Croatia",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "A yearly scholarship",
+   "duration": "The academic year",
+   "short_summary": "2,000 scholarships a year for university students of Croatian heritage living abroad, 300 of them for study in Croatia.",
+   "description": "The Central State Office for Croats Abroad gives scholarships each year to full-time students with Croatian heritage who live outside Croatia. In 2026/2027 there are 2,000: 300 for study in Croatia (200 for Croats from Bosnia and Herzegovina, 60 for members of the Croatian national minority and 40 for the diaspora), and the rest for study in neighbouring countries.",
+   "benefits": "A scholarship for the academic year.",
+   "eligibility": "You are of Croatian heritage, live abroad and study full-time at a public higher education institution in Croatia, Bosnia and Herzegovina, Montenegro, Kosovo, North Macedonia or Serbia.",
+   "nationality_restrictions": "People of Croatian heritage abroad",
+   "application_procedure": "Apply to the public call of the Central State Office for Croats Abroad, online with all documents and on paper with the form and mandatory documents.",
+   "important_dates": "The Office publishes the call each academic year on its site.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://hrvatiizvanrh.gov.hr/",
+   "source_url": "https://www.studyincroatia.hr/study-in-croatia/tuition-fees-and-scholarships/",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://hrvatiizvanrh.gov.hr/"
+  }
+ ]
+}
