@@ -1,0 +1,91 @@
+{
+ "fund": "mexico",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785",
+  "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785"
+ ],
+ "rows": [
+  {
+   "region": "North America",
+   "country": "Mexico",
+   "provider": "Mexican Agency for International Development Cooperation (AMEXCID)",
+   "eligibility": "You are a foreign national from one of the more than 170 countries in the call, aged 18 or over.\nYou apply from your own country of nationality, not while studying or living in another country, and without sponsorship from an institution outside your country.\nYou do not already hold a scholarship from a Mexican government agency.\nYou have an acceptance letter from one of the 90 participating Mexican institutions, and Spanish at B2 if it is not your native language.",
+   "nationality_restrictions": "More than 170 countries",
+   "application_procedure": "1. Get an acceptance letter from a participating Mexican institution (Annex 1 of the call).\n2. Register and upload your documents in SIGCA, the Academic Cooperation Management System, at sigca.sre.gob.mx: academic records, a signed CV of up to 4 pages, a medical certificate, a language certificate and the other forms in the call. Documents not in Spanish need a translation.\n3. Results come by email.",
+   "important_dates": "The 2026 call ran from 21 May to 22 June 2026, with results between 6 and 10 July 2026 and scholarships starting from August. Expect the 2027 call in May 2027.",
+   "application_link": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785",
+   "source_url": "https://www.gob.mx/cms/uploads/attachment/file/1080055/ING_Convocatoria_Beca_de_Excelencia_2026.pdf",
+   "country_eligibility": [
+    "All"
+   ],
+   "study_level": "Masters",
+   "category": "Masters",
+   "key": "master",
+   "title": "Mexican Government Excellence Scholarship for a Master's Degree",
+   "fully_funded": true,
+   "amount": "MXN 14,264.88 a month and tuition",
+   "duration": "Up to 24 months",
+   "short_summary": "A master's in Mexico at one of 90 institutions with programmes in the National Postgraduate System, for citizens of more than 170 countries: a monthly stipend, tuition and health insurance.",
+   "description": "Mexico's foreign ministry, through AMEXCID, gives these scholarships each year under bilateral agreements, multilateral mechanisms and special agreements. All 90 participating institutions have programmes in the National Postgraduate System.",
+   "benefits": "A monthly stipend of four times the UMA, currently MXN 14,264.88, paid monthly in arrears\nEnrolment and tuition, as each institution's programme provides and decides\nHealth insurance from the Mexican Social Security Institute (IMSS), from the seventh month\nNo fee for the Mexican visa",
+   "fields_of_study": "Programmes of the 90 participating institutions",
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f02",
+   "official_website": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785"
+  },
+  {
+   "region": "North America",
+   "country": "Mexico",
+   "provider": "Mexican Agency for International Development Cooperation (AMEXCID)",
+   "eligibility": "You are a foreign national from one of the more than 170 countries in the call, aged 18 or over.\nYou apply from your own country of nationality, not while studying or living in another country, and without sponsorship from an institution outside your country.\nYou do not already hold a scholarship from a Mexican government agency.\nYou have an acceptance letter from one of the 90 participating Mexican institutions, and Spanish at B2 if it is not your native language.",
+   "nationality_restrictions": "More than 170 countries",
+   "application_procedure": "1. Get an acceptance letter from a participating Mexican institution (Annex 1 of the call).\n2. Register and upload your documents in SIGCA, the Academic Cooperation Management System, at sigca.sre.gob.mx: academic records, a signed CV of up to 4 pages, a medical certificate, a language certificate and the other forms in the call. Documents not in Spanish need a translation.\n3. Results come by email.",
+   "important_dates": "The 2026 call ran from 21 May to 22 June 2026, with results between 6 and 10 July 2026 and scholarships starting from August. Expect the 2027 call in May 2027.",
+   "application_link": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785",
+   "source_url": "https://www.gob.mx/cms/uploads/attachment/file/1080055/ING_Convocatoria_Beca_de_Excelencia_2026.pdf",
+   "country_eligibility": [
+    "All"
+   ],
+   "study_level": "Undergraduate, Masters",
+   "category": "General",
+   "key": "mobility",
+   "title": "Mexican Government Excellence Scholarship for Undergraduate and Master's Mobility",
+   "fully_funded": true,
+   "amount": "MXN 14,264.88 a month",
+   "duration": "Up to 12 months",
+   "short_summary": "A semester or year of exchange at a Mexican university for undergraduate and master's students from more than 170 countries, with a monthly stipend and health insurance.",
+   "description": "The mobility scholarships of the Mexican government's yearly call, for students who spend part of their degree in Mexico. The minimum stay is six months.",
+   "benefits": "A monthly stipend of four times the UMA, currently MXN 14,264.88\nEnrolment and tuition, as each institution's programme provides and decides\nHealth insurance from the Mexican Social Security Institute (IMSS), from the seventh month\nNo fee for the Mexican visa",
+   "fields_of_study": "Programmes of the participating institutions",
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f02",
+   "official_website": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785"
+  },
+  {
+   "region": "North America",
+   "country": "Mexico",
+   "provider": "Mexican Agency for International Development Cooperation (AMEXCID)",
+   "eligibility": "You are a foreign national from one of the more than 170 countries in the call, aged 18 or over.\nYou apply from your own country of nationality, not while studying or living in another country, and without sponsorship from an institution outside your country.\nYou do not already hold a scholarship from a Mexican government agency.\nYou have an acceptance letter from one of the 90 participating Mexican institutions, and Spanish at B2 if it is not your native language.",
+   "nationality_restrictions": "More than 170 countries",
+   "application_procedure": "1. Get an acceptance letter from a participating Mexican institution (Annex 1 of the call).\n2. Register and upload your documents in SIGCA, the Academic Cooperation Management System, at sigca.sre.gob.mx: academic records, a signed CV of up to 4 pages, a medical certificate, a language certificate and the other forms in the call. Documents not in Spanish need a translation.\n3. Results come by email.",
+   "important_dates": "The 2026 call ran from 21 May to 22 June 2026, with results between 6 and 10 July 2026 and scholarships starting from August. Expect the 2027 call in May 2027.",
+   "application_link": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785",
+   "source_url": "https://www.gob.mx/cms/uploads/attachment/file/1080055/ING_Convocatoria_Beca_de_Excelencia_2026.pdf",
+   "country_eligibility": [
+    "All"
+   ],
+   "study_level": "PhD, Postdoc",
+   "category": "Fellowship",
+   "key": "research",
+   "title": "Mexican Government Excellence Fellowship for Doctoral and Postdoctoral Research",
+   "fully_funded": true,
+   "amount": "MXN 17,831.10 a month",
+   "duration": "6 to 12 months",
+   "short_summary": "A doctoral or postdoctoral research stay of 6 to 12 months in Mexico, for researchers from more than 170 countries, with a monthly allowance and health insurance.",
+   "description": "The research fellowships of the Mexican government's yearly call, for doctoral candidates and postdoctoral researchers at a participating Mexican institution.",
+   "benefits": "A monthly living allowance of five times the UMA, currently MXN 17,831.10\nEnrolment and tuition, as each institution's programme provides and decides\nHealth insurance from the Mexican Social Security Institute (IMSS), from the seventh month\nNo fee for the Mexican visa",
+   "fields_of_study": "All fields",
+   "tags": "t02 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f02",
+   "official_website": "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785"
+  }
+ ]
+}

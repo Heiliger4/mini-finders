@@ -1,0 +1,37 @@
+{
+ "fund": "morocco",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.amci.ma/cooperation-academique",
+  "https://www.amci.ma/cooperation-academique"
+ ],
+ "rows": [
+  {
+   "region": "Africa",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "key": "amci",
+   "title": "Kingdom of Morocco Scholarships for International Students (AMCI)",
+   "provider": "Moroccan Agency for International Cooperation (AMCI)",
+   "country": "Morocco",
+   "fully_funded": null,
+   "amount": "A Kingdom of Morocco scholarship",
+   "duration": "The length of the studies",
+   "short_summary": "Scholarships of the Kingdom of Morocco for international students, mostly from Africa, at Moroccan public universities. About 12,000 students held one in 2019/2020.",
+   "description": "The Moroccan Agency for International Cooperation (AMCI) gives a large number of Kingdom of Morocco scholarships each year to international students in higher education, most of them from the 47 African countries that send students to Morocco. Studies are in subjects that matter for the growth of countries in the South, especially in Africa.",
+   "benefits": "A Kingdom of Morocco scholarship for your studies at a Moroccan public institution.\nRooms at the International University City in Rabat, for students chosen by AMCI, with a medical centre and sports.\nFrench courses at AMCI's International Language Centre for students from non-French-speaking countries, and Moroccan Arabic (Darija) classes.",
+   "eligibility": "You are a student from a country that has a cooperation agreement with Morocco. AMCI selects the scholarship holders under these agreements.",
+   "nationality_restrictions": "Partner countries, mostly in Africa",
+   "application_procedure": "Ask the ministry in your country that handles cooperation with Morocco, or the Moroccan embassy, how candidates are chosen this year. AMCI's Morocco Alumni site has guides on studying in Morocco with AMCI.",
+   "important_dates": "Ask your country's authority or the Moroccan embassy for this year's dates.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.amci.ma/cooperation-academique",
+   "source_url": "https://www.amci.ma/cooperation-academique",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.amci.ma/cooperation-academique"
+  }
+ ]
+}

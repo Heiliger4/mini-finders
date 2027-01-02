@@ -383,4 +383,61 @@ ${ul(["Applying for MASTER.IN while holding an ARES grant. You cannot combine th
       ["Grants and loans, Study in Belgium", "https://www.studyinbelgium.be/en/scholarships"],
     ],
   },
+  {
+    slug: "mexico-government-excellence-scholarships-guide",
+    fund: "mexico",
+    title: "Mexican Government Excellence Scholarships: How the Yearly Call Works",
+    excerpt: "Mexico pays foreign students a monthly stipend, tuition and health insurance for a master's, an exchange or a research stay. The call opens in May.",
+    cover: photo("1481627834876-b7833e8f5570"),
+    body: `
+<p>Each year Mexico's foreign ministry, through AMEXCID, opens its Excellence Scholarships to foreigners from more than 170 countries, at 90 Mexican institutions with programmes in the National Postgraduate System.</p>
+<h2>Five kinds of scholarship</h2>
+${table([["Master's degree", "Up to 24 months"], ["Undergraduate or master's mobility", "Up to 12 months, at least 6"], ["Doctoral or postdoctoral research", "6 to 12 months"]])}
+<h2>What it pays</h2>
+${ul(["MXN 14,264.88 a month for master's and mobility students, or MXN 17,831.10 for researchers: four or five times Mexico's UMA unit", "Enrolment and tuition, as each institution decides", "Health insurance from IMSS, from the seventh month", "No visa fee"])}
+<h2>Step by step</h2>
+${ol(["Choose a programme at one of the participating institutions, listed in Annex 1 of the call, and get an acceptance letter.", "If Spanish is not your native language, get a B2 certificate.", "<strong>From late May:</strong> register in SIGCA and upload everything. In 2026 the call ran from 21 May to 22 June.", "<strong>July:</strong> results by email. Scholarships start from August."])}
+<h2>Who cannot apply</h2>
+${ul(["People applying from a country other than their own, or sponsored by a foreign institution.", "Holders of another Mexican government scholarship.", "Anyone under 18."])}`,
+    sources: [
+      ["Excellence Scholarships of the Mexican Government for Foreigners, AMEXCID", "https://www.gob.mx/amexcid/acciones-y-programas/becas-para-extranjeros-29785"],
+      ["2026 call (English), AMEXCID", "https://www.gob.mx/cms/uploads/attachment/file/1080055/ING_Convocatoria_Beca_de_Excelencia_2026.pdf"],
+    ],
+  },
+  {
+    slug: "brazil-pec-g-pec-pg-guide",
+    fund: "brazil",
+    title: "PEC-G and PEC-PG: Studying in Brazil Through the Government's Agreements",
+    excerpt: "Brazil's Student Agreement Programme opens undergraduate places and pays master's and PhD scholarships to students from partner countries. How each one selects.",
+    cover: photo("1524178232363-1fb2b075b655"),
+    body: `
+<p>The Student Agreement Programme (PEC) is part of Brazil's foreign policy. It brings students from countries that have an education agreement with Brazil to its universities.</p>
+<h2>Two programmes</h2>
+${table([["PEC-G (bachelor's)", "A place in an undergraduate degree, chosen through the Brazilian embassy. Up to 700 a year. A Portuguese year (PEC-PLE) first if you need it."], ["PEC-PG (master's and PhD)", "R$2,100 a month for a master's (24 months) or R$3,100 for a PhD (48 months), access to the national health service and a ticket home."]])}
+<h2>PEC-G, step by step</h2>
+${ol(["Fill in the online pre-registration. For 2027 it ran from 31 March to 9 May 2026.", "Show Portuguese with Celpe-Bras or an intermediate Guimarães Rosa certificate, or apply for PEC-PLE at the same time.", "If pre-classified, hand your documents to the embassy, printed and digital, on time.", "Watch for the lists of selected candidates, in up to three calls."])}
+<h2>PEC-PG, step by step</h2>
+<p>There is no embassy step. CNPq chooses the programmes that take part. Pick one from the list of institutions and apply to it directly: each one selects its own scholarship holders, and pays from March 2027 to March 2028.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Paying an agent. Applying is free and the embassy handles it directly.", "Thinking selection means a visa. You still have to meet the visa rules.", "Applying for PEC-PG less than two years after finishing an earlier Brazilian-funded degree."])}`,
+    sources: [
+      ["PEC-G selection, Ministry of Foreign Affairs of Brazil", "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-g/processo-seletivo"],
+      ["PEC-PG selection, Ministry of Foreign Affairs of Brazil", "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-pg-pos-graduacao-1/processo-seletivo"],
+      ["Student Agreement Programme, Ministry of Education of Brazil", "https://www.gov.br/mec/pt-br/pec"],
+    ],
+  },
+  {
+    slug: "morocco-amci-scholarships-guide",
+    fund: "morocco",
+    title: "Kingdom of Morocco Scholarships: Studying in Morocco With AMCI",
+    excerpt: "Morocco brings thousands of African students to its universities each year on government scholarships. What AMCI offers and how to find your way in.",
+    cover: photo("1562774053-701939374585"),
+    body: `
+<p>The Moroccan Agency for International Cooperation (AMCI) trains thousands of international students every year, most of them from Africa. In 2019/2020 about 14,500 foreign students were at Moroccan public universities, 12,500 of them from 47 African countries, and more than 12,000 held a Kingdom of Morocco scholarship through AMCI.</p>
+<h2>What comes with it</h2>
+${ul(["A Kingdom of Morocco scholarship for your studies at a public institution.", "A room at the International University City in Rabat, open since 1993, with a medical centre, a dentist and sports, and more than 70 nationalities.", "French courses at AMCI's International Language Centre if you come from a non-French-speaking country, and Moroccan Arabic (Darija) classes for everyone."])}
+<h2>How to find your way in</h2>
+${ol(["Ask the ministry in your country that handles cooperation with Morocco, or the Moroccan embassy, about this year's AMCI places.", "Read the guides on AMCI's Morocco Alumni site.", "Plan for French if you come from a non-French-speaking country: AMCI set up its Language Centre for students like you, so they can follow their studies in Morocco."])}`,
+    sources: [["Academic cooperation, AMCI", "https://www.amci.ma/cooperation-academique"]],
+  },
 ];

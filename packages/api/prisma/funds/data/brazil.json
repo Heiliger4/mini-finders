@@ -1,0 +1,64 @@
+{
+ "fund": "brazil",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://www.gov.br/mec/pt-br/pec",
+  "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-pg-pos-graduacao-1/processo-seletivo"
+ ],
+ "rows": [
+  {
+   "region": "South America",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "pec-g",
+   "title": "PEC-G: Undergraduate Studies in Brazil for Partner Countries",
+   "provider": "Brazilian Ministries of Foreign Affairs and Education",
+   "country": "Brazil",
+   "fully_funded": null,
+   "amount": "An undergraduate place at a Brazilian university",
+   "duration": "The whole degree",
+   "short_summary": "A place in an undergraduate degree at a Brazilian higher education institution for citizens of countries with an education agreement with Brazil, chosen through the embassies. Up to 700 are selected each year.",
+   "description": "The Student Agreement Programme for undergraduates (PEC-G) is part of Brazil's foreign policy and of the internationalisation of its higher education. It gives access to undergraduate study for students from countries that have signed a cooperation agreement with Brazil.\n\nIf you do not yet speak Portuguese, PEC-PLE gives you a Portuguese course in Brazil first.",
+   "benefits": "A place in an undergraduate programme at a Brazilian higher education institution, under the agreement with your country. Applying is free.\nFor those without Portuguese, a year of Portuguese through PEC-PLE before the degree.\nCheck the current call for costs and support.",
+   "eligibility": "You are a citizen of a country with an education agreement with Brazil, and apply through the Brazilian embassy or consulate in your country of residence.\nYou show Portuguese through Celpe-Bras or an intermediate certificate of the Instituto Guimarães Rosa, or apply to PEC-PLE at the same time.\nSelection does not guarantee a visa: you must meet the visa rules too.",
+   "nationality_restrictions": "Countries with an agreement with Brazil",
+   "application_procedure": "1. Fill in the online pre-registration form in the period of the call.\n2. If pre-classified, hand in the documents to the embassy or consulate, printed and digital, by the deadline. Incomplete or late files are not accepted.\n3. Selected candidates are published in up to three calls.\nYou do not need an agent: contact the embassy directly.",
+   "important_dates": "For 2027, pre-registration ran from 31 March to 9 May 2026, and the last list came out on 24 November 2026. The dates of the next round are not set yet.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-g/processo-seletivo",
+   "source_url": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-g/processo-seletivo",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-g/processo-seletivo"
+  },
+  {
+   "region": "South America",
+   "study_level": "Masters, PhD",
+   "category": "General",
+   "key": "pec-pg",
+   "title": "PEC-PG: Master's and PhD Scholarships in Brazil",
+   "provider": "CNPq and the Brazilian Ministry of Foreign Affairs",
+   "country": "Brazil",
+   "fully_funded": true,
+   "amount": "R$2,100 or R$3,100 a month",
+   "duration": "24 months for a master's, 48 for a PhD",
+   "short_summary": "Monthly scholarships of R$2,100 for a master's or R$3,100 for a PhD at a Brazilian university, for citizens of partner countries. Up to 100 of each.",
+   "description": "The Student Agreement Programme for postgraduates (PEC-PG). CNPq first chooses the postgraduate programmes that take part, then each institution selects its scholarship holders. There is no application through the embassy.",
+   "benefits": "R$2,100 a month for a master's, for 24 months, or R$3,100 a month for a PhD, for 48 months\nAccess to the national health service (SUS), on equal terms with Brazilians\nA return ticket home, paid by the foreign ministry if the budget allows",
+   "eligibility": "You are a national and resident of a participating country, without Brazilian nationality or a right to it.\nYou have a bachelor's degree and can start within the programme's deadline, and meet the programme's requirements, including language.\nIf you studied in Brazil before on a Brazilian grant, you spent at least two years back home since.\nYou have not had a Brazilian federal grant for the same level before.",
+   "nationality_restrictions": "Partner countries",
+   "application_procedure": "Choose a programme from the list of institutions taking part, then apply to it directly. Applying is free. Each institution selects its own scholarship holders.",
+   "important_dates": "The list of institutions was updated on 31 December 2026. Institutions select their scholarship holders and start paying between March 2027 and March 2028.",
+   "fields_of_study": "All fields",
+   "application_link": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-pg-pos-graduacao-1/processo-seletivo",
+   "source_url": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-pg-pos-graduacao-1/processo-seletivo",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t02 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f12",
+   "official_website": "https://www.gov.br/mre/pt-br/assuntos/cultura-e-educacao/temas-educacionais/programas-de-estudo-para-estrangeiros/pec-pg-pos-graduacao-1/processo-seletivo"
+  }
+ ]
+}
