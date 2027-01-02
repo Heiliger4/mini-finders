@@ -2,9 +2,10 @@
 // collect.ts writes them to data/<fund>.json with the rest. `says` is what the source page
 // must still state: when it no longer does, read it again and update the row.
 import { WORLD_COUNTRIES } from "@finders/shared";
+import { COUNTRY_AWARDS } from "./awards-countries";
 import type { FundRow } from "./types";
 
-type Award = Omit<FundRow, "region" | "source_url" | "official_website"> & { official_website?: string; source_url?: string };
+export type Award = Omit<FundRow, "region" | "source_url" | "official_website"> & { official_website?: string; source_url?: string };
 export type AwardSet = { region: string; official: string; says?: Record<string, string[]>; rows: Award[] };
 
 const M = { study_level: "Masters", category: "Masters" };
@@ -389,4 +390,5 @@ export const AWARDS: Record<string, AwardSet> = {
       { study_level: "Undergraduate, Masters", category: "General", key: "brunei", title: "Brunei Darussalam Government Scholarship (BDGS)", provider: "Government of Brunei", country: "Brunei", fully_funded: true, amount: "Tuition, housing and about BND 650 a month", duration: "Full diploma or degree", short_summary: "Free study at four public institutions in Brunei, with housing and a monthly allowance.", description: "For diplomas, bachelor's and master's degrees at Universiti Brunei Darussalam, UNISSA, Universiti Teknologi Brunei and Politeknik Brunei.", benefits: "Tuition\nAccommodation\nA monthly allowance, about BND 650 in notices for past rounds", eligibility: "Foreign students who have not studied in Brunei before. Permanent residents of Brunei cannot apply. The call gives the age limits.", application_procedure: "Apply online through Brunei's Ministry of Foreign Affairs. Many countries must also endorse you through their own ministry, so start there.", important_dates: "Notices for 2027/28 give 15 February 2027 as the deadline. We could not open the ministry's own page to confirm it, so check it there first.", application_link: "https://www.mfa.gov.bn/" },
     ],
   },
+  ...COUNTRY_AWARDS,
 };

@@ -1635,6 +1635,135 @@ async function japan(): Promise<FundFile> {
   return file("japan", [`${JASSO}/tuition-reduction_search.php?lang=en`], rows);
 }
 
+// Slovakia: the scholarship database of SAIA, the Slovak Academic Information Agency, which runs the
+// government's programmes. Its English version is for people outside Slovakia.
+const SAIA = "https://grants.saia.sk/Pages";
+const EU27 = ["Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czech Republic", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden"];
+const SAIA_LABELS = ["Home country", "Host country", "Field of study/research", "Type of support", "Support category", "Target group (when applying for the scholarship)", "Duration", "Finance source", "Quota", "Offered support", "Deadline", "Submission of applications", "Application form and supporting documents", "Other relevant information", "Programme administrator", "Selection procedure", "Attachments"];
+// The seven broad areas SAIA uses, as our subject codes.
+const SAIA_AREAS: Array<[RegExp, string[]]> = [[/Natural Sciences/, ["s04", "s05", "s08", "s12", "s13"]], [/Technical Sciences/, ["s02", "s09", "s16", "s21"]], [/Medicine/, ["s14"]], [/Agricultur/, ["s01"]], [/Social Sciences/, ["s06", "s07", "s11", "s15", "s17", "s18"]], [/Humanities|Philolog/, ["s10", "s18"]], [/\bArts\b/, ["s03"]]];
+// Not study or research grants for a person: project money, teaching posts and the EU schemes on the EURAXESS page.
+const SAIA_SKIP = /\b(ERC|COST|EUREKA|MSCA|Staff Exchanges|Proof of Concept|Grants$|Residencies|teaching stay|lecture stay|Scholar-in-Residence|Inter-Country Travel|Specialist Program|English Teaching|Summer School)\b/i;
+
+async function slovakia(): Promise<FundFile> {
+  let cookie = "";
+  const list = async (form?: Record<string, string>) => {
+    const res = await fetch(`${SAIA}/ProgramZoznam.aspx?Lang=en`, { method: form ? "POST" : "GET", headers: { "user-agent": UA, ...(form ? { "content-type": "application/x-www-form-urlencoded" } : {}), ...(cookie ? { cookie } : {}) }, body: form ? new URLSearchParams(form).toString() : undefined, signal: AbortSignal.timeout(60_000) });
+    if (!res.ok) throw new Error(`${res.status} SAIA list`);
+    const set = res.headers.getSetCookie();
+    if (set.length) cookie = set.map((c) => c.split(";")[0]).join("; ");
+    return res.text();
+  };
+  // The list turns its pages with an ASP.NET postback: the page's hidden fields go back with the page number.
+  const ids = new Set<string>();
+  let html = await list();
+  for (let n = 2; ; n++) {
+    for (const m of html.matchAll(/ProgramDetail\.aspx\?Program=(\d+)/g)) ids.add(m[1]);
+    if (!html.includes(`Page$${n}'`) || n > 60) break;
+    const hidden = Object.fromEntries([...html.matchAll(/<input type="hidden" name="([^"]+)" id="[^"]*" value="([^"]*)"/g)].map((m) => [m[1], decode(m[2])]));
+    html = await list({ ...hidden, __EVENTTARGET: "ctl00$CphContent$gvProgramy", __EVENTARGUMENT: `Page$${n}` });
+    await pause(400);
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const rows: FundRow[] = [];
+  const read = async (id: string) => {
+    const own = `${SAIA}/ProgramDetail.aspx?Program=${id}&Lang=en`;
+    const page0 = await page(own);
+    const lines = decode(page0.replace(/<(script|style)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/(p|div|li|h\d|span|td|tr)>/gi, "\n").replace(/<[^>]+>/g, " "))
+      .split("\n")
+      .map((l) => squash(l))
+      .filter((l) => l && !/^(By using and viewing|In case of programmes|Do you think information|Let us know\.?$)/.test(l));
+    const start = lines.indexOf("Back to list");
+    const raw = lines[start - 1] ?? "";
+    const part = (label: string) => {
+      const i = lines.indexOf(label, start);
+      if (i < 0) return "";
+      const out: string[] = [];
+      for (let j = i + 1; j < lines.length && !SAIA_LABELS.includes(lines[j]) && lines[j] !== "Back to list"; j++) out.push(lines[j]);
+      return out.join("\n");
+    };
+    const kinds = part("Support category");
+    const who = part("Target group (when applying for the scholarship)");
+    const duration = part("Duration").replace(/\n/g, " ");
+    // Stays of days only, and anything not hosted in Slovakia, are left out.
+    if (!/Slovakia/.test(part("Host country")) || !/full study|study mobility|research mobility/.test(kinds) || !/student|researcher/.test(who) || SAIA_SKIP.test(raw)) return;
+    if (/\bdays?\b/.test(duration) && !/month|semester|year/i.test(duration)) return;
+    const home = part("Home country").split("\n").map((l) => l.trim()).filter(Boolean);
+    if (home.length === 1 && home[0] === "Slovakia") return;
+    const from = [...new Set(home.flatMap((h): string[] => {
+      if (h === "European Union") return EU27;
+      if (h === "Other European countries") return WORLD_COUNTRIES.filter((c) => c.region === "Europe" && !EU27.includes(c.name)).map((c) => c.name);
+      if (h === "America") return WORLD_COUNTRIES.filter((c) => c.region === "North America" || c.region === "South America").map((c) => c.name);
+      if (h === "Australia and Oceania") return WORLD_COUNTRIES.filter((c) => c.region === "Australia & Oceania").map((c) => c.name);
+      if (h === "Asia" || h === "Africa") return WORLD_COUNTRIES.filter((c) => c.region === h).map((c) => c.name);
+      return [countryNamed(h.replace(/^Viet Nam$/, "Vietnam").replace(/^Palestinian National Authority$/, "Palestine")) ?? ""].filter(Boolean);
+    }))].filter((c) => c !== "Slovakia").sort();
+    const every = from.length >= WORLD_COUNTRIES.length - 30;
+    const levels = [/Bachelor/.test(who) ? "Undergraduate" : "", /Master/.test(who) ? "Masters" : "", /PhD/.test(who) ? "PhD" : "", /researcher/.test(who) ? "Postdoc" : ""].filter(Boolean);
+    const field = part("Field of study/research");
+    const subjects = [...new Set(SAIA_AREAS.filter(([re]) => re.test(field)).flatMap(([, ids]) => ids))];
+    const offered = part("Offered support");
+    const money = /monthly scholarship[^\d€]{0,20}(\d[\d,. ]*)\s*€/i.exec(offered) ?? /(?:scholarship of)\s*€?\s*(\d[\d,. ]*)\s*€?\s*(?:\/|per|a)\s*month/i.exec(offered) ?? /(\d[\d,. ]*)\s*(?:€|EUR)\s*(?:\/|per|a)\s*month/i.exec(offered) ?? /€\s?(\d[\d,. ]*)\s*(?:\/|per|a)\s*month/i.exec(offered);
+    const upTo = /up to\s*€\s?(\d[\d,.]*)/i.exec(offered);
+    // Slovak amounts write the decimals after a comma: 1025,50 €.
+    const euros = (text: string) => {
+      const clean = text.trim().replace(/\s/g, "").replace(/[.,]$/, "");
+      const n = /^\d+,\d{2}$/.test(clean) ? Number(clean.replace(",", ".")) : Number(clean.replace(/[,.](?=\d{3}\b)/g, ""));
+      return Number.isFinite(n) ? `€${n.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}` : null;
+    };
+    const amount = money && euros(money[1]) ? `${euros(money[1])} a month` : upTo && euros(upTo[1]) ? `Up to ${euros(upTo[1])}` : null;
+    const funder = part("Finance source").split("\n")[0];
+    const title = (() => {
+      const b = /^([A-Z][A-Z .,()]+?)\s*[-–]\s*(.+?)\s*-\s*scholarship based on (?:a )?bilateral[\w ]*agreement$/.exec(raw);
+      const cased = (caps: string) => caps.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()).replace(/\bOf\b/g, "of");
+      if (b) return `Slovak Bilateral Scholarship for ${cased(b[1])}: ${b[2][0].toUpperCase()}${b[2].slice(1)}`;
+      // "UKRAINE - Penta Scholarship": a country in capitals starts some names.
+      const lead = /^([A-Z]{3,}(?: [A-Z]{3,})*)(\s*[-–]\s*)/.exec(raw);
+      return lead && countryNamed(cased(lead[1])) ? `${cased(lead[1])}${lead[2]}${raw.slice(lead[0].length)}` : raw;
+    })();
+    const kind = /full study/.test(kinds) ? "A scholarship for a whole degree" : /study mobility/.test(kinds) ? "A paid study stay" : "A paid research stay";
+    const forWhom = every ? "open to every nationality" : from.length <= 3 ? `for people from ${listWords(from)}` : `for people from ${from.length} countries`;
+    const closes = part("Deadline");
+    const dated = /\b(\d{1,2})\.\s?(\d{1,2})\.\s?(20\d\d)\b/.exec(closes) ?? null;
+    const iso = dated ? `${dated[3]}-${dated[2].padStart(2, "0")}-${dated[1].padStart(2, "0")}` : null;
+    const forms = part("Application form and supporting documents");
+    const link = [...`${part("Submission of applications")}\n${forms}\n${part("Other relevant information")}`.matchAll(/https?:\/\/[^\s)]+/g)].map((m) => m[0].replace(/[.,;]$/, "")).find((u) => !/saia\.sk|\.docx?$|\.pdf$/.test(u)) ?? own;
+    const about = part("Other relevant information");
+    rows.push({
+      key: id,
+      title,
+      provider: funder && funder.length <= 90 ? funder : "Government of the Slovak Republic",
+      country: "Slovakia",
+      region: "Europe",
+      study_level: levels.join(", ") || "Any",
+      category: "General",
+      fully_funded: null,
+      amount: amount && amount.length <= 60 ? amount : null,
+      duration: duration.length <= 90 ? duration : null,
+      short_summary: `${kind} in Slovakia, ${forWhom}.${amount ? ` It pays ${amount.replace(/^Up/, "up")}.` : ""}`,
+      description: sentences(about.length > 120 ? about : offered, 1400),
+      benefits: [offered, part("Quota") ? `Places: ${part("Quota").replace(/\n/g, " ")}` : ""].filter(Boolean).join("\n\n") || null,
+      eligibility: [`Who can apply: ${who}.`, every ? "Open to every nationality." : `Nationality: ${from.length > 30 ? `${from.length} countries. Use the nationality filter to check yours.` : `${listWords(from)}.`}`, field ? `Fields: ${field.replace(/\n/g, ", ")}.` : ""].filter(Boolean).join("\n\n"),
+      nationality_restrictions: every ? "Every nationality" : from.length <= 6 ? listWords(from) : `${from.length} countries`,
+      application_procedure: [part("Submission of applications"), forms.length <= 1600 ? forms : sentences(forms, 1600), part("Selection procedure")].filter(Boolean).join("\n\n") || "Follow the steps on the official page.",
+      important_dates: closes ? `Deadline in the SAIA database: ${closes.replace(/\n/g, " ")}` : "The database gives no date. Check the official page.",
+      deadline: iso && iso >= today ? iso : null,
+      fields_of_study: field.replace(/\n/g, ", ") || null,
+      application_link: link,
+      official_website: own,
+      source_url: own,
+      country_eligibility: every || !from.length ? [ANY_COUNTRY] : from,
+      tags: [/full study|study mobility/.test(kinds) ? "t01" : "", /research mobility/.test(kinds) ? "t02" : "", "t06", ...(SAIA_AREAS.every(([re]) => re.test(field)) || !subjects.length ? ALL_SUBJECTS : subjects), /Visegrad|CEEPUS/i.test(funder) ? "f05" : /Fulbright|SECIHTI|Korea/i.test(`${funder} ${raw}`) ? "f02" : /Foundation|Penta|EMBO|Society|Branco/i.test(`${funder} ${raw}`) ? "f11" : "f12"].filter(Boolean).join(" "),
+      in_catalogue: !fundOf({ title }),
+    });
+  };
+  for (const id of ids) {
+    await read(id);
+    await pause(300);
+  }
+  return file("slovakia", [`${SAIA}/ProgramZoznam.aspx?Lang=en`], rows);
+}
+
 // ---- output ----
 
 function saved(fund: string): FundRow[] {
@@ -1680,6 +1809,7 @@ const COLLECTORS: Record<string, () => Promise<FundFile>> = {
   australia,
   austria,
   japan,
+  slovakia,
   ...Object.fromEntries(Object.keys(AWARDS).map((fund) => [fund, awards(fund)])),
 };
 

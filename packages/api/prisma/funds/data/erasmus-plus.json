@@ -1,0 +1,65 @@
+{
+ "fund": "erasmus-plus",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+  "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+  "https://education.ec.europa.eu/study-in-europe/planning-your-studies/scholarships-and-funding"
+ ],
+ "rows": [
+  {
+   "region": "Europe",
+   "key": "exchange-europe",
+   "title": "Erasmus+ Study Exchange in Europe",
+   "provider": "European Union (Erasmus+)",
+   "country": "Europe",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "fully_funded": false,
+   "amount": "Free tuition abroad and a monthly grant",
+   "duration": "2 to 12 months",
+   "short_summary": "Spend 2 to 12 months of your degree at another European university, with no tuition to pay there and a grant towards travel and living costs.",
+   "description": "Erasmus+ is the EU's programme for education. It pays for students at participating universities to spend part of their degree at a partner university in another Erasmus+ country. The credits you earn count towards your degree at home.\n\nThere is no central application: your own university chooses its Erasmus+ students.",
+   "benefits": "No tuition, registration, exam, laboratory or library fees at the receiving university. Small fees for insurance or the student union can still apply.\nA grant towards travel and daily living costs. The amount depends on the cost of living in both countries, the distance, the number of applicants and other grants you have.\nExtra support for students with fewer opportunities, with a health condition or disability, from outermost regions, or on a traineeship.",
+   "eligibility": "You are a short-cycle, bachelor's, master's or doctoral student.\nYour university takes part in Erasmus+ and has an agreement with the receiving university. Both hold the Erasmus Charter for Higher Education.\nThe period abroad is part of your study programme.\nYou can spend up to 12 months abroad in each study cycle, or 24 months in one-cycle degrees such as medicine or architecture.",
+   "nationality_restrictions": "Students at universities in Erasmus+ countries",
+   "application_procedure": "1. Go to the international or Erasmus+ office of your own university. It must choose students fairly and openly.\n2. Choose a partner university from its list.\n3. Sign a learning agreement with both universities. It says how your courses abroad will count.\n4. Sign the grant agreement with your university.\n5. After the exchange, your university must recognise the credits.",
+   "important_dates": "Each university sets its own call, often in the autumn or winter before the year you go. Ask your Erasmus+ office now.",
+   "fields_of_study": "All subjects",
+   "application_link": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f04",
+   "official_website": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad",
+   "source_url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad"
+  },
+  {
+   "region": "Europe",
+   "key": "exchange-world",
+   "title": "Erasmus+ Exchange for Students From Outside Europe",
+   "provider": "European Union (Erasmus+)",
+   "country": "Europe",
+   "study_level": "Undergraduate, Masters, PhD",
+   "category": "General",
+   "fully_funded": false,
+   "amount": "Free tuition and a possible grant",
+   "duration": "3 to 12 months",
+   "short_summary": "Students at universities outside Europe can spend 3 to 12 months at a European partner university, free of tuition, through their own university's Erasmus+ agreement.",
+   "description": "Erasmus+ exchanges also run to and from universities in other parts of the world. If your university has an Erasmus+ agreement with a European one, you can study in one of the 33 Erasmus+ countries for part of your degree.\n\nYou stay enrolled at home and earn credits that count there. This is not a full degree: for that, look at the Erasmus Mundus joint master's.",
+   "benefits": "No tuition fees for your time abroad.\nSome students also get a grant towards living costs and travel.",
+   "eligibility": "You study at a university that has an Erasmus+ inter-institutional agreement with a European university. Outside the EU and associated countries, your university commits to the principles of the Erasmus Charter when it signs.\nThe exchange is part of your study programme.",
+   "nationality_restrictions": "Students at partner universities worldwide",
+   "application_procedure": "1. Ask your university's international office whether it has Erasmus+ partners in Europe. Only students of those universities can go.\n2. Apply in your own university's call.\n3. Sign a learning agreement with both universities before you leave.",
+   "important_dates": "Set by your own university and its European partner. Ask the international office which calls are open.",
+   "fields_of_study": "Set by each partnership",
+   "application_link": "https://education.ec.europa.eu/study-in-europe/planning-your-studies/scholarships-and-funding",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 t06 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s14 s15 s16 s17 s18 s19 s20 s21 f04",
+   "official_website": "https://education.ec.europa.eu/study-in-europe/planning-your-studies/scholarships-and-funding",
+   "source_url": "https://education.ec.europa.eu/study-in-europe/planning-your-studies/scholarships-and-funding"
+  }
+ ]
+}

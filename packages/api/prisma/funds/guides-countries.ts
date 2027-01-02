@@ -1,0 +1,134 @@
+// Guides for the country directories added on 2 January 2027, written from the same official
+// pages as awards-countries.ts. guides.ts publishes them with the date they were checked.
+type Guide = { slug: string; fund: string; title: string; excerpt: string; cover: string; body: string; sources: Array<[string, string]> };
+const photo = (id: string) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1600&q=80`;
+const table = (rows: string[][]) => `<table><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td>${i === 0 ? `<strong>${c}</strong>` : c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+const ol = (items: string[]) => `<ol>${items.map((i) => `<li>${i}</li>`).join("")}</ol>`;
+
+export const COUNTRY_CHECKED = "2 January 2027";
+
+export const COUNTRY_GUIDES: Guide[] = [
+  {
+    slug: "nl-scholarship-netherlands-guide",
+    fund: "netherlands",
+    title: "The NL Scholarship: €5,000 to Study in the Netherlands, and the Bigger Awards Beside It",
+    excerpt: "The Dutch government's scholarship is small, but more than 20 institutions give it. Where it is bigger, and which universities pay all the tuition.",
+    cover: photo("1534351590666-13e3e96b5017"),
+    body: `
+<p>The NL Scholarship, once called the Holland Scholarship, is the Dutch government's scholarship for students from outside the European Economic Area. It is paid together with the university, so you do not apply to the government: you apply to the institution, which chooses its own winners.</p>
+<h2>What it pays</h2>
+<p>€5,000, once, in your first year. It is not a full scholarship. Tuition for students from outside the EEA is usually far more, so you must show the rest of the money for your visa anyway.</p>
+${table([["€5,000", "Most universities and universities of applied sciences"], ["€5,000, €10,000 or €15,000", "Utrecht University, all paid in the first year"], ["€10,000 a year", "Hanze: the Hanze Scholarship, paid as €1,000 a month"], ["Up to €12,500", "HAN: €2,500 a semester or year over a four-year bachelor's"]])}
+<h2>Where you can get much more</h2>
+${ul(["<strong>Maastricht University:</strong> 18 full scholarships a year, with tuition, €1,550 a month, insurance and a room. About 2% of applicants win.", "<strong>VU Amsterdam:</strong> the VU Fellowship Programme waives tuition, and you can add the €5,000 NL Scholarship.", "<strong>Wageningen:</strong> the Africa Scholarship Programme pays tuition and living costs for two years. The Excellence Scholarship waives tuition for students from 21 countries.", "<strong>Protestant Theological University:</strong> a full scholarship for an African woman in its Master of Theology."])}
+<h2>Two calendars</h2>
+<p>Research universities mostly close on <strong>1 February</strong>. Universities of applied sciences mostly close on <strong>1 May</strong>. Radboud closes its first step on 31 January, and Wageningen's deadline for September 2027 was already 1 December 2026.</p>
+<h2>Step by step</h2>
+${ol(["<strong>Choose a programme that takes part.</strong> Not every programme does. Radboud, Twente, Utrecht and Fontys each publish their own list.", "<strong>Apply for the programme first</strong>, through Studielink and the institution. Admission and the scholarship are separate decisions.", "<strong>Apply for the scholarship</strong> on the institution's page. It is often a form, an essay or a motivation letter.", "<strong>Plan your money.</strong> Utrecht and HKU ask for a financial plan. The visa asks for proof that you can pay the rest."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Applying for the NL Scholarship if you already studied for a degree in the Netherlands. You are not eligible.", "Thinking one form covers every university. Each one has its own.", "Missing the first step: at Radboud you must apply for the Radboud Scholarship Programme as well, or you get nothing."])}`,
+    sources: [
+      ["NL Scholarship, Study in NL (Nuffic)", "https://www.studyinnl.org/finances/nl-scholarship"],
+      ["NL-High Potential Scholarship, Maastricht University", "https://www.maastrichtuniversity.nl/support/your-studies-begin/coming-maastricht-university-abroad/um-scholarships-students-abroad"],
+      ["NL Scholarship, Utrecht University", "https://www.uu.nl/en/masters/general-information/application-and-admission/scholarships-and-grants/nl-scholarship"],
+      ["Scholarships for international master's students, Wageningen University & Research", "https://www.wur.nl/en/education/master/study-expenses-masters/scholarships"],
+    ],
+  },
+  {
+    slug: "danish-government-scholarships-guide",
+    fund: "denmark",
+    title: "Danish Government Scholarships: Free Tuition, and Sometimes a Salary, From Each University",
+    excerpt: "There is no national form. Each Danish university gives out its own share, most of them without an application. How each one chooses.",
+    cover: photo("1513622470522-26c3c8a854bc"),
+    body: `
+<p>Students from outside the EU, the EEA and Switzerland pay tuition in Denmark. To attract the best of them, the Danish state gives every university a small number of scholarships each year. The university decides who gets them, so the rules differ from one to the next.</p>
+<h2>What each university gives</h2>
+${table([["University of Copenhagen", "Full tuition and DKK 11,225 a month for 22 months (2026 level)"], ["Aalborg University", "About 15 a year: full tuition and DKK 11,500 a month for four semesters"], ["Roskilde University", "Tuition and DKK 7,800 a month, for up to 22 months"], ["CBS", "About 20 to 25 a year: tuition and a monthly stipend"], ["Aarhus University", "Tuition waivers. Arts and Aarhus BSS add a monthly grant"], ["DTU", "Two years of tuition, merit-based"], ["SDU", "Full tuition for set engineering and computing programmes in Sønderborg and Vejle"], ["ITU", "Three or four state scholarships a year"]])}
+<h2>Do you have to apply?</h2>
+<p>At Copenhagen, Aarhus, Aalborg and ITU, no: every non-EU applicant is considered with the admission. At <strong>DTU</strong> you must upload a separate statement about your academic record. At <strong>Roskilde</strong> you answer 'Yes' and add a motivation letter and a CV. At <strong>CBS</strong> you write a statement of purpose. At <strong>SDU</strong> the best applicants get a short online interview.</p>
+<h2>Dates</h2>
+${ul(["<strong>15 January 2027:</strong> the usual master's deadline for non-EU applicants, and DTU's deadline for the waiver.", "<strong>1 February 2027:</strong> SDU's master's deadline, with interviews from 19 to 27 February.", "<strong>15 March 2027:</strong> SDU's bachelor's deadline in Vejle."])}
+<h2>Who cannot get one</h2>
+<p>Students at artistic institutions, people with the rights of a Danish citizen, and anyone who can get Danish state student support (SU).</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Counting on the scholarship when you accept a place. Copenhagen often decides after it has billed you for tuition.", "Choosing a programme that does not take part. Roskilde and SDU offer them only on selected programmes.", "Taking longer than planned. Most stop after the standard length of the degree."])}`,
+    sources: [
+      ["Scholarships, Study in Denmark", "https://studyindenmark.dk/study-options/scholarships"],
+      ["Scholarships for full degree students, University of Copenhagen", "https://www.ku.dk/studies/admission/scholarships-for-full-degree-students"],
+      ["Non-EU applicants, Aalborg University", "https://www.en.aau.dk/education/apply/master/non-eu-applicants"],
+      ["Tuition fee waivers, DTU", "https://www.dtu.dk/english/education/graduate/application-and-admission/fees-and-funding/tuition-fee-waivers"],
+    ],
+  },
+  {
+    slug: "erasmus-plus-exchange-guide",
+    fund: "erasmus-plus",
+    title: "Erasmus+ Exchanges: A Semester in Europe Without Paying Tuition",
+    excerpt: "Erasmus+ is not only for European students. If your university has a European partner, you can spend up to a year there for free.",
+    cover: photo("1522202176988-66273c2fd55f"),
+    body: `
+<p>Erasmus+ is the EU's programme for education. Besides the Erasmus Mundus joint master's, it pays for millions of exchanges: you stay enrolled at your own university and spend part of your degree at a partner university in another country.</p>
+<h2>What you get</h2>
+${ul(["No tuition, registration, exam, laboratory or library fees at the university you visit.", "A grant towards travel and living costs. It depends on the cost of living in both countries, the distance and how many students apply.", "Credits that your own university must count towards your degree."])}
+<h2>How long</h2>
+<p>From 2 to 12 months in each study cycle: once in your bachelor's, again in your master's, and again in your PhD. Degrees such as medicine or architecture allow up to 24 months.</p>
+<h2>If you study outside Europe</h2>
+<p>You can still go. Erasmus+ runs exchanges to and from universities around the world, for 3 to 12 months, but only where your university has signed an agreement with a European one. So the first question is for your own international office: <strong>which European partners do we have?</strong></p>
+<h2>Step by step</h2>
+${ol(["<strong>Ask your international or Erasmus+ office</strong> for its list of partner universities and its next call.", "<strong>Apply in your university's call.</strong> There is no central form, and your university must choose fairly and openly.", "<strong>Sign a learning agreement</strong> with both universities before you go. It lists your courses and how they will count.", "<strong>Sign the grant agreement</strong> with your university.", "<strong>Bring back your transcript.</strong> Your university must recognise the credits."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Writing to a European university directly to ask for an Erasmus+ place. It comes through your own university.", "Mixing it up with a degree scholarship. For a whole master's, look at Erasmus Mundus.", "Leaving the learning agreement until you arrive. Without it, your credits may not count."])}`,
+    sources: [
+      ["Studying abroad, Erasmus+", "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/studying-abroad"],
+      ["Scholarships, grants and financial support, Study in Europe", "https://education.ec.europa.eu/study-in-europe/planning-your-studies/scholarships-and-funding"],
+    ],
+  },
+  {
+    slug: "euraxess-msca-fellowships-guide",
+    fund: "euraxess",
+    title: "EURAXESS and Marie Curie: Paid PhDs and Fellowships in Europe",
+    excerpt: "The EU's biggest research fellowships are open to any nationality. How Doctoral Networks, Postdoctoral Fellowships and COFUND differ, and where to find them.",
+    cover: photo("1532094349884-543bc11b234d"),
+    body: `
+<p>EURAXESS is the EU's portal for researchers: jobs, funding offers and practical help to move to Europe. The funding it lists comes largely from the Marie Skłodowska-Curie Actions (MSCA), which pay researchers rather than charge them.</p>
+<h2>Three ways in</h2>
+${table([["Doctoral Networks", "Paid PhD positions in networks across Europe. You apply to each vacancy. 3 to 36 months, up to 48 for joint doctorates."], ["Postdoctoral Fellowships", "Your own project, written with a host. European: 1 to 2 years in Europe, any nationality. Global: 1 to 2 years outside Europe, then a year back."], ["COFUND", "Doctoral and postdoctoral programmes that universities and regions run with EU money. Each has its own call."]])}
+<h2>The rule that catches people: mobility</h2>
+<p>You must not have lived or worked mainly in the host's country for more than 12 of the 36 months before. It rewards moving, so a host in a country where you have not lived gives you the best chance.</p>
+<h2>For a postdoctoral fellowship</h2>
+${ul(["You need a PhD, or a defended thesis, at the call deadline.", "You can have at most eight years of research experience since your PhD. Career breaks and work outside research do not count.", "You apply with a host and a supervisor, so find them months before the deadline. Many post hosting offers on EURAXESS.", "A score of 85% or more without funding earns a Seal of Excellence, which some national funders pay for."])}
+<h2>For a PhD</h2>
+<p>Do not apply to the EU. Search EURAXESS for vacancies under MSCA Doctoral Networks and apply to the project that posts them. You must not hold a PhD already, and you enrol in a doctoral programme during the project.</p>
+<h2>Mistakes to avoid</h2>
+${ul(["Choosing a host in the country you live in now. You will likely break the mobility rule.", "Writing the proposal alone. The host and supervisor are part of the application.", "Sending a weak proposal again right away. Scores below 80% cannot be resubmitted the next year."])}`,
+    sources: [
+      ["Funding offers, EURAXESS", "https://euraxess.ec.europa.eu/jobs/search?f%5B0%5D=offer_type%3Afunding"],
+      ["Postdoctoral Fellowships, Marie Skłodowska-Curie Actions", "https://marie-sklodowska-curie-actions.ec.europa.eu/actions/postdoctoral-fellowships"],
+      ["Doctoral Networks, Marie Skłodowska-Curie Actions", "https://marie-sklodowska-curie-actions.ec.europa.eu/actions/doctoral-networks"],
+      ["COFUND, Marie Skłodowska-Curie Actions", "https://marie-sklodowska-curie-actions.ec.europa.eu/actions/cofund"],
+    ],
+  },
+  {
+    slug: "slovakia-saia-scholarships-guide",
+    fund: "slovakia",
+    title: "Scholarships in Slovakia: A Degree, a Semester or a Research Stay, Paid Monthly",
+    excerpt: "Slovakia pays international students to study there, from one semester to a whole PhD. How the government, national and bilateral scholarships differ.",
+    cover: photo("1523240795612-9a054b0db644"),
+    body: `
+<p>SAIA, the Slovak Academic Information Agency, keeps the official database of scholarships to come to Slovakia. Most are paid by the Slovak ministry of education, as a monthly amount for your living costs.</p>
+<h2>The three main kinds</h2>
+${table([["Government Scholarships of the Slovak Republic", "A whole bachelor's, master's or PhD, for citizens of 31 countries such as Ethiopia, Kenya, India, Indonesia, Ukraine and Vietnam. €700 a month for bachelor's and master's in 2026/2027, €1,100 for a PhD."], ["National Scholarship Programme", "A stay of one or two semesters, open to every nationality: €620 a month for students, €1,025.50 for PhD students and researchers."], ["Bilateral scholarships", "Stays agreed between Slovakia and one country, from Egypt and China to Kazakhstan and Israel. Your own ministry chooses who goes."]])}
+<p>There is also a scholarship for talented international students doing a whole bachelor's or master's: up to €15,000, paid monthly, with 170 places at bachelor's and 55 at master's level. It asks for an SAT score of 1100 or a SCIO result.</p>
+<h2>Where you apply</h2>
+${ul(["<strong>Government Scholarships:</strong> online at vladnestipendia.sk. The system opens about two months before the deadline, which has been 25 May.", "<strong>National Scholarship Programme:</strong> online at scholarships.sk, with an invitation letter from your host in Slovakia.", "<strong>Bilateral scholarships:</strong> to the ministry in your own country, usually education or foreign affairs. It selects and nominates candidates to Slovakia."])}
+<h2>Before you apply</h2>
+${ul(["Find a host. Stays need an invitation or acceptance letter from a Slovak university or institute.", "Plan the language. Government degree scholarships are for study in Slovak at public universities. Without Slovak at B2 level, you first take a 10-month language course, which the scholarship also pays.", "Read the amounts for your level: they differ for students, PhD students and researchers."])}
+<h2>Mistakes to avoid</h2>
+${ul(["Applying for a bilateral scholarship through SAIA. It goes through your own ministry.", "Leaving the invitation letter to the end. Hosts take weeks to reply.", "Sending an incomplete form. Incomplete applications are not considered."])}`,
+    sources: [
+      ["Scholarships and grants database, SAIA", "https://grants.saia.sk/Pages/ProgramZoznam.aspx?Lang=en"],
+      ["Government Scholarships of the Slovak Republic, SAIA", "https://grants.saia.sk/Pages/ProgramDetail.aspx?Program=531&Lang=en"],
+      ["National Scholarship Programme, SAIA", "https://grants.saia.sk/Pages/ProgramDetail.aspx?Program=296&Lang=en"],
+    ],
+  },
+];

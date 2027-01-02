@@ -73,8 +73,20 @@ export function FundsClient({ directories = false }: { directories?: boolean }) 
   };
   const hosts = [...new Set(all.flatMap((f) => f.hosts))].filter((h) => h !== "Global");
 
+  // Country directories are chosen by place first, so the continent leads there.
+  const continent = (
+    <Section title={directories ? "Continent" : "Region"}>
+      <Checks
+        options={WORLD_REGIONS.map((r) => ({ id: r, label: r }))}
+        counts={tally("region", WORLD_REGIONS)}
+        chosen={picks.region}
+        onToggle={toggle("region")}
+      />
+    </Section>
+  );
   const filters = (
     <>
+      {directories && continent}
       <Section title="Funding type">
         <Checks
           options={FUNDING_TYPES}
@@ -97,20 +109,13 @@ export function FundsClient({ directories = false }: { directories?: boolean }) 
           onToggle={toggle("level")}
         />
       </Section>
-      <Section title="Region">
-        <Checks
-          options={WORLD_REGIONS.map((r) => ({ id: r, label: r }))}
-          counts={tally("region", WORLD_REGIONS)}
-          chosen={picks.region}
-          onToggle={toggle("region")}
-        />
-      </Section>
+      {!directories && continent}
       <Section title="Host country">
         <CountryPicker only={hosts} chosen={picks.country} onToggle={toggle("country")} />
       </Section>
     </>
   );
-  const named = { funding: FUNDING_TYPES, level: LEVELS, region: [], country: [] } as Record<keyof Picks, readonly { id: string; label: string }[]>;
+  const named = { funding: FUNDING_TYPES, level: LEVELS, region: WORLD_REGIONS.map((r) => ({ id: r, label: r })), country: [] } as Record<keyof Picks, readonly { id: string; label: string }[]>;
 
   return (
     <div className="page-shell py-8 md:py-10">
