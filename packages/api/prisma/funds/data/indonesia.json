@@ -1,0 +1,37 @@
+{
+ "fund": "indonesia",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://darmasiswa.kemendikdasmen.go.id/",
+  "https://darmasiswa.kemendikdasmen.go.id/"
+ ],
+ "rows": [
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate",
+   "category": "General",
+   "key": "darmasiswa",
+   "title": "Darmasiswa Indonesian Government Scholarship",
+   "provider": "Ministry of Primary and Secondary Education, Indonesia",
+   "country": "Indonesia",
+   "fully_funded": null,
+   "amount": "A living allowance and health insurance",
+   "duration": "Six months or one year (10 months)",
+   "short_summary": "A year or six months in Indonesia learning Bahasa Indonesia, arts and culture at a university, for young people from every country with diplomatic relations with Indonesia.",
+   "description": "Darmasiswa has brought foreign students to study the Indonesian language, arts and culture at universities across Indonesia since 1974. It aims to build interest in Indonesia among young people worldwide and friendships between nations. It is not a degree programme.",
+   "benefits": "A living allowance for housing, meals and local transport, paid every three months\nLocal health insurance while in Indonesia (international insurance is advised)\nStudy at a university from the Darmasiswa list\nAirport pick-up in Jakarta on the arrival day, a hotel for orientation, and help to open a bank account and find housing",
+   "eligibility": "You are a citizen of a country with diplomatic relations with Indonesia.\nYou are up to 27 years old. For 2026/2027 only, applicants up to 32 were accepted.\nYou send transcripts (or an enrolment letter and latest transcript if still studying), an English certificate and a medical certificate saying you can take part for 10 months.",
+   "nationality_restrictions": "Countries with diplomatic relations with Indonesia",
+   "application_procedure": "1. Register online in the Darmasiswa application system.\n2. Choose a university from the Darmasiswa list.\n3. Choose the Indonesian embassy or consulate of your home country, as in your passport, and book an online interview with it.",
+   "important_dates": "The 2026/2027 selection results are out, and participants arrived on 29 August 2026. Watch the site for the 2027/2028 registration.",
+   "fields_of_study": "Indonesian language, arts and culture",
+   "application_link": "https://apply.darmasiswa.kemendikdasmen.go.id/",
+   "source_url": "https://darmasiswa.kemendikdasmen.go.id/faqs/",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t06 s03 s10 s18 f12",
+   "official_website": "https://apply.darmasiswa.kemendikdasmen.go.id/"
+  }
+ ]
+}

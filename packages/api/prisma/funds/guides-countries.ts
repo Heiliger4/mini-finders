@@ -575,4 +575,51 @@ ${ol(["Apply for admission: most of these are assessed at the same time, with no
 ${ul(["Combining with Manaaki. Massey's grants are not for holders of fully funded government scholarships.", "Forgetting to accept the scholarship itself. An unaccepted offer lapses.", "Choosing a programme that is not on the list. Massey and Otago name the eligible degrees."])}`,
     sources: [["International scholarships, University of Otago", "https://www.otago.ac.nz/international/future-students/fees-scholarships/international-scholarships"], ["Undergraduate international study grants, Massey University", "https://www.massey.ac.nz/study/scholarships-and-awards/undergraduate-international-study-grants/"], ["Postgraduate international study grants, Massey University", "https://www.massey.ac.nz/study/scholarships-and-awards/postgraduate-international-study-grants/"]],
   },
+  {
+    slug: "indonesia-darmasiswa-scholarship-guide",
+    fund: "indonesia",
+    title: "Darmasiswa: A Year in Indonesia Learning the Language and Culture",
+    excerpt: "Indonesia's Darmasiswa scholarship brings young people from around the world to learn Bahasa Indonesia, arts and culture at a university, with a living allowance.",
+    cover: photo("1516550893923-42d28e5677af"),
+    body: `
+<p>Since 1974, Indonesia's Darmasiswa programme has invited young foreigners to spend six months or a year at an Indonesian university, learning the language, arts and culture. It is not a degree, but it is funded.</p>
+<h2>What you get</h2>
+${ul(["A living allowance for housing, meals and local transport, paid every three months.", "Local health insurance in Indonesia. Bring international insurance too.", "Airport pick-up in Jakarta on the arrival day, orientation, and help with a bank account and housing."])}
+<h2>Who can apply</h2>
+${ul(["Citizens of any country with diplomatic relations with Indonesia.", "Up to 27 years old. For 2026/2027 only, up to 32.", "You need transcripts, an English certificate and a medical certificate for a 10-month stay."])}
+<h2>Step by step</h2>
+${ol(["Register in the Darmasiswa application system.", "Choose a university from the Darmasiswa list. Others are not allowed.", "Choose the Indonesian embassy or consulate of your home country and book your online interview."])}
+<p>For a full degree, Indonesia also has the KNB Scholarship for developing countries. Its portal did not answer when we checked.</p>`,
+    sources: [["Darmasiswa, Ministry of Primary and Secondary Education", "https://darmasiswa.kemendikdasmen.go.id/"], ["Darmasiswa FAQ", "https://darmasiswa.kemendikdasmen.go.id/faqs/"]],
+  },
+  {
+    slug: "malaysia-scholarships-guide",
+    fund: "malaysia",
+    title: "Scholarships in Malaysia: MIS and University PhD Waivers",
+    excerpt: "The Malaysia International Scholarship funds top graduates for a master's or PhD, and several universities cut PhD tuition for international students.",
+    cover: photo("1517486808906-6ca8b3f04846"),
+    body: `
+<p>Malaysia's Ministry of Higher Education runs the Malaysia International Scholarship (MIS) to bring outstanding graduates from around the world to its universities.</p>
+<h2>MIS</h2>
+${ul(["For a full-time master's (12 to 24 months) or PhD (3 years) at a Malaysian university.", "A government-to-government scheme, with no bond to work in Malaysia afterwards.", "For graduates with outstanding academic and co-curricular records.", "The 2027/2028 call is closed. Watch the ministry's scholarship portal for the next one."])}
+<h2>University PhD waivers</h2>
+${table([["Universiti Putra Malaysia (IGSS)", "30% to 50% off PhD tuition for up to 3 years, for students from Southeast, South and Central Asia, the Middle East and Africa. Calls each semester."], ["Universiti Teknologi Malaysia", "RM 2,000 off tuition a semester for international PhD students without other funding."]])}
+<h2>Tip</h2>
+<p>Many Malaysian universities also pay PhD students as graduate research assistants from their supervisor's grant. Write to supervisors in your field.</p>`,
+    sources: [["Scholarships, Ministry of Higher Education Malaysia", "https://www.mohe.gov.my/en/services/scholarships"], ["Malaysia International Scholarship", "https://biasiswa.mohe.gov.my/INTER/"], ["IGSS, Universiti Putra Malaysia", "https://sgs.upm.edu.my/financial_assistance_scholarships/scholarship_financial_assistance_upm/international_graduate_student_scholarship_igss-1402"]],
+  },
+  {
+    slug: "india-government-scholarships-guide",
+    fund: "india",
+    title: "Government of India Scholarships: IIT PhDs for ASEAN, COMPEX and SPDC",
+    excerpt: "Besides ICCR, India funds PhDs at the IITs for ASEAN students, undergraduate places for Nepalese students, and fees for children of the Indian diaspora.",
+    cover: photo("1564507592333-c60657eea523"),
+    body: `
+<p>Study in India, the Government of India's portal for international students, lists several scholarships besides the 21 schemes of ICCR.</p>
+<h2>The three</h2>
+${table([["Doctoral Fellowship in India for ASEAN", "About 1,000 PhD places at the IITs for students from the 10 ASEAN countries: INR 31,000 a month for two years, then INR 35,000, and INR 170,000 a year for research. You pay tuition and hostel."], ["COMPEX", "Engineering, agriculture, nursing or pharmacy degrees for Nepalese students aged 17 to 22, chosen by an Embassy of India exam."], ["SPDC", "Admission and tuition fees for a bachelor's, for children of Persons of Indian Origin and NRIs in 66 countries, aged 17 to 21."]])}
+<h2>Also look at</h2>
+<p>ICCR's scholarships, for every level except medicine, on their own fund page. ITEC is for short professional training, not degrees.</p>`,
+    sources: [["Scholarships and fellowships, Study in India", "https://studyinindia.gov.in/scholarships&fellowships"], ["Doctoral Fellowship in India for ASEAN", "https://asean.iit.in"], ["SPDC, Ministry of External Affairs", "https://www.mea.gov.in/spdc"]],
+  },
 ];

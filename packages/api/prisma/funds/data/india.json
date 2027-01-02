@@ -1,0 +1,101 @@
+{
+ "fund": "india",
+ "collected_at": "2027-01-02",
+ "sources": [
+  "https://studyinindia.gov.in/scholarships&fellowships",
+  "https://studyinindia.gov.in/scholarships&fellowships"
+ ],
+ "rows": [
+  {
+   "region": "Asia",
+   "study_level": "PhD",
+   "category": "PhD",
+   "key": "asean-phd",
+   "title": "Doctoral Fellowship in India for ASEAN",
+   "provider": "Government of India",
+   "country": "India",
+   "fully_funded": false,
+   "funding_type": "Stipend only",
+   "amount": "INR 31,000 to 35,000 a month",
+   "duration": "Up to 5 years",
+   "short_summary": "About 1,000 PhD fellowships at the Indian Institutes of Technology for students from ASEAN countries, with a monthly stipend and a yearly research grant.",
+   "description": "The Government of India offers these fellowships to bring students from ASEAN nations to PhD programmes at the IITs, with the same benefits as Indian doctoral scholars.",
+   "benefits": "INR 31,000 a month for the first 2 years and INR 35,000 for the next 3\nA yearly research grant of INR 170,000 for books, travel and other research costs\nYou pay the tuition and hostel fees yourself.",
+   "eligibility": "You are a citizen of an ASEAN country: Brunei, Cambodia, Indonesia, Laos, Malaysia, Myanmar, Philippines, Singapore, Thailand and Vietnam, admitted to a PhD at an IIT.",
+   "nationality_restrictions": "ASEAN countries",
+   "application_procedure": "Apply on the fellowship's site, asean.iit.in, and for admission to the IIT PhD programme.",
+   "important_dates": "The fellowship's site gives each round's dates.",
+   "fields_of_study": "Engineering, Science and Technology",
+   "application_link": "https://asean.iit.in",
+   "source_url": "https://studyinindia.gov.in/scholarships&fellowships",
+   "country_eligibility": [
+    "Brunei",
+    "Cambodia",
+    "Indonesia",
+    "Laos",
+    "Malaysia",
+    "Myanmar",
+    "Philippines",
+    "Singapore",
+    "Thailand",
+    "Vietnam"
+   ],
+   "tags": "t02 t06 s04 s05 s08 s09 s12 s13 s16 f02",
+   "official_website": "https://asean.iit.in"
+  },
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "compex",
+   "title": "COMPEX Scholarship for Nepalese Students",
+   "provider": "Government of India",
+   "country": "India",
+   "fully_funded": null,
+   "amount": "A Government of India scholarship",
+   "duration": "The bachelor's",
+   "short_summary": "Government of India scholarships for Nepalese students to study engineering, agriculture, nursing or pharmacy at Indian institutes, chosen by an exam of the Indian Embassy.",
+   "description": "COMPEX is a Government of India scheme for Nepalese students starting an undergraduate degree in engineering, agriculture, food technology, nursing or pharmacy in India.",
+   "benefits": "A Government of India scholarship for the undergraduate course. The Embassy's call gives the details.",
+   "eligibility": "You are a Nepalese student aged 17 to 22, who passed 10+2 or awaits the result.\nB.Tech/B.E.: 60% aggregate, 50% in English and 60% in each of Physics, Chemistry and Mathematics.\nB.Sc Agriculture, Food Technology or Nursing, and B.Pharmacy: 60% aggregate, 50% in English and 55% in each of Physics, Chemistry and Biology.",
+   "nationality_restrictions": "Nepal",
+   "application_procedure": "Take the online remote-proctored exam that the Embassy of India in Kathmandu conducts. Selection is based on it.",
+   "important_dates": "The Embassy of India in Kathmandu announces the yearly call.",
+   "fields_of_study": "Engineering, Agriculture, Food Technology, Nursing, Pharmacy",
+   "application_link": "https://studyinindia.gov.in/scholarships&fellowships",
+   "source_url": "https://studyinindia.gov.in/scholarships&fellowships",
+   "country_eligibility": [
+    "Nepal"
+   ],
+   "tags": "t01 t05 s01 s14 s16 f02",
+   "official_website": "https://studyinindia.gov.in/scholarships&fellowships"
+  },
+  {
+   "region": "Asia",
+   "study_level": "Undergraduate",
+   "category": "Undergraduate",
+   "key": "spdc",
+   "title": "Scholarship Programme for Diaspora Children (SPDC)",
+   "provider": "Government of India",
+   "country": "India",
+   "fully_funded": false,
+   "amount": "Admission and tuition fees",
+   "duration": "The bachelor's",
+   "short_summary": "The Government of India pays admission and tuition fees for children of Persons of Indian Origin and Non-Resident Indians in 66 countries who start a bachelor's in India.",
+   "description": "Since 2006-2007 the Government of India has helped children of the Indian diaspora to take undergraduate courses at Indian universities, professional and non-professional, except medicine and related courses.",
+   "benefits": "Admission fees, tuition fees and post-admission costs.",
+   "eligibility": "You are a child of a Person of Indian Origin or a Non-Resident Indian in one of 66 countries, or of Indian workers in ECR countries.\nYou passed classes 11 and 12 abroad and are aged 17 to 21.\nYou start the first year of an eligible bachelor's course.",
+   "nationality_restrictions": "Indian diaspora in 66 countries",
+   "application_procedure": "Apply through the SPDC page of India's Ministry of External Affairs.",
+   "important_dates": "The ministry announces the yearly call.",
+   "fields_of_study": "Most undergraduate subjects, not medicine",
+   "application_link": "https://www.mea.gov.in/spdc",
+   "source_url": "https://studyinindia.gov.in/scholarships&fellowships",
+   "country_eligibility": [
+    "All"
+   ],
+   "tags": "t01 t05 s01 s02 s03 s04 s05 s06 s07 s08 s09 s10 s11 s12 s13 s15 s16 s17 s18 s19 s20 s21 f02",
+   "official_website": "https://www.mea.gov.in/spdc"
+  }
+ ]
+}
